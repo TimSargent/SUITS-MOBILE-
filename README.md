@@ -1,11 +1,11 @@
-# SUITS — Strategic Warfare (v0.3.0)
-Private development prototype. Rules are experimental, not final collaborator approval.
+# SUITS — Strategic Warfare v0.3.1
+Experimental mobile prototype. Play at https://timsargent.github.io/SUITS-MOBILE-/ once Pages deploys.
 
-## Play
-Serve this folder with `python3 -m http.server 8000` and open `http://localhost:8000` in a browser. The game runs locally without dependencies. A private GitHub repository does not by itself provide a playable web URL.
-
-## Test
-Run `node test.mjs` with Node 18+ for deterministic checks and an exploratory 5,120-match tournament. The browser and tournament share engine.mjs.
+## Local play
+Run `python3 -m http.server 8000` and open localhost:8000. The current browser uses engine-v031.mjs; engine.mjs preserves v0.3.0.
 
 ## Rules
-25 life, five rounds, five cards in hand, three alternating deployments. Existing faction bonuses apply. Score margin becomes damage, reduced by shield. Equal life at the final round is a draw. Each nonfinal round grants 5 CP to both players. One purchase per command phase; unspent CP carries forward. Effects last one round. Advanced technology is temporarily +8 score. No objective rewards, special rank powers, faction-specific upgrades, multiplayer or persistent progression yet. Bots use simple heuristics; adaptive and aggressor currently use the same policy. Do not treat tournament results as human balance evidence.
+25 HP, 5 rounds, 5-card hands, three deployments, existing faction bonuses, 5 CP after nonfinal rounds. One purchase per intermission, with unspent CP carried forward. All 20 faction abilities are defined in engine-v031.mjs. Purchases activate after refill and are revealed together. Targeted preparation occurs before deployment; surveillance samples the final prepared hand. Revealed ranks disappear from intel when played. Healing is capped at starting HP. Recall may retrieve only a card still in discard after refill. Rank powers and multiplayer remain disabled.
+
+## Tests
+Run `node test.mjs` for 20 ability smoke checks and 5,120 exploratory bot matches. Tests are committed, not yet executed. Bots are heuristic, not optimal or human-equivalent. Balance is experimental. The compact battlefield may still scroll on small screens, especially the command center.
