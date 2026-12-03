@@ -1,0 +1,9 @@
+.suits-team-player{--suits-team-color:#78eda3}
+.suits-team-enemy{--suits-team-color:#ffad62}
+.suits-team-name{color:var(--suits-team-color);font-weight:700;overflow-wrap:anywhere}
+.stat>.suits-team-name{color:var(--suits-team-color)}
+.suits-team-meter{display:block;width:100%;height:5px;background:#36363b;border-radius:999px;overflow:hidden;margin:6px 0}
+.suits-team-meter .suits-team-fill{display:block;height:100%;background:var(--suits-team-color);border-radius:inherit;transition:width .24s ease,background-color .24s ease}
+.suits-team-meter .suits-team-fill[data-critical="true"]{background:#ff536f}
+.pvp-team-status>div{flex:1;min-width:min(130px,100%)}
+@media(prefers-reduced-motion:reduce){.suits-team-meter .suits-team-fill{transition:none}}

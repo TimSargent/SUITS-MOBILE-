@@ -13,3 +13,7 @@ Run `node test.mjs` for 20 ability smoke checks and 5,120 exploratory bot matche
 ### v1.0.12 playtest
 
 The live game and Training Academy use 1 damage per point of score difference, minus shields (minimum 0). Standard starting HP stays at 15. The updated online match server applies the new rule to newly started matches; previously started matches keep their original damage rule.
+
+
+### v1.0.16: Alien Collective PvE
+Open **Play Career** and select **Alien Collective · PvE** as the opponent. Career opens with Diamonds and a random opponent, which can include the Collective. The alien deck has seven 6-point Drones, five 8-point Demons, and one 3-point Queen. Three deployed Drones unlock one more slot; Queen draws a card and immediately lets the Collective deploy again. Both effects can trigger once per engagement and stack, up to five cards. Alien PvE uses the usual starting HP and 1:1 scoring without a human faction bonus or CP shop. Player-versus-player and Competitive keep the four human factions.
