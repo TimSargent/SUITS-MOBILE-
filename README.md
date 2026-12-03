@@ -9,3 +9,7 @@ Run `python3 -m http.server 8000` and open localhost:8000. The current browser u
 
 ## Tests
 Run `node test.mjs` for 20 ability smoke checks and 5,120 exploratory bot matches. Tests are committed, not yet executed. Bots are heuristic, not optimal or human-equivalent. Balance is experimental. The compact battlefield may still scroll on small screens, especially the command center.
+
+### v1.0.12 playtest
+
+The live game and Training Academy use 1 damage per point of score difference, minus shields (minimum 0). Standard starting HP stays at 15. The updated online match server applies the new rule to newly started matches; previously started matches keep their original damage rule.
