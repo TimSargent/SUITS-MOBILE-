@@ -17,3 +17,6 @@ The live game and Training Academy use 1 damage per point of score difference, m
 
 ### v1.0.16: Alien Collective PvE
 Open **Play Career** and select **Alien Collective · PvE** as the opponent. Career opens with Diamonds and a random opponent, which can include the Collective. The alien deck has seven 6-point Drones, five 8-point Demons, and one 3-point Queen. Three deployed Drones unlock one more slot; Queen draws a card and immediately lets the Collective deploy again. Both effects can trigger once per engagement and stack, up to five cards. Alien PvE uses the usual starting HP and 1:1 scoring without a human faction bonus or CP shop. Player-versus-player and Competitive keep the four human factions.
+
+### v1.0.17: Infiltration
+Spend 10 CP on Infiltration in the intermission before an engagement in Round 3 or later that your opponent leads. A 2 in your hand after the pre-round refill arms the operation; no 2 refunds the CP. Use the separate **Swap your 2** button immediately after an opposing deployment. Your 2 and that card exchange board positions for scoring only, then return to their owners' discard piles. The operation works in solo, including versus the aliens. Both players need the updated multiplayer client when starting a new online match.
