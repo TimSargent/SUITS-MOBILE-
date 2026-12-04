@@ -20,3 +20,6 @@ Open **Play Career** and select **Alien Collective · PvE** as the opponent. Car
 
 ### v1.0.17: Infiltration
 Spend 10 CP on Infiltration in the intermission before an engagement in Round 3 or later that your opponent leads. A 2 in your hand after the pre-round refill arms the operation; no 2 refunds the CP. Use the separate **Swap your 2** button immediately after an opposing deployment. Your 2 and that card exchange board positions for scoring only, then return to their owners' discard piles. The operation works in solo, including versus the aliens. Both players need the updated multiplayer client when starting a new online match.
+
+### v1.0.42: Playable Alien Collective
+Choose **Alien Collective** under **Your faction** in Career or solo Competitive. The player uses the original Scout deck and its extra deployments, with no CP shop. Opponent threat tiers are independent, and mirror games are available by choosing the Collective on both sides. Standard matches log Alien Collective as the played faction and earn normal progression. Online multiplayer remains unchanged.
