@@ -1,0 +1,11 @@
+#arsenal-passives{margin:10px 0 18px}
+.passive-card,#profile-passives{border:1px solid #3a3c42;border-radius:12px;background:#1b1c20;padding:11px 12px}
+.passive-card .row{gap:6px;align-items:center;margin:0}
+.passive-card p,#profile-passives p{margin:6px 0;color:#d0d1d7;font-size:.85rem;line-height:1.4}
+.passive-card small,.passive-progress{display:block;color:#c9c9ce;font-size:.78rem;line-height:1.4}
+.passive-status{font-size:.72rem;padding:3px 7px;border-radius:999px;background:#33343a;color:#e0e0e5}
+.passive-status[data-unlocked="true"]{background:#173021;color:#a1eab7}
+.passive-progress progress{display:block;width:100%;height:7px;margin:4px 0 6px;accent-color:#79d49d}
+#profile-passives{margin:9px 0}
+#profile-passives p{margin-bottom:0}
+.passive-subtitle{font-size:1rem;margin:10px 0 6px}
