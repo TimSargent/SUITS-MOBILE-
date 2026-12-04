@@ -8,8 +8,9 @@ const alienLabels={ [DRONE]:"Drone",[DEMON]:"Demon",[QUEEN]:"Queen" };
 export const alienTiers=['scout','swarm','invasion','extinction'];
 export function alienBonuses(cards,tier='scout',biomass=0){
  const drones=cards.filter(r=>r===DRONE).length,demons=cards.filter(r=>r===DEMON).length,queen=cards.includes(QUEEN),enabled=tier!=='scout';
- const swarm=enabled?Math.max(0,drones-1):0,predatory=enabled&&demons>=2?2:0,hive=enabled&&queen?drones:0,evolution=['invasion','extinction'].includes(tier)?Math.min(4,biomass):0;
- return {swarm,predatory,hive,evolution,total:swarm+predatory+hive+evolution};
+ const swarm=enabled?Math.max(0,drones-1):0,predatory=enabled&&demons>=2?2:0,hive=enabled&&queen?drones:0,evolution=['invasion','extinction'].includes(tier)?Math.min(tier==='extinction'?4:3,Math.floor((biomass+1)/2)+(tier==='extinction'&&biomass>=3?1:0)):0;
+ const synergy=Math.min(tier==='extinction'?3:2,swarm+predatory+hive);
+ return {swarm,predatory,hive,synergy,evolution,total:synergy+evolution};
 }
 const alienDeck=[...Array(7).fill(DRONE),...Array(5).fill(DEMON),QUEEN];
 const isAlien=p=>p.faction===ALIEN;
