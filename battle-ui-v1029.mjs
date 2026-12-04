@@ -1,0 +1,6 @@
+export const factionColors=Object.freeze({'Diamonds':'#e84955','Verd':'#6bdb68','Afton Down':'#e2b95e','Boffin':'#50b9f5','Alien Collective':'#b180f5'});
+export const factionColor=f=>factionColors[f]||'#a1a1aa';
+export const factionStyle=f=>'--suits-team-color:'+factionColor(f)+';--accent:'+factionColor(f)+';--neon:'+factionColor(f);
+export const factionSymbol=f=>({'Diamonds':'♦','Verd':'♣','Afton Down':'♥','Boffin':'♠'}[f]||'◈');
+export function humanCard(rank,f,action='',extra=''){const l=({11:'J',12:'Q',13:'K',14:'A'}[rank]||String(rank)),s=factionSymbol(f);return '<button class="card '+(['Diamonds','Afton Down'].includes(f)?'red ':'')+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="'+l+' '+f+'"><span class="corner">'+l+'<i>'+s+'</i></span><span class="pip"><strong>'+l+'</strong><i>'+s+'</i></span><span class="corner bottom">'+l+'<i>'+s+'</i></span></button>'}
+export function phaseTracker(index){return '<div class="phase-tracker" aria-label="Current phase: '+['Command','Draw','Prepare','Combat','Resolve'][index]+'">'+['Command','Draw','Prepare','Combat','Resolve'].map((name,i)=>'<div class="phase-step '+(i===index?'active':i<index?'complete':'')+'" '+(i===index?'aria-current="step"':'')+'><i></i><span>'+name+'</span></div>').join('')+'</div>'}
