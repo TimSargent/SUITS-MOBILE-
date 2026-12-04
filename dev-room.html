@@ -7,13 +7,13 @@
 <title>SUITS · Dev Room</title>
 <link rel="icon" href="./suits-icon-v1035.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./suits-touch-v1035.png">
-<link rel="stylesheet" href="./dev-room-v1038.css">
-<script type="module" src="./dev-room-v1038.mjs"></script>
+<link rel="stylesheet" href="./dev-room-v1039.css">
+<script type="module" src="./dev-room-v1039.mjs"></script>
 </head>
 <body>
 <main>
   <header class="page-head">
-    <a class="back" href="./accounts-v070.html?v=1038">‹ SUITS</a>
+    <a class="back" href="./accounts-v070.html?v=1039">‹ SUITS</a>
     <span class="tag">PRIVATE PLAYTEST</span>
     <h1>DEV ROOM</h1>
     <p>See what’s happening in the game and ask about rules, balance, and playtests.</p>
@@ -21,7 +21,7 @@
   <section id="gate" class="panel" aria-labelledby="gate-title">
     <h2 id="gate-title">Checking access</h2>
     <p id="gate-text" role="status">Verifying your SUITS account…</p>
-    <a id="signin" class="action" href="./accounts-v070.html?v=1038" hidden>Go to SUITS</a>
+    <a id="signin" class="action" href="./accounts-v070.html?v=1039" hidden>Go to SUITS</a>
     <button id="retry" type="button" hidden>Try again</button>
   </section>
   <div id="room" class="room" hidden>
@@ -63,8 +63,31 @@
           <button id="send" class="action" type="submit">Send</button>
         </div>
       </form>
+      <div class="request-links"><a class="jump" href="#change-requests">Request a change ↓</a><button type="button" id="copy-chat" disabled>Draft request from chat</button></div>
       <p id="chat-status" role="status" class="muted"></p>
-      <p class="muted privacy">Answers can’t change the game. Chat stays in this tab until you clear it or leave.</p>
+      <p class="muted privacy">Answers can’t change the game. Chat history is not saved by this page. When AI is enabled, questions and game context are sent to OpenAI.</p>
+    </section>
+    <section class="panel requests" id="change-requests" aria-labelledby="request-title">
+      <header class="section-head"><div><h2 id="request-title">Request a change</h2><p class="muted">Private feedback for the SUITS team. Nothing here changes or deploys the game.</p></div>
+        <button id="refresh-requests" type="button">Refresh</button></header>
+      <div class="request-grid">
+        <form id="request-form">
+          <label for="request-category">Category</label>
+          <select id="request-category"><option value="bug">Bug</option><option value="balance">Balance</option><option value="feature" selected>Feature</option><option value="polish">UI polish</option></select>
+          <label for="request-summary">Title</label>
+          <input id="request-summary" required minlength="3" maxlength="100" placeholder="Short description">
+          <label for="request-description">What should change?</label>
+          <textarea id="request-description" rows="6" required minlength="10" maxlength="2400" placeholder="What happened, what you expected, and how to see it again."></textarea>
+          <p class="muted">Only the text you submit is attached. Edit any chat draft before sending it.</p>
+          <button id="send-request" class="action" type="submit">Submit request</button>
+          <p id="request-status" class="muted" role="status"></p>
+        </form>
+        <div class="queue">
+          <h3 id="queue-title">My requests</h3>
+          <p id="queue-status" class="muted" role="status"></p>
+          <div id="request-list"></div>
+        </div>
+      </div>
     </section>
   </div>
 </main>

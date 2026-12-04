@@ -13,8 +13,8 @@ async function parse(req:Request){
     return JSON.parse(data+decoder.decode());
   } finally {reader.releaseLock()}
 }
-async function rpc(fn:string,uid:string){
-  const response=await fetch(base+'/rest/v1/rpc/suits_dev_room_'+fn,{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},body:JSON.stringify({p_user:uid}),signal:AbortSignal.timeout(7000)});
+async function rpc(fn:string,uid:string,args:Record<string,unknown>={}){
+  const response=await fetch(base+'/rest/v1/rpc/suits_dev_room_'+fn,{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},body:JSON.stringify({...args,p_user:uid}),signal:AbortSignal.timeout(7000)});
   if(!response.ok)throw new Error('Database unavailable');return response.json();
 }
 function apiMode(){return Deno.env.get('SUITS_OPENAI_API_KEY')?.trim() ? 'ai' : 'quick'}
@@ -43,6 +43,25 @@ Deno.serve(async req=>{
       const stats=await rpc('stats',user.id);
       if(!stats)return reply({error:'Access no longer available.'},403);
       return reply({stats,mode:apiMode()});
+    }
+    if(body?.action==='getRequests'){
+      const data=await rpc('get_requests',user.id);
+      return data?reply(data):reply({error:'Dev Room access is required.'},403);
+    }
+    if(body?.action==='submitRequest'||body?.action==='reviewRequest'){
+      const uuid=(value:unknown)=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+      const validText=(value:unknown,min:number,max:number)=>typeof value==='string'&&value.trim().length>=min&&value.length<=max;
+      const submit=body.action==='submitRequest';
+      if(submit?(!uuid(body.clientId)||!['bug','balance','feature','polish'].includes(body.category)||!validText(body.title,3,100)||!validText(body.description,10,2400)):
+        (!uuid(body.id)||!Number.isInteger(body.version)||body.version<1||body.version>2147483647||!['new','planned','declined','done'].includes(body.status)||!validText(body.note,0,500)))
+        return reply({error:'Check the fields and try again.'},400);
+      const result=submit?await rpc('submit_request',user.id,{p_client_id:body.clientId,p_category:body.category,p_title:body.title,p_description:body.description}):
+        await rpc('review_request',user.id,{p_id:body.id,p_version:body.version,p_status:body.status,p_note:body.note});
+      if(result?.id)return reply(result);
+      if(result?.error==='limit')return reply({error:'Limit reached (10 requests in 24 hours).'},429);
+      if(result?.error==='forbidden')return reply({error:'You don’t have permission for that action.'},403);
+      if(result?.error==='conflict')return reply({error:'This request changed since you opened it. Refresh and try again.'},409);
+      return reply({error:'Check the fields and try again.'},400);
     }
     if(body?.action!=='ask')return reply({error:'Unknown request.'},400);
     const question=typeof body.question==='string'?body.question.trim():'';
