@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createPullMotion,pullOffset} from './pull-motion-v1016.mjs';
+import {createPullMotion,pullOffset} from './pull-motion-v1018.mjs';
+import {pullOffset as oldOffset} from './pull-motion-v1016.mjs';
 
 function fixture(){
  const props=new Map(),pending=new Map(),surface={
@@ -21,6 +22,11 @@ test('pull translation tracks downward with increasing resistance and a firm cap
  assert.ok(pullOffset(.4)<pullOffset(.8));
  assert.ok(pullOffset(.8)-pullOffset(.4)<pullOffset(.4));
  assert.equal(pullOffset(10),pullOffset(1.3));
+});
+
+test('the menu travels farther without overshooting the finger, including at the existing trigger',()=>{
+ for(let i=1;i<=13;i++)assert.ok(pullOffset(i/10)<=Math.round(96*i/10));
+ assert.deepEqual([oldOffset(1),pullOffset(1),oldOffset(1.3),pullOffset(1.3)],[63,86,73,108]);
 });
 
 test('the full surface tracks, returns to its origin, then drops its temporary style',()=>{
