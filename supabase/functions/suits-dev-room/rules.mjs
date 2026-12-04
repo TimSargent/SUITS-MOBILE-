@@ -1,0 +1,30 @@
+export const LIVE_RULES = `SUITS live game reference, gameplay release 1.0.37 (Dev Room release 1.0.38):
+- A typical match starts at 15 HP. Human factions each have a 13-rank deck, five-card opening hand, and zero CP. Each deploys three cards (unless a specific effect allows more); normally the engagement lead alternates. Keep undeployed cards, discard deployments, and refill for the next engagement. There are up to five engagements. Running out of HP loses; at the limit higher HP wins, equal HP draws.
+- Cards 2–9 have printed value, 10/J/Q/K give 10, Ace gives 11. The loser takes one HP damage per point of score margin, less any shield. Ties do no damage. Human players normally earn five CP per completed nonfinal engagement.
+- Diamonds +3 for the lower opening rank. Verd +1 per adjacent ascending step, capped naturally at +2 for three cards. Boffin +1 per adjacent descending step. Afton Down gets +2 per matching rank anywhere in the opposing deployment, capped at +3. These bonuses use rank, not point value.
+- Small Straight: only an exact 2, 3, and 4 deployed in one engagement, any order, for +10 score; it stacks with faction and CP bonuses. No CP cost or round minimum. Live in solo and in new Social Warfare matches when both clients support it. It is not in Ranked. A hand containing those ranks is not itself an award. In an exact combinatorial model retaining the lowest two while playing the highest three in each of the first two engagements, 38.1% of round-three opening hands contain 2,3,4; this is a modeled availability, not a real-player rate.
+- Infiltration: 10 CP, round 3+, only when the opponent leads. On an eligible reply, deploy the qualifying 2 in exchange for the enemy card that just landed; the scoring uses the cards after the swap. It is distinct from Small Straight and Full Offensive. Full Offensive is an unlockable solo tactic: 10 CP, round 3+, requires a five-card straight before first deployment, then plays all five.
+- Career recruits get their faction passives but don't buy CP powers. Veteran or stronger human-faction bots can buy and use CP powers. Alien Collective is available as a solo opponent, not your faction or a PvP faction. Its Drone, Demon and Queen effects depend on alien tier.
+- Social Warfare is unrated; Ranked changes skill independent of Career XP. Confirmed Leave Match is an immediate loss. A supported disconnect is a loss after a 60-second reconnect window if the other player stays. Both leaving is not an automatic win.
+- Scoreboard totals count recorded matches, not distinct people. PvP results include forfeits. Small Straight telemetry counts awarded combinations in saved solo round logs and new Social records, not hands holding the cards. Incomplete/unsynced games may be missing.
+`;
+export function quickAnswer(question, s) {
+  const q = question.toLowerCase().replace(/[–—]/g,'-').trim();
+  const combo = /small straight|2\s*[-, /]\s*3\s*[-, /]\s*4/.test(q);
+  const cite = '\n\nSource: live SUITS rules.';
+  const stats = '\n\nSource: SUITS match records as of '+s.asOf.slice(0,10)+' UTC.';
+  if (combo && /anyone|how many|used|awarded|won|win a round|logged|stats/.test(q))
+    return 'The logs show '+s.smallStraightAwards+' Small Straight awards. '+s.smallStraightRoundWins+' of those scored higher than the opponent that round. This counts logged deployments, not opening hands.'+stats;
+  if (combo) return 'Deploy exactly 2, 3, and 4 in the same engagement, in any order, for +10 score. It stacks with faction and CP bonuses. It is on in solo and updated Social matches, but not Ranked.'+cite;
+  if (/player count|new players|how many.*(players|accounts|signups)|sign.?ups/.test(q))
+    return s.verifiedAccounts+' verified accounts and '+s.claimedNames+' claimed screen names. These are account totals, not the number online.'+stats;
+  if (/(how many|match count|match totals|how much).*(match|play)|how many.*(games|results)/.test(q)) {
+    const f=s.founders.find(x=>q.includes(x.name.toLowerCase()));
+    return (f ? f.name+': '+f.soloMatches+' recorded solo matches and '+f.multiplayerResults+' finished multiplayer results.' : s.soloMatches+' recorded solo matches ('+s.soloLast7Days+' in the past seven days) and '+s.multiplayerResults+' finished multiplayer results ('+s.multiplayerForfeits+' forfeits or disconnects).')+stats;
+  }
+  if (/infiltration|swap.*2/.test(q))return 'Infiltration costs 10 CP. From round 3 onward when the opponent leads, deploy an eligible 2 on your reply to swap it with the enemy card that just landed.'+cite;
+  if (/bot|\bai\b|recruit|veteran/.test(q))return 'Career AI uses faction scoring bonuses even on Recruit. On Veteran and up, the human-faction AI can also buy and use CP abilities. The Alien Collective uses its own innate effects.'+cite;
+  if (/disconnect|feit|leave match/.test(q))return 'Confirming Leave Match awards the opponent a win immediately. A supported disconnect gives a 60-second window to rejoin if the other player stays.'+cite;
+  if (/faction.*bonus|faction.*score/.test(q))return 'Diamonds gets +3 for the lower opening rank. Verd gets +1 per adjacent ascending step, Boffin gets +1 per descending step, and Afton Down gets +2 for each matching opposing rank, capped at +3.'+cite;
+  return 'AI chat is not connected yet. Quick answers are available for match totals, signup totals, Small Straight, Infiltration, faction bonuses, and Career AI.';
+}
