@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {installSoundtrack,matchTracks,trackForMatch} from './match-soundtrack-v1064.mjs';
+import {installSoundtrack,matchTracks,trackForMatch} from './match-soundtrack-v1065.mjs';
 
 function harness(off=false) {
   const media=()=>({paused:true,volume:1,muted:false,playCount:0,pause(){this.paused=true},play(){this.paused=false;this.playCount++;return Promise.resolve()}});
@@ -47,4 +47,16 @@ test('music mute covers both menu and battle',()=>{
   h.settle();
   assert.equal(h.menuTrack.playCount,0);
   assert.equal(h.battle.playCount,0);
+});
+
+test('explicit audio recovery replays without changing the active song',()=>{
+  const h=harness();
+  h.menu.hidden=true;
+  h.begin('keep-the-match');
+  h.battle.currentTime=18;
+  const src=h.battle.src;
+  h.recover(true);
+  assert.equal(h.battle.currentTime,18);
+  assert.equal(h.battle.src,src);
+  assert.equal(h.battle.playCount,2);
 });
