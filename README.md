@@ -32,3 +32,6 @@ In Career and solo Competitive, Verd can activate **All In** from round 3 at no 
 
 ### v1.0.45: Ordered faction signature combos
 In solo Career and Competitive, deploy **3 → 5 → 7** as Verd for **Spore Bloom** (draw one extra card next round, stackable with Rapid Growth), or **6 → 4 → 2** as Boffin for **Countdown Protocol** (block up to three damage in the current round). The sequence uses the cards you actually deployed, in order. Neither costs CP or replaces the usual faction scoring. Holding the ranks, playing the ranks out of order, or using them on a different faction does not qualify. Both are recorded in standard solo match logs. Online multiplayer is unchanged.
+
+### v1.0.46: Afton Down owns Infiltration
+Afton Down is the only faction that can buy and use Infiltration in solo and newly started online matches. It still costs 10 CP, needs an opponent-led engagement from round 3 onward, and requires a 2 after the pre-round draw. No XP unlock required. Online matches already underway keep their existing rules.
