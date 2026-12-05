@@ -23,3 +23,6 @@ Spend 10 CP on Infiltration in the intermission before an engagement in Round 3 
 
 ### v1.0.42: Playable Alien Collective
 Choose **Alien Collective** under **Your faction** in Career or solo Competitive. The player uses the original Scout deck and its extra deployments, with no CP shop. Opponent threat tiers are independent, and mirror games are available by choosing the Collective on both sides. Standard matches log Alien Collective as the played faction and earn normal progression. Online multiplayer remains unchanged.
+
+### v1.0.43: Predator playtest
+Choose **Predator** as your faction or opponent in Career or solo Competitive. The deck contains six 12s, three 13s, two 14s, one 15, and one 16. Deploy two per round using printed values. Each card on your side gains +1 per consecutive round lost; a win or draw resets the streak. Opponent effects cannot discard a deployed Predator. Hand discards and Infiltration swaps remain legal, and deployed cards still enter their owner's discard during cleanup. The playtest has no CP shop for this faction. Predator is not in the Random pool or online PvP. Standard solo matches earn XP and log Predator as a separate faction.

@@ -1,4 +1,4 @@
-export const LIVE_RULES = `SUITS live game reference, gameplay release 1.0.42:
+export const LIVE_RULES = `SUITS live game reference, gameplay release 1.0.43:
 - A typical match starts at 15 HP. Human factions each have a 13-rank deck, five-card opening hand, and zero CP. Each deploys three cards (unless a specific effect allows more); normally the engagement lead alternates. Keep undeployed cards, discard deployments, and refill for the next engagement. There are up to five engagements. Running out of HP loses; at the limit higher HP wins, equal HP draws.
 - Cards 2–9 have printed value, 10/J/Q/K give 10, Ace gives 11. The loser takes one HP damage per point of score margin, less any shield. Ties do no damage. Human players normally earn five CP per completed nonfinal engagement.
 - Diamonds +3 for the lower opening rank. Verd +1 per adjacent ascending step, capped naturally at +2 for three cards. Boffin +1 per adjacent descending step. Afton Down gets +2 per matching rank anywhere in the opposing deployment, capped at +3. These bonuses use rank, not point value.
@@ -6,6 +6,7 @@ export const LIVE_RULES = `SUITS live game reference, gameplay release 1.0.42:
 - Solo playtest: Boffin Advanced Recon costs 10 CP. After refill and before deployment, see the enemy hand and choose one card to discard from each hand; no replacement draws. Second Chance unlocks after three standard Career matches, wins, losses, or draws. In solo for any human faction, if an opponent makes you discard a card, you may spend a 2 still in your hand to recover that card immediately, no CP. It does not apply to your own discards. Social and Ranked keep plain Advanced Recon and do not have Second Chance.
 - Infiltration: 10 CP, round 3+, only when the opponent leads. On an eligible reply, deploy the qualifying 2 in exchange for the enemy card that just landed; the scoring uses the cards after the swap. It is distinct from Small Straight and Full Offensive. Full Offensive is an unlockable solo tactic: 10 CP, round 3+, requires a five-card straight before first deployment, then plays all five.
 - Career recruits get their faction passives but don't buy CP powers. Veteran or stronger human-faction bots can buy and use CP powers. The Alien Collective can be your faction or your opponent in Career and solo Competitive. The player uses the original Scout deck: seven 6-point Drones, five 8-point Demons, and one 3-point Queen. Three deployed Drones grant one extra deployment; the Queen draws a card and immediately lets you deploy again. These effects can stack. The Collective has no CP shop and is not playable in online PvP. Alien AI opponents still have separate difficulty tiers. Standard matches as the Collective earn progression and are logged by faction.
+- Predator is an opt-in solo playtest faction, playable on either side in Career and solo Competitive, not Random or PvP. It gets exactly two deployments and uses printed values: six 12s, three 13s, two 14s, one 15, one 16. Each deployed card on its side gains +1 per consecutive round lost. Winning or tying resets the streak. Deployed Predator cards cannot be discarded by the opponent, but Infiltration can swap them because both cards stay deployed. Hand discards and normal round cleanup still work. Predator has no CP shop and earns normal solo progression at standard HP.
 - Social Warfare is unrated; Ranked changes skill independent of Career XP. Confirmed Leave Match is an immediate loss. A supported disconnect is a loss after a 60-second reconnect window if the other player stays. Both leaving is not an automatic win.
 - Scoreboard totals count recorded matches, not distinct people. PvP results include forfeits. Small Straight telemetry counts awarded combinations in saved solo round logs and new Social records, not hands holding the cards. Incomplete/unsynced games may be missing.
 `;
@@ -19,6 +20,13 @@ export function quickAnswer(question, s) {
   if (combo) return 'Deploy exactly 2, 3, and 4 in the same engagement, in any order, for +10 score. It stacks with faction and CP bonuses. It is on in solo and updated Social matches, but not Ranked.'+cite;
   if (/player count|new players|how many.*(players|accounts|signups)|sign.?ups/.test(q))
     return s.verifiedAccounts+' verified accounts and '+s.claimedNames+' claimed screen names. These are account totals, not the number online.'+stats;
+  if (/predator/.test(q)) {
+    if (/match count|win rate|recorded|stats|how many.*(?:games|matches|wins)/.test(q)) {
+      const tally=s.soloByFaction?.find(x=>x.faction==='Predator');
+      return (tally?.matches??0)+' recorded solo matches played as Predator, with '+(tally?.wins??0)+' wins. This excludes matches against Predator as the AI opponent.'+stats;
+    }
+    return 'Pick Predator as your faction or opponent in Career or solo Competitive. Deploy two cards. Each gets +1 for every consecutive round you lost, and a win or tie resets it. Opponents can discard Predators from your hand or swap deployed cards, but cannot discard a deployed Predator.'+cite;
+  }
   if (/\balien|collective|drone swarm/.test(q)) {
     if (/how many|match count|win rate|recorded|stats/.test(q)) {
       const tally=s.soloByFaction?.find(x=>x.faction==='Alien Collective');

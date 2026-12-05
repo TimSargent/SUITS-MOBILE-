@@ -14,3 +14,9 @@ test('quick mode reports founder results separately from site totals',()=>{
  assert.match(quickAnswer('How many matches?',snapshot),/224 recorded solo matches/);
  assert.match(quickAnswer('Who is the mayor?',snapshot),/AI chat is not connected/);
 });
+
+test('Dev Room distinguishes Predator rules from recorded games played as Predator',()=>{
+ const s={asOf:'2026-12-05T00:00:00Z',soloByFaction:[{faction:'Predator',matches:5,wins:3}]};
+ assert.match(quickAnswer('How do Predator cards work?',s),/Deploy two cards/);
+ assert.match(quickAnswer('How many Predator matches have been played?',s),/5 recorded solo matches played as Predator, with 3 wins/);
+});
