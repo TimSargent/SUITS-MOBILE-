@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createLobbyAlerts} from './lobby-alert-v1061.mjs';
+import {createLobbyAlerts} from './lobby-alert-v1064.mjs';
 
 test('repeated lobby snapshots do not sound again, but new invitations do', () => {
   let count = 0;
