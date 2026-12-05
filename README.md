@@ -29,3 +29,6 @@ Choose **Predator** as your faction or opponent in Career or solo Competitive. T
 
 ### v1.0.44: Verd All In
 In Career and solo Competitive, Verd can activate **All In** from round 3 at no CP cost, on its turn before its first deployment, if it can deploy three cards worth 10 or less. Confirming commits the match and enables only plays that can finish a qualifying trio. Add +15 score instead of Small Straight. Regular faction scoring and shields still apply. If the opponent survives the engagement, Verd loses the match immediately. All In cannot be combined with Full Offensive or an armed Infiltration. AI and online PvP do not activate it. Standard solo records include the All In score and whether the attempt succeeded.
+
+### v1.0.45: Ordered faction signature combos
+In solo Career and Competitive, deploy **3 → 5 → 7** as Verd for **Spore Bloom** (draw one extra card next round, stackable with Rapid Growth), or **6 → 4 → 2** as Boffin for **Countdown Protocol** (block up to three damage in the current round). The sequence uses the cards you actually deployed, in order. Neither costs CP or replaces the usual faction scoring. Holding the ranks, playing the ranks out of order, or using them on a different faction does not qualify. Both are recorded in standard solo match logs. Online multiplayer is unchanged.
