@@ -35,3 +35,6 @@ In solo Career and Competitive, deploy **3 → 5 → 7** as Verd for **Spore Blo
 
 ### v1.0.46: Afton Down owns Infiltration
 Afton Down is the only faction that can buy and use Infiltration in solo and newly started online matches. It still costs 10 CP, needs an opponent-led engagement from round 3 onward, and requires a 2 after the pre-round draw. No XP unlock required. Online matches already underway keep their existing rules.
+
+### v1.0.47: Hive Interference
+In solo Career and Competitive, deploy two or more Demons as the Alien Collective to cap the opponent’s CP award after that engagement at 3 instead of 5. A win, loss, or tie can trigger it. Banked CP is untouched, three Demons do not stack the effect, and no reduction applies to factions that earn no CP or to engagements that end the match. Works for the Collective on either side and is recorded in standard solo match logs. Online multiplayer is unchanged.
