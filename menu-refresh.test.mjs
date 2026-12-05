@@ -64,3 +64,24 @@ test('no saved session stays signed out; a revoked token keeps the server reason
  const revoked=accounts(memory({...existing,expires_at:0}),()=>{},async()=>Response.json({error_code:'refresh_token_not_found'},{status:400}));
  await assert.rejects(revoked.user(),{status:400,code:'refresh_token_not_found'});
 });
+
+test('playtest access follows the server even when a newer local profile is restored',async()=>{
+ const initial={id:'local',accountUid:user.id,nickname:'Tester',xp:25,spendable:12,unlocks:{Verd:['growth']},history:[]};
+ const storage=memory(existing);
+ for(const grant of [true,false]){
+  const local={...initial,...(!grant?{founderCpPlaytest:true}:{})};
+  const api=accounts(storage,()=>{},async(url)=>{
+   if(url.endsWith('/user'))return Response.json(user);
+   if(url.endsWith('/suits-account'))return Response.json({name:'Tester'});
+   if(url.includes('suits_profiles'))return Response.json([{snapshot:{xp:20,...(grant?{founderCpPlaytest:true}:{})},local_id:'local'}]);
+   if(url.includes('suits_matches'))return Response.json([]);
+   throw Error(url);
+  });
+  const p=await api.restore(local.nickname,local,user);
+  assert.equal(p,local);
+  assert.equal(p.founderCpPlaytest,grant?true:undefined);
+  assert.equal(p.xp,25);
+  assert.equal(p.spendable,12);
+  assert.deepEqual(p.unlocks,{Verd:['growth']});
+ }
+});

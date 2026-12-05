@@ -38,3 +38,6 @@ Afton Down is the only faction that can buy and use Infiltration in solo and new
 
 ### v1.0.47: Hive Interference
 In solo Career and Competitive, deploy two or more Demons as the Alien Collective to cap the opponent’s CP award after that engagement at 3 instead of 5. A win, loss, or tie can trigger it. Banked CP is untouched, three Demons do not stack the effect, and no reduction applies to factions that earn no CP or to engagements that end the match. Works for the Collective on either side and is recorded in standard solo match logs. Online multiplayer is unchanged.
+
+### v1.0.48: Account-scoped CP playtest access
+Account-granted playtest access enables the current Arsenal catalog dynamically, including future CP unlocks for the selected faction. It does not spend XP or change ownership of earned upgrades, faction eligibility, or CP prices during a match. The database preserves the grant when older devices sync and other accounts retain normal progression.
