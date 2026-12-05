@@ -8,7 +8,7 @@
 }
 .suits-stencil {
   --suits-lettering: "Suits Stencil", Arial, sans-serif;
-  --suits-grain: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTAiIGhlaWdodD0iMTkwIj48ZmlsdGVyIGlkPSJncmFpbiIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjgzIiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgLjk5IDAgMCAwIDAgLjk5IDAgMCAwIDAgLjk5IC4yOSAwIDAgMCAtLjA5Ii8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2dyYWluKSIgb3BhY2l0eT0iLjUzIi8+PC9zdmc+");
+
 }
 /* Stencil for display text only. Forms, help, and small labels inherit the original UI fonts. */
 .suits-stencil main > h1,
@@ -31,9 +31,9 @@
 }
 .suits-stencil body {
   background-color: #0d0e10;
-  background-image: var(--suits-grain), radial-gradient(ellipse at 45% 18%, #1b1d20 0%, #111214 59%, #0c0d0f 100%);
-  background-size: 190px 190px, 100% min(950px, 100vh);
-  background-repeat: repeat, repeat-x;
+  background-image: radial-gradient(ellipse at 45% 18%, #1b1d20 0%, #111214 59%, #0c0d0f 100%);
+  background-size: 100% min(950px, 100vh);
+  background-repeat: repeat-x;
 }
 .suits-stencil #pull-surface > div.row h1 {
   display: flex;
@@ -49,9 +49,9 @@
 .suits-stencil #home .match-menu > button:not([aria-expanded="true"]),
 .suits-stencil #lobby :is(#service-record, .lobby-setup, .invite-card, .player-row, .active-card),
 .suits-stencil.suits-academy main details {
-  background-image: var(--suits-grain), linear-gradient(143deg, #262729, #1d1e20 72%);
+  background-image: linear-gradient(143deg, #262729, #1d1e20 72%);
 }
 .suits-stencil :is(.table-layout, #battle) .arena {
   border-radius: 12px;
-  background-image: var(--suits-grain), radial-gradient(ellipse at 50% 60%, #1d1e20, #131416);
+  background-image: radial-gradient(ellipse at 50% 60%, #1d1e20, #131416);
 }
