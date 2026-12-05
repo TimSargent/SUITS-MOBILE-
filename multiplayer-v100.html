@@ -3,8 +3,8 @@
 </style><link rel="stylesheet" href="./suits-stencil-v1033.css"><link rel="icon" href="./suits-icon-v1035.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./suits-touch-v1035.png"><link rel="manifest" href="./suits-v1035.webmanifest"><style>
 @property --field-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes field-border-orbit{to{--field-angle:360deg}}
-.card.field-effect{position:relative;outline:0!important;box-shadow:0 3px 10px #0005!important;opacity:1!important}
-.card.field-effect::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;padding:2px;background:conic-gradient(from var(--field-angle),var(--effect-color) 0deg,#fff 24deg,var(--effect-color) 56deg,transparent 115deg,var(--effect-color) 190deg,var(--effect-color) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:field-border-orbit 4.5s linear infinite}
+.card.field-effect{position:relative;outline:0!important;box-shadow:inset 0 0 0 2px var(--effect-color),0 0 5px color-mix(in srgb,var(--effect-color) 70%,transparent),0 3px 10px #0005!important;opacity:1!important}
+.card.field-effect::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;padding:4px;background:conic-gradient(from var(--field-angle),var(--effect-color) 0deg,#fff 18deg,#fff 52deg,color-mix(in srgb,var(--effect-color) 40%,white) 80deg,var(--effect-color) 122deg,var(--effect-color) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:field-border-orbit 4.5s linear infinite}
 .field-effect-tag{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);max-width:96%;padding:2px 4px;border-radius:4px;background:var(--effect-color);color:#09090b;font-size:9px;font-weight:800;white-space:nowrap;z-index:2;line-height:1.2;letter-spacing:0;pointer-events:none}
 .card.field-effect .corner.bottom{bottom:13px}
 @media(prefers-reduced-motion:reduce){.card.field-effect::before{animation:none;background:var(--effect-color)}}
