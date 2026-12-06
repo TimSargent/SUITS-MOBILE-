@@ -1,3 +1,4 @@
+import {parsePlayerMetric,answerPlayerMetric} from './player-metric-answers.mjs';
 import {handleReplay,replayAction} from './replays.mjs';
 import {LIVE_RULES,quickAnswer} from './rules.mjs';
 const base=Deno.env.get('SUPABASE_URL')!;
@@ -84,6 +85,13 @@ Deno.serve(async req=>{
     if(body?.action!=='ask')return reply({error:'Unknown request.'},400);
     const question=typeof body.question==='string'?body.question.trim():'';
     if(!question||question.length>700)return reply({error:'Enter a question up to 700 characters.'},400);
+    const metric=parsePlayerMetric(question);
+    if(metric){
+      const data=await rpc('player_metrics',user.id,{p_name:metric.name});
+      if(!data)return reply({error:'Dev Room access is required.'},403);
+      return reply({mode:'quick',answer:answerPlayerMetric(data,metric.name)});
+    }
+
     const stats=await rpc('stats',user.id);
     if(!stats)return reply({error:'Access no longer available.'},403);
     const key=Deno.env.get('SUITS_OPENAI_API_KEY')?.trim();
