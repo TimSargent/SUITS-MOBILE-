@@ -38,10 +38,25 @@ Deno.serve(async req=>{
     if(!user?.id||user.is_anonymous||!user.email_confirmed_at)return reply({error:'A verified SUITS account is required.'},403);
     let body;
     try{body=await parse(req)}catch{return reply({error:'Invalid or oversized request.'},400)}
+    if(body?.action==='recordPlayerSettings'){
+      const share=body.share;
+      if(typeof share!=='boolean'||(share&&(typeof body.music!=='boolean'||typeof body.sfx!=='boolean'||
+        !['manual','auto'].includes(body.debrief)||typeof body.build!=='string'||!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(body.build))))
+        return reply({error:'Invalid playtest settings.'},400);
+      const ok=await rpc('record_player_settings',user.id,{p_share:share,p_music:share?body.music:null,
+        p_sfx:share?body.sfx:null,p_debrief:share?body.debrief:null,p_build:share?body.build:null});
+      return ok?reply({saved:true}):reply({error:'A claimed SUITS account is required.'},403);
+    }
     if(['saveReplay','flagReplay'].includes(body?.action))return await handleReplay(body,user.id,rpc,reply);
     if(await rpc('access',user.id)!==true)return reply({error:'This room is only for the SUITS developers.'},403);
     if(replayAction(body))return await handleReplay(body,user.id,rpc,reply);
     if(body?.action==='access')return reply({allowed:true});
+    if(body?.action==='playerSnapshots'){
+      const offset=body.offset??0;
+      if(!Number.isInteger(offset)||offset<0||offset>100000)return reply({error:'Invalid page.'},400);
+      const data=await rpc('player_snapshots',user.id,{p_offset:offset});
+      return data?reply(data):reply({error:'Dev Room access is required.'},403);
+    }
     if(body?.action==='snapshot'){
       const stats=await rpc('stats',user.id);
       if(!stats)return reply({error:'Access no longer available.'},403);

@@ -8,13 +8,13 @@
 <link rel="icon" href="./suits-icon-v1035.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./suits-touch-v1035.png">
 <link rel="stylesheet" href="./dev-room-v1039.css"><link rel="stylesheet" href="./dev-room-replay-v1075.css">
-<script type="module" src="./dev-room-v1075.mjs"></script>
+<script type="module" src="./dev-room-v1079.mjs"></script>
 <script type="module">import {installButtonClicks} from "./button-click-v1078.mjs"; installButtonClicks();</script>
 </head>
 <body>
 <main>
   <header class="page-head">
-    <a class="back" href="./accounts-v070.html?v=1078">‹ SUITS</a>
+    <a class="back" href="./accounts-v070.html?v=1079">‹ SUITS</a>
     <span class="tag">PRIVATE PLAYTEST</span>
     <h1>DEV ROOM</h1>
     <p>See what’s happening in the game and ask about rules, balance, and playtests.</p>
@@ -22,7 +22,7 @@
   <section id="gate" class="panel" aria-labelledby="gate-title">
     <h2 id="gate-title">Checking access</h2>
     <p id="gate-text" role="status">Verifying your SUITS account…</p>
-    <a id="signin" class="action" href="./accounts-v070.html?v=1078" hidden>Go to SUITS</a>
+    <a id="signin" class="action" href="./accounts-v070.html?v=1079" hidden>Go to SUITS</a>
     <button id="retry" type="button" hidden>Try again</button>
   </section>
   <div id="room" class="room" hidden>
@@ -45,6 +45,13 @@
       <details><summary>Founder playtest totals</summary>
         <table><thead><tr><th scope="col">Player</th><th scope="col">Solo</th><th scope="col">PvP results</th></tr></thead><tbody id="founders"></tbody></table>
       </details>
+    </section>
+    <section class="panel" id="player-snapshots" aria-labelledby="player-snapshot-title">
+      <header class="section-head"><div><h2 id="player-snapshot-title">Player Snapshots</h2><p class="muted">One row per claimed screen name. Settings show the last browser that shared them, not a live reading.</p></div><button type="button" id="player-snapshot-refresh">Refresh</button></header>
+      <p id="player-snapshot-summary"></p>
+      <p id="player-snapshot-status" class="muted" role="status"></p>
+      <div id="player-snapshot-list"></div>
+      <div class="section-head"><button id="player-snapshot-prev" type="button" disabled>Previous</button><button id="player-snapshot-next" type="button" disabled>Next</button></div>
     </section>
     <section class="panel" id="match-replays" aria-labelledby="replay-title">
       <header class="section-head"><div><h2 id="replay-title">Match Replays</h2><p class="muted">Finished games only. Card-by-card recording starts with v1.0.75.</p></div><button type="button" id="replay-refresh">Refresh</button></header>
