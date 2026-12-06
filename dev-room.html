@@ -8,13 +8,13 @@
 <link rel="icon" href="./suits-icon-v1035.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./suits-touch-v1035.png">
 <link rel="stylesheet" href="./dev-room-v1039.css"><link rel="stylesheet" href="./dev-room-replay-v1075.css">
-<script type="module" src="./dev-room-v1080.mjs"></script>
+<script type="module" src="./dev-room-v1082.mjs"></script>
 <script type="module">import {installButtonClicks} from "./button-click-v1078.mjs"; installButtonClicks();</script>
 </head>
 <body>
 <main>
   <header class="page-head">
-    <a class="back" href="./accounts-v070.html?v=1081">‹ SUITS</a>
+    <a class="back" href="./accounts-v070.html?v=1082">‹ SUITS</a>
     <span class="tag">PRIVATE PLAYTEST</span>
     <h1>DEV ROOM</h1>
     <p>See what’s happening in the game and ask about rules, balance, and playtests.</p>
@@ -22,7 +22,7 @@
   <section id="gate" class="panel" aria-labelledby="gate-title">
     <h2 id="gate-title">Checking access</h2>
     <p id="gate-text" role="status">Verifying your SUITS account…</p>
-    <a id="signin" class="action" href="./accounts-v070.html?v=1081" hidden>Go to SUITS</a>
+    <a id="signin" class="action" href="./accounts-v070.html?v=1082" hidden>Go to SUITS</a>
     <button id="retry" type="button" hidden>Try again</button>
   </section>
   <div id="room" class="room" hidden>
@@ -53,6 +53,14 @@
       <div id="player-snapshot-list"></div>
       <div class="section-head"><button id="player-snapshot-prev" type="button" disabled>Previous</button><button id="player-snapshot-next" type="button" disabled>Next</button></div>
     </section>
+    <section class="panel" id="playtest-engagement" aria-labelledby="engagement-title">
+      <header class="section-head"><div><h2 id="engagement-title">Playtest Engagement</h2><p class="muted">First-match progress and completed match times.</p></div><button type="button" id="engagement-refresh">Refresh</button></header>
+      <p id="engagement-status" class="muted" role="status"></p>
+      <p id="engagement-cohort"></p><p id="engagement-funnel"></p><p id="engagement-exits"></p>
+      <p class="muted">First-attempt tracking starts in v1.0.82, for solo play. No recorded finish can mean an earlier untracked attempt or no match started. Inactive is not the same as quitting.</p>
+      <table><thead><tr><th scope="col">Mode</th><th scope="col">Timed</th><th scope="col">Average</th><th scope="col">Median</th></tr></thead><tbody id="engagement-time-rows"></tbody></table>
+      <p class="muted">Clock time from match start to game result, for logged completions only. Excludes PvP forfeits or disconnects.</p>
+    </section>
     <section class="panel" id="match-replays" aria-labelledby="replay-title">
       <header class="section-head"><div><h2 id="replay-title">Match Replays</h2><p class="muted">Finished games only. Card-by-card recording starts with v1.0.75.</p></div><button type="button" id="replay-refresh">Refresh</button></header>
       <details><summary>Flagged matches</summary><div id="replay-flags" class="replay-list"></div></details>
@@ -69,6 +77,7 @@
         <button type="button">Did anyone win a round with 2–3–4?</button>
         <button type="button">How many matches has Josh played?</button>
         <button type="button">How many players have music turned off?</button>
+        <button type="button">What’s the average match time?</button>
         <button type="button">How does Infiltration work?</button>
       </div>
       <form id="ask">

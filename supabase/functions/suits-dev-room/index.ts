@@ -1,3 +1,4 @@
+import {attemptInput,engagementQuestion,engagementAnswer} from './engagement.mjs';
 import {parsePlayerMetric,answerPlayerMetric} from './player-metric-answers.mjs';
 import {handleReplay,replayAction} from './replays.mjs';
 import {LIVE_RULES,quickAnswer} from './rules.mjs';
@@ -39,6 +40,12 @@ Deno.serve(async req=>{
     if(!user?.id||user.is_anonymous||!user.email_confirmed_at)return reply({error:'A verified SUITS account is required.'},403);
     let body;
     try{body=await parse(req)}catch{return reply({error:'Invalid or oversized request.'},400)}
+    if(body?.action==='recordSoloAttempt'){
+      const args=attemptInput(body);
+      if(!args)return reply({error:'Invalid match checkpoint.'},400);
+      const saved=await rpc('record_solo_attempt',user.id,args);
+      return saved?reply({saved:true}):reply({error:'Checkpoint not accepted.'},400);
+    }
     if(body?.action==='recordPlayerSettings'){
       const share=body.share;
       if(typeof share!=='boolean'||(share&&(typeof body.music!=='boolean'||typeof body.sfx!=='boolean'||
@@ -52,6 +59,10 @@ Deno.serve(async req=>{
     if(await rpc('access',user.id)!==true)return reply({error:'This room is only for the SUITS developers.'},403);
     if(replayAction(body))return await handleReplay(body,user.id,rpc,reply);
     if(body?.action==='access')return reply({allowed:true});
+    if(body?.action==='engagement'){
+      const data=await rpc('engagement',user.id);
+      return data?reply(data):reply({error:'Dev Room access is required.'},403);
+    }
     if(body?.action==='playerSnapshots'){
       const offset=body.offset??0;
       if(!Number.isInteger(offset)||offset<0||offset>100000)return reply({error:'Invalid page.'},400);
@@ -85,6 +96,11 @@ Deno.serve(async req=>{
     if(body?.action!=='ask')return reply({error:'Unknown request.'},400);
     const question=typeof body.question==='string'?body.question.trim():'';
     if(!question||question.length>700)return reply({error:'Enter a question up to 700 characters.'},400);
+    if(engagementQuestion(question)){
+      const data=await rpc('engagement',user.id);
+      if(!data)return reply({error:'Dev Room access is required.'},403);
+      return reply({mode:'quick',answer:engagementAnswer(data)});
+    }
     const metric=parsePlayerMetric(question);
     if(metric){
       const data=await rpc('player_metrics',user.id,{p_name:metric.name});

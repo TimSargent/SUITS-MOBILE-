@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {installSoloAttempts} from './solo-attempts-v1082.mjs';
+import {attemptInput,engagementQuestion,engagementAnswer} from './supabase/functions/suits-dev-room/engagement.mjs';
+const pause=()=>new Promise(resolve=>setImmediate(resolve));
+const id='12345678-abcd-1234-abcd-123456789012';
+test('records accepted milestones, retries an offline checkpoint, and never turns a finish into a leave',async()=>{
+ const storage=new Map(),win=new EventTarget(),calls=[];let outage=false,uid='a';
+ storage.getItem=storage.get.bind(storage);storage.setItem=storage.set.bind(storage);storage.removeItem=storage.delete.bind(storage);
+ const flow=installSoloAttempts({storage,owner:()=>uid,send:async row=>{if(outage)throw Error('offline');calls.push(row);return {saved:true};},win});
+ flow.start(id,'career','1.0.82');await pause();
+ flow.checkpoint(1);await pause();flow.checkpoint(1);await pause();
+ outage=true;flow.checkpoint(2);await pause();
+ assert.deepEqual(calls.map(x=>x.stage),[0,1]);assert.match(storage.getItem('suits.attempts.v1.a'),/"stage":2/);
+ uid='b';await flow.flush();assert.equal(calls.length,2);
+ uid='a';outage=false;await flow.flush();flow.checkpoint(3);await pause();
+ flow.checkpoint(0,true);await pause();
+ assert.deepEqual(calls.map(x=>x.stage),[0,1,2,3]);assert.ok(calls.every(x=>!x.left&&!('uid' in x)));
+ flow.start(id,'practice','1.0.82');await pause();flow.checkpoint(0,true);await pause();
+ assert.equal(calls.at(-1).left,true);
+ assert.equal(attemptInput(calls.at(-1)).p_stage,0);
+ assert.equal(attemptInput({...calls.at(-1),stage:9}),null);
+});
+test('reports drop-offs with known denominators and timed samples',()=>{
+ assert.equal(engagementQuestion('What’s the average match time?'),true);
+ assert.equal(engagementQuestion('How many new players finish a match?'),true);
+ assert.equal(engagementQuestion('How many players have music off?'),false);
+ const d={cohortDays:7,newPlayers:10,newFinished:7,firstSolo:{starts:3,firstCard:2,firstRound:1,finished:1,left:1,inactive:0,recent:1},timed:[{mode:'career',samples:51,mean:53,median:47}]};
+ assert.match(engagementAnswer(d),/7 of 10/);assert.match(engagementAnswer(d),/1 explicitly left/);
+ assert.match(engagementAnswer(d),/Career: 0:53 \/ 0:47 \(51 timed\)/);
+});
