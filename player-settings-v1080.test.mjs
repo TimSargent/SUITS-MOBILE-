@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {installPlaytestSettings} from './player-settings-v1080.mjs';
+const flush=()=>new Promise(resolve=>setTimeout(resolve,10));
+test('automatic snapshot sends only three gameplay settings on sign-in and after changes',async()=>{
+ const music=new EventTarget(),debrief=new EventTarget(),win=new EventTarget();
+ win.setTimeout=setTimeout;
+ const doc={getElementById:id=>({'menu-music-toggle':music,'debrief-mode':debrief})[id]};
+ const storage=new Map(),values=[];
+ storage.getItem=storage.get.bind(storage);
+ let uid=null,fail=false;
+ const view=installPlaytestSettings({storage,owner:()=>uid,version:'1.0.80',doc,win,send:async x=>{if(fail)throw Error('offline');values.push(x);}});
+ storage.set('suits.menu.music','off');music.dispatchEvent(new Event('click'));await flush();assert.deepEqual(values,[]);
+ uid='first';view.accountChanged();await flush();
+ assert.deepEqual(values.at(-1),{action:'recordPlayerSettings',share:true,music:false,sfx:true,debrief:'manual',build:'1.0.80'});
+ music.dispatchEvent(new Event('click'));await flush();assert.equal(values.length,1);
+ fail=true;debrief.dispatchEvent(new Event('change'));storage.set('suits.debrief.mode','auto');await flush();assert.equal(values.length,1);
+ fail=false;win.dispatchEvent(new Event('online'));await flush();assert.equal(values.at(-1).debrief,'auto');
+ uid=null;view.accountChanged();await flush();assert.equal(values.length,2);
+});
