@@ -101,7 +101,10 @@ Deno.serve(async req=>{
     const history:Message[]=Array.isArray(body.history)? body.history.slice(-8)
       .filter((x:Message)=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string')
       .map((x:Message)=>({role:x.role,content:x.content.slice(0,900)}))
-      .filter((x:Message)=>x.content.trim().length>0):[];
+      .filter((x:Message)=>x.content.trim().length>0)
+      .filter((x:Message,i:number,rows:Message[])=>x.role==='user'?!parsePlayerMetric(x.content):
+        !parsePlayerMetric(rows[i-1]?.role==='user'?rows[i-1].content:'')&&
+        !/Latest reported settings:|No settings report yet\.|claimed players, \d+ have reported gameplay settings/.test(x.content)):[];
     const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       signal:AbortSignal.timeout(20000),body:JSON.stringify({
