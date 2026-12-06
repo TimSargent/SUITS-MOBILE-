@@ -1,9 +1,10 @@
+import {handleReplay,replayAction} from './replays.mjs';
 import {LIVE_RULES,quickAnswer} from './rules.mjs';
 const base=Deno.env.get('SUPABASE_URL')!;
 const publicKey=Deno.env.get('SUPABASE_ANON_KEY')!;
 const serviceKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const origins=new Set(['https://playsuits.app','https://timsargent.github.io']);
-const maxBytes=18000;
+const maxBytes=72000;
 type Message={role:'user'|'assistant';content:string};
 async function parse(req:Request){
   const reader=req.body?.getReader();
@@ -35,9 +36,11 @@ Deno.serve(async req=>{
     if(!res.ok)throw new Error('Auth unavailable');
     const user=await res.json();
     if(!user?.id||user.is_anonymous||!user.email_confirmed_at)return reply({error:'A verified SUITS account is required.'},403);
-    if(await rpc('access',user.id)!==true)return reply({error:'This room is only for the SUITS developers.'},403);
     let body;
     try{body=await parse(req)}catch{return reply({error:'Invalid or oversized request.'},400)}
+    if(['saveReplay','flagReplay'].includes(body?.action))return await handleReplay(body,user.id,rpc,reply);
+    if(await rpc('access',user.id)!==true)return reply({error:'This room is only for the SUITS developers.'},403);
+    if(replayAction(body))return await handleReplay(body,user.id,rpc,reply);
     if(body?.action==='access')return reply({allowed:true});
     if(body?.action==='snapshot'){
       const stats=await rpc('stats',user.id);

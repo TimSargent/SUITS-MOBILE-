@@ -1,3 +1,4 @@
+import {trace} from './match-replay-v1075.mjs';
 import {COUNTERMEASURE,ASSASSIN,counterCard,removeTargets} from './afton-abilities-v1072.mjs';
 import {smallStraightPoints} from './small-straight-v1037.mjs';
 // SUITS v1.0.17: optional Infiltration tactical operation and the Alien Collective.
@@ -39,7 +40,8 @@ export function useInfiltration(s,i){
  if(!target)return false;
  const p=s.players[i],opp=s.players[1-i],ownSlot=p.played.length;
  p.infiltrationReady=false;
- if(counterCard(s,i,"infiltration",2))return play(s,i,2);
+ trace(s,"infiltration",i,{rank:2,otherRank:target.rank,slot:target.slot,ability:"infiltration"});
+ if(trackedCounter(s,i,"infiltration",2))return play(s,i,2);
  s.infiltrationSwap={side:i,ownSlot,enemySlot:target.slot,rank:target.rank};
  if(isAlien(opp))opp.infiltrationLost={slot:target.slot,rank:target.rank};
  opp.played[target.slot]=2;
@@ -77,10 +79,15 @@ function advanceAlienTurn(s,preferred){
  else if(canDeploy(s.players[1-preferred]))s.turn=1-preferred;
  else resolve(s);
 }
-function playClassic(s,i,r,deployed=r){if(s.phase!=="play"||s.turn!==i)return false;let p=s.players[i],k=p.hand.indexOf(r);if(k<0||p.played.length===3)return false;p.hand.splice(k,1);p.played.push(deployed);checkCardBoost(s,i,r);if(s.cfg.infiltration)s.lastDeployment={side:i};s.players[1-i].revealed=s.players[1-i].revealed.filter(x=>x!==r);if(s.players.every(p=>p.played.length===3))resolve(s);else s.turn=1-i;return true}
+function playClassic(s,i,r,deployed=r){if(s.phase!=="play"||s.turn!==i)return false;let p=s.players[i],k=p.hand.indexOf(r);if(k<0||p.played.length===3)return false;p.hand.splice(k,1);p.played.push(deployed);trace(s,"deploy",i,{rank:deployed,slot:p.played.length-1});checkCardBoost(s,i,r);if(s.cfg.infiltration)s.lastDeployment={side:i};s.players[1-i].revealed=s.players[1-i].revealed.filter(x=>x!==r);if(s.players.every(p=>p.played.length===3))resolve(s);else s.turn=1-i;return true}
 function checkCardBoost(s,i,rank){
  const p=s.players[i];
- if(rank===p.target&&["mutation","overclock"].includes(p.ability)&&counterCard(s,i,p.ability,rank))p.target=null;
+ if(rank===p.target&&["mutation","overclock"].includes(p.ability)&&trackedCounter(s,i,p.ability,rank))p.target=null;
+}
+function trackedCounter(s,i,effect,rank){
+ if(!counterCard(s,i,effect,rank))return false;
+ trace(s,'cancel-ability',1-i,{ability:effect});
+ return true;
 }
 const shortEngagement=s=>s.players.some(p=>p.hand.length+p.played.length<3);
 export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
@@ -91,6 +98,7 @@ export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
  if(k<0||!canDeploy(p))return false;
  p.hand.splice(k,1);
  p.played.push(deployed);
+ trace(s,"deploy",i,{rank:deployed,slot:p.played.length-1});
  checkCardBoost(s,i,r);
  if(s.cfg.infiltration)s.lastDeployment={side:i};
  if(!p.hand.includes(r))opponent.revealed=opponent.revealed.filter(x=>x!==r);
@@ -100,9 +108,10 @@ export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
  }
  const queen=isAlien(p)&&r===QUEEN;
  const thirdDrone=isAlien(p)&&r===DRONE&&alienDeployed(p).filter(rank=>rank===DRONE).length===3;
- if(queen&&counterCard(s,i,'queen',r))p.cancelledQueen=true;
- if(thirdDrone&&counterCard(s,i,'drone',r))p.cancelledDrone=true;
- if(queen&&!p.cancelledQueen)draw(p,1,rng);
+ if(queen&&trackedCounter(s,i,'queen',r))p.cancelledQueen=true;
+ if(thirdDrone&&trackedCounter(s,i,'drone',r))p.cancelledDrone=true;
+ if(queen&&!p.cancelledQueen){draw(p,1,rng);trace(s,'extra-play',i,{ability:'queen'});}
+ if(thirdDrone&&!p.cancelledDrone)trace(s,'extra-play',i,{ability:'drone'});
  advanceAlienTurn(s,queen&&!p.cancelledQueen?i:1-i);
  return true;
 }
@@ -110,13 +119,13 @@ function resolve(s){
  for(const [i,p] of s.players.entries()){
   if(p.ability!=='singularity'||!p.played.length)continue;
   const strongest=p.played.reduce((a,b)=>order(b)>order(a)?b:a);
-  if(counterCard(s,i,'singularity',strongest))p.singularityCancelled=true;
+  if(trackedCounter(s,i,'singularity',strongest))p.singularityCancelled=true;
  }
- let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map(p=>({shield:3,iron:10,ascend:4}[p.ability]||0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));s.result={round:s.round,scores,details,damage,rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{})};s.log.push(s.result);if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;return}s.players.forEach(p=>{if(!isAlien(p))p.cp+=s.cfg.income;p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase="shop"}
-export function buy(s,i,id){let p=s.players[i],x=id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;return true}
-export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;s.players.forEach((p,i)=>{p.ability=p.pending;p.pending=null;p.discard.push(...discarded[i]);p.played=[];delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.infiltrationLost;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=INFILTRATION.cost;p.ability=null}}});s.round++;s.leader=1-s.leader;s.turn=s.leader;s.phase="prepare";if(alienMatch(s))roundRandom.set(s,rng);return true}
-export function prepare(s,i,r,other,rng=Math.random){let p=s.players[i],k=p.hand.indexOf(r);if(s.phase!=="prepare"||!p.remaining||k<0)return false;if(["mutation","overclock"].includes(p.ability)){p.target=r;p.remaining=0;return true}if(p.ability==="recall"){let j=p.discard.indexOf(other);if(j<0)return false;p.discard.splice(j,1);p.hand[k]=other;p.discard.push(r)}else{p.hand.splice(k,1);draw(p,1,rng);p.discard.push(r)}p.remaining--;return true}
-export function ready(s,rng=Math.random){if(s.phase!=="prepare")return false;s.players.forEach((p,i)=>{p.remaining=0;let n=({surveil:1,analysis:3,advanced:13}[p.ability]||0);p.revealed=n?shuffle(s.players[1-i].hand,rng).slice(0,n):[]});s.phase="play";if(alienMatch(s)||shortEngagement(s))advanceAlienTurn(s,s.leader);return true}
+ let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map(p=>({shield:3,iron:10,ascend:4}[p.ability]||0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));s.result={round:s.round,scores,details,damage,rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{})};s.log.push(s.result);trace(s,"resolve");if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;trace(s,"match-end");return}s.players.forEach(p=>{if(!isAlien(p))p.cp+=s.cfg.income;p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase="shop";trace(s,"round-income")}
+export function buy(s,i,id){let p=s.players[i],x=id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+1});return true}
+export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;s.players.forEach((p,i)=>{p.ability=p.pending;p.pending=null;p.discard.push(...discarded[i]);p.played=[];delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.infiltrationLost;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=INFILTRATION.cost;p.ability=null}}});s.round++;s.leader=1-s.leader;s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(alienMatch(s))roundRandom.set(s,rng);return true}
+export function prepare(s,i,r,other,rng=Math.random){let p=s.players[i],k=p.hand.indexOf(r);if(s.phase!=="prepare"||!p.remaining||k<0)return false;if(["mutation","overclock"].includes(p.ability)){p.target=r;p.remaining=0;trace(s,'prepare',i,{ability:p.ability});return true}if(p.ability==="recall"){let j=p.discard.indexOf(other);if(j<0)return false;p.discard.splice(j,1);p.hand[k]=other;p.discard.push(r)}else{p.hand.splice(k,1);draw(p,1,rng);p.discard.push(r)}p.remaining--;trace(s,'prepare',i,{ability:p.ability});return true}
+export function ready(s,rng=Math.random){if(s.phase!=="prepare")return false;s.players.forEach((p,i)=>{p.remaining=0;let n=({surveil:1,analysis:3,advanced:13}[p.ability]||0);p.revealed=n?shuffle(s.players[1-i].hand,rng).slice(0,n):[]});s.phase="play";trace(s,"engagement-start",s.leader);if(alienMatch(s)||shortEngagement(s))advanceAlienTurn(s,s.leader);return true}
 export function botPrepare(s,i,rng=Math.random){let p=s.players[i];while(p.remaining){let low=[...p.hand].sort((a,b)=>value(a)-value(b))[0],high=[...p.hand].sort((a,b)=>value(b)-value(a))[0];if(["mutation","overclock"].includes(p.ability)){prepare(s,i,high,null,rng);break}let best=[...p.discard].sort((a,b)=>value(b)-value(a))[0];if(p.ability==="recall"&&(!best||value(best)<=value(low)))break;if(!prepare(s,i,low,best,rng))break}}
 // Maximize the round over legal sequences, treating the Queen draw as hidden.
 // Counts are known from this player's own thirteen-card deck; never peek at order.
