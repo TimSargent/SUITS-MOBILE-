@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {queenRevealOutcome} from './queen-reveal-v1057.mjs';
+import {queenRevealOutcome} from './queen-reveal-v1076.mjs';
 const alien='Alien Collective';
 const match=(phase,faction,winner)=>({phase,players:[{faction},{faction:alien}],winner});
 test('winning and losing Alien solo matches use their actual match outcome',()=>{

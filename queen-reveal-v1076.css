@@ -1,0 +1,29 @@
+#engagement-dialog.queen-reveal{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;color:#fff;isolation:isolate}
+#engagement-dialog.queen-reveal::backdrop{background:transparent}
+.queen-reveal-scene,.queen-reveal-veil{position:absolute;inset:0;pointer-events:none}
+.queen-reveal-veil{background:#000d}
+.queen-reveal-veil::after{content:"";position:absolute;inset:0;background:#020104;animation:queen-shade 900ms ease-in-out both}
+.queen-reveal-portrait{position:absolute;top:46%;left:50%;width:min(108vw,64dvh,530px);aspect-ratio:2/3;margin:0;animation:queen-portrait 1020ms 260ms ease-out both}
+.queen-reveal-portrait img{display:block;width:100%;height:100%;filter:brightness(.155) saturate(.8);mask-image:linear-gradient(180deg,transparent 1%,#000 18%,#000 70%,transparent 93%)}
+.queen-reveal-portrait i{position:absolute;left:41%;top:35.15%;width:4.3%;height:.57%;border-radius:80% 35%;background:#ff2f45;transform:translate(-50%,-50%) rotate(-29deg);box-shadow:0 0 5px 1px #f20026,0 0 14px 3px #b10a27;animation:queen-eyes 570ms 610ms ease-out both}
+.queen-reveal-portrait i+i{left:26.2%;top:37.15%;width:2.8%;height:.35%;background:#e9303f;transform:translate(-50%,-50%) rotate(53deg);animation-delay:652ms}
+.queen-reveal-title{position:absolute;top:59%;left:0;right:0;margin:0;text-align:center;font-size:clamp(38px,11.5vw,74px);line-height:1;font-family:var(--suits-lettering,'Suits Stencil',system-ui);font-weight:400;letter-spacing:.035em;text-transform:uppercase;color:#b47aff;animation:queen-title 520ms 795ms ease-out both}
+.queen-reveal[data-outcome=defeat] .queen-reveal-title{color:#fa4960}
+.queen-reveal-plate{position:absolute;pointer-events:none;animation:queen-melt 960ms cubic-bezier(.34,.02,.68,.97) both}
+.queen-reveal-content{position:absolute;inset:0;overflow:auto;border:1px solid #34343a;border-radius:20px;padding:16px;background:#111113;color:#f5f5f7;scrollbar-width:none}
+.queen-reveal-plate::after{content:"";position:absolute;inset:0 0 -16%;border-radius:20px;opacity:0;background:
+ linear-gradient(180deg,transparent 12%,#35125f30 46%,#9e48d49e 73%,transparent 100%),
+ repeating-linear-gradient(97deg,#230b36a8 1px,transparent 2px 6px,#945acf72 8px,transparent 10px 17px),
+ repeating-linear-gradient(84deg,transparent 0 7px,#40067785 10px,transparent 14px 23px);
+ mask-image:linear-gradient(180deg,transparent,#000 45%,#000 68%,transparent);
+ animation:queen-streaks 830ms 90ms ease-in-out both}
+button.queen-reveal-skip{position:absolute;z-index:3;inset:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:transparent;touch-action:manipulation}
+button.queen-reveal-skip:focus-visible{outline:2px solid #b989ff;outline-offset:-4px}
+.queen-reveal-out .queen-reveal-scene{animation:queen-reveal-fade 480ms ease-in-out both}
+@keyframes queen-shade{from{opacity:0}to{opacity:1}}
+@keyframes queen-portrait{from{opacity:0;transform:translate(-50%,-48%) scale(1.025)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes queen-eyes{from{opacity:0}to{opacity:.82}}
+@keyframes queen-title{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes queen-melt{0%{opacity:1;transform:none}25%{opacity:.96;transform:translateY(3px)}61%{opacity:.51;transform:translateY(26px) scaleY(1.05)}100%{opacity:0;transform:translateY(76px) scaleY(1.14)}}
+@keyframes queen-streaks{0%{opacity:0;transform:none}52%{opacity:.94}100%{opacity:.65;transform:translateY(23px) scaleY(1.13)}}
+@keyframes queen-reveal-fade{from{opacity:1}to{opacity:0}}
