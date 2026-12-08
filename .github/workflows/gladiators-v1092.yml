@@ -1,0 +1,23 @@
+name: Gladiators naming and Collective rollback
+on:
+  push:
+    branches: [gladiators-v1092]
+  pull_request:
+    paths:
+      - 'engine-v1092.mjs'
+      - 'accounts-v070.html'
+      - 'collective-cp-v1092.test.mjs'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test collective-cp-v1092.test.mjs phase-clock-v1090.test.mjs pvp-clock-v1087.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';const s=readFileSync('accounts-v070.html','utf8');writeFileSync('/tmp/accounts.mjs',s.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts.mjs
+          node --check dev-room-v1092.mjs
+          node --check dev-room-replay-v1092.mjs
