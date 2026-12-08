@@ -7,7 +7,7 @@ export function createPhaseClock(now=()=>Date.now()){
   active(){return !!deadline;},
   seconds(){return deadline?Math.max(0,Math.ceil((deadline-now())/1000)):0;},
   expired(){return !!deadline&&now()>=deadline;},
-  consume(){deadline=0;return ++misses;},
+  consume(){key=null;deadline=0;return ++misses;},
   activity(){misses=0;},
   misses(){return misses;},
   stage(){return stage;},

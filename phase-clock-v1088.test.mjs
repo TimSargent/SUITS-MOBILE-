@@ -3,3 +3,5 @@ test('all phase durations',()=>{let t=100;const c=createPhaseClock(()=>t);for(co
 test('render does not reset deadline, colors and missed strikes',()=>{let t=0;const c=createPhaseClock(()=>t);c.sync('round1:card1','combat');t=10000;c.sync('round1:card1','combat');assert.equal(c.seconds(),10);assert.equal(c.level(),'amber');t=15000;assert.equal(c.level(),'red');t=20000;assert.equal(c.consume(),1);c.sync('round1:card2','combat');assert.equal(c.seconds(),20);c.activity();assert.equal(c.misses(),0);});
 test('auto card respects ability restrictions',()=>assert.equal(lowestLegal([2,4,10],x=>x!==2,x=>x),4));
 test('background wall time counts',()=>{let t=0;const c=createPhaseClock(()=>t);c.sync('x','prepare');t=90000;assert.equal(c.expired(),true);});
+
+test('same phase can rearm after an automatic sub-action',()=>{let t=0;const c=createPhaseClock(()=>t);c.sync('prepare','prepare');t=20000;c.consume();c.sync('prepare','prepare');assert.equal(c.seconds(),20);assert.equal(c.misses(),1);});
