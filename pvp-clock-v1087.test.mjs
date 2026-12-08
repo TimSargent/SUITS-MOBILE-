@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {start,play,next,ready} from './supabase/functions/suits-pvp/engine.mjs';
+import {startClock,advanceClock,afterAction,clockStatus,due,LIMITS} from './supabase/functions/suits-pvp/pvp-clock-v1087.mjs';
+const rng=()=>0.42;
+const setup=()=>{const s=start(['Diamonds','Verd'],{life:100},rng);s.choices=[false,false];s.prepared=[false,false];startClock(s,1000);return s;};
+const expire=s=>advanceClock(s,Date.parse(s.clock.deadline),rng);
+const manual=s=>{const i=s.turn,p=s.phase;assert.ok(play(s,i,s.players[i].hand[0],rng));if(s.phase==='shop')s.choices=[false,false];afterAction(s,p,'play',i,Date.parse(s.clock.deadline)-1);};
+test('combat has twenty seconds and no early advancement',()=>{const s=setup();assert.equal(Date.parse(s.clock.deadline),21000);assert.equal(advanceClock(s,20999,rng),false);assert.ok(expire(s));assert.equal(s.players.reduce((n,p)=>n+p.played.length,0),1);assert.equal(s.clock.misses.reduce((a,b)=>a+b),1);});
+test('three missed deployments forfeit even without any browser',()=>{const s=setup();const inactive=s.turn;for(let n=0;n<5;n++){if(s.turn===inactive)expire(s);else manual(s);}assert.equal(s.phase,'end');assert.equal(s.endReason,'inactivity');assert.equal(s.winner,1-inactive);assert.equal(clockStatus(s),'finished');});
+test('manual action resets only the acting player counter',()=>{const s=setup();const i=s.turn;expire(s);manual(s);manual(s);assert.equal(s.clock.misses[i],0);});
+test('resolve then command then automatic draw and prepare',()=>{const s=setup();for(let n=0;n<6;n++)manual(s);assert.equal(s.clock.stage,'resolve');assert.equal(clockStatus(s),'active');const t=Date.parse(s.clock.deadline);assert.equal(LIMITS.resolve,12);expire(s);assert.equal(s.clock.stage,'command');assert.equal(Date.parse(s.clock.deadline),t+30000);expire(s);assert.equal(s.phase,'prepare');assert.equal(s.round,2);assert.equal(s.clock.stage,'prepare');expire(s);assert.equal(s.phase,'play');assert.equal(s.clock.stage,'combat');assert.deepEqual(s.clock.misses,[2,2]);});
+test('simultaneous third misses finish as a draw',()=>{const s=setup();for(let n=0;n<6;n++)manual(s);expire(s);s.clock.misses=[2,2];expire(s);assert.equal(s.winner,-1);assert.equal(s.endReason,'inactivity');});
+test('final round resolve delays recording until timer expires',()=>{const s=setup();s.cfg.rounds=1;for(let n=0;n<6;n++)manual(s);assert.equal(s.phase,'end');assert.equal(s.clock.stage,'resolve');assert.equal(clockStatus(s),'active');expire(s);assert.equal(clockStatus(s),'finished');});
