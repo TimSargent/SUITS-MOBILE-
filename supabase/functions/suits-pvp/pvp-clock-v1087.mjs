@@ -1,7 +1,7 @@
 import {play,next,ready,value} from './engine.mjs';
 import {trace} from './match-replay-v1075.mjs';
 
-export const LIMITS=Object.freeze({command:30,prepare:20,combat:60,resolve:12});
+export const LIMITS=Object.freeze({command:30,prepare:20,combat:60});
 const stageFor=s=>({shop:'command',prepare:'prepare',play:'combat',end:'end'})[s.phase];
 function setStage(s,stage,now){
  s.clock.stage=stage;
@@ -14,8 +14,7 @@ export function afterAction(s,oldPhase,action,side,now){
  if(!s.clock)return;
  s.clock.misses[side]=0;
  if(s.clock.notice?.side===side)delete s.clock.notice;
- if(oldPhase==='play'&&(s.phase==='shop'||s.phase==='end'))setStage(s,'resolve',now);
- else if(oldPhase!==s.phase)setStage(s,stageFor(s),now);
+ if(oldPhase!==s.phase)setStage(s,stageFor(s),now);
 }
 export function advanceClock(s,now,rng=Math.random){
  if(!due(s,now))return false;
@@ -38,7 +37,7 @@ export function advanceClock(s,now,rng=Math.random){
   }
   if(s.phase==='play')throw new Error('Automatic engagement did not resolve');
   if(s.phase==='shop')s.choices=[false,false];
-  setStage(s,'resolve',now);
+  setStage(s,stageFor(s),now);
  }else if(stage==='command'){
   for(const i of sides){s.choices[i]=true;trace(s,'save-cp',i,{round:s.round+1});}
   if(s.choices.every(Boolean)){next(s,rng);s.prepared=[false,false];}
@@ -46,7 +45,7 @@ export function advanceClock(s,now,rng=Math.random){
  }else{
   for(const i of sides){s.prepared[i]=true;trace(s,'ready',i);}
   if(s.prepared.every(Boolean)){ready(s,rng);if(s.phase==='shop')s.choices=[false,false];}
-  setStage(s,s.phase==='shop'||s.phase==='end'?'resolve':stageFor(s),now);
+  setStage(s,stageFor(s),now);
  }
  return true;
 }
