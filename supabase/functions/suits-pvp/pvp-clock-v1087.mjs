@@ -1,7 +1,7 @@
 import {play,next,ready,value} from './engine.mjs';
 import {trace} from './match-replay-v1075.mjs';
 
-export const LIMITS=Object.freeze({command:30,prepare:20,combat:20,resolve:12});
+export const LIMITS=Object.freeze({command:30,prepare:20,combat:60,resolve:12});
 const stageFor=s=>({shop:'command',prepare:'prepare',play:'combat',end:'end'})[s.phase];
 function setStage(s,stage,now){
  s.clock.stage=stage;
@@ -15,7 +15,7 @@ export function afterAction(s,oldPhase,action,side,now){
  s.clock.misses[side]=0;
  if(s.clock.notice?.side===side)delete s.clock.notice;
  if(oldPhase==='play'&&(s.phase==='shop'||s.phase==='end'))setStage(s,'resolve',now);
- else if(oldPhase!==s.phase||action==='play'||action==='swap2')setStage(s,stageFor(s),now);
+ else if(oldPhase!==s.phase)setStage(s,stageFor(s),now);
 }
 export function advanceClock(s,now,rng=Math.random){
  if(!due(s,now))return false;
@@ -31,10 +31,14 @@ export function advanceClock(s,now,rng=Math.random){
  }
  c.notice={side:sides[0],count:c.misses[sides[0]],stage};
  if(stage==='combat'){
-  const i=s.turn,p=s.players[i];const rank=[...p.hand].sort((a,b)=>value(a)-value(b)||a-b)[0];
-  if(!Number.isInteger(rank)||!play(s,i,rank,rng))throw new Error('No legal automatic deployment');
+  // Charge only the player whose turn blocked the shared deadline.
+  for(let n=0;s.phase==='play'&&n<32;n++){
+   const i=s.turn,p=s.players[i],rank=[...p.hand].sort((a,b)=>value(a)-value(b)||a-b)[0];
+   if(!Number.isInteger(rank)||!play(s,i,rank,rng))throw new Error('No legal automatic deployment');
+  }
+  if(s.phase==='play')throw new Error('Automatic engagement did not resolve');
   if(s.phase==='shop')s.choices=[false,false];
-  setStage(s,s.phase==='shop'||s.phase==='end'?'resolve':'combat',now);
+  setStage(s,'resolve',now);
  }else if(stage==='command'){
   for(const i of sides){s.choices[i]=true;trace(s,'save-cp',i,{round:s.round+1});}
   if(s.choices.every(Boolean)){next(s,rng);s.prepared=[false,false];}
