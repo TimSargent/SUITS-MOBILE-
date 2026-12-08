@@ -1,0 +1,21 @@
+name: Collective CP playtest
+on:
+  push:
+    branches: [collective-cp-v1091]
+  pull_request:
+    paths:
+      - 'engine-v1091.mjs'
+      - 'collective-cp-v1091.test.mjs'
+      - 'accounts-v070.html'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test collective-cp-v1091.test.mjs phase-clock-v1090.test.mjs pvp-clock-v1087.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';const s=readFileSync('accounts-v070.html','utf8');writeFileSync('/tmp/accounts.mjs',s.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts.mjs
