@@ -1,0 +1,21 @@
+name: PvP timers validation
+on:
+  push:
+    branches: [pvp-timers-v1087]
+  pull_request:
+    paths:
+      - 'supabase/functions/suits-pvp/**'
+      - 'pvp-clock-v1087.test.mjs'
+      - 'multiplayer-v100.html'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test pvp-clock-v1087.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs'; const s=readFileSync('multiplayer-v100.html','utf8'); writeFileSync('/tmp/pvp-ui.mjs',s.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/pvp-ui.mjs
