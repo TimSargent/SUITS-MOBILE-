@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createPhaseClock,lowestLegal,PHASE_SECONDS} from './phase-clock-v1088.mjs';
+test('all phase durations',()=>{let t=100;const c=createPhaseClock(()=>t);for(const [phase,n] of Object.entries(PHASE_SECONDS)){c.sync(phase,phase);assert.equal(c.seconds(),n);t+=n*1000;assert.equal(c.expired(),true);}});
+test('render does not reset deadline, colors and missed strikes',()=>{let t=0;const c=createPhaseClock(()=>t);c.sync('round1:card1','combat');t=10000;c.sync('round1:card1','combat');assert.equal(c.seconds(),10);assert.equal(c.level(),'amber');t=15000;assert.equal(c.level(),'red');t=20000;assert.equal(c.consume(),1);c.sync('round1:card2','combat');assert.equal(c.seconds(),20);c.activity();assert.equal(c.misses(),0);});
+test('auto card respects ability restrictions',()=>assert.equal(lowestLegal([2,4,10],x=>x!==2,x=>x),4));
+test('background wall time counts',()=>{let t=0;const c=createPhaseClock(()=>t);c.sync('x','prepare');t=90000;assert.equal(c.expired(),true);});

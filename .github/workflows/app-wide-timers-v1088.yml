@@ -1,0 +1,23 @@
+name: App-wide phase timer validation
+on:
+  push:
+    branches: [app-wide-timers-v1088]
+  pull_request:
+    paths:
+      - 'phase-clock-v1088*'
+      - 'accounts-v070.html'
+      - 'academy-v080.html'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test phase-clock-v1088.test.mjs pvp-clock-v1087.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs'; for(const f of ['accounts-v070.html','academy-v080.html','multiplayer-v100.html']){const s=readFileSync(f,'utf8');writeFileSync('/tmp/'+f+'.mjs',s.split('<script type=\"module\">')[1].split('</script>')[0])}"
+          node --check /tmp/accounts-v070.html.mjs
+          node --check /tmp/academy-v080.html.mjs
+          node --check /tmp/multiplayer-v100.html.mjs
