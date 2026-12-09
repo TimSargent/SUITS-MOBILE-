@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 222**
+**Development commits: 223**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.14 | 2026-12-09 | SUITS v1.1.14: permanent patch notes and automatic development history | [99807e65](https://github.com/TimSargent/SUITS-MOBILE-/commit/99807e6540a13250a047c50567c14d7726b49049) |
 | 1.1.13 | 2026-12-09 | Rename Gladiators to The Vanguards in v1.1.13 without changing faction IDs | [93a774e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/93a774e7c68e2d3c459f0af6297f215d2b1f03a2) |
 | 1.1.12 | 2026-12-09 | Implement approved REV 03 alien faction emblems in SUITS v1.1.12 | [c2abb74e](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2abb74ea5424b5b47c9196831e0b4aebcec0cbe) |
 | 1.1.11 | 2026-12-09 | Use ambient mixed audio across SUITS v1.1.11 | [622cd3cd](https://github.com/TimSargent/SUITS-MOBILE-/commit/622cd3cd54fea3082699afefb0160b0ec956b4f0) |
@@ -105,6 +106,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [99807e65](https://github.com/TimSargent/SUITS-MOBILE-/commit/99807e6540a13250a047c50567c14d7726b49049) — SUITS v1.1.14: permanent patch notes and automatic development history
 - [93a774e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/93a774e7c68e2d3c459f0af6297f215d2b1f03a2) — Rename Gladiators to The Vanguards in v1.1.13 without changing faction IDs
 - [c2abb74e](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2abb74ea5424b5b47c9196831e0b4aebcec0cbe) — Implement approved REV 03 alien faction emblems in SUITS v1.1.12
 - [4fd94cb8](https://github.com/TimSargent/SUITS-MOBILE-/commit/4fd94cb81b4c34ce241ebf3d65575c6845a467dd) — Publish corrected traditional human suit preview at fresh URL
