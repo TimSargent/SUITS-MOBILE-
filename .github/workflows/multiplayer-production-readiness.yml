@@ -1,0 +1,31 @@
+name: Multiplayer production readiness
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - DEVELOPMENT_LOG.md
+      - CHANGELOG.md
+      - patch-notes.json
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/production-health.test.mjs arsenal-ownership-v1116.test.mjs pvp-clock-v1087.test.mjs pvp-proceed-v1094.test.mjs
+  production:
+    if: github.event_name != 'pull_request'
+    needs: regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check-production-multiplayer.mjs
