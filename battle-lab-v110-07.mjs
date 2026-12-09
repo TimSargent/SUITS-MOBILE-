@@ -16,6 +16,25 @@ export function makeBattle(config,rng=Math.random){
  const you=engineFaction(config.faction),enemy=config.opponent==='Random'?HUMAN[Math.floor(rng()*HUMAN.length)]:engineFaction(config.opponent);
  return start([you,enemy],{life:Math.max(1,Math.min(100,Number(config.hp)||15)),smallStraight:true,smallStraightBonus:18,hiveInterference:true,alienTier:config.alienTier||'swarm',playerAlienTier:'swarm'},rng);
 }
+// Live card markup: copied directly from accounts-v070.html; human cards use the shared renderer.
+const alienCardArt={[DRONE]:'./assets/alien-drone-v1055.webp',[DEMON]:'./assets/alien-demon-v1055.webp',[QUEEN]:'./assets/alien-queen-v1055.webp'};
+export function productionCard(r,f,action,extra=''){
+ if(isPredatorCard(r)){const v=label(r);return '<button class="card predator-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="Gladiator, '+v+' points'+(extra.includes('field-protected')?', protected from field discard':'')+'"><span class="corner">'+v+'</span><span class="pip"><strong>'+v+'</strong><i aria-hidden="true">⟐</i></span></button>'}
+ const art=alienCardArt[r];
+ // Base unit identity follows the deployed card even if Infiltration changes its side.
+ if(art){const name=label(r),boosted=r===DRONE&&extra.includes('swarm-boost'),points=boosted?7:value(r);return '<button class="card alien-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="'+name+', '+points+' points, Alien Collective"><img class="alien-face" src="'+art+'" alt="'+name+' · '+points+'" draggable="false">'+(boosted?'<span class="swarm-points">7</span>':'')+(extra.includes('swarm-blocked')?'<span class="swarm-lock">BLOCKED</span>':'')+'</button>';}
+
+ return humanCard(r,f,action,extra)}
+
+export function labCard(rank,p,action='',extra=''){
+ const tags=['lab-card',extra];
+ if(p.ability==='swarm-ascendancy'&&rank===DRONE)tags.push('swarm-boost');
+ if(p.ability==='swarm-ascendancy'&&rank===DEMON&&extra.includes('hand-card'))tags.push('swarm-blocked');
+ if(isPredatorCard(rank)&&extra.includes('field-card'))tags.push('field-protected');
+ return productionCard(rank,p.faction,action,tags.join(' ')).replace('<button ','<button type="button" ').replace('data-action="'+action+'"','data-battle="'+action+'" data-rank="'+rank+'"');
+}
+function card(rank,p,action='',extra=''){return labCard(rank,p,action,extra)}
+
 export function mountBattleLab(host,config){
  const s=makeBattle(config),{settings,onExit}=config;
  let dead=false,locked=false,view='combat',clockUntil=Date.now()+60000,botTimer=0,roundReport=0,choice=null,phaseKey='',endTimer=0;
@@ -38,25 +57,7 @@ export function mountBattleLab(host,config){
   const el=$('lab-clock');el.textContent=stageSeconds()?clockText(n):'—';el.dataset.level=stageSeconds()&&n<=5?'red':stageSeconds()&&n<=10?'amber':'normal';
   $('lab-clock-fill').style.width=(stageSeconds()?n/stageSeconds()*100:100)+'%';$('lab-clock-fill').style.background=el.dataset.level==='red'?'#ef8585':el.dataset.level==='amber'?'#ebc279':'var(--team)';
  }
- // Live card markup: copied directly from accounts-v070.html; human cards use the shared renderer.
-const alienCardArt={[DRONE]:'./assets/alien-drone-v1055.webp',[DEMON]:'./assets/alien-demon-v1055.webp',[QUEEN]:'./assets/alien-queen-v1055.webp'};
-export function productionCard(r,f,action,extra=''){
- if(isPredatorCard(r)){const v=label(r);return '<button class="card predator-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="Gladiator, '+v+' points'+(extra.includes('field-protected')?', protected from field discard':'')+'"><span class="corner">'+v+'</span><span class="pip"><strong>'+v+'</strong><i aria-hidden="true">⟐</i></span></button>'}
- const art=alienCardArt[r];
- // Base unit identity follows the deployed card even if Infiltration changes its side.
- if(art){const name=label(r),boosted=r===DRONE&&extra.includes('swarm-boost'),points=boosted?7:value(r);return '<button class="card alien-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="'+name+', '+points+' points, Alien Collective"><img class="alien-face" src="'+art+'" alt="'+name+' · '+points+'" draggable="false">'+(boosted?'<span class="swarm-points">7</span>':'')+(extra.includes('swarm-blocked')?'<span class="swarm-lock">BLOCKED</span>':'')+'</button>';}
-
- return humanCard(r,f,action,extra)}
-
-export function labCard(rank,p,action='',extra=''){
- const tags=['lab-card',extra];
- if(p.ability==='swarm-ascendancy'&&rank===DRONE)tags.push('swarm-boost');
- if(p.ability==='swarm-ascendancy'&&rank===DEMON&&extra.includes('hand-card'))tags.push('swarm-blocked');
- if(isPredatorCard(rank)&&extra.includes('field-card'))tags.push('field-protected');
- return productionCard(rank,p.faction,action,tags.join(' ')).replace('<button ','<button type="button" ').replace('data-action="'+action+'"','data-battle="'+action+'" data-rank="'+rank+'"');
-}
-function card(rank,p,action='',extra=''){return labCard(rank,p,action,extra)}
- function player(i){
+  function player(i){
   const p=s.players[i],hp=p.life,foe=i===1,base=p.played.reduce((n,r)=>n+deployedValue(p,r),0);
   return '<div class="player-identity"><span class="team-emblem" style="color:'+colors[p.faction]+'">'+symbols[p.faction]+'</span><div class="player-text"><span class="player-label">'+(foe?'OPPONENT':'YOU')+'</span><strong>'+(foe&&config.difficulty==='OP'?'Carty · ':'')+display(p.faction)+'</strong></div>'+(!foe?'<aside class="hud-advice" aria-label="Carty tactical advice"><span class="hud-advice-name"><span aria-hidden="true">✦</span> CARTY SUGGESTS</span><p id="lab-tip" role="status"></p></aside>':'')+'<div class="player-score"><small>DEPLOYED</small><b>'+base+'</b></div></div><div class="player-metrics"><div class="life-line"><strong>'+hp+'</strong><small> HP</small><div class="life-track"><i style="width:'+100*hp/s.cfg.life+'%"></i></div></div><div class="cp-pill">'+(p.faction===PREDATOR?'STREAK '+(p.lossStreak||0):p.cp+' CP')+'</div></div>';
  }
