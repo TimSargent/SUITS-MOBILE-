@@ -1,3 +1,4 @@
+import {brandText} from './stratos-brand-v1107.mjs';
 // UTC day boundary is shared by all players. Progress comes from completed, eligible Career results.
 const factions=['Diamonds','Verd','Afton Down','Boffin'];
 export const dailyReward=250;
@@ -25,22 +26,22 @@ const tips=[
  {faction:'Afton Down',title:'Find common ground',desc:'Matching enemy ranks earns your faction bonus.'},
  {faction:'Boffin',title:'Every card has a purpose',desc:'Save a 2 for Systems Sabotage once unlocked.'}
 ];
-const releases=[['Command Center','Rotating daily missions, release notes, quick deployment and tactical tips.'],['Adaptive Arsenal','Career AI scales its CP arsenal with your unlocks and difficulty.'],['Intelligence & XP','Boffin intelligence remains visible; Veteran earns 1.5× and Carty 2.5× performance XP.']];
+const releases=[['Introducing STRATOS','Our strategic AI has a new name and our original SUITS lettering.'],['Command Center','Rotating daily missions, release notes, quick deployment and tactical tips.'],['Adaptive Arsenal','Career AI scales its CP arsenal with your unlocks and difficulty.'],['Intelligence & XP','Boffin intelligence remains visible; Veteran earns 1.5× and STRATOS 2.5× performance XP.']];
 export function commandItems(profile,now=new Date()){
  const d=dailyProgress(profile,now),last=[...(profile?.history||[])].reverse().find(m=>m.mode==='career'||m.mode==='competitive'),tip=tips[Math.floor(Date.parse(d.day+'T00:00:00Z')/86400000)%tips.length];
  return [{id:'daily',tag:'DAILY CHALLENGE',title:'Operation: '+d.faction,desc:'Win 3 engagements as '+d.faction+' in Career.',foot:d.earned?'Completed · +250 XP earned':d.progress+'/3 complete · +250 XP',d},
- {id:'news',tag:"WHAT’S NEW",title:'Command Center',desc:'New daily missions and streamlined home layout.',foot:'Explore v1.1.6'},
- {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?(last.faction==='Predator'?'Gladiators':last.faction)+' · '+({overpowered:'Carty',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
- {id:'tip',tag:"CARTY’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip}];
+ {id:'news',tag:"WHAT’S NEW",title:'Command Center',desc:'New daily missions and streamlined home layout.',foot:'Explore v1.1.7'},
+ {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?(last.faction==='Predator'?'Gladiators':last.faction)+' · '+({overpowered:'STRATOS',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
+ {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip}];
 }
 export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},motion=()=>true}={}){
  const section=document.createElement('section');section.className='v116-command';section.setAttribute('aria-label','Command Center');
  section.innerHTML='<div class="v116-command-head"><small>✦ COMMAND CENTER</small><button type="button" class="v116-pause" aria-label="Pause rotation">Ⅱ</button></div><button type="button" class="v116-banner"><span class="v116-content"></span></button><div class="v116-dots" role="group" aria-label="Choose briefing"></div>';
  parent.append(section);const button=section.querySelector('.v116-banner'),content=section.querySelector('.v116-content'),pause=section.querySelector('.v116-pause'),dots=section.querySelector('.v116-dots');let index=0,manualPause=false,hover=false,touch=null,timer=null,transition=null,ignoreClick=false,items=commandItems(getProfile());
- const dialog=document.createElement('dialog');dialog.className='v116-news';dialog.innerHTML='<h2>What’s new · v1.1.6</h2>'+releases.map(([title,desc])=>'<section><b>'+title+'</b><p>'+desc+'</p></section>').join('')+'<button type="button" class="primary">Close</button>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
+ const dialog=document.createElement('dialog');dialog.className='v116-news';dialog.innerHTML='<h2>What’s new · v1.1.7</h2>'+releases.map(([title,desc])=>'<section><b>'+brandText(title)+'</b><p>'+brandText(desc)+'</p></section>').join('')+'<button type="button" class="primary">Close</button>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();
  const enabled=()=>!document.hidden&&!section.closest('[hidden]')&&!section.closest('[inert]')&&section.getClientRects().length>0&&!dialog.open;
  function schedule(){clearTimeout(timer);if(!manualPause&&!hover&&!section.contains(document.activeElement)&&motion()&&enabled())timer=setTimeout(()=>go(index+1),4000)}
- function paint(){items=commandItems(getProfile());const item=items[index];button.dataset.slide=item.id;content.replaceChildren();for(const [tag,text,cls] of [['small',item.tag,'v116-tag'],['strong',item.title,'v116-title'],['span',item.desc,'v116-description'],['span',item.foot+'  ›','v116-foot']]){const e=document.createElement(tag);e.className=cls;e.textContent=text;content.append(e)}for(const [i,d] of [...dots.children].entries())d.setAttribute('aria-current',String(i===index));}
+ function paint(){items=commandItems(getProfile());const item=items[index];button.dataset.slide=item.id;content.replaceChildren();for(const [tag,text,cls] of [['small',item.tag,'v116-tag'],['strong',item.title,'v116-title'],['span',item.desc,'v116-description'],['span',item.foot+'  ›','v116-foot']]){const e=document.createElement(tag);e.className=cls;e.innerHTML=brandText(text);content.append(e)}for(const [i,d] of [...dots.children].entries())d.setAttribute('aria-current',String(i===index));}
  function go(next,animate=true){clearTimeout(transition);index=(next+4)%4;if(animate&&motion()){content.style.opacity='0';transition=setTimeout(()=>{paint();content.style.opacity='1'},150)}else{paint();content.style.opacity='1'}schedule()}
  for(let i=0;i<4;i++){const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show '+['daily challenge','release notes','quick deploy','tactical brief'][i]);dot.onclick=()=>go(i);dots.append(dot)}
  pause.onclick=()=>{manualPause=!manualPause;pause.textContent=manualPause?'▶':'Ⅱ';pause.setAttribute('aria-label',manualPause?'Resume rotation':'Pause rotation');schedule()};
