@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 226**
+**Development commits: 227**
 
 ## Version index
 
@@ -108,6 +108,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [cca6b263](https://github.com/TimSargent/SUITS-MOBILE-/commit/cca6b263d123236c72e0559ed959365263029783) — Fix multiplayer challenge acceptance: grant backend read-only arsenal profile access
 - [821773e0](https://github.com/TimSargent/SUITS-MOBILE-/commit/821773e002db5282a3de96e46760c8d45f1e0158) — SUITS v1.1.16: restore XP purchases and validate owned arsenal in online matches
 - [b60a2935](https://github.com/TimSargent/SUITS-MOBILE-/commit/b60a2935228dbe6ab2a793564a39a4d211d7a5e0) — Stage shared-engine multiplayer adapter with Recon, Sabotage, privacy and clock regression tests
 - [23219ff3](https://github.com/TimSargent/SUITS-MOBILE-/commit/23219ff3ceff0c2f792163d5c6d790df1f03c2fc) — SUITS v1.1.15: consolidate browser rules entry point and guided Academy
