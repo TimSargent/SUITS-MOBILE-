@@ -1,6 +1,6 @@
 import {start,play,buy,next,ready,botPrepare,botCard,shopFor,canDeployRank,deploymentLimit,deployedValue,breakdown,value,label,ALIEN,DRONE,DEMON,QUEEN} from './engine-v1092.mjs';
 import {humanCard} from './battle-ui-v1029.mjs';
-import {fadeUpdate,fadeIn} from './suits-motion-v110-08.mjs';
+import {fadeUpdate,fadeIn,fadeAway} from './suits-motion-v110-08.mjs';
 import {tacticalTip} from './carty-tips-v110-06.mjs';
 import {chooseCard} from './ai-v1037.mjs';
 import {PREDATOR,isPredatorCard} from './predator-v1043.mjs';
@@ -94,7 +94,7 @@ export function mountBattleLab(host,config){
   else if(view==='command')patch('lab-interlude','<div class="interlude-heading"><span class="mini-label">NEXT ENGAGEMENT</span><h2>Command center</h2><p>Spend or save your '+p.cp+' CP.</p></div><div class="command-list">'+shopFor(p.faction).map(a=>'<button class="command-option" data-battle="ability" data-ability="'+a.id+'" '+(a.cost>p.cp?'disabled':'')+' aria-pressed="'+(choice===a.id)+'"><div><b>'+escape(a.name)+'</b><small>'+escape(a.desc)+'</small></div><span>'+a.cost+' CP</span></button>').join('')+'<button class="command-option" data-battle="save" aria-pressed="'+(choice===null)+'"><b>Save CP</b><span>0 CP</span></button></div><div class="lab-actions"><button class="primary" data-battle="confirm">Confirm &amp; draw →</button></div>');
   else if(view==='prepare')patch('lab-interlude','<div class="interlude-heading"><span class="mini-label">CARDS DRAWN</span><h2>Prepare for combat</h2><p>'+ (p.remaining?'Preview automatically prepares targeted or exchange abilities when you continue.':'Your next hand is ready.')+'</p></div><div class="combat-cards prepare-hand" style="--count:'+Math.max(1,p.hand.length)+'">'+p.hand.map(r=>card(r,p)).join('')+'</div><div class="lab-actions"><button class="primary" data-battle="ready">Begin engagement →</button></div>');
  }
- function enter(nextView){const before=view;view=nextView;resetClock();paint();if(before!==view)fadeIn($(view==='combat'?'lab-combat':'lab-interlude'),()=>!reduce())}
+ function enter(nextView){const before=view;if(before!==nextView)fadeAway($(before==='combat'?'lab-combat':'lab-interlude'),()=>!reduce());view=nextView;resetClock();paint();if(before!==view)fadeIn($(view==='combat'?'lab-combat':'lab-interlude'),()=>!reduce())}
  function resolved(){if(dead||roundReport===s.round)return;roundReport=s.round;locked=true;set('lab-turn','Calculating score…');paintClock();endTimer=setTimeout(()=>{if(dead)return;locked=false;enter('resolve');sound('engagement-debrief-v1073.mp3',.5)},reduce()?0:340)}
  async function deploy(i,rank,source){
   if(dead||locked||view!=='combat'||s.phase!=='play'||s.turn!==i||!s.players[i].hand.includes(rank)||!canDeployRank(s.players[i],rank))return;
