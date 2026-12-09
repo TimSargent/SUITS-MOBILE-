@@ -1,0 +1,23 @@
+name: SUITS production UX validation
+on:
+  push:
+    branches: [production-ux-v110]
+  pull_request:
+    paths: ['accounts-v070.html','multiplayer-v100.html','suits-live-v110.mjs','suits-live-v110.css','suits-live-v110.test.mjs','suits-live-v110.browser.mjs']
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test suits-live-v110.test.mjs pvp-proceed-v1094.test.mjs pvp-special-v1093.test.mjs small-straight-v1095.test.mjs pvp-clock-v1087.test.mjs battle-card-brand-v110-07.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';for(const f of ['accounts-v070.html','multiplayer-v100.html'])writeFileSync('/tmp/'+f+'.mjs',readFileSync(f,'utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts-v070.html.mjs
+          node --check /tmp/multiplayer-v100.html.mjs
+          node --check suits-live-v110.mjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node suits-live-v110.browser.mjs
