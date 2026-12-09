@@ -59,4 +59,28 @@ export function mountLiveMenu({open,close,canEnter}){
 export function paintLiveRecord(profile,skill){const w=Number(profile.wins)||0,l=Number(profile.losses)||0,d=Number(profile.draws)||0,n=w+l+d,f=profile.preferredFaction;const metric=(v,t)=>'<div><b>'+safe(v)+'</b><small>'+t+'</small></div>';const html='<div class="v11-record-head"><small>Career record</small><b>'+safe(f?displayFaction(f):'Not selected')+' · preferred faction</b></div><div class="v11-record-grid">'+metric(w+'–'+l,'Wins / losses')+metric(n?Math.round(w/n*100)+'%':'—','Win rate')+metric(l?(w/l).toFixed(2):w?'∞':'—','W/L ratio')+'</div><div class="v11-ranked"><small>RANKED WARFARE</small>'+(skill?'<b>'+safe(skill.rating)+' rating</b><p>Peak '+safe(skill.peak)+' · '+safe(skill.wins)+' W / '+safe(skill.losses)+' L</p>':'<p>Ranked record unavailable until synchronized.</p>')+'</div>';for(const id of ['v11-live-record','v11-profile-record','v11-dossier-record']){const el=$(id);if(el&&el.dataset.markup!==html){el.innerHTML=html;el.dataset.markup=html}}}
 export function liveAdvice({own,enemy,turn,round,rounds,smallStraightBonus=0,ranked=false}){if(ranked)return turn===0?'Choose your deployment carefully.':'Watch the opponent’s deployment.';try{const text=tacticalTip({own,enemy:{faction:enemy.faction,played:enemy.played,life:enemy.life,cp:enemy.cp},turn,round,rounds}).replace(/^Carty suggests: /,'');return text.includes('2–3–4')&&smallStraightBonus!==18?(smallStraightBonus===10?'Complete 2–3–4 for +10 score.':'Balance this round with your next hand.'):text}catch{return 'Plan your next deployment.'}}
 export function hudHead({side,faction,name,base,adviceId}){return '<div class="v11-hud-head"><div class="v11-hud-name"><small class="v11-side">'+safe(side)+'</small><b>'+safe(faction)+'</b><small>'+safe(name)+'</small></div>'+(adviceId?'<aside class="v11-advice"><small>✦ CARTY SUGGESTS</small><p id="'+adviceId+'" role="status"></p></aside>':'')+'<div class="v11-deployed"><small>DEPLOYED</small><b>'+base+'</b></div></div>'}
-export function paintBattle(root,markup,{adviceId,tip,phaseChanged=false}={}){const template=document.createElement('template');template.innerHTML=markup;const old=adviceId&&root.querySelector('#'+adviceId),fresh=adviceId&&template.content.querySelector('#'+adviceId);if(old&&fresh)fresh.replaceWith(old);root.replaceChildren(template.content);for(const row of root.querySelectorAll('.table-layout .cards'))row.style.setProperty('--v11-count',Math.max(1,row.querySelectorAll('.card').length));if(adviceId&&tip!=null){const el=root.querySelector('#'+adviceId);if(el)fadeUpdate(el,tip,(e,v)=>e.textContent=v,motionAllowed)}if(phaseChanged)fadeIn(root,motionAllowed)}
+export function paintBattle(root,markup,{adviceId,tip,phaseChanged=false}={}){const template=document.createElement('template');template.innerHTML=markup;const old=adviceId&&root.querySelector('#'+adviceId),fresh=adviceId&&template.content.querySelector('#'+adviceId);if(old&&fresh)fresh.replaceWith(old);root.replaceChildren(template.content);layoutBattle(root);if(adviceId&&tip!=null){const el=root.querySelector('#'+adviceId);if(el)fadeUpdate(el,tip,(e,v)=>e.textContent=v,motionAllowed)}if(phaseChanged)fadeIn(root,motionAllowed)}
+
+export function layoutBattle(root){
+ for(const stat of root.querySelectorAll('.table-layout .stat,.stats .stat')){
+  const head=stat.querySelector(':scope > .v11-hud-head'),row=stat.querySelector(':scope > .row'),bar=stat.querySelector(':scope > .bar');
+  if(!head||!row||!bar)continue;
+  stat.classList.add('v11-stat');row.classList.add('v11-vitals');const cp=row.querySelector('.cp-value');if(cp)row.insertBefore(bar,cp);
+ }
+ for(const arena of root.querySelectorAll('.table-layout .arena')){
+  const separator=arena.querySelector(':scope > .arena-divider,:scope > .fx-score');
+  if(!separator)continue;
+  if(!arena.querySelector(':scope > .arena-side')){
+   const before=document.createElement('section'),after=document.createElement('section');before.className='arena-side';after.className='arena-side';
+   for(const child of Array.from(arena.children).slice(0,Array.from(arena.children).indexOf(separator)))before.append(child);
+   for(const child of Array.from(arena.children).slice(Array.from(arena.children).indexOf(separator)+1))after.append(child);
+   arena.prepend(before);arena.append(after);
+  }
+  arena.classList.add('v11-zoned');
+ }
+ for(const row of root.querySelectorAll('.table-layout .cards,.prepare .cards')){
+  const count=Array.from(row.children).filter(x=>x.matches('.card,.draw-card-wrap')).length;
+  row.style.setProperty('--v11-count',Math.max(1,count));if(row.closest('.prepare'))row.classList.add('v11-prepare-cards');
+ }
+ // Preserve full score review and all actions. No changes to scoring or server state.
+}
