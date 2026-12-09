@@ -1,0 +1,19 @@
+name: Battle Lab 07 card identity validation
+on:
+  push:
+    branches: [battle-brand-v110-07]
+  pull_request:
+    paths: ['menu-lab-v110-07.html','battle-lab-v110-07.mjs','battle-lab-v110-07.css','battle-card-brand-v110-07.test.mjs']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test battle-card-brand-v110-07.test.mjs battle-lab-v110-06.test.mjs battle-lab-v110-04.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/lab07.mjs',readFileSync('menu-lab-v110-07.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/lab07.mjs
+          node --check battle-lab-v110-07.mjs
