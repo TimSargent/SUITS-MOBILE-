@@ -1,0 +1,19 @@
+name: Battle Lab 04 validation
+on:
+  push:
+    branches: [battle-lab-v110]
+  pull_request:
+    paths: ['menu-lab-v110-04.html','battle-lab-v110-04.mjs','battle-lab-v110-04.css','battle-lab-v110-04.test.mjs']
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test battle-lab-v110-04.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';const h=readFileSync('menu-lab-v110-04.html','utf8');writeFileSync('/tmp/menu-lab.mjs',h.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/menu-lab.mjs
+          node --check battle-lab-v110-04.mjs
