@@ -1,0 +1,25 @@
+name: Small Straight 18-point playtest
+on:
+  push:
+    branches: [small-straight-v1095]
+  pull_request:
+    paths:
+      - '**/small-straight-v1037.mjs'
+      - 'small-straight-v1095.test.mjs'
+      - 'accounts-v070.html'
+      - 'multiplayer-v100.html'
+      - 'academy-v080.html'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test small-straight-v1095.test.mjs small-straight.test.mjs pvp-proceed-v1094.test.mjs pvp-special-v1093.test.mjs pvp-clock-v1087.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';for(const f of ['accounts-v070.html','multiplayer-v100.html','academy-v080.html'])writeFileSync('/tmp/'+f+'.mjs',readFileSync(f,'utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts-v070.html.mjs
+          node --check /tmp/multiplayer-v100.html.mjs
+          node --check /tmp/academy-v080.html.mjs
