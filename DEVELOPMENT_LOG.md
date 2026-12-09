@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 234**
+**Development commits: 235**
 
 ## Version index
 
@@ -109,6 +109,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [9b7d0fd3](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b7d0fd3e5aa93cfed304326a73dafeac3be2898) — Apply Afton straight rules to solo and AI; balance Mimics opening card
 - [3a05873d](https://github.com/TimSargent/SUITS-MOBILE-/commit/3a05873d130608b95fecc1af8f2b03a5926d6eab) — Apply Afton Down straight balance to new multiplayer matches and private lab
 - [3e784390](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e784390ae348ab386bd16d55929a75a913bcae3) — Release v1.1.17 and refresh multiplayer playtest entry points
 - [0c855e34](https://github.com/TimSargent/SUITS-MOBILE-/commit/0c855e3432fb237705d5ebac0b68f73c62b3a304) — Keep diagnostic sessions out of normal playtest lobby
