@@ -1,0 +1,19 @@
+name: Battle Lab 06 HUD validation
+on:
+  push:
+    branches: [battle-hud-v110-06]
+  pull_request:
+    paths: ['menu-lab-v110-06.html','battle-lab-v110-06.mjs','battle-lab-v110-06.css','carty-tips-v110-06.mjs','battle-lab-v110-06.test.mjs']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test battle-lab-v110-06.test.mjs carty-tips-v110-05.test.mjs battle-lab-v110-04.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/lab06.mjs',readFileSync('menu-lab-v110-06.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/lab06.mjs
+          node --check battle-lab-v110-06.mjs
