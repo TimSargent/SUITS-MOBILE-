@@ -1,5 +1,5 @@
 import {aiMark} from './stratos-brand-v1107.mjs';
-import {mountCommandCenter} from './command-center-v1106.mjs';
+import {mountCommandCenter} from './command-center-v1110.mjs';
 import {difficultyMultiplier} from './progression-v1104.mjs';
 import {intelAdvice,retainIntelToast} from './boffin-intel-v1104.mjs';
 import {factionColor,factionSymbol} from './battle-ui-v1029.mjs';
@@ -36,7 +36,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,onCommand}){
  const groups={play:['home-profile','career','multiplayer-nav','competitive','rules-nav'],arsenal:['arsenal'],service:['medal-nav'],profile:['profile-nav','settings-nav','cloud-nav','customization-nav','dev-room-nav','sign-out']};
  const menus=Object.fromEntries(Object.values(groups).flat().map(id=>[id,$(id)?.closest('.match-menu')]));if(Object.values(menus).some(x=>!x))return null;
  const panels={};root.dataset.v11='true';document.body.classList.add('suits-v11');document.body.classList.toggle('no-ui-motion',!pref('motion'));root.querySelector('.home-hero').hidden=true;
- for(const [key,ids] of Object.entries(groups)){const panel=document.createElement('section');panel.className='v11-page';panel.dataset.page=key;root.append(panel);panels[key]=panel;if(key!=='play'){const heading=document.createElement('div');heading.className='v11-section-head';heading.innerHTML='<h2>'+({arsenal:'Arsenal',service:'Service record',profile:'Commander profile'}[key])+'</h2><p>'+({arsenal:'Unlock your command capabilities.',service:'Your legacy on the battlefield.',profile:'Manage your identity and preferences.'}[key])+'</p>';panel.append(heading)}for(const id of ids)panel.append(menus[id])}
+ for(const [key,ids] of Object.entries(groups)){const panel=document.createElement('section');panel.className='v11-page';panel.dataset.page=key;root.append(panel);panels[key]=panel;if(key!=='play'){const heading=document.createElement('div');heading.className='v11-section-head';heading.innerHTML='<h2>'+({arsenal:'Arsenal',service:'Service record',profile:'Commander profile'}[key])+'</h2><p>'+({arsenal:'Explore your full command arsenal.',service:'Your legacy on the battlefield.',profile:'Manage your identity and preferences.'}[key])+'</p>';panel.append(heading)}for(const id of ids)panel.append(menus[id])}
  const tiles=document.createElement('div');tiles.className='v11-play-tiles';panels.play.insertBefore(tiles,menus['multiplayer-nav']);tiles.append(menus['multiplayer-nav'],menus.competitive);
  const command=mountCommandCenter(panels.play,{getProfile,onAction:onCommand,motion:motionAllowed});
  const record=document.createElement('div');record.className='v11-live-record';record.id='v11-live-record';panels.service.insertBefore(record,menus['medal-nav']);
