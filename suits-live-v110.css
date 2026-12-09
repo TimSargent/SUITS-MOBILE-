@@ -39,3 +39,63 @@ body.suits-v11 .command-scroll,body.suits-v11 .prepare-scroll{padding:3px 0}body
 @media(max-height:750px){body.suits-v11 .table-layout{gap:4px}body.suits-v11 .table-layout .stat{padding:5px 7px}body.suits-v11 .table-layout .stat .hp{font-size:21px}.v11-advice{min-height:36px}.v11-advice p{font-size:10px}.v11-hud-name b{font-size:12px}.v11-deployed b{font-size:18px}body.suits-v11 .table-layout .arena{padding:4px 6px}}
 @media(max-width:350px){.v11-army{gap:5px;padding:8px 5px}.v11-army b{font-size:12px}.v11-army small{font-size:9px}.v11-symbol{font-size:22px}.v11-advice{min-width:72px}}
 body.no-ui-motion *,body.no-ui-motion *::before,body.no-ui-motion *::after{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){.suits-v11 *, .suits-v11 *::before,.suits-v11 *::after{transition:none!important;animation:none!important}}
+
+/* v1.1.1 — battlefield geometry replaces conflicting legacy HUD columns. */
+body.suits-v11 .table-layout .v11-stat,body.suits-v11 .stats .v11-stat{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:4px;min-width:0;margin:0;padding:8px 10px;background:#202226;border:1px solid var(--v11-line);border-radius:12px}
+body.suits-v11 .v11-stat>.v11-hud-head{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+body.suits-v11 .v11-stat>.v11-hud-head:has(.v11-advice){grid-template-columns:minmax(65px,.85fr) minmax(100px,1.6fr) auto}
+body.suits-v11 .v11-stat .v11-hud-name b{font-size:14px;line-height:1.15}
+body.suits-v11 .v11-stat .v11-hud-name small:empty{display:none}
+body.suits-v11 .v11-stat .v11-advice{min-width:0;min-height:43px;align-self:stretch;padding:2px 7px}
+body.suits-v11 .v11-stat .v11-advice p{font-size:12px;line-height:1.25;min-height:2.5em;color:#f1f2f3}
+body.suits-v11 .v11-stat .v11-advice small{font-size:9px}
+body.suits-v11 .v11-stat>.v11-vitals{grid-column:1;grid-row:2;display:flex;align-items:center;gap:9px;margin:0}
+body.suits-v11 .v11-stat .v11-vitals .hp{font-size:24px;flex:none;line-height:1}
+body.suits-v11 .v11-stat .v11-vitals .bar{flex:1;min-width:12px;height:5px;margin:0}
+body.suits-v11 .v11-stat .cp-value{flex:none;font-size:15px}
+body.suits-v11 .v11-stat>.economy{grid-column:1;grid-row:3;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 13px;text-align:left;margin:0;font-size:10px}
+body.suits-v11 .v11-stat .pile-btn{width:auto;min-height:24px;padding:2px 4px;font-size:10px;gap:3px;margin:0}
+body.suits-v11 .v11-stat .pile-btn .mini{display:none}
+body.suits-v11 .v11-stat>.abilities{grid-column:1;grid-row:4;font-size:10px;min-height:0;margin:0}
+body.suits-v11 .v11-stat>.abilities:empty{display:none}
+body.suits-v11 .compact-stats,body.suits-v11 #board .stats{gap:6px}
+body.suits-v11 .stats .v11-stat{padding:7px;gap:3px}
+body.suits-v11 .stats .v11-stat .v11-hud-name b{font-size:12px}
+body.suits-v11 .stats .v11-stat .v11-vitals .hp{font-size:19px}
+body.suits-v11 .stats .v11-stat .v11-vitals{gap:4px}
+body.suits-v11 .stats .v11-stat .economy{gap:4px}
+body.suits-v11 .table-layout .arena.v11-zoned{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:5px;min-height:180px;padding:7px 9px}
+body.suits-v11 .table-layout .v11-zoned>.arena-side{display:flex;flex-direction:column;gap:3px;min-height:0;min-width:0;justify-content:flex-start}
+body.suits-v11 .table-layout .v11-zoned .zone-head{margin:0;flex:none;gap:4px}
+body.suits-v11 .table-layout .v11-zoned .arena-side>h2{margin:0!important;flex:none}
+body.suits-v11 .table-layout .v11-zoned .arena-side>.cards{flex:1;container-type:size;min-height:46px;margin:0;align-items:center;gap:5px}
+body.suits-v11 .table-layout .v11-zoned .arena-side>.cards>.card{box-sizing:border-box;width:min(90px,calc((100cqw - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),calc(100cqh * .72))!important;height:auto!important;min-height:0!important;max-height:none!important;max-width:none!important;aspect-ratio:18/25;flex:0 0 auto}
+body.suits-v11 .table-layout .hand{padding:4px 2px 6px;margin:0;flex:none}
+body.suits-v11 .table-layout .hand .cards{margin:4px 0 0;gap:5px;min-height:0}
+body.suits-v11 .table-layout .hand .cards>.card,body.suits-v11 .table-layout .hand .draw-card-wrap{box-sizing:border-box;width:min(76px,calc((100% - (var(--v11-count,5) - 1)*5px)/var(--v11-count,5)),calc(13dvh*.72))!important;min-height:0!important;aspect-ratio:18/25}
+body.suits-v11 .table-layout .arena .pip strong{font-size:clamp(15px,6.5vw,32px)}
+body.suits-v11 .table-layout .arena .cards:has(>:nth-child(5)) .pip strong{font-size:clamp(15px,4.8vw,24px)}
+body.suits-v11 .table-layout .arena .arena-divider{margin:0;font-size:9px}
+body.suits-v11 .table-layout .boffin-intel{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0;padding:3px 5px;line-height:1.2;font-size:10px;flex:none}
+.v11-intel-chips{display:flex;flex-wrap:wrap;gap:3px}.v11-intel-chips span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;background:#253642;border:1px solid #4b7892;border-radius:5px;color:#e5f5ff;font-weight:700}
+body.suits-v11 .table-layout .boffin-effect,body.suits-v11 .table-layout .alien-signal,body.suits-v11 .table-layout .predator-signal,body.suits-v11 .table-layout .special-signal,body.suits-v11 .table-layout .reveal{font-size:10px;line-height:1.2;margin:0;padding:3px 5px;flex:none}
+body.suits-v11 .prepare .v11-prepare-cards{display:grid;grid-template-columns:repeat(min(var(--v11-count,5),5),minmax(0,1fr));gap:7px;justify-items:center;align-items:start;margin:8px 0 12px;min-height:0}
+body.suits-v11 .prepare .v11-prepare-cards>.card{box-sizing:border-box;width:100%!important;max-width:76px!important;height:auto!important;min-height:0!important;aspect-ratio:18/25;margin:0;flex:none}
+body.suits-v11 .prepare .v11-prepare-cards .pip strong{font-size:clamp(17px,5vw,27px)}
+body.suits-v11 .v11-recon-zone{background:#181b20;border:1px solid #353b43;border-radius:12px;padding:10px;margin:10px 0}
+body.suits-v11 .v11-recon-zone h2{font-size:12px;letter-spacing:.05em;margin:0;color:#b7c4d0}
+body.suits-v11 .v11-recon>p{font-size:13px;line-height:1.4;color:#e0e4e8}
+.v11-kicker{display:block;font-size:10px;letter-spacing:.14em;font-weight:650;color:var(--v11-muted)}
+body.suits-v11 .shop button:not(.primary){border:1px solid #363b43;border-radius:12px;margin:4px 0;padding:11px 12px;text-align:left}
+body.suits-v11 .shop .choice-row{gap:8px}body.suits-v11 .shop button small{font-size:12px;line-height:1.4}
+body.suits-v11 .prepare>h2,body.suits-v11 .shop>h2{font-size:20px;margin:0 0 9px}
+body.suits-v11 .summary-hero{background:radial-gradient(ellipse at 50% 0,#334b3e,#202226 76%);border:1px solid #42594b;border-radius:18px;padding:18px 12px;display:grid;justify-items:center;gap:7px}
+body.suits-v11 .summary-hero[data-result=loss]{background:radial-gradient(ellipse at 50% 0,#49302f,#202226 76%);border-color:#674747}
+body.suits-v11 .summary-hero[data-result=draw]{background:#202226;border-color:#454a51}
+body.suits-v11 .summary-hero h2{margin:0;font-size:38px}
+body.suits-v11 .summary-hero .summary-symbol{background:#202226;color:#a3e9bc;border:1px solid #577765}
+body.suits-v11 .summary-hero[data-result=loss] .summary-symbol{color:#ed9994;border-color:#805d5c}
+body.suits-v11 .summary-hp>div,body.suits-v11 .xp-panel,body.suits-v11 .pvp-end{background:#202226;border:1px solid var(--v11-line);border-radius:14px;padding:12px}
+.v11-profile-detail,.v11-mastery{font-size:12px;color:var(--v11-muted)}.v11-mastery{border-top:1px solid var(--v11-line);padding:9px 0}.v11-mastery summary{cursor:pointer;min-height:32px}.v11-mastery p{margin:5px 0}
+@media(max-height:750px){body.suits-v11 .table-layout .v11-stat{padding:5px 7px;gap:3px}body.suits-v11 .v11-stat .v11-advice p{font-size:11px}body.suits-v11 .v11-stat .v11-advice{min-height:36px}body.suits-v11 .table-layout .v11-zoned{min-height:152px}body.suits-v11 .v11-stat .v11-vitals .hp{font-size:21px}}
+@media(max-width:350px){body.suits-v11 .v11-stat>.v11-hud-head:has(.v11-advice){grid-template-columns:minmax(50px,.8fr) minmax(80px,1.5fr) auto;gap:5px}body.suits-v11 .v11-stat .v11-hud-name b{font-size:12px}body.suits-v11 .v11-stat .v11-advice p{font-size:11px}}
