@@ -1,0 +1,21 @@
+name: STRATOS branding validation
+on:
+  push:
+    branches: [stratos-brand-v1107]
+  pull_request:
+    paths: ['stratos-brand-v1107.mjs','accounts-v070.html','suits-live-v110.mjs','suits-live-v110.css','command-center-v1106.mjs','stratos-brand-v1107.test.mjs','stratos-brand-v1107.browser.mjs']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test stratos-brand-v1107.test.mjs command-center-v1106.test.mjs adaptive-arsenal-v1105.test.mjs xp-intel-v1104.test.mjs suits-live-v110.test.mjs systems-sabotage-v1102.test.mjs sabotage-polish-v1103.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/accounts.mjs',readFileSync('accounts-v070.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts.mjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node stratos-brand-v1107.browser.mjs
