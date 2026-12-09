@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 233**
+**Development commits: 234**
 
 ## Version index
 
@@ -109,6 +109,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [3a05873d](https://github.com/TimSargent/SUITS-MOBILE-/commit/3a05873d130608b95fecc1af8f2b03a5926d6eab) — Apply Afton Down straight balance to new multiplayer matches and private lab
 - [3e784390](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e784390ae348ab386bd16d55929a75a913bcae3) — Release v1.1.17 and refresh multiplayer playtest entry points
 - [0c855e34](https://github.com/TimSargent/SUITS-MOBILE-/commit/0c855e3432fb237705d5ebac0b68f73c62b3a304) — Keep diagnostic sessions out of normal playtest lobby
 - [967a40e0](https://github.com/TimSargent/SUITS-MOBILE-/commit/967a40e097906deca2afebe16189dc2ed80d1cd7) — Playtest using actual multiplayer lobby and battlefield against isolated STRATOS
