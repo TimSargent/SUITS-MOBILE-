@@ -27,3 +27,11 @@ export function fadeUpdate(el,value,apply,allowed=()=>true){
   }catch{}finally{if(state.rev===rev){state.animation?.cancel();state.running=false}}
  })();
 }
+
+// Visual snapshot fades away while the real view changes immediately; it cannot receive input.
+export function fadeAway(el,allowed=()=>true){
+ if(!el||!allowed()||!el.animate||!el.children.length||el.hidden)return;
+ const rect=el.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const old=el.cloneNode(true),style=getComputedStyle(el);old.removeAttribute('id');old.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));old.inert=true;old.setAttribute('aria-hidden','true');
+ Object.assign(old.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',display:style.display,gridTemplateColumns:style.gridTemplateColumns,gridTemplateRows:style.gridTemplateRows,gap:style.gap,overflow:'hidden',pointerEvents:'none',zIndex:'25',opacity:'1',background:'transparent'});old.classList.remove('enter');document.body.append(old);const anim=old.animate([{opacity:1},{opacity:0}],{duration:105,easing:'ease-in',fill:'forwards'});anim.finished.catch(()=>{}).finally(()=>old.remove());
+}
