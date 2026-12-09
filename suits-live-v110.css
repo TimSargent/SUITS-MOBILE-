@@ -109,3 +109,10 @@ body.suits-v11 .table-layout .v11-zoned .arena-side>.cards{container-type:normal
 body.suits-v11 .table-layout .v11-zoned .arena-side>.cards>.card{width:min(82px,calc((100% - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),calc(11dvh * .72))!important;height:auto!important;aspect-ratio:18/25;max-width:none!important;min-width:0;flex:0 0 auto}
 body.suits-v11 .table-layout .arena.v11-zoned{grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr);min-height:calc(22dvh + 70px);flex-shrink:0}
 @media(max-height:750px){body.suits-v11 .table-layout .v11-zoned .arena-side>.cards{min-height:10dvh}body.suits-v11 .table-layout .v11-zoned .arena-side>.cards>.card{width:min(82px,calc((100% - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),calc(10dvh * .72))!important}body.suits-v11 .table-layout .arena.v11-zoned{min-height:calc(20dvh + 70px)}}
+
+/* Keep intrinsic content from affecting grid width. Both rows use the same bounded board width. */
+body.suits-v11 .table-layout .arena.v11-zoned{grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box;min-width:0}
+body.suits-v11 .table-layout .v11-zoned .arena-side{width:100%;box-sizing:border-box;min-width:0}
+body.suits-v11 .table-layout .v11-zoned .arena-side>.cards{width:100%;min-width:0;box-sizing:border-box}
+body.suits-v11 .table-layout .v11-zoned .arena-side>.cards>.card{width:min(82px,calc((min(100vw,480px) - 68px - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),calc(11dvh * .72))!important}
+@media(max-height:750px){body.suits-v11 .table-layout .v11-zoned .arena-side>.cards>.card{width:min(82px,calc((min(100vw,480px) - 68px - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),calc(10dvh * .72))!important}}
