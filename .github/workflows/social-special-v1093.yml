@@ -1,0 +1,22 @@
+name: Social special faction validation
+on:
+  push:
+    branches: [social-special-factions-v1093]
+  pull_request:
+    paths:
+      - 'supabase/functions/suits-pvp/**'
+      - 'multiplayer-v100.html'
+      - 'pvp-special-v1093.test.mjs'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test pvp-special-v1093.test.mjs pvp-clock-v1087.test.mjs collective-cp-v1092.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';for(const f of ['accounts-v070.html','multiplayer-v100.html'])writeFileSync('/tmp/'+f+'.mjs',readFileSync(f,'utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts-v070.html.mjs
+          node --check /tmp/multiplayer-v100.html.mjs
