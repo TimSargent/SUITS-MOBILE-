@@ -41,3 +41,10 @@ In solo Career and Competitive, deploy two or more Demons as the Alien Collectiv
 
 ### v1.0.48: Account-scoped CP playtest access
 Account-granted playtest access enables the current Arsenal catalog dynamically, including future CP unlocks for the selected faction. It does not spend XP or change ownership of earned upgrades, faction eligibility, or CP prices during a match. The database preserves the grant when older devices sync and other accounts retain normal progression.
+
+
+## Release history (v1.1.14 onward)
+
+- [Player changelog](CHANGELOG.md) and [complete development log](DEVELOPMENT_LOG.md).
+- For every version bump, add a player-facing entry to `release-notes-authored.json`, update the latest release in the patch-notes module, and run `node scripts/generate-history.mjs` from a full repository checkout. Commit the generated history with release changes when practical. The history workflow also regenerates after pushes to main. It archives commit subjects and creates a generic version entry when authored notes are absent; do not infer player-facing changes from internal commits.
+- GitHub commits are not deployment receipts. Earlier repositories and unrecorded prototypes are outside this history.

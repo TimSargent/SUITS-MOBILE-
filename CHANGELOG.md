@@ -1,0 +1,339 @@
+# SUITS changelog
+
+Player-facing release notes. Historical entries are reconstructed from commit descriptions; they do not certify deployment.
+
+Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
+
+## v1.1.14 — Patch Notes (2026-12-09)
+
+- A permanent Patch Notes button and a refreshed What’s New briefing.
+- Version history is now maintained alongside the game.
+
+## v1.1.13 — The Vanguards (2026-12-09)
+
+- Gladiators renamed The Vanguards. Existing progression and faction records keep their original identity.
+
+## v1.1.12 — Alien faction emblems (2026-12-09)
+
+- Four unique alien emblems: triangle, shield, hourglass and crystal shard. Original human suit cards remain unchanged.
+
+## v1.1.11 — Background audio (2026-12-09)
+
+- SUITS audio can mix with music from other apps.
+
+## v1.1.10 — Full arsenal access (2026-12-09)
+
+- Removed XP gates from solo abilities and passives; all existing supported abilities are available from the first match.
+
+## v1.1.9 — Alien balance (2026-12-09)
+
+- Strengthened Crystalline base deck and limited Mimics to one successful exchange per engagement.
+
+## v1.1.8 — New alien factions (2026-12-09)
+
+- Mimics and Crystalline enter solo playtesting.
+
+## v1.1.7 — Introducing STRATOS (2026-12-09)
+
+- Strategic AI receives its official name and SUITS stencil branding.
+
+## v1.1.6 — Command Center (2026-12-09)
+
+- Rotating briefings, daily challenges, quick deployment and home menu refinements.
+
+## v1.1.5 — Adaptive Career AI (2026-12-09)
+
+- Introduced adaptive AI arsenal access; superseded by full arsenal access in v1.1.10.
+
+## v1.1.4 — Difficulty XP and intelligence (2026-12-09)
+
+- Difficulty-based XP bonuses and Boffin intelligence improvements.
+
+## v1.1.3 — Recon polish (2026-12-08)
+
+- Refined Recon timing and Systems Sabotage.
+
+## v1.1.2 — Systems Sabotage (2026-12-08)
+
+- Added Boffin Systems Sabotage.
+
+## v1.1.1 — Battlefield 2.0 polish (2026-12-08)
+
+- Refined the new combat presentation.
+
+## v1.1.0 — Production UX update (2026-12-08)
+
+- Redesigned home and battle presentation after the menu and battlefield design labs.
+
+## v1.0.95 — Small Straight (2026-12-08)
+
+- Raised the Small Straight bonus to 18.
+
+## v1.0.94 — Engagement debrief (2026-12-08)
+
+- Restored point breakdown with mutual Proceed in multiplayer.
+
+## v1.0.93 — Social Warfare (2026-12-08)
+
+- Added supported alien factions to unranked multiplayer.
+
+## v1.0.92 — Collective balance (2026-12-08)
+
+- Renamed the Predator faction to Gladiators (now The Vanguards) and removed Collective reserve mechanics.
+
+## v1.0.91 — Collective CP abilities (2026-12-08)
+
+- Introduced Collective command abilities.
+
+## v1.0.90 — Round pacing (2026-12-08)
+
+- Removed the forced Resolve wait.
+
+## v1.0.89 — Combat clock (2026-12-08)
+
+- Shared 60-second combat timer.
+
+## v1.0.88 — Phase timers (2026-12-08)
+
+- Added app-wide phase timers.
+
+## v1.0.87 — Multiplayer inactivity protection (2026-12-08)
+
+- Introduced server-side multiplayer clocks and inactivity handling.
+
+## v1.0.85 — Challenge alerts (2026-12-07)
+
+- Global incoming multiplayer alerts, sound and review/decline controls.
+
+## v1.0.84 — Alien card proportions (2026-12-07)
+
+- Fixed stretched alien cards on the battlefield.
+
+## v1.0.83 — Difficulty selection (2026-12-07)
+
+- Simplified difficulties and made Veteran the default.
+
+## v1.0.82 — Development update (2026-12-06)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.81 — Development update (2026-12-06)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.80 — Development update (2026-12-06)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.79 — Development update (2026-12-06)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.78 — Development update (2026-12-06)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.77 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.76 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.75 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.74 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.73 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.72 — Afton Down abilities (2026-12-05)
+
+- Added Countermeasure and Assassin.
+
+## v1.0.71 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.70 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.69 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.68 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.67 — Playable Collective synergy (2026-12-05)
+
+- Introduced Hive Synergy and a Start Match sound.
+
+## v1.0.66 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.65 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.64 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.63 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.62 — Match soundtrack (2026-12-05)
+
+- Randomized match music with menu crossfades.
+
+## v1.0.61 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.60 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.59 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.58 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.57 — Queen ending (2026-12-05)
+
+- Added the Alien Collective Queen match ending.
+
+## v1.0.56 — Development update (2026-12-05)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.55 — Illustrated alien cards (2026-12-05)
+
+- Introduced illustrated Collective cards.
+
+## v1.0.51 — Development update (2026-12-04)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v1.0.50 — Damage rebalance (2026-12-04)
+
+- Returned to one HP of damage per point of score difference.
+
+## v0.8.0 — Training Academy (2026-12-02)
+
+- Interactive rulebook and guided training.
+
+## v0.7.1 — Account recovery (2026-12-02)
+
+- Password reset callbacks and new password form.
+
+## v0.7.0 — Persistent accounts (2026-12-02)
+
+- Registration, login, account recovery and progress migration.
+
+## v0.6.4 — Onboarding (2026-12-02)
+
+- First-launch onboarding and optional cloud sharing.
+
+## v0.6.3 — Engagement recap (2026-12-02)
+
+- Automatic debrief with pause, skip and manual settings.
+
+## v0.6.2 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.6.1 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.6.0 — Connected SUITS (2026-12-02)
+
+- Optional cloud playtest synchronization.
+
+## v0.5.4 — Combat medals (2026-12-02)
+
+- Combat medal gallery and revised XP prices.
+
+## v0.5.3 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.5.2 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.5.1 — Career and arsenal (2026-12-02)
+
+- Career mode and permanent ability store.
+
+## v0.5.0 — Player progression (2026-12-02)
+
+- Local profiles, XP and animated match rewards.
+
+## v0.4.5 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.4.4 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.4.3 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.4.2 — Development update (2026-12-02)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.4.1 — Development update (2026-12-01)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.4.0 — Mobile tabletop (2026-12-01)
+
+- Minimalist tabletop, traditional corner-index cards and compact command sheet.
+
+## v0.3.9 — Card economy (2026-12-01)
+
+- Minimalist UI and discard inspector.
+
+## v0.3.8 — Development update (2026-12-01)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.3.7 — Development update (2026-12-01)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.3.6 — Development update (2026-12-01)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.3.5 — Development update (2026-12-01)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.3.4 — Development update (2026-12-01)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
+## v0.3.1 — Faction playtest (2026-12-01)
+
+- Early faction-specific ability playtest.
+

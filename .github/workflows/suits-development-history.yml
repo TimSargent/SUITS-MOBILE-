@@ -1,0 +1,35 @@
+name: Maintain SUITS development history
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - DEVELOPMENT_LOG.md
+      - CHANGELOG.md
+      - patch-notes.json
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: suits-development-history
+  cancel-in-progress: false
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/history-core.test.mjs
+      - run: node scripts/generate-history.mjs
+      - name: Commit history if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DEVELOPMENT_LOG.md CHANGELOG.md patch-notes.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore(log): refresh SUITS development history"
+          git push origin HEAD:main

@@ -1,0 +1,353 @@
+# SUITS development log
+
+Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
+
+**Development commits: 222**
+
+## Version index
+
+| Version mentioned | Commit date (Pacific) | Recorded change | Commit |
+|---|---|---|---|
+| 1.1.13 | 2026-12-09 | Rename Gladiators to The Vanguards in v1.1.13 without changing faction IDs | [93a774e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/93a774e7c68e2d3c459f0af6297f215d2b1f03a2) |
+| 1.1.12 | 2026-12-09 | Implement approved REV 03 alien faction emblems in SUITS v1.1.12 | [c2abb74e](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2abb74ea5424b5b47c9196831e0b4aebcec0cbe) |
+| 1.1.11 | 2026-12-09 | Use ambient mixed audio across SUITS v1.1.11 | [622cd3cd](https://github.com/TimSargent/SUITS-MOBILE-/commit/622cd3cd54fea3082699afefb0160b0ec956b4f0) |
+| 1.1.10 | 2026-12-09 | Open all faction arsenals from first match in v1.1.10 | [896c3221](https://github.com/TimSargent/SUITS-MOBILE-/commit/896c322122d30318020b60b1ccb5933229246784) |
+| 1.1.9 | 2026-12-09 | Balance Crystalline and Mimics for v1.1.9 | [7deef8f3](https://github.com/TimSargent/SUITS-MOBILE-/commit/7deef8f3f738d60b010c18a3f8d04497214115f5) |
+| 1.1.8 | 2026-12-09 | SUITS 1.1.8: Mimics and Crystalline playtest | [7f58819a](https://github.com/TimSargent/SUITS-MOBILE-/commit/7f58819a925024e6defa7e69268133767ada02af) |
+| 1.1.7 | 2026-12-09 | SUITS 1.1.7: STRATOS identity and branding | [349ce669](https://github.com/TimSargent/SUITS-MOBILE-/commit/349ce669958d1c0c8583d59f83c0de19c12de9de) |
+| 1.1.6 | 2026-12-09 | SUITS 1.1.6: Command Center and home alignment | [49882282](https://github.com/TimSargent/SUITS-MOBILE-/commit/4988228274ed7fa703269caadd322ec50253c384) |
+| 1.1.5 | 2026-12-09 | SUITS 1.1.5: adaptive Career AI arsenal | [7f65c4d4](https://github.com/TimSargent/SUITS-MOBILE-/commit/7f65c4d492eb15af9892169e484ac68f20067fcd) |
+| 1.1.4 | 2026-12-09 | SUITS 1.1.4: difficulty XP and Boffin intelligence | [3b3bf35b](https://github.com/TimSargent/SUITS-MOBILE-/commit/3b3bf35bcc1ff30990af389c341b4c01c36d3b0c) |
+| 1.1.3 | 2026-12-08 | SUITS 1.1.3: polish Recon timing and Sabotage | [dc738ecc](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc738eccb095b815af194ede0630014ce6a529c6) |
+| 1.1.2 | 2026-12-08 | SUITS 1.1.2: Boffin Systems Sabotage | [520464bd](https://github.com/TimSargent/SUITS-MOBILE-/commit/520464bd31c4ab19ce9feff23e5e517bb59a3520) |
+| 1.1.1 | 2026-12-08 | SUITS 1.1.1: Battlefield 2.0 polish | [db61bb47](https://github.com/TimSargent/SUITS-MOBILE-/commit/db61bb47b2c12000b99327ae78f5f7293a804a14) |
+| 1.1.0 | 2026-12-08 | SUITS v1.1.0: production UX polish update | [929477e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/929477e895e79390c75989d81d694bb1c2caefca) |
+| 1.0.95 | 2026-12-08 | SUITS v1.0.95: Small Straight +18 | [c4508e1b](https://github.com/TimSargent/SUITS-MOBILE-/commit/c4508e1be160fb894412d12cb94529c356b0b4da) |
+| 1.0.94 | 2026-12-08 | SUITS v1.0.94: restore point breakdown with mutual Proceed | [89fdc0f9](https://github.com/TimSargent/SUITS-MOBILE-/commit/89fdc0f937d6cb6c7f5e89f3c7fd6f8a12a13143) |
+| 1.0.93 | 2026-12-08 | SUITS v1.0.93: special factions in Social Warfare | [b3206fcd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b3206fcd56cb8faeea6fd81dc40a56b266537180) |
+| 1.0.92 | 2026-12-08 | SUITS v1.0.92: Gladiators rename and Collective reserve removal | [e37c505b](https://github.com/TimSargent/SUITS-MOBILE-/commit/e37c505b95c9c00fad14aed85163e5e3840d9d05) |
+| 1.0.91 | 2026-12-08 | SUITS v1.0.91: Collective CP abilities | [b0ca1acd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b0ca1acd61e4cc4bfd48127dfbe847ecaf0da4f5) |
+| 1.0.90 | 2026-12-08 | SUITS v1.0.90: remove forced Resolve wait | [1240dff2](https://github.com/TimSargent/SUITS-MOBILE-/commit/1240dff214b6e52f0926d15bdd7afa3f3d642180) |
+| 1.0.89 | 2026-12-08 | SUITS v1.0.89: shared 60-second combat timer | [bff58456](https://github.com/TimSargent/SUITS-MOBILE-/commit/bff58456168c041f0fa3530ae06ba5c014dd78ac) |
+| 1.0.88 | 2026-12-08 | SUITS v1.0.88: app-wide phase timers | [0200e0b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/0200e0b314b3fcd6cbe8dfed489dd40a3d086eae) |
+| 1.0.87 | 2026-12-08 | SUITS v1.0.87: server-side multiplayer clocks and AFK protection | [caded057](https://github.com/TimSargent/SUITS-MOBILE-/commit/caded05746496178d757a117ced3674f64849b82) |
+| 1.0.85 | 2026-12-07 | Show incoming multiplayer challenges globally with sound and safe review/decline v1.0.85 | [e65e990f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e65e990f4675ce0ed5724bd9530675dcc419c23c) |
+| 1.0.84 | 2026-12-07 | Fix stretched alien deployment cards; preserve shared card geometry v1.0.84 | [583fb4dc](https://github.com/TimSargent/SUITS-MOBILE-/commit/583fb4dce17bd9cf833c7f985f99f00dc05cc0e7) |
+| 1.0.83 | 2026-12-07 | SUITS v1.0.83: select Veteran by default and simplify difficulty | [fb9eb91b](https://github.com/TimSargent/SUITS-MOBILE-/commit/fb9eb91beb130d06445191a05030c57b67d4206a) |
+| 1.0.82 | 2026-12-06 | SUITS v1.0.82: playtest engagement and first-match funnel | [0d5795d3](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d5795d3f7afec9deb6196e66269ce5faa97854c) |
+| 1.0.81 | 2026-12-06 | SUITS v1.0.81: answer player settings and stats in Ask SUITS | [115f81b9](https://github.com/TimSargent/SUITS-MOBILE-/commit/115f81b9caa9f34a89a5aed37c57ad3b58531d60) |
+| 1.0.80 | 2026-12-06 | SUITS v1.0.80: automatic gameplay settings snapshot on sign-in | [a9e5d8bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/a9e5d8bf2eca2a05aa6b3a6e6b03cda3b2478fcb) |
+| 1.0.79 | 2026-12-06 | SUITS v1.0.79: private player snapshots and opt-in settings | [0e4b86a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e4b86a410e1b170286feaf02f5ab1e78cc1b303) |
+| 1.0.78 | 2026-12-06 | SUITS v1.0.78: reuse menu clicks and soften card landings | [8f10e104](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f10e1048e5b4fd092f006d73d695a0ba92685f2) |
+| 1.0.77 | 2026-12-05 | Use restored shared battlefield card formatting v1.0.77 | [e4569086](https://github.com/TimSargent/SUITS-MOBILE-/commit/e456908631df45747f62ff972d0080b3a6d697ed) |
+| 1.0.77 | 2026-12-05 | Use restored shared battlefield card formatting v1.0.77 | [5e360a0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e360a0a132d12dd9d1920c3c73f4d3dbae497b1) |
+| 1.0.76 | 2026-12-05 | SUITS v1.0.76: align ability indicators and polish match endings | [f76f09b0](https://github.com/TimSargent/SUITS-MOBILE-/commit/f76f09b0a05ec463709d0b34081b48b1b3f38fe2) |
+| 1.0.75 | 2026-12-05 | Add private match replays and Career favorite faction in SUITS v1.0.75 | [4799bcdc](https://github.com/TimSargent/SUITS-MOBILE-/commit/4799bcdc31fd9b8db5bf4a82110a0ab6859902d5) |
+| 1.0.74 | 2026-12-05 | Reduce standard card tap volume by half in v1.0.74 | [11615755](https://github.com/TimSargent/SUITS-MOBILE-/commit/11615755baf7ea32b79663f2282096d50b760c1a) |
+| 1.0.73 | 2026-12-05 | Start the debrief cue on its audible beat in v1.0.73 | [3c3af05a](https://github.com/TimSargent/SUITS-MOBILE-/commit/3c3af05ae4c653d83f660f4a67a9632d0ceda69f) |
+| 1.0.72 | 2026-12-05 | Add Afton Down Countermeasure and Assassin in SUITS v1.0.72 | [52bb2e85](https://github.com/TimSargent/SUITS-MOBILE-/commit/52bb2e85b1fb82de1c457c8177f4bcb2d59e23f5) |
+| 1.0.71 | 2026-12-05 | Add three Alien Collective medals in SUITS v1.0.71 | [c86bba05](https://github.com/TimSargent/SUITS-MOBILE-/commit/c86bba05b51b52655ad93d07d3bec5ad7ce920a9) |
+| 1.0.70 | 2026-12-05 | Recover a stalled foreground audio graph without reloading SUITS v1.0.70 | [577e92f8](https://github.com/TimSargent/SUITS-MOBILE-/commit/577e92f8b6f98e5e9c48e0b316ad3c2b6b567067) |
+| 1.0.69 | 2026-12-05 | Play a cue when the between-round Engagement Debrief opens in v1.0.69 | [4baa9aab](https://github.com/TimSargent/SUITS-MOBILE-/commit/4baa9aab9f429c6fe9f71417995f4c6c4edb7bd3) |
+| 1.0.68 | 2026-12-05 | Add standard round shuffle and card sounds in SUITS v1.0.68 | [1fb29b5f](https://github.com/TimSargent/SUITS-MOBILE-/commit/1fb29b5f7c8a68daca822107940a1862047c18d0) |
+| 1.0.67 | 2026-12-05 | Give playable Aliens Hive Synergy and add the Start Match cue in v1.0.67 | [39837a89](https://github.com/TimSargent/SUITS-MOBILE-/commit/39837a8966872e4230f7abab2730aa4834fba6c4) |
+| 1.0.66 | 2026-12-05 | Remove manual Restore audio controls in v1.0.66 | [5225d56b](https://github.com/TimSargent/SUITS-MOBILE-/commit/5225d56b5ec7ad487afd87e866942c55f729913e) |
+| 1.0.65 | 2026-12-05 | Restore interrupted audio without leaving the match in v1.0.65 | [cdcb551a](https://github.com/TimSargent/SUITS-MOBILE-/commit/cdcb551a1febeae29983d320133e81ce83e5503b) |
+| 1.0.64 | 2026-12-05 | Share audio playback and add a sound-effects test in v1.0.64 | [f2270449](https://github.com/TimSargent/SUITS-MOBILE-/commit/f2270449b6987e54b9717ff38771fba68450238d) |
+| 1.0.63 | 2026-12-05 | Add Alien Demon and Drone deployment sounds in v1.0.63 | [54d653ce](https://github.com/TimSargent/SUITS-MOBILE-/commit/54d653cee2f3cb9dfa0c4ee62fc128f18f28cee1) |
+| 1.0.62 | 2026-12-05 | Add randomized match music and menu crossfades in v1.0.62 | [4ba2740a](https://github.com/TimSargent/SUITS-MOBILE-/commit/4ba2740ac7d87e136c19e93a8592131a2b378b06) |
+| 1.0.61 | 2026-12-05 | Add in-game multiplayer challenge alerts in v1.0.61 | [cbff8bba](https://github.com/TimSargent/SUITS-MOBILE-/commit/cbff8bbafbfc15edb2516509bcfc7ef8e1df33ab) |
+| 1.0.60 | 2026-12-05 | Preserve music on refresh and strengthen mobile menu sounds in v1.0.60 | [0e6ff686](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e6ff68691d817c258cb3aa033f3d2874f64d2c4) |
+| 1.0.59 | 2026-12-05 | Play Tim’s sound when toggling main menu bars in v1.0.59 | [b7196940](https://github.com/TimSargent/SUITS-MOBILE-/commit/b719694051e0862692e45f75346da863fbbfc895) |
+| 1.0.58 | 2026-12-05 | Loop Tim’s theme across the SUITS main menu in v1.0.58 | [61ad5925](https://github.com/TimSargent/SUITS-MOBILE-/commit/61ad592518ce9a3b0112fb68b40956b15e3f84f8) |
+| 1.0.57 | 2026-12-05 | Add the Alien Collective Queen match ending in v1.0.57 | [6273b534](https://github.com/TimSargent/SUITS-MOBILE-/commit/6273b5349fdbc28a85422426573e5d1b7fee89ee) |
+| 1.0.56 | 2026-12-05 | Clip alien card artwork to rounded card perimeter; clean backgrounds v1.0.56 | [5d72def0](https://github.com/TimSargent/SUITS-MOBILE-/commit/5d72def005322951c5ce43adf579ee02dd640c5a) |
+| 1.0.55 | 2026-12-05 | Add illustrated Alien Collective cards to SUITS v1.0.55 | [ded0723a](https://github.com/TimSargent/SUITS-MOBILE-/commit/ded0723a6797e6c2d75bf2e19073770e9a618e56) |
+| 1.0.51 | 2026-12-04 | Campaign 1.0.51 persistent battlefield ability highlights | [19ceb8f3](https://github.com/TimSargent/SUITS-MOBILE-/commit/19ceb8f35455ed89ddc303d9c393171a439ac81b) |
+| 1.0.50 | 2026-12-04 | Campaign v1.0.50 uses fixed 1:1 damage | [f3c7cbe4](https://github.com/TimSargent/SUITS-MOBILE-/commit/f3c7cbe418f422f24dd48b9aa9360652563fd2fe) |
+| 0.8.0 | 2026-12-02 | Connect Training Academy from SUITS home and mark v0.8.0 | [01d73596](https://github.com/TimSargent/SUITS-MOBILE-/commit/01d7359614a928153e219d3fc1fb1351a3ea0286) |
+| 0.7.1 | 2026-12-02 | v0.7.1 handle password reset email callback and new password form | [683f407f](https://github.com/TimSargent/SUITS-MOBILE-/commit/683f407f2a160a29913ae915adc51a1d5d09851c) |
+| 0.7.0 | 2026-12-02 | v0.7.0 preview: mandatory accounts, registration, login, recovery, migration | [d6c1ff90](https://github.com/TimSargent/SUITS-MOBILE-/commit/d6c1ff90c0dae2b30cd7fbb6dcbb1f4804b2df02) |
+| 0.6.4 | 2026-12-02 | Dedicated v0.6.4 onboarding playtest page | [1b176642](https://github.com/TimSargent/SUITS-MOBILE-/commit/1b17664268ef19c9f96512a8e1f8ff43e91f0063) |
+| 0.6.4 | 2026-12-02 | v0.6.4 first-launch player onboarding and optional cloud sharing | [5bc7dbfa](https://github.com/TimSargent/SUITS-MOBILE-/commit/5bc7dbfab730891807b5c09643de10fff9b42e91) |
+| 0.6.3 | 2026-12-02 | Dedicated v0.6.3 playtest page | [3e64af19](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e64af193cf766fde2b86a9554040e9af1f49c9e) |
+| 0.6.3 | 2026-12-02 | v0.6.3 automatic four-second debrief with pause, skip and manual setting | [6c5fb2aa](https://github.com/TimSargent/SUITS-MOBILE-/commit/6c5fb2aad0f9699d54bfa668e9747fd7f44d77e4) |
+| 0.6.2 | 2026-12-02 | Publish v0.6.2 dedicated playtest page | [6509f080](https://github.com/TimSargent/SUITS-MOBILE-/commit/6509f0800e2c872380c687b84fc10873248fea90) |
+| 0.6.2 | 2026-12-02 | v0.6.2 damage first, concise engagement recap, full round history | [3eec66b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/3eec66b3e436b3af24ced3385fcbdd1f1558e640) |
+| 0.6.1 | 2026-12-02 | Dedicated v0.6.1 debrief playtest URL | [74caa59b](https://github.com/TimSargent/SUITS-MOBILE-/commit/74caa59b323fa9ac457a7b060c3182b4a8079355) |
+| 0.6.1 | 2026-12-02 | v0.6.1 explain every engagement with ability and damage breakdown | [0bb93181](https://github.com/TimSargent/SUITS-MOBILE-/commit/0bb93181a8139e505a7491002edc793c37605411) |
+| 0.6.0 | 2026-12-02 | Publish dedicated Connected SUITS v0.6.0 launch URL to bypass stale HTML | [0c0eec33](https://github.com/TimSargent/SUITS-MOBILE-/commit/0c0eec33ca1f03202c3518d5671d9b852a44d1a6) |
+| 0.6.0 | 2026-12-02 | v0.6.0 opt-in cloud playtest sync and status | [1e9db472](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e9db4726340d8aae5765242d406bf9cea563b20) |
+| 0.5.4 | 2026-12-02 | v0.5.4 combat medals gallery, behavior logging and revised XP prices | [57292470](https://github.com/TimSargent/SUITS-MOBILE-/commit/57292470ddc4d543b88b8b909f11a4e430334b40) |
+| 0.5.3 | 2026-12-02 | v0.5.3 clarify XP purchases and expose Arsenal during combat and rewards | [42c891a9](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c891a93819a6b083adf12a5d8653ba10610577) |
+| 0.5.2 | 2026-12-02 | v0.5.2 player home navigation and beginner Career difficulty | [3cbe4ee1](https://github.com/TimSargent/SUITS-MOBILE-/commit/3cbe4ee1dc0c580fd94861c327de66778957e3a8) |
+| 0.5.1 | 2026-12-02 | Release v0.5.1 permanent ability store and Career mode | [5137f004](https://github.com/TimSargent/SUITS-MOBILE-/commit/5137f00434fd662b42e07c002e52879791e0502e) |
+| 0.5.0 | 2026-12-02 | Release v0.5.0 local player profiles, XP and animated rewards | [807d1107](https://github.com/TimSargent/SUITS-MOBILE-/commit/807d1107659226a6c3e7112db04e8d6ebc1d9461) |
+| 0.4.5 | 2026-12-02 | Release v0.4.5 tactile press, spring release and confirmation sweep | [d909cf81](https://github.com/TimSargent/SUITS-MOBILE-/commit/d909cf81807f9ef676bbc66bef0666675566467f) |
+| 0.4.4 | 2026-12-02 | Release v0.4.4 stronger faction neon outlines and 400ms confirmation flash | [d1f90bde](https://github.com/TimSargent/SUITS-MOBILE-/commit/d1f90bded2e4a2918894669d0386695ab0c45308) |
+| 0.4.3 | 2026-12-02 | Release v0.4.3 faction neon selection and confirmation feedback | [b80edf7a](https://github.com/TimSargent/SUITS-MOBILE-/commit/b80edf7ae310fedf24fc7838f50ea13c510b02d4) |
+| 0.4.2 | 2026-12-02 | Release v0.4.2: viewport layout, card flight, prominent CP and match summary | [026deabb](https://github.com/TimSargent/SUITS-MOBILE-/commit/026deabb0aaf0fd939d1e724622b1d4c7ea86b18) |
+| 0.4.1 | 2026-12-01 | Release v0.4.1 symmetrical mobile tabletop, larger cards and compact command controls | [3f4026fb](https://github.com/TimSargent/SUITS-MOBILE-/commit/3f4026fba3707958ba409d597148fc76e70d3b86) |
+| 0.4.0 | 2026-12-01 | Release v0.4.0: open minimalist tabletop, corner-index cards and compact command sheet | [f4100030](https://github.com/TimSargent/SUITS-MOBILE-/commit/f4100030228f4d80aff6de55a8c222f372259380) |
+| 0.3.9 | 2026-12-01 | Release v0.3.9 minimalist UI, card economy and discard inspector | [e65871ee](https://github.com/TimSargent/SUITS-MOBILE-/commit/e65871ee606afa94f98c113988aefa7c5d5798b0) |
+| 0.3.8 | 2026-12-01 | Release v0.3.8: 15 HP, 1.5x damage and reduced healing | [82ed1a76](https://github.com/TimSargent/SUITS-MOBILE-/commit/82ed1a76a76945d29dc03a949c3c9c36e4252edc) |
+| 0.3.8 | 2026-12-01 | Add v0.3.8 competitive balance module | [ef6a760a](https://github.com/TimSargent/SUITS-MOBILE-/commit/ef6a760a998b94ea5b35dda91ef8325a0b075dc4) |
+| 0.3.8 | 2026-12-01 | Add v0.3.8 competitive balance module | [5632aef9](https://github.com/TimSargent/SUITS-MOBILE-/commit/5632aef950a22d85462df53b28ed7cb6649e2101) |
+| 0.3.8 | 2026-12-01 | Add v0.3.8 competitive balance module | [53d9a689](https://github.com/TimSargent/SUITS-MOBILE-/commit/53d9a689f7ca594734e8b30a95f2613abd8ab8d0) |
+| 0.3.7 | 2026-12-01 | Release v0.3.7 round announcements, final HP explanation, reversible CP selections | [e5dacb00](https://github.com/TimSargent/SUITS-MOBILE-/commit/e5dacb00e428b89a8fecfabc05a6adca8891f393) |
+| 0.3.6 | 2026-12-01 | Release v0.3.6 animated round damage and delayed command phase | [60e5ad92](https://github.com/TimSargent/SUITS-MOBILE-/commit/60e5ad929683f9ec9e91b35e824ce685bc858f78) |
+| 0.3.5 | 2026-12-01 | Release v0.3.5 with experimental Overpowered AI as default | [61dc60e4](https://github.com/TimSargent/SUITS-MOBILE-/commit/61dc60e4a5a49df74de873f8daa2b5649aee0732) |
+| 0.3.4 | 2026-12-01 | Release v0.3.4 stronger AI and reversible card selection | [ae56f447](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae56f44748438fde9ca1fe2c049435074148a762) |
+| 0.3.1 | 2026-12-01 | Document v0.3.1 faction playtest | [f6e02b5b](https://github.com/TimSargent/SUITS-MOBILE-/commit/f6e02b5bd18e701a7e890c2c9ca5e1cb07f944a4) |
+
+## Complete commit history
+
+
+### 2026-12-09
+
+- [93a774e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/93a774e7c68e2d3c459f0af6297f215d2b1f03a2) — Rename Gladiators to The Vanguards in v1.1.13 without changing faction IDs
+- [c2abb74e](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2abb74ea5424b5b47c9196831e0b4aebcec0cbe) — Implement approved REV 03 alien faction emblems in SUITS v1.1.12
+- [4fd94cb8](https://github.com/TimSargent/SUITS-MOBILE-/commit/4fd94cb81b4c34ce241ebf3d65575c6845a467dd) — Publish corrected traditional human suit preview at fresh URL
+- [44c38fcc](https://github.com/TimSargent/SUITS-MOBILE-/commit/44c38fcc39f654ab979e54a6c032bc638e8c976d) — Keep original human card suits in faction lineup preview
+- [94d60bb0](https://github.com/TimSargent/SUITS-MOBILE-/commit/94d60bb0933710ccf3e721581cf04289622a5da6) — Add branded faction card lineup preview (no gameplay changes)
+- [622cd3cd](https://github.com/TimSargent/SUITS-MOBILE-/commit/622cd3cd54fea3082699afefb0160b0ec956b4f0) — Use ambient mixed audio across SUITS v1.1.11
+- [d6a149e1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d6a149e18508c67baf6a085ada7701731007a267) — Track all eight factions and Human vs Alien in Dev Room
+- [896c3221](https://github.com/TimSargent/SUITS-MOBILE-/commit/896c322122d30318020b60b1ccb5933229246784) — Open all faction arsenals from first match in v1.1.10
+- [7deef8f3](https://github.com/TimSargent/SUITS-MOBILE-/commit/7deef8f3f738d60b010c18a3f8d04497214115f5) — Balance Crystalline and Mimics for v1.1.9
+- [7f58819a](https://github.com/TimSargent/SUITS-MOBILE-/commit/7f58819a925024e6defa7e69268133767ada02af) — SUITS 1.1.8: Mimics and Crystalline playtest
+- [349ce669](https://github.com/TimSargent/SUITS-MOBILE-/commit/349ce669958d1c0c8583d59f83c0de19c12de9de) — SUITS 1.1.7: STRATOS identity and branding
+- [49882282](https://github.com/TimSargent/SUITS-MOBILE-/commit/4988228274ed7fa703269caadd322ec50253c384) — SUITS 1.1.6: Command Center and home alignment
+- [7f65c4d4](https://github.com/TimSargent/SUITS-MOBILE-/commit/7f65c4d492eb15af9892169e484ac68f20067fcd) — SUITS 1.1.5: adaptive Career AI arsenal
+- [3b3bf35b](https://github.com/TimSargent/SUITS-MOBILE-/commit/3b3bf35bcc1ff30990af389c341b4c01c36d3b0c) — SUITS 1.1.4: difficulty XP and Boffin intelligence
+
+### 2026-12-08
+
+- [dc738ecc](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc738eccb095b815af194ede0630014ce6a529c6) — SUITS 1.1.3: polish Recon timing and Sabotage
+- [520464bd](https://github.com/TimSargent/SUITS-MOBILE-/commit/520464bd31c4ab19ce9feff23e5e517bb59a3520) — SUITS 1.1.2: Boffin Systems Sabotage
+- [db61bb47](https://github.com/TimSargent/SUITS-MOBILE-/commit/db61bb47b2c12000b99327ae78f5f7293a804a14) — SUITS 1.1.1: Battlefield 2.0 polish
+- [929477e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/929477e895e79390c75989d81d694bb1c2caefca) — SUITS v1.1.0: production UX polish update
+- [ee4c25e9](https://github.com/TimSargent/SUITS-MOBILE-/commit/ee4c25e9fc5d4c0e4f13936ecd5698c67307fd49) — Lab 11: profile drawers and one-tap preview updates
+- [c3cc21c0](https://github.com/TimSargent/SUITS-MOBILE-/commit/c3cc21c00b8e46526e29c1ecccef68fb0117d7ce) — Lab 10: gentle menu drawer transitions
+- [8157749d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8157749d173a12f23db7b12df01531947ffcb188) — Lab 09: refine selection motion and stable briefing
+- [bd7eaa47](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd7eaa47e3096784f05d3220e6d77ac0a39aa040) — Battle Lab 08: unified motion and persistent selection
+- [a24db55c](https://github.com/TimSargent/SUITS-MOBILE-/commit/a24db55c02c8bcde06acaf7377260b8258522e2d) — Battle Lab 07: preserve original SUITS card branding
+- [46929564](https://github.com/TimSargent/SUITS-MOBILE-/commit/46929564cd339337fa0e62b8863bd41eb92aa571) — Battle Lab 06: Carty in player HUD
+- [48c91df3](https://github.com/TimSargent/SUITS-MOBILE-/commit/48c91df31b7d9e11ca9c3fcc90924105c10d68b2) — Battle Lab 05: proportional cards and Carty tactical adviser
+- [e145afd4](https://github.com/TimSargent/SUITS-MOBILE-/commit/e145afd4ef77f1460f462ea9361688a5a978be27) — Battlefield Lab 04: playable combat preview
+- [09b6d3ee](https://github.com/TimSargent/SUITS-MOBILE-/commit/09b6d3eed15f3ce8e3e735364629ca59d041108f) — Menu Lab 03: interactive battle preparation
+- [4d49e7cd](https://github.com/TimSargent/SUITS-MOBILE-/commit/4d49e7cda97108e779700c53cb951df22d4f4e03) — Menu Lab 02: expandable commander snapshot
+- [5a2f4c64](https://github.com/TimSargent/SUITS-MOBILE-/commit/5a2f4c64f6d4d065b4fcbd2e5bc2f66e91f6c1aa) — SUITS v1.1: isolated menu design lab
+- [c4508e1b](https://github.com/TimSargent/SUITS-MOBILE-/commit/c4508e1be160fb894412d12cb94529c356b0b4da) — SUITS v1.0.95: Small Straight +18
+- [89fdc0f9](https://github.com/TimSargent/SUITS-MOBILE-/commit/89fdc0f937d6cb6c7f5e89f3c7fd6f8a12a13143) — SUITS v1.0.94: restore point breakdown with mutual Proceed
+- [b3206fcd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b3206fcd56cb8faeea6fd81dc40a56b266537180) — SUITS v1.0.93: special factions in Social Warfare
+- [e37c505b](https://github.com/TimSargent/SUITS-MOBILE-/commit/e37c505b95c9c00fad14aed85163e5e3840d9d05) — SUITS v1.0.92: Gladiators rename and Collective reserve removal
+- [b0ca1acd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b0ca1acd61e4cc4bfd48127dfbe847ecaf0da4f5) — SUITS v1.0.91: Collective CP abilities
+- [1240dff2](https://github.com/TimSargent/SUITS-MOBILE-/commit/1240dff214b6e52f0926d15bdd7afa3f3d642180) — SUITS v1.0.90: remove forced Resolve wait
+- [bff58456](https://github.com/TimSargent/SUITS-MOBILE-/commit/bff58456168c041f0fa3530ae06ba5c014dd78ac) — SUITS v1.0.89: shared 60-second combat timer
+- [0200e0b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/0200e0b314b3fcd6cbe8dfed489dd40a3d086eae) — SUITS v1.0.88: app-wide phase timers
+- [caded057](https://github.com/TimSargent/SUITS-MOBILE-/commit/caded05746496178d757a117ced3674f64849b82) — SUITS v1.0.87: server-side multiplayer clocks and AFK protection
+
+### 2026-12-07
+
+- [322ec7ae](https://github.com/TimSargent/SUITS-MOBILE-/commit/322ec7ae5a91c5780c1fd068307549429aed9c61) — Keep deployment card visible through server acknowledgement; reduce PvP input and polling latency
+- [e65e990f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e65e990f4675ce0ed5724bd9530675dcc419c23c) — Show incoming multiplayer challenges globally with sound and safe review/decline v1.0.85
+- [583fb4dc](https://github.com/TimSargent/SUITS-MOBILE-/commit/583fb4dce17bd9cf833c7f985f99f00dc05cc0e7) — Fix stretched alien deployment cards; preserve shared card geometry v1.0.84
+- [fb9eb91b](https://github.com/TimSargent/SUITS-MOBILE-/commit/fb9eb91beb130d06445191a05030c57b67d4206a) — SUITS v1.0.83: select Veteran by default and simplify difficulty
+
+### 2026-12-06
+
+- [0d5795d3](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d5795d3f7afec9deb6196e66269ce5faa97854c) — SUITS v1.0.82: playtest engagement and first-match funnel
+- [74c5583d](https://github.com/TimSargent/SUITS-MOBILE-/commit/74c5583d52d879aab6c4c880dcbf739b36dfd226) — Keep private player metrics out of the AI chat history
+- [115f81b9](https://github.com/TimSargent/SUITS-MOBILE-/commit/115f81b9caa9f34a89a5aed37c57ad3b58531d60) — SUITS v1.0.81: answer player settings and stats in Ask SUITS
+- [a9e5d8bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/a9e5d8bf2eca2a05aa6b3a6e6b03cda3b2478fcb) — SUITS v1.0.80: automatic gameplay settings snapshot on sign-in
+- [0e4b86a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e4b86a410e1b170286feaf02f5ab1e78cc1b303) — SUITS v1.0.79: private player snapshots and opt-in settings
+- [8f10e104](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f10e1048e5b4fd092f006d73d695a0ba92685f2) — SUITS v1.0.78: reuse menu clicks and soften card landings
+
+### 2026-12-05
+
+- [e4569086](https://github.com/TimSargent/SUITS-MOBILE-/commit/e456908631df45747f62ff972d0080b3a6d697ed) — Use restored shared battlefield card formatting v1.0.77
+- [5e360a0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e360a0a132d12dd9d1920c3c73f4d3dbae497b1) — Use restored shared battlefield card formatting v1.0.77
+- [86072a2f](https://github.com/TimSargent/SUITS-MOBILE-/commit/86072a2f95961729229ff9defaeb5e96c0065ef7) — Restore bright four pixel orbit and ability name strip
+- [6ba4b1bd](https://github.com/TimSargent/SUITS-MOBILE-/commit/6ba4b1bd08ebc8933a2094cd967a37e167321169) — Restore explicit animated perimeter layer for special cards
+- [f76f09b0](https://github.com/TimSargent/SUITS-MOBILE-/commit/f76f09b0a05ec463709d0b34081b48b1b3f38fe2) — SUITS v1.0.76: align ability indicators and polish match endings
+- [4799bcdc](https://github.com/TimSargent/SUITS-MOBILE-/commit/4799bcdc31fd9b8db5bf4a82110a0ab6859902d5) — Add private match replays and Career favorite faction in SUITS v1.0.75
+- [11615755](https://github.com/TimSargent/SUITS-MOBILE-/commit/11615755baf7ea32b79663f2282096d50b760c1a) — Reduce standard card tap volume by half in v1.0.74
+- [3c3af05a](https://github.com/TimSargent/SUITS-MOBILE-/commit/3c3af05ae4c653d83f660f4a67a9632d0ceda69f) — Start the debrief cue on its audible beat in v1.0.73
+- [52bb2e85](https://github.com/TimSargent/SUITS-MOBILE-/commit/52bb2e85b1fb82de1c457c8177f4bcb2d59e23f5) — Add Afton Down Countermeasure and Assassin in SUITS v1.0.72
+- [c86bba05](https://github.com/TimSargent/SUITS-MOBILE-/commit/c86bba05b51b52655ad93d07d3bec5ad7ce920a9) — Add three Alien Collective medals in SUITS v1.0.71
+- [577e92f8](https://github.com/TimSargent/SUITS-MOBILE-/commit/577e92f8b6f98e5e9c48e0b316ad3c2b6b567067) — Recover a stalled foreground audio graph without reloading SUITS v1.0.70
+- [4baa9aab](https://github.com/TimSargent/SUITS-MOBILE-/commit/4baa9aab9f429c6fe9f71417995f4c6c4edb7bd3) — Play a cue when the between-round Engagement Debrief opens in v1.0.69
+- [1fb29b5f](https://github.com/TimSargent/SUITS-MOBILE-/commit/1fb29b5f7c8a68daca822107940a1862047c18d0) — Add standard round shuffle and card sounds in SUITS v1.0.68
+- [39837a89](https://github.com/TimSargent/SUITS-MOBILE-/commit/39837a8966872e4230f7abab2730aa4834fba6c4) — Give playable Aliens Hive Synergy and add the Start Match cue in v1.0.67
+- [5225d56b](https://github.com/TimSargent/SUITS-MOBILE-/commit/5225d56b5ec7ad487afd87e866942c55f729913e) — Remove manual Restore audio controls in v1.0.66
+- [cdcb551a](https://github.com/TimSargent/SUITS-MOBILE-/commit/cdcb551a1febeae29983d320133e81ce83e5503b) — Restore interrupted audio without leaving the match in v1.0.65
+- [f2270449](https://github.com/TimSargent/SUITS-MOBILE-/commit/f2270449b6987e54b9717ff38771fba68450238d) — Share audio playback and add a sound-effects test in v1.0.64
+- [54d653ce](https://github.com/TimSargent/SUITS-MOBILE-/commit/54d653cee2f3cb9dfa0c4ee62fc128f18f28cee1) — Add Alien Demon and Drone deployment sounds in v1.0.63
+- [4ba2740a](https://github.com/TimSargent/SUITS-MOBILE-/commit/4ba2740ac7d87e136c19e93a8592131a2b378b06) — Add randomized match music and menu crossfades in v1.0.62
+- [cbff8bba](https://github.com/TimSargent/SUITS-MOBILE-/commit/cbff8bbafbfc15edb2516509bcfc7ef8e1df33ab) — Add in-game multiplayer challenge alerts in v1.0.61
+- [0e6ff686](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e6ff68691d817c258cb3aa033f3d2874f64d2c4) — Preserve music on refresh and strengthen mobile menu sounds in v1.0.60
+- [b7196940](https://github.com/TimSargent/SUITS-MOBILE-/commit/b719694051e0862692e45f75346da863fbbfc895) — Play Tim’s sound when toggling main menu bars in v1.0.59
+- [61ad5925](https://github.com/TimSargent/SUITS-MOBILE-/commit/61ad592518ce9a3b0112fb68b40956b15e3f84f8) — Loop Tim’s theme across the SUITS main menu in v1.0.58
+- [6273b534](https://github.com/TimSargent/SUITS-MOBILE-/commit/6273b5349fdbc28a85422426573e5d1b7fee89ee) — Add the Alien Collective Queen match ending in v1.0.57
+- [5d72def0](https://github.com/TimSargent/SUITS-MOBILE-/commit/5d72def005322951c5ce43adf579ee02dd640c5a) — Clip alien card artwork to rounded card perimeter; clean backgrounds v1.0.56
+- [ff0bbcbc](https://github.com/TimSargent/SUITS-MOBILE-/commit/ff0bbcbc5dcdfdb05241d19aec64fd44bdd5fc49) — Remove grain texture from SUITS backgrounds and panels
+- [ded0723a](https://github.com/TimSargent/SUITS-MOBILE-/commit/ded0723a6797e6c2d75bf2e19073770e9a618e56) — Add illustrated Alien Collective cards to SUITS v1.0.55
+
+### 2026-12-04
+
+- [466d6836](https://github.com/TimSargent/SUITS-MOBILE-/commit/466d683606b3afaee98efcc92a3308f2883b5923) — Approved tactical card design: upper-right modifier and dark ability name strip
+- [a642dfa8](https://github.com/TimSargent/SUITS-MOBILE-/commit/a642dfa8667201f194f1573e43be1505df65ea46) — Approved tactical card design: upper-right modifier and dark ability name strip
+- [fac2811e](https://github.com/TimSargent/SUITS-MOBILE-/commit/fac2811e0e87170816d8f1cd17e0ef1afa72f415) — Separate card ability modifiers and name strips
+- [72cc50e9](https://github.com/TimSargent/SUITS-MOBILE-/commit/72cc50e9cafe20e7fd06453a3f23920f172fa8d6) — Increase illuminated card border thickness and contrast
+- [a2cae44b](https://github.com/TimSargent/SUITS-MOBILE-/commit/a2cae44b68e51373f50f8961e371eb9ca9e7f99c) — Increase illuminated card border thickness and contrast
+- [5643f417](https://github.com/TimSargent/SUITS-MOBILE-/commit/5643f4179b213089ddf26ece369a84dc2af0b17d) — Animated illuminated card perimeter without changing card geometry
+- [7200820d](https://github.com/TimSargent/SUITS-MOBILE-/commit/7200820dbeeae1304354bd602ecd4676c55ac920) — Animated illuminated card perimeter without changing card geometry
+- [0e973be9](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e973be9b4d1d00f65ec54e192ee3380892bc4bc) — Multiplayer shared battlefield effect highlights
+- [19ceb8f3](https://github.com/TimSargent/SUITS-MOBILE-/commit/19ceb8f35455ed89ddc303d9c393171a439ac81b) — Campaign 1.0.51 persistent battlefield ability highlights
+- [daafaad0](https://github.com/TimSargent/SUITS-MOBILE-/commit/daafaad03fad2024fe87c016d05e386dd440ebff) — Preserve enhanced card targets in engagement results
+- [db1194b8](https://github.com/TimSargent/SUITS-MOBILE-/commit/db1194b86989a1e0c6a9f7dd896334c31b7aa9c4) — Shared battlefield card effect indicators
+- [b810d81f](https://github.com/TimSargent/SUITS-MOBILE-/commit/b810d81f2b68ec3f2f1de169a5ec970622eeb9a3) — Remove legacy multiplayer damage multiplier fallback
+- [f3c7cbe4](https://github.com/TimSargent/SUITS-MOBILE-/commit/f3c7cbe418f422f24dd48b9aa9360652563fd2fe) — Campaign v1.0.50 uses fixed 1:1 damage
+- [73047fb9](https://github.com/TimSargent/SUITS-MOBILE-/commit/73047fb95ae4391c2a476405a9f8b25a8fcf3320) — Enforce one HP per score point with no damage multiplier
+- [4151a6e5](https://github.com/TimSargent/SUITS-MOBILE-/commit/4151a6e5afdd26682804a6c8f581ae76b3efce07) — Clarify Boffin ability activation, live score bonuses and revealed cards
+- [806f43e5](https://github.com/TimSargent/SUITS-MOBILE-/commit/806f43e506756b194a7f38a550d7c742deee7a84) — Enable account-scoped CP playtest access
+- [262c41df](https://github.com/TimSargent/SUITS-MOBILE-/commit/262c41dfd111197aa257cd8c0da05028ef3ee0c1) — Add two-Demon Hive Interference to solo SUITS
+- [0d954304](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d9543049d62627d872862f725efd63f51f2a1d4) — Reserve Infiltration for Afton Down
+- [d1d1f0f3](https://github.com/TimSargent/SUITS-MOBILE-/commit/d1d1f0f38003d14648dc5d11e215ca1324605b2e) — Add Verd and Boffin signature combos to solo SUITS
+- [179d15cd](https://github.com/TimSargent/SUITS-MOBILE-/commit/179d15cd005344776f8defbbfb9fad8e9ab250e7) — Playtest Verd’s All In finisher in solo matches
+- [45174e0e](https://github.com/TimSargent/SUITS-MOBILE-/commit/45174e0eb14cd234586bfc917691a16b8f2d1405) — Add Predator as a solo playtest faction
+- [d08da90f](https://github.com/TimSargent/SUITS-MOBILE-/commit/d08da90f033aa823610e65f458b8d5ae387f6a6b) — Teach Dev Room about the playable Alien Collective
+- [34b8296a](https://github.com/TimSargent/SUITS-MOBILE-/commit/34b8296ab0e3b01e579e7ff663ab18fe81503c3f) — Make the Alien Collective playable in solo matches
+- [f821c4cf](https://github.com/TimSargent/SUITS-MOBILE-/commit/f821c4cf7f07f5535db9608c092305b6fc97d738) — Show passive ability unlocks in Arsenal and Player Profile
+- [305d8ce1](https://github.com/TimSargent/SUITS-MOBILE-/commit/305d8ce15a609600cab2a9744538e7c22639c665) — Playtest Boffin hand disruption and unlock Second Chance
+- [e18dd705](https://github.com/TimSargent/SUITS-MOBILE-/commit/e18dd70518fa790e591de40beb58974ca4c5611b) — Add a private change-request inbox and founder review
+- [99650ac8](https://github.com/TimSargent/SUITS-MOBILE-/commit/99650ac8e2e1d5c5ed2c13a4dda9df38d16218ef) — Use GPT-6 Luna as the low-cost Dev Room default
+- [da98331c](https://github.com/TimSargent/SUITS-MOBILE-/commit/da98331c2d53e750bf3b9bb0079c2616dd0992be) — Add the account-locked SUITS Dev Room menu and read-only game assistant
+- [79551714](https://github.com/TimSargent/SUITS-MOBILE-/commit/795517143ea7f8c588107cf55cc91467cbd4af7a) — Playtest a +10 Small Straight bonus for 2–3–4
+- [93a33a06](https://github.com/TimSargent/SUITS-MOBILE-/commit/93a33a066924f89d11212dbd23d425e63c61338a) — Award multiplayer forfeits and reorder the Training Academy menu
+- [3b13071c](https://github.com/TimSargent/SUITS-MOBILE-/commit/3b13071c5329197de0655776bb9aff95197c38ba) — Use the SUITS stencil glyph for web app icons
+- [dfd1be86](https://github.com/TimSargent/SUITS-MOBILE-/commit/dfd1be86bc4bf349844082bd5de9092bf27bdd5e) — Put Sign out at the bottom of the SUITS Home menu
+- [4ec83b4a](https://github.com/TimSargent/SUITS-MOBILE-/commit/4ec83b4a041393e903b180b29be1996a3a6de5af) — Reserve SUITS stencil lettering for display text
+- [78b2dd1b](https://github.com/TimSargent/SUITS-MOBILE-/commit/78b2dd1b00c522a3b1ebca8025e19a5debb57345) — Apply graphite surfaces and original stencil lettering to SUITS
+- [d8967764](https://github.com/TimSargent/SUITS-MOBILE-/commit/d8967764c444eaada4d9640f3dc3bbeb83d7cf7f) — Move the mobile Home header below the status-bar fade
+
+### 2026-12-03
+
+- [875ca483](https://github.com/TimSargent/SUITS-MOBILE-/commit/875ca4839121f2eac15d5c4b48602e86ff888eaf) — Stack active player count below software version on home screen
+- [d5a63bf8](https://github.com/TimSargent/SUITS-MOBILE-/commit/d5a63bf8c5b81b0c41f0b570fc54116c00c0a874) — Polish invitations and eliminate polling-related dropped taps; auto join accepted challenges
+- [0844855c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0844855cfc5833dc7676d4ad0d39a7f2ca0ca379) — PvP campaign battlefield, faction accents, animations, debrief and adaptive phases
+- [233e5b63](https://github.com/TimSargent/SUITS-MOBILE-/commit/233e5b63c1ccc8a3edae2b504c4a03c5b02cedd5) — Campaign adopts shared faction themes and card components
+- [d5c8cb38](https://github.com/TimSargent/SUITS-MOBILE-/commit/d5c8cb389cc0a2a2f469334612842deaf663671d) — Share campaign battlefield stylesheet with multiplayer
+- [a30f924c](https://github.com/TimSargent/SUITS-MOBILE-/commit/a30f924c1fe4982020a57dee2e09852eeb15e5a0) — Shared faction palette, playing cards and phase tracker
+- [f1023fc1](https://github.com/TimSargent/SUITS-MOBILE-/commit/f1023fc197818574ac582b545e62cf35bbaed36e) — Show live other-player presence on home screen and heartbeat across solo gameplay
+- [494cbb7c](https://github.com/TimSargent/SUITS-MOBILE-/commit/494cbb7cb161bbee92984473f888bd3cc5e4a9e8) — Add ranked and social challenges, skill titles and competitive service record
+- [b035ad58](https://github.com/TimSargent/SUITS-MOBILE-/commit/b035ad584b9323f0c4cc64a1d82cd3f75b8d221a) — Apply exponential level curve to all XP displays and animate draw on battlefield
+- [1e0203e9](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e0203e923bdbbb9c3f4e18dd65ed33e099378d2) — Introduce cumulative exponential XP levels at 15 percent growth
+- [d34911b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/d34911b705bcaf6cf6548e059cb7b288b1bdfdf7) — Streamline round flow and restore Infiltration to command phase
+- [f95e285f](https://github.com/TimSargent/SUITS-MOBILE-/commit/f95e285fb6ecac66b17b057c6aefe4d36735e6c2) — Restore command-phase Infiltration and start round one in combat
+- [804bf54f](https://github.com/TimSargent/SUITS-MOBILE-/commit/804bf54fde25abe7f6642771528af32954e39c95) — Display five round phases and post-draw tactical ability preparation
+- [35a426e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/35a426e888e8d6fc8d4fd00c67f2a5a73f2e637b) — Define command and resolution round boundaries; arm tactical operations after draw
+- [71c0614e](https://github.com/TimSargent/SUITS-MOBILE-/commit/71c0614e262cad74b2fa779e7727a079c2f52d57) — Animate Infiltration card exchange with cinematic feedback and safe fallback
+- [dadd6a1d](https://github.com/TimSargent/SUITS-MOBILE-/commit/dadd6a1d613637b88af8fab2a5d79d2755a49b86) — Activate purchased Infiltration by tapping highlighted 2 card
+- [8ed1e0d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ed1e0d59830a44b7904988359fa975fac5ed2eb) — Require permanent XP unlock before situational Full Offensive activation
+- [0f130ff5](https://github.com/TimSargent/SUITS-MOBILE-/commit/0f130ff5b44558a7db6b83065c5fa793efc64e3e) — Expose Full Offensive straight action and five-card battlefield in solo matches
+- [e3b65172](https://github.com/TimSargent/SUITS-MOBILE-/commit/e3b65172507fe8349efa3f9b60ae31bc97863586) — Add Full Offensive straight activation and variable deployment limits
+- [8b6f179d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8b6f179d655828740701cc053b465221aa25e903) — Expose alien threat tiers and biomass in Career with combat telemetry
+- [8c7d7345](https://github.com/TimSargent/SUITS-MOBILE-/commit/8c7d7345b15fc89aa3e5a1116ce7ca88e7808ba0) — Cap hive synergy and tune biomass for distinct difficulty tiers
+- [26e8c731](https://github.com/TimSargent/SUITS-MOBILE-/commit/26e8c731515c61f0a024c65fb6b68f68b3ff3cf4) — Add alien hive synergy, biomass evolution, and tiered tactical AI
+- [03e0de80](https://github.com/TimSargent/SUITS-MOBILE-/commit/03e0de8002e870a3d84fe78a8c323919690ff4aa) — Simplify the SUITS match header
+- [3c26f8fc](https://github.com/TimSargent/SUITS-MOBILE-/commit/3c26f8fc943e6631fcd9e5002a05815b5b5d35f1) — Give the SUITS pull-to-refresh gesture more travel
+- [047b0634](https://github.com/TimSargent/SUITS-MOBILE-/commit/047b06345c04f5b90bcddad2a6c52b2114747c2d) — Add the 10-CP Infiltration card swap in solo and multiplayer
+- [e6213eda](https://github.com/TimSargent/SUITS-MOBILE-/commit/e6213eda19ae1ce1d463995f52288421e8fd24ff) — Add the Alien Collective PvE, match HUD colors, and pull motion
+- [cb5dfef9](https://github.com/TimSargent/SUITS-MOBILE-/commit/cb5dfef9261ae4233b3de8c841cbee8c7a00fe21) — Refresh SUITS with a pull gesture on the main menu
+- [f734a123](https://github.com/TimSargent/SUITS-MOBILE-/commit/f734a123f43bd38aea50a1137e6d4ef302cf8819) — Unify SUITS home menu drawers and slow their motion
+- [a2d2630f](https://github.com/TimSargent/SUITS-MOBILE-/commit/a2d2630f69420b1ced4e44e074fef9d5542000d1) — Polish match menus and preserve sessions on refresh
+- [ef2812aa](https://github.com/TimSargent/SUITS-MOBILE-/commit/ef2812aa54834af1b5b759bfd56ea9880a93e5db) — Use one damage per point in the SUITS playtest
+- [0f9f981f](https://github.com/TimSargent/SUITS-MOBILE-/commit/0f9f981fb6423fe82ea7720603595e6cca7aab62) — Confirm published game version after refresh with green status
+- [16744d67](https://github.com/TimSargent/SUITS-MOBILE-/commit/16744d6797ca5d4c5f3f8db9a5d7ed7e6aa1d5de) — Add version-adjacent refresh control with cache-busting navigation
+- [e222ed82](https://github.com/TimSargent/SUITS-MOBILE-/commit/e222ed827fc764cfe37dba22586e3cbc129b2f49) — Compact combat report and collapse optional score explanations
+- [2e8855b1](https://github.com/TimSargent/SUITS-MOBILE-/commit/2e8855b17d1d78b8a77daa19ccf8749c9545d63c) — Fix undefined damage handler blocking completed engagement rendering
+- [e08d6389](https://github.com/TimSargent/SUITS-MOBILE-/commit/e08d6389a7435be5f5477c87c538f883fa43ddd8) — Streamline signup to email link and automatically claim chosen name
+- [c12b5540](https://github.com/TimSargent/SUITS-MOBILE-/commit/c12b5540f9dc5532cf468bcbe548172fee4f25df) — Preserve signup preferences across confirmation browsers
+- [7218dbde](https://github.com/TimSargent/SUITS-MOBILE-/commit/7218dbdefb9ae4ed4b3a2c8f571866a8a7ee4661) — Harden card animation completion and AI turn recovery
+- [c9c4a92e](https://github.com/TimSargent/SUITS-MOBILE-/commit/c9c4a92e204440b6730e34a510e6422c8ff78065) — Fix signup confirmation link and finish screen-name registration
+- [080088b9](https://github.com/TimSargent/SUITS-MOBILE-/commit/080088b9f9be7ee04cd959f57a3433773dbcc723) — Show faction suit names in multiplayer-v100.html
+- [b92e838b](https://github.com/TimSargent/SUITS-MOBILE-/commit/b92e838b8ef2fb85cc3c221d5102159a48616295) — Show faction suit names in academy-v080.html
+- [e463bfa0](https://github.com/TimSargent/SUITS-MOBILE-/commit/e463bfa03bd53cdcb467046d3368cd2c57a5a166) — Clarify faction suits, deployed card values and exact combat calculations
+- [67ae10ee](https://github.com/TimSargent/SUITS-MOBILE-/commit/67ae10ee8f19b48aba6523d7f4d51e55b1427daf) — Restore original card values after scoring experiment
+- [5b66787f](https://github.com/TimSargent/SUITS-MOBILE-/commit/5b66787f4498c00d4bc4667970edd0f798991220) — Restore original card values after scoring experiment
+- [9c0f2429](https://github.com/TimSargent/SUITS-MOBILE-/commit/9c0f2429ae61ff7878614be6a9858892e0c404c9) — Use full rank scoring in accounts-v070.html
+- [88885fc3](https://github.com/TimSargent/SUITS-MOBILE-/commit/88885fc3a98c8c0fd64fd62a6394c98444520ba3) — Use full rank scoring in academy-v080.html
+- [5435b5da](https://github.com/TimSargent/SUITS-MOBILE-/commit/5435b5da685607d82967c3845e6fb00290e0b85d) — Add experimental full rank scoring engine
+
+### 2026-12-02
+
+- [ee5820ce](https://github.com/TimSargent/SUITS-MOBILE-/commit/ee5820ceb69da68f3374578260ddbcf60c5eb311) — Make Career and Competitive open dedicated match setup with prominent Start Match
+- [c8e2e1ea](https://github.com/TimSargent/SUITS-MOBILE-/commit/c8e2e1ea92847bb7cf2ac0bd04187a3b0b6ccef9) — Expose Multiplayer Warfare beta from SUITS home
+- [c5dcee2d](https://github.com/TimSargent/SUITS-MOBILE-/commit/c5dcee2dae67c7212299a99346edfb960f14ef4b) — Add unranked multiplayer lobby, challenges and server-driven combat
+- [f3d81019](https://github.com/TimSargent/SUITS-MOBILE-/commit/f3d81019f2a9c40ebf24d54260ef77cc2dcb39af) — Connect authenticated multiplayer API
+- [01d73596](https://github.com/TimSargent/SUITS-MOBILE-/commit/01d7359614a928153e219d3fc1fb1351a3ea0286) — Connect Training Academy from SUITS home and mark v0.8.0
+- [0e5ca2d1](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e5ca2d199812437db333ad4449dad7a340c744e) — Demonstrate shield activation against a stronger second engagement
+- [a0213ea6](https://github.com/TimSargent/SUITS-MOBILE-/commit/a0213ea6b7c6a6cc720f7c58e6a86cd9851e9aa1) — Build Training Academy with interactive rulebook and isolated guided engine practice
+- [dd4e373e](https://github.com/TimSargent/SUITS-MOBILE-/commit/dd4e373e25cfa56afe79733533f59dfbe6239fe6) — Add resend verification screen and guard against empty verification codes
+- [c80b5ea9](https://github.com/TimSargent/SUITS-MOBILE-/commit/c80b5ea9bedb91580359487810d23e0f53110746) — Add Supabase resend verification request
+- [1553bd39](https://github.com/TimSargent/SUITS-MOBILE-/commit/1553bd3917ae51d26f7b163c011c4956a6e6c3ae) — Use official playsuits.app authentication redirect URLs
+- [ceed289b](https://github.com/TimSargent/SUITS-MOBILE-/commit/ceed289b863172203a133636b49162eb4ae66a8e) — Route SUITS homepage to persistent accounts release, preserving auth callback parameters
+- [b35587b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/b35587b72a066e9ad1a5d6751a7345b9ff095ba1) — Create CNAME
+- [683f407f](https://github.com/TimSargent/SUITS-MOBILE-/commit/683f407f2a160a29913ae915adc51a1d5d09851c) — v0.7.1 handle password reset email callback and new password form
+- [31d787b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/31d787b7114149231531a04c681de4197594d5f6) — Explicit auth redirect and recovery session acceptance
+- [d6c1ff90](https://github.com/TimSargent/SUITS-MOBILE-/commit/d6c1ff90c0dae2b30cd7fbb6dcbb1f4804b2df02) — v0.7.0 preview: mandatory accounts, registration, login, recovery, migration
+- [7d9e0d6a](https://github.com/TimSargent/SUITS-MOBILE-/commit/7d9e0d6aa3303de785bed7dedd55196b6059a95b) — Add email OTP verification and account-scoped restore safety
+- [ea652fdf](https://github.com/TimSargent/SUITS-MOBILE-/commit/ea652fdf1ba1d38391e9bd97e206f34429ec5cff) — Persistent account client with private username auth and cloud restore
+- [1b176642](https://github.com/TimSargent/SUITS-MOBILE-/commit/1b17664268ef19c9f96512a8e1f8ff43e91f0063) — Dedicated v0.6.4 onboarding playtest page
+- [5bc7dbfa](https://github.com/TimSargent/SUITS-MOBILE-/commit/5bc7dbfab730891807b5c09643de10fff9b42e91) — v0.6.4 first-launch player onboarding and optional cloud sharing
+- [3e64af19](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e64af193cf766fde2b86a9554040e9af1f49c9e) — Dedicated v0.6.3 playtest page
+- [6c5fb2aa](https://github.com/TimSargent/SUITS-MOBILE-/commit/6c5fb2aad0f9699d54bfa668e9747fd7f44d77e4) — v0.6.3 automatic four-second debrief with pause, skip and manual setting
+- [6509f080](https://github.com/TimSargent/SUITS-MOBILE-/commit/6509f0800e2c872380c687b84fc10873248fea90) — Publish v0.6.2 dedicated playtest page
+- [3eec66b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/3eec66b3e436b3af24ced3385fcbdd1f1558e640) — v0.6.2 damage first, concise engagement recap, full round history
+- [7b5e3005](https://github.com/TimSargent/SUITS-MOBILE-/commit/7b5e3005a813f819177133c80b23c3db2fad9562) — Import engine card value for engagement debrief
+- [d3339963](https://github.com/TimSargent/SUITS-MOBILE-/commit/d33399638e0324bc37d7f2b307832ca91fa48239) — Import engine card value for engagement debrief
+- [74caa59b](https://github.com/TimSargent/SUITS-MOBILE-/commit/74caa59b323fa9ac457a7b060c3182b4a8079355) — Dedicated v0.6.1 debrief playtest URL
+- [0bb93181](https://github.com/TimSargent/SUITS-MOBILE-/commit/0bb93181a8139e505a7491002edc793c37605411) — v0.6.1 explain every engagement with ability and damage breakdown
+- [0c0eec33](https://github.com/TimSargent/SUITS-MOBILE-/commit/0c0eec33ca1f03202c3518d5671d9b852a44d1a6) — Publish dedicated Connected SUITS v0.6.0 launch URL to bypass stale HTML
+- [1e9db472](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e9db4726340d8aae5765242d406bf9cea563b20) — v0.6.0 opt-in cloud playtest sync and status
+- [1b8976e2](https://github.com/TimSargent/SUITS-MOBILE-/commit/1b8976e221ca3165a6aa98843c88c31cc2d61076) — Add opt-in authenticated playtest cloud backup
+- [57292470](https://github.com/TimSargent/SUITS-MOBILE-/commit/57292470ddc4d543b88b8b909f11a4e430334b40) — v0.5.4 combat medals gallery, behavior logging and revised XP prices
+- [1412c8bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/1412c8bf1869514a676ee6d6d59f5ab400163490) — Add repeatable medals and behavioral telemetry
+- [42c891a9](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c891a93819a6b083adf12a5d8653ba10610577) — v0.5.3 clarify XP purchases and expose Arsenal during combat and rewards
+- [3cbe4ee1](https://github.com/TimSargent/SUITS-MOBILE-/commit/3cbe4ee1dc0c580fd94861c327de66778957e3a8) — v0.5.2 player home navigation and beginner Career difficulty
+- [5137f004](https://github.com/TimSargent/SUITS-MOBILE-/commit/5137f00434fd662b42e07c002e52879791e0502e) — Release v0.5.1 permanent ability store and Career mode
+- [807d1107](https://github.com/TimSargent/SUITS-MOBILE-/commit/807d1107659226a6c3e7112db04e8d6ebc1d9461) — Release v0.5.0 local player profiles, XP and animated rewards
+- [1cfb4b76](https://github.com/TimSargent/SUITS-MOBILE-/commit/1cfb4b7694d3e1cb432481542396618cef892dc0) — Add persistent local XP and match reward module
+- [d909cf81](https://github.com/TimSargent/SUITS-MOBILE-/commit/d909cf81807f9ef676bbc66bef0666675566467f) — Release v0.4.5 tactile press, spring release and confirmation sweep
+- [d1f90bde](https://github.com/TimSargent/SUITS-MOBILE-/commit/d1f90bded2e4a2918894669d0386695ab0c45308) — Release v0.4.4 stronger faction neon outlines and 400ms confirmation flash
+- [b80edf7a](https://github.com/TimSargent/SUITS-MOBILE-/commit/b80edf7ae310fedf24fc7838f50ea13c510b02d4) — Release v0.4.3 faction neon selection and confirmation feedback
+- [026deabb](https://github.com/TimSargent/SUITS-MOBILE-/commit/026deabb0aaf0fd939d1e724622b1d4c7ea86b18) — Release v0.4.2: viewport layout, card flight, prominent CP and match summary
+
+### 2026-12-01
+
+- [3f4026fb](https://github.com/TimSargent/SUITS-MOBILE-/commit/3f4026fba3707958ba409d597148fc76e70d3b86) — Release v0.4.1 symmetrical mobile tabletop, larger cards and compact command controls
+- [f4100030](https://github.com/TimSargent/SUITS-MOBILE-/commit/f4100030228f4d80aff6de55a8c222f372259380) — Release v0.4.0: open minimalist tabletop, corner-index cards and compact command sheet
+- [e65871ee](https://github.com/TimSargent/SUITS-MOBILE-/commit/e65871ee606afa94f98c113988aefa7c5d5798b0) — Release v0.3.9 minimalist UI, card economy and discard inspector
+- [82ed1a76](https://github.com/TimSargent/SUITS-MOBILE-/commit/82ed1a76a76945d29dc03a949c3c9c36e4252edc) — Release v0.3.8: 15 HP, 1.5x damage and reduced healing
+- [ef6a760a](https://github.com/TimSargent/SUITS-MOBILE-/commit/ef6a760a998b94ea5b35dda91ef8325a0b075dc4) — Add v0.3.8 competitive balance module
+- [5632aef9](https://github.com/TimSargent/SUITS-MOBILE-/commit/5632aef950a22d85462df53b28ed7cb6649e2101) — Add v0.3.8 competitive balance module
+- [53d9a689](https://github.com/TimSargent/SUITS-MOBILE-/commit/53d9a689f7ca594734e8b30a95f2613abd8ab8d0) — Add v0.3.8 competitive balance module
+- [e5dacb00](https://github.com/TimSargent/SUITS-MOBILE-/commit/e5dacb00e428b89a8fecfabc05a6adca8891f393) — Release v0.3.7 round announcements, final HP explanation, reversible CP selections
+- [60e5ad92](https://github.com/TimSargent/SUITS-MOBILE-/commit/60e5ad929683f9ec9e91b35e824ce685bc858f78) — Release v0.3.6 animated round damage and delayed command phase
+- [61dc60e4](https://github.com/TimSargent/SUITS-MOBILE-/commit/61dc60e4a5a49df74de873f8daa2b5649aee0732) — Release v0.3.5 with experimental Overpowered AI as default
+- [75f7b31b](https://github.com/TimSargent/SUITS-MOBILE-/commit/75f7b31b4d44bac2dca78e68bdcf1f9c52c39e54) — Add experimental OP whole-match Monte Carlo rollout policy
+- [ae56f447](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae56f44748438fde9ca1fe2c049435074148a762) — Release v0.3.4 stronger AI and reversible card selection
+- [5ca058ec](https://github.com/TimSargent/SUITS-MOBILE-/commit/5ca058ec70d3d35364640cd50eecca7961349e8a) — Upgrade AI to alternating-turn minimax with sampled hidden hands
+- [2d7fbf89](https://github.com/TimSargent/SUITS-MOBILE-/commit/2d7fbf89b2ef2d3a3ca470f79c2bad4525fc65b9) — Stage confirmation UI for card preparation
+- [3f3d8342](https://github.com/TimSargent/SUITS-MOBILE-/commit/3f3d83427f070243832e0fe950f2a7dfa79846af) — Enable four difficulty settings with Veteran default
+- [f01f4e0e](https://github.com/TimSargent/SUITS-MOBILE-/commit/f01f4e0eeb5c4c17f8e9438f7108d128ad823a76) — Add public-information tactical search and difficulty policies
+- [95142039](https://github.com/TimSargent/SUITS-MOBILE-/commit/9514203982a13de8b37d8bc686151a0395cc5344) — Add adjustable starting life for mobile playtesting
+- [f6e02b5b](https://github.com/TimSargent/SUITS-MOBILE-/commit/f6e02b5bd18e701a7e890c2c9ca5e1cb07f944a4) — Document v0.3.1 faction playtest
+- [48cd5461](https://github.com/TimSargent/SUITS-MOBILE-/commit/48cd5461b42ea728328ac1e100a7a8b78417ce88) — Update smoke checks and simulation tournament for faction abilities
+- [ab0a60e1](https://github.com/TimSargent/SUITS-MOBILE-/commit/ab0a60e1205ebea42e347f1c225aac86741c5535) — Switch mobile playtest to faction shops and compact battle UI
+- [afdb6d64](https://github.com/TimSargent/SUITS-MOBILE-/commit/afdb6d643763fdd3fc0e0b48c017007234b75675) — Implement all twenty faction-specific CP abilities and preparation phase
+- [399fa7ca](https://github.com/TimSargent/SUITS-MOBILE-/commit/399fa7ca54d86d15cdd047562d672c387742c167) — Document playtest setup and experimental assumptions
+- [44e029f8](https://github.com/TimSargent/SUITS-MOBILE-/commit/44e029f8a225c482fd1ffb79f5928cf4ee8e6d37) — Add deterministic rules checks and preliminary bot tournament
+- [23340d74](https://github.com/TimSargent/SUITS-MOBILE-/commit/23340d7495961a5a73399095751129a5724ae6b3) — Add mobile browser playtest interface
+- [c2b188af](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2b188afcebaab31220ccfe356fcdb64f0216680) — Implement experimental SUITS v0.3 shared gameplay engine

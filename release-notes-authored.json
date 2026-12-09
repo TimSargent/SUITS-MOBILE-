@@ -1,0 +1,363 @@
+[
+  {
+    "version": "1.1.14",
+    "title": "Patch Notes",
+    "date": "2026-12-09",
+    "changes": [
+      "A permanent Patch Notes button and a refreshed What’s New briefing.",
+      "Version history is now maintained alongside the game."
+    ]
+  },
+  {
+    "version": "1.1.13",
+    "title": "The Vanguards",
+    "date": "2026-12-09",
+    "changes": [
+      "Gladiators renamed The Vanguards. Existing progression and faction records keep their original identity."
+    ]
+  },
+  {
+    "version": "1.1.12",
+    "title": "Alien faction emblems",
+    "date": "2026-12-09",
+    "changes": [
+      "Four unique alien emblems: triangle, shield, hourglass and crystal shard. Original human suit cards remain unchanged."
+    ]
+  },
+  {
+    "version": "1.1.11",
+    "title": "Background audio",
+    "date": "2026-12-09",
+    "changes": [
+      "SUITS audio can mix with music from other apps."
+    ]
+  },
+  {
+    "version": "1.1.10",
+    "title": "Full arsenal access",
+    "date": "2026-12-09",
+    "changes": [
+      "Removed XP gates from solo abilities and passives; all existing supported abilities are available from the first match."
+    ]
+  },
+  {
+    "version": "1.1.9",
+    "title": "Alien balance",
+    "date": "2026-12-09",
+    "changes": [
+      "Strengthened Crystalline base deck and limited Mimics to one successful exchange per engagement."
+    ]
+  },
+  {
+    "version": "1.1.8",
+    "title": "New alien factions",
+    "date": "2026-12-09",
+    "changes": [
+      "Mimics and Crystalline enter solo playtesting."
+    ]
+  },
+  {
+    "version": "1.1.7",
+    "title": "Introducing STRATOS",
+    "date": "2026-12-09",
+    "changes": [
+      "Strategic AI receives its official name and SUITS stencil branding."
+    ]
+  },
+  {
+    "version": "1.1.6",
+    "title": "Command Center",
+    "date": "2026-12-09",
+    "changes": [
+      "Rotating briefings, daily challenges, quick deployment and home menu refinements."
+    ]
+  },
+  {
+    "version": "1.1.5",
+    "title": "Adaptive Career AI",
+    "date": "2026-12-09",
+    "changes": [
+      "Introduced adaptive AI arsenal access; superseded by full arsenal access in v1.1.10."
+    ]
+  },
+  {
+    "version": "1.1.4",
+    "title": "Difficulty XP and intelligence",
+    "date": "2026-12-09",
+    "changes": [
+      "Difficulty-based XP bonuses and Boffin intelligence improvements."
+    ]
+  },
+  {
+    "version": "1.1.3",
+    "title": "Recon polish",
+    "date": "2026-12-08",
+    "changes": [
+      "Refined Recon timing and Systems Sabotage."
+    ]
+  },
+  {
+    "version": "1.1.2",
+    "title": "Systems Sabotage",
+    "date": "2026-12-08",
+    "changes": [
+      "Added Boffin Systems Sabotage."
+    ]
+  },
+  {
+    "version": "1.1.1",
+    "title": "Battlefield 2.0 polish",
+    "date": "2026-12-08",
+    "changes": [
+      "Refined the new combat presentation."
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "title": "Production UX update",
+    "date": "2026-12-08",
+    "changes": [
+      "Redesigned home and battle presentation after the menu and battlefield design labs."
+    ]
+  },
+  {
+    "version": "1.0.95",
+    "title": "Small Straight",
+    "date": "2026-12-08",
+    "changes": [
+      "Raised the Small Straight bonus to 18."
+    ]
+  },
+  {
+    "version": "1.0.94",
+    "title": "Engagement debrief",
+    "date": "2026-12-08",
+    "changes": [
+      "Restored point breakdown with mutual Proceed in multiplayer."
+    ]
+  },
+  {
+    "version": "1.0.93",
+    "title": "Social Warfare",
+    "date": "2026-12-08",
+    "changes": [
+      "Added supported alien factions to unranked multiplayer."
+    ]
+  },
+  {
+    "version": "1.0.92",
+    "title": "Collective balance",
+    "date": "2026-12-08",
+    "changes": [
+      "Renamed the Predator faction to Gladiators (now The Vanguards) and removed Collective reserve mechanics."
+    ]
+  },
+  {
+    "version": "1.0.91",
+    "title": "Collective CP abilities",
+    "date": "2026-12-08",
+    "changes": [
+      "Introduced Collective command abilities."
+    ]
+  },
+  {
+    "version": "1.0.90",
+    "title": "Round pacing",
+    "date": "2026-12-08",
+    "changes": [
+      "Removed the forced Resolve wait."
+    ]
+  },
+  {
+    "version": "1.0.89",
+    "title": "Combat clock",
+    "date": "2026-12-08",
+    "changes": [
+      "Shared 60-second combat timer."
+    ]
+  },
+  {
+    "version": "1.0.88",
+    "title": "Phase timers",
+    "date": "2026-12-08",
+    "changes": [
+      "Added app-wide phase timers."
+    ]
+  },
+  {
+    "version": "1.0.87",
+    "title": "Multiplayer inactivity protection",
+    "date": "2026-12-08",
+    "changes": [
+      "Introduced server-side multiplayer clocks and inactivity handling."
+    ]
+  },
+  {
+    "version": "1.0.85",
+    "title": "Challenge alerts",
+    "date": "2026-12-07",
+    "changes": [
+      "Global incoming multiplayer alerts, sound and review/decline controls."
+    ]
+  },
+  {
+    "version": "1.0.84",
+    "title": "Alien card proportions",
+    "date": "2026-12-07",
+    "changes": [
+      "Fixed stretched alien cards on the battlefield."
+    ]
+  },
+  {
+    "version": "1.0.83",
+    "title": "Difficulty selection",
+    "date": "2026-12-07",
+    "changes": [
+      "Simplified difficulties and made Veteran the default."
+    ]
+  },
+  {
+    "version": "1.0.72",
+    "title": "Afton Down abilities",
+    "date": "2026-12-05",
+    "changes": [
+      "Added Countermeasure and Assassin."
+    ]
+  },
+  {
+    "version": "1.0.67",
+    "title": "Playable Collective synergy",
+    "date": "2026-12-05",
+    "changes": [
+      "Introduced Hive Synergy and a Start Match sound."
+    ]
+  },
+  {
+    "version": "1.0.62",
+    "title": "Match soundtrack",
+    "date": "2026-12-05",
+    "changes": [
+      "Randomized match music with menu crossfades."
+    ]
+  },
+  {
+    "version": "1.0.57",
+    "title": "Queen ending",
+    "date": "2026-12-05",
+    "changes": [
+      "Added the Alien Collective Queen match ending."
+    ]
+  },
+  {
+    "version": "1.0.55",
+    "title": "Illustrated alien cards",
+    "date": "2026-12-05",
+    "changes": [
+      "Introduced illustrated Collective cards."
+    ]
+  },
+  {
+    "version": "1.0.50",
+    "title": "Damage rebalance",
+    "date": "2026-12-04",
+    "changes": [
+      "Returned to one HP of damage per point of score difference."
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "title": "Training Academy",
+    "date": "2026-12-02",
+    "changes": [
+      "Interactive rulebook and guided training."
+    ]
+  },
+  {
+    "version": "0.7.1",
+    "title": "Account recovery",
+    "date": "2026-12-02",
+    "changes": [
+      "Password reset callbacks and new password form."
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "title": "Persistent accounts",
+    "date": "2026-12-02",
+    "changes": [
+      "Registration, login, account recovery and progress migration."
+    ]
+  },
+  {
+    "version": "0.6.4",
+    "title": "Onboarding",
+    "date": "2026-12-02",
+    "changes": [
+      "First-launch onboarding and optional cloud sharing."
+    ]
+  },
+  {
+    "version": "0.6.3",
+    "title": "Engagement recap",
+    "date": "2026-12-02",
+    "changes": [
+      "Automatic debrief with pause, skip and manual settings."
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "title": "Connected SUITS",
+    "date": "2026-12-02",
+    "changes": [
+      "Optional cloud playtest synchronization."
+    ]
+  },
+  {
+    "version": "0.5.4",
+    "title": "Combat medals",
+    "date": "2026-12-02",
+    "changes": [
+      "Combat medal gallery and revised XP prices."
+    ]
+  },
+  {
+    "version": "0.5.1",
+    "title": "Career and arsenal",
+    "date": "2026-12-02",
+    "changes": [
+      "Career mode and permanent ability store."
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "title": "Player progression",
+    "date": "2026-12-02",
+    "changes": [
+      "Local profiles, XP and animated match rewards."
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "title": "Mobile tabletop",
+    "date": "2026-12-01",
+    "changes": [
+      "Minimalist tabletop, traditional corner-index cards and compact command sheet."
+    ]
+  },
+  {
+    "version": "0.3.9",
+    "title": "Card economy",
+    "date": "2026-12-01",
+    "changes": [
+      "Minimalist UI and discard inspector."
+    ]
+  },
+  {
+    "version": "0.3.1",
+    "title": "Faction playtest",
+    "date": "2026-12-01",
+    "changes": [
+      "Early faction-specific ability playtest."
+    ]
+  }
+]
