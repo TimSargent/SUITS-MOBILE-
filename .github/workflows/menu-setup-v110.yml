@@ -1,0 +1,17 @@
+name: Menu Lab 03 validation
+on:
+  push:
+    branches: [menu-setup-v110]
+  pull_request:
+    paths: ['menu-lab-v110-03.html']
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';const h=readFileSync('menu-lab-v110-03.html','utf8');writeFileSync('/tmp/menu-lab.mjs',h.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/menu-lab.mjs
