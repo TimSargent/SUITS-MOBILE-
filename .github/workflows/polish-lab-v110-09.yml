@@ -1,0 +1,19 @@
+name: SUITS Lab 09 polish validation
+on:
+  push:
+    branches: [polish-lab-v110-09]
+  pull_request:
+    paths: ['menu-lab-v110-09.html','battle-lab-v110-09.mjs','suits-motion-v110-09.css','selection-haptic-v110-09.mjs','polish-lab-v110-09.test.mjs']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test polish-lab-v110-09.test.mjs suits-motion-v110-08.test.mjs battle-card-brand-v110-07.test.mjs battle-lab-v110-06.test.mjs battle-lab-v110-04.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/lab09.mjs',readFileSync('menu-lab-v110-09.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/lab09.mjs
+          node --check battle-lab-v110-09.mjs
