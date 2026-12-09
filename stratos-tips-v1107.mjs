@@ -10,6 +10,8 @@ export function tacticalTip({round,rounds,own,enemy,turn}){
   if(played.filter(r=>r===DEMON).length+hand.filter(r=>r===DEMON).length>=2&&!['Alien Collective',PREDATOR].includes(enemy.faction))return 'STRATOS suggests: Two Demons can reduce enemy CP.';
   return 'STRATOS suggests: Plan for extra deployments.';
  }
+ if(own.faction==='Mimics')return 'STRATOS suggests: Copy their second card or exchange a strong recent deployment.';
+ if(own.faction==='Crystalline')return 'STRATOS suggests: Hold cards to grow +2 each round, up to +6.';
  if(own.faction===PREDATOR)return own.lossStreak?'STRATOS suggests: Each Gladiator gets +'+own.lossStreak+' per card from your loss streak.':'STRATOS suggests: Only two deployments. Make them count.';
  const required=[2,3,4].filter(r=>!played.includes(r));
  if(played.every(r=>[2,3,4].includes(r))&&new Set(played).size===played.length&&required.length===left&&required.every(r=>hand.includes(r)))return 'STRATOS suggests: Complete 2–3–4 for +18 score.';
