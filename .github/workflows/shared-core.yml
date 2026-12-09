@@ -1,0 +1,23 @@
+name: Shared core regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'suits-core.mjs'
+      - 'engine-v*.mjs'
+      - '*-v*.mjs'
+      - 'accounts-v070.html'
+      - 'academy-v080.html'
+      - 'multiplayer-v100.html'
+      - '.github/workflows/shared-core.yml'
+  pull_request:
+  workflow_dispatch:
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test suits-core.test.mjs pvp-core-adapter-v1115.test.mjs
