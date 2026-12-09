@@ -1,0 +1,19 @@
+name: New races validation
+on:
+  push:
+    branches: [new-races-v1108]
+  pull_request:
+    paths: ['engine-v1108.mjs','new-races-v1108.mjs','accounts-v070.html','new-races-v1108.test.mjs','new-races-sim-v1108.mjs']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test new-races-v1108.test.mjs suits-live-v110.test.mjs stratos-brand-v1107.test.mjs adaptive-arsenal-v1105.test.mjs xp-intel-v1104.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/accounts.mjs',readFileSync('accounts-v070.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/accounts.mjs
+      - run: node new-races-sim-v1108.mjs
