@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/production-health.test.mjs arsenal-ownership-v1116.test.mjs pvp-clock-v1087.test.mjs pvp-proceed-v1094.test.mjs multiplayer-test-lab.test.mjs
+      - run: node --test scripts/production-health.test.mjs arsenal-ownership-v1116.test.mjs pvp-clock-v1087.test.mjs pvp-proceed-v1094.test.mjs multiplayer-test-lab.test.mjs multiplayer-playtest-transport.test.mjs
   production:
     if: github.event_name != 'pull_request'
     needs: regression
