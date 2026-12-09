@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.15 — Shared rules foundation (2026-12-09)
+
+- Career, Competitive and guided Training Academy now use the same rules entry point; multiplayer client card values use it too.
+- Online server migration is staged separately; existing online matches retain their original rules.
+
 ## v1.1.14 — Patch Notes (2026-12-09)
 
 - A permanent Patch Notes button and a refreshed What’s New briefing.
