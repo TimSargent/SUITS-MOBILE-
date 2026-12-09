@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.16 — Earn your online arsenal (2026-12-09)
+
+- XP purchases are restored in the Arsenal. Existing unlocks and founder playtest access are preserved.
+- New online matches use account-owned abilities supported by the current server. CP prices are unchanged. Sync after buying an ability.
+- The full shared-engine online migration remains staged.
+
 ## v1.1.15 — Shared rules foundation (2026-12-09)
 
 - Career, Competitive and guided Training Academy now use the same rules entry point; multiplayer client card values use it too.
