@@ -72,7 +72,7 @@ function syncTabs(){if(!tabs.children.length)tabs.innerHTML=tabItems.map(t=>'<bu
 function render(animate=true){const pages={play:playPage,setup:setupPage,arsenal:arsenalPage,service:servicePage,profile:profilePage,settings:settingsPage};const markup=(pages[route]||otherPage)();syncTabs();document.body.classList.toggle('no-ui-motion',!settings.motion);screen.classList.remove('enter');if(animate)fadeAway(screen,motionAllowed);screen.innerHTML=markup;if(animate)fadeIn(screen,motionAllowed)}
 function syncSelection(){
  const f=factions.find(x=>x[0]===faction);
- for(const b of screen.querySelectorAll('[data-faction],[data-arsenal],[data-difficulty],[data-warfare],[data-toggle]')){
+ for(const b of screen.querySelectorAll('button[data-faction],button[data-arsenal],button[data-difficulty],button[data-warfare],button[data-toggle]')){
   const d=b.dataset,selected=d.faction?d.faction===faction:d.arsenal?d.arsenal===faction:d.difficulty?d.difficulty===difficulty:d.warfare?d.warfare===warfare:!!settings[d.toggle];
   b.setAttribute('aria-pressed',String(selected));if(d.faction)b.hidden=mode==='Multiplayer'&&warfare==='Ranked'&&['Alien Collective','Gladiators'].includes(d.faction);
  }
