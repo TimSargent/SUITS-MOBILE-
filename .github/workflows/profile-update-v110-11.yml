@@ -1,0 +1,18 @@
+name: SUITS Lab 11 profile and update validation
+on:
+  push:
+    branches: [profile-update-lab-v110-11]
+  pull_request:
+    paths: ['menu-lab-v110-11.html','suits-motion-v110-11.css','suits-lab-update-v110-11.mjs','suits-lab-latest.json','profile-update-v110-11.test.mjs']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test profile-update-v110-11.test.mjs suits-drawer-v110-10.test.mjs polish-lab-v110-09.test.mjs suits-motion-v110-08.test.mjs battle-card-brand-v110-07.test.mjs battle-lab-v110-06.test.mjs battle-lab-v110-04.test.mjs
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/lab11.mjs',readFileSync('menu-lab-v110-11.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/lab11.mjs
