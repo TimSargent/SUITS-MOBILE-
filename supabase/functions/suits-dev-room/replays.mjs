@@ -1,4 +1,4 @@
-const factions=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Predator'];
+const factions=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Predator','Mimics','Crystalline'];
 const modes=['career','competitive','practice','social','ranked'];
 const kinds=new Set(['match-start','engagement-start','draw','purchase','save-cp','prepare','ready','deploy','infiltration','extra-play','tactic','resolve','cancel-ability','remove-card','round-income','match-end','debrief-open','debrief-continue','background','foreground']);
 export const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -6,7 +6,7 @@ export const build=value=>typeof value==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/
 const token=value=>typeof value==='string'&&/^[A-Za-z][A-Za-z0-9-]{0,39}$/.test(value)?value:null;
 const number=(x,min=0,max=1000)=>Number.isInteger(x)&&x>=min&&x<=max?x:null;
 const side=x=>number(x,0,1);
-const rank=x=>number(x,2,14)??([103,106,108,212,213,214,215,216].includes(x)?x:null);
+const rank=x=>number(x,2,14)??([103,106,108,212,213,214,215,216,304,308,310,312].includes(x)||Number.isInteger(x)&&[4,6,7,8,10,12].includes(Math.floor((x-400)/10))&&(x-400)%10>=0&&(x-400)%10<=3?x:null);
 const pair=(arr,fn)=>Array.isArray(arr)?[fn(arr[0]),fn(arr[1])]:null;
 const array=(a,fn,limit)=>Array.isArray(a)?a.slice(0,limit).map(fn).filter(x=>x!==null):[];
 const enumValue=(x,list)=>list.includes(x)?x:null;
@@ -23,6 +23,7 @@ const numberSmall=x=>number(x,0,200);
 function scoring(v){
  if(!v||typeof v!=='object')return null;
  const o={};for(const key of ['base','faction','upgrade','total','smallStraight','allIn'])if(numberSmall(v[key])!==null)o[key]=v[key];
+ if(Array.isArray(v.cardValues))o.cardValues=array(v.cardValues,numberSmall,5);
  if(v.signature)o.signature=token(v.signature.id??v.signature);
  if(v.alien)o.alien={synergy:numberSmall(v.alien.synergy),evolution:numberSmall(v.alien.evolution)};
  if(v.predator)o.predator={perCard:numberSmall(v.predator.perCard)};
@@ -37,6 +38,7 @@ function round(r){
    cards:pair(r.cards,v=>array(v,rank,5)),details:pair(r.details,scoring),abilities:pair(r.abilities,token),
    extraPlayTriggers:pair(r.extraPlayTriggers,v=>array(v,x=>enumValue(x,['queen','drone']),2)),
    aftonEvents:array(r.aftonEvents,x=>x&&['assassin','countermeasure'].includes(x.type)?{type:x.type,side:side(x.side),effect:token(x.effect),rank:rank(x.rank)}:null,4),
+   mimicEvents:array(r.mimicEvents,x=>x&&['copy','exchange'].includes(x.type)?{type:x.type,side:side(x.side),slot:number(x.slot,0,4),enemySlot:number(x.enemySlot,0,4),value:numberSmall(x.value)}:null,10),
    recon:array(r.recon,x=>x?{side:side(x.side),ownRank:rank(x.ownRank),opposingRank:rank(x.opposingRank),recovered:x.recovered===true}:null,4),
    allIn:r.allIn?{active:pair(r.allIn.active,x=>x===true),failed:pair(r.allIn.failed,x=>x===true),forfeitHp:pair(r.allIn.forfeitHp,numberSmall)}:null,
    infiltration:swap?{side:side(swap.side),rank:rank(swap.rank),ownSlot:number(swap.ownSlot,0,4),enemySlot:number(swap.enemySlot,0,4)}:null,

@@ -40,6 +40,13 @@ export function quickAnswer(question, s) {
     }
     return 'Pick Predator as your faction or opponent in Career or solo Competitive. Deploy two cards. Each gets +1 for every consecutive round you lost, and a win or tie resets it. Opponents can discard Predators from your hand or swap deployed cards, but cannot discard a deployed Predator.'+cite;
   }
+  if (/mimic|crystalline|crystal|human.*alien|alien.*human/.test(q)) {
+      if (/match|win|stat|record|played|rate|result/.test(q)) {
+        if (/human.*alien|alien.*human/.test(q)) return (s.soloBySideMatchup||[]).filter(x=>x.side!==x.enemy).map(x=>x.side+' vs '+x.enemy+': '+x.matches+' matches, '+x.wins+' wins').join('; ')+stats;
+        return (s.soloByFaction||[]).filter(x=>/mimic|crystal/i.test(x.faction)&&(!/mimic/.test(q)||/mimic/i.test(x.faction))&&(!/crystal/.test(q)||/crystal/i.test(x.faction))||/mimic/.test(q)&&/crystal/.test(q)&&/mimic|crystal/i.test(x.faction)).map(x=>x.faction+': '+x.matches+' recorded solo matches, '+x.wins+' wins').join('; ')+stats;
+      }
+      return 'Mimics and Crystalline are independent alien factions tracked separately from Alien Collective. Mimics copy the second enemy deployment and exchange once successfully per engagement; Crystalline starts with six 7s, five 8s, one 10 and one 12, and retained cards grow +2 per round up to +6.'+cite;
+  }
   if (/\balien|collective|drone swarm/.test(q)) {
     if (/how many|match count|win rate|recorded|stats/.test(q)) {
       const tally=s.soloByFaction?.find(x=>x.faction==='Alien Collective');
