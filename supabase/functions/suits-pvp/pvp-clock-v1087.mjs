@@ -1,4 +1,4 @@
-import {play,next,ready,value} from './engine.mjs';
+import {play,next,ready,canDeployRank,deployedValue} from './engine.mjs';
 import {trace} from './match-replay-v1075.mjs';
 
 export const LIMITS=Object.freeze({command:30,prepare:20,combat:60});
@@ -32,7 +32,7 @@ export function advanceClock(s,now,rng=Math.random){
  if(stage==='combat'){
   // Charge only the player whose turn blocked the shared deadline.
   for(let n=0;s.phase==='play'&&n<32;n++){
-   const i=s.turn,p=s.players[i],rank=[...p.hand].sort((a,b)=>value(a)-value(b)||a-b)[0];
+   const i=s.turn,p=s.players[i],rank=p.hand.filter(r=>canDeployRank(p,r)).sort((a,b)=>deployedValue(p,a)-deployedValue(p,b)||a-b)[0];
    if(!Number.isInteger(rank)||!play(s,i,rank,rng))throw new Error('No legal automatic deployment');
   }
   if(s.phase==='play')throw new Error('Automatic engagement did not resolve');

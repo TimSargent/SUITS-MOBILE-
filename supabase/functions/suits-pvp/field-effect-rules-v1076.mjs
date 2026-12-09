@@ -1,4 +1,4 @@
-const val=r=>({103:3,106:6,108:8,14:11}[r]??Math.min(r,10));
+const val=r=>({103:3,106:6,108:8,14:11}[r]??(r>=212&&r<=216?r-200:Math.min(r,10)));
 export function fieldEffects(s,i,k,resolved=false){
  const p=s.players[i],o=s.players[1-i],a=p.played||[],b=o.played||[],r=a[k],out=[];
  if(r===undefined)return out;
