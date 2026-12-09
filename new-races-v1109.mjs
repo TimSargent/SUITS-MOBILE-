@@ -7,7 +7,7 @@ export const CRYSTAL_DECK=Object.freeze([...Array(6).fill(crystal(7)),...Array(5
 export const isMimicCard=r=>MIMIC_DECK.includes(r);
 export const isCrystalCard=r=>Number.isInteger(r)&&[4,6,7,8,10,12].includes(Math.floor((r-400)/10))&&(r-400)%10>=0&&(r-400)%10<=3;
 export const isNewRace=p=>NEW_RACES.includes(p?.faction);
-export const specialValue=r=>isMimicCard(r)?r-300:isCrystalCard(r)?Math.floor((r-400)/10)+2*((r-400)%10):undefined;
+export const specialValue=r=>isMimicCard(r)?(r===M12?11:r-300):isCrystalCard(r)?Math.floor((r-400)/10)+2*((r-400)%10):undefined;
 export const resetGrowth=r=>isCrystalCard(r)?r-(r-400)%10:r;
 export const grow=r=>isCrystalCard(r)?Math.min(resetGrowth(r)+3,r+1):r;
 export const growth=r=>isCrystalCard(r)?2*((r-400)%10):0;
