@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 229**
+**Development commits: 230**
 
 ## Version index
 
@@ -108,6 +108,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [9417b6ed](https://github.com/TimSargent/SUITS-MOBILE-/commit/9417b6ed2065269f12ca93b476be8809fadf4005) — Expose legal infiltration target to private multiplayer lab
 - [582b73de](https://github.com/TimSargent/SUITS-MOBILE-/commit/582b73de84418b158b96b54e95e52c53d9ca4d45) — Add isolated developer multiplayer test lab sharing production combat actions
 - [541eccbc](https://github.com/TimSargent/SUITS-MOBILE-/commit/541eccbce47f31b3e1a6875db02153f19f5385f8) — Add production multiplayer readiness checks and release acceptance gate
 - [cca6b263](https://github.com/TimSargent/SUITS-MOBILE-/commit/cca6b263d123236c72e0559ed959365263029783) — Fix multiplayer challenge acceptance: grant backend read-only arsenal profile access
