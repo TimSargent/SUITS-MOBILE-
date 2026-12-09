@@ -1,3 +1,4 @@
+import {ownedCatalog} from './arsenal-ownership-v1116.mjs';
 // Server transport for the canonical SUITS core. Staged; not yet deployed.
 import * as core from './suits-core.mjs';
 import {activateAllIn,canActivateAllIn} from './all-in-v1044.mjs';
@@ -45,9 +46,9 @@ function enterCommand(s){
 }
 function finishChoices(s,rng){if(s.choices.every(Boolean)){if(!core.next(s,rng))throw Error('Draw failed');s.prepared=[false,false];normalize(s)}}
 function finishPrepared(s,rng){if(s.prepared.every(Boolean)){if(!core.ready(s,rng))throw Error('Ready failed')}}
-export function startOnline(factions,{ranked=false}={},rng=Math.random,now=Date.now()){
+export function startOnline(factions,{ranked=false,profiles=null}={},rng=Math.random,now=Date.now()){
  if(!Array.isArray(factions)||factions.length!==2||factions.some(f=>!(ranked?core.factions:core.ALL_FACTIONS).includes(f)))throw Error('Invalid faction');
- const s=core.start(factions,core.standardRules(),rng);
+ const rules=core.standardRules();if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}const s=core.start(factions,rules,rng);
  s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0]};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}
@@ -96,5 +97,5 @@ export function onlineView(s,i){
  const recon=st==='recon'&&mine?{enemyHand:[...o.hand],canSabotage:core.canArmSabotage(s,i,2)}:undefined;
  const reaction=st==='reaction'&&mine?{rank:s.discardReaction.rank}:undefined;
  const sacrifice=st==='sabotage'&&mine?{slots:core.sabotageSlots(s,i)}:undefined;
- return {engineVersion:s.engineVersion,round:s.round,turn:s.turn,phase:s.phase,clock:{stage:st,deadline:s.clock.deadline,misses:[...s.clock.misses],proceeded:s.clock.proceeded?[...s.clock.proceeded]:undefined},ranked:s.ranked,winner:s.winner,endReason:s.endReason,choices:[...s.choices],prepared:[...s.prepared],actionRequired:mine,recon,reaction,sacrifice,canFullOffensive:st==='prepare'&&mine&&core.canFullOffensive(s,i),canAllIn:st==='combat'&&mine&&canActivateAllIn(s,i),result:s.result?structuredClone(s.result):null,players:s.players.map((q,j)=>({faction:q.faction,life:q.life,cp:q.cp,played:[...q.played],handCount:q.hand.length,deploymentLimit:core.deploymentLimit(q),fieldValues:q.fieldValues?[...q.fieldValues]:undefined,...(j===i?{hand:[...p.hand],discard:[...p.discard],ability:p.ability,target:p.target,remaining:p.remaining,revealed:[...p.revealed],shop:st==='command'?[...core.shopFor(p.faction),...[core.infiltrationShop(s,i)].filter(Boolean)]:[],infiltrationTarget:core.infiltrationTarget(s,i),sabotageArmed:!!p.sabotageArmed}: {})}))};
+ return {engineVersion:s.engineVersion,round:s.round,turn:s.turn,phase:s.phase,clock:{stage:st,deadline:s.clock.deadline,misses:[...s.clock.misses],proceeded:s.clock.proceeded?[...s.clock.proceeded]:undefined},ranked:s.ranked,winner:s.winner,endReason:s.endReason,choices:[...s.choices],prepared:[...s.prepared],actionRequired:mine,recon,reaction,sacrifice,canFullOffensive:st==='prepare'&&mine&&core.canFullOffensive(s,i),canAllIn:st==='combat'&&mine&&canActivateAllIn(s,i),result:s.result?structuredClone(s.result):null,players:s.players.map((q,j)=>({faction:q.faction,life:q.life,cp:q.cp,played:[...q.played],handCount:q.hand.length,deploymentLimit:core.deploymentLimit(q),fieldValues:q.fieldValues?[...q.fieldValues]:undefined,...(j===i?{hand:[...p.hand],discard:[...p.discard],ability:p.ability,target:p.target,remaining:p.remaining,revealed:[...p.revealed],shop:st==='command'?[...core.shopFor(p.faction),...[core.infiltrationShop(s,i)].filter(Boolean)].map(x=>({...x,owned:!Array.isArray(s.cfg.abilityAccess?.[i])||s.cfg.abilityAccess[i].includes(x.id)})):[],infiltrationTarget:core.infiltrationTarget(s,i),sabotageArmed:!!p.sabotageArmed}: {})}))};
 }

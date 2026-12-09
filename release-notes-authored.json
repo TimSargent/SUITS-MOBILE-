@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.16",
+    "title": "Earn your online arsenal",
+    "date": "2026-12-09",
+    "changes": [
+      "XP purchases are restored in the Arsenal. Existing unlocks and founder playtest access are preserved.",
+      "New online matches use account-owned abilities supported by the current server. CP prices are unchanged. Sync after buying an ability.",
+      "The full shared-engine online migration remains staged."
+    ]
+  },
+  {
     "version": "1.1.15",
     "title": "Shared rules foundation",
     "date": "2026-12-09",
