@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import * as solo from './engine-v1092.mjs';
+import * as pvp from './supabase/functions/suits-pvp/engine.mjs';
+import * as ai from './engine-rollout-v1037.mjs';
+import {smallStraightPoints} from './small-straight-v1037.mjs';
+import {smallStraightPoints as serverPoints} from './supabase/functions/suits-pvp/small-straight-v1037.mjs';
+const cfg={smallStraight:true,smallStraightBonus:18};
+const hand={faction:'Verd',played:[2,3,4]}, enemy={faction:'Boffin',played:[7,6,5]};
+test('new bonus is 18 in all six permutations, legacy remains 10 and ranked is zero',()=>{for(const fn of [smallStraightPoints,serverPoints]){for(const a of [[2,3,4],[2,4,3],[3,2,4],[3,4,2],[4,2,3],[4,3,2]])assert.equal(fn(a,cfg),18);for(const a of [[2,3,3],[2,3],[2,3,4,5],[3,4,5]])assert.equal(fn(a,cfg),0);assert.equal(fn([2,3,4],{smallStraight:true}),10);assert.equal(fn([2,3,4],{smallStraight:false,smallStraightBonus:18}),0)}});
+test('solo, server and AI scoring agree on 27 before faction, 29 for Verd',()=>{for(const engine of [solo,pvp,ai]){const r=engine.breakdown(hand,enemy,cfg);assert.equal(r.base,9);assert.equal(r.smallStraight,18);assert.equal(r.total,29);assert.equal(engine.breakdown(hand,enemy,{smallStraight:false}).total,11);}});
+test('new bonus contributes to real round damage in both engines',()=>{for(const engine of [solo,pvp]){const s=engine.start(['Verd','Boffin'],{...cfg,life:100},()=>.42);s.players[0].hand=[2,3,4,12,13];s.players[1].hand=[7,6,5,9,10];const moves=[[2,3,4],[7,6,5]];while(s.phase==='play')assert.ok(engine.play(s,s.turn,moves[s.turn].shift(),()=>.42));assert.deepEqual(s.result.scores,[29,20]);assert.deepEqual(s.result.damage,[0,9]);}});
+test('special factions are not awarded Small Straight',()=>{for(const engine of [solo,pvp])for(const faction of ['Alien Collective','Predator'])assert.equal(engine.breakdown({...hand,faction},enemy,cfg).smallStraight,undefined);});
