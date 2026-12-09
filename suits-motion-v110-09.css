@@ -1,0 +1,17 @@
+/* Persistent controls: a transparent selection layer fades both directions even when gradients differ. */
+:root{--ui-select-time:220ms;--ui-select-ease:cubic-bezier(.2,.7,.2,1)}
+:is(.army-tile,.faction,.chip,.difficulty-choice,.tab,.command-option){position:relative;isolation:isolate;transition:border-color var(--ui-select-time) var(--ui-select-ease),color var(--ui-select-time) var(--ui-select-ease),transform 120ms ease,box-shadow var(--ui-select-time) ease}
+:is(.army-tile,.faction,.chip,.difficulty-choice,.tab,.command-option)::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;background:#293b30;transition:opacity var(--ui-select-time) var(--ui-select-ease)}
+:is(.army-tile,.faction,.chip,.difficulty-choice,.tab,.command-option):is([aria-pressed=true],[aria-current=page])::before{opacity:1}
+.army-tile,.army-tile[aria-pressed=true]{background:linear-gradient(135deg,#26292e,#1c1e22);box-shadow:none}.army-tile::before{background:linear-gradient(135deg,color-mix(in srgb,var(--f) 20%,#202226),#1c2021)}
+.faction[aria-pressed=true]{background:var(--panel)}.faction::before{background:color-mix(in srgb,var(--f) 15%,var(--panel))}
+.chip[aria-pressed=true],.difficulty-choice[aria-pressed=true],.command-option[aria-pressed=true]{background:var(--panel)}
+.tab[aria-current=page]{background:transparent}.tab::before{background:#213029}
+.army-check{opacity:0;transition:opacity var(--ui-select-time) ease}.army-tile[aria-pressed=true] .army-check{opacity:1}.difficulty-bars i{transition:background-color var(--ui-select-time) ease}
+.toggle .switch,.toggle .switch:after{transition:background-color var(--ui-select-time) ease,transform var(--ui-select-time) ease}
+.hud-advice p{color:#e1e5e8}.phase-step i,.phase-step,.turn-light,.clock-strip>strong{transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease}
+[hidden]{display:none!important}.no-ui-motion *, .no-ui-motion *::before,.no-ui-motion *::after{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Stable briefing dimensions, responsive to actual copy, zoom and available width. Invisible sizers do not accept input or expose content to assistive tech. */
+.brief-frame{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}.brief-frame>.army-brief{grid-area:1/1;min-width:0;align-content:start}.brief-frame>.brief-sizer{visibility:hidden;pointer-events:none;user-select:none}.brief-frame>.army-brief:not(.brief-sizer){z-index:1}.brief-frame .army-brief .brief-body{min-width:0}
