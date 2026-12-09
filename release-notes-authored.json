@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.15",
+    "title": "Shared rules foundation",
+    "date": "2026-12-09",
+    "changes": [
+      "Career, Competitive and guided Training Academy now use the same rules entry point; multiplayer client card values use it too.",
+      "Online server migration is staged separately; existing online matches retain their original rules."
+    ]
+  },
+  {
     "version": "1.1.14",
     "title": "Patch Notes",
     "date": "2026-12-09",
