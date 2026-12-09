@@ -7,9 +7,9 @@ export function createPlaytestTransport(real,{enemy=()=> 'Diamonds',mode=()=> 'b
   current=d.match??null;return {match:current};
  }
  async function get(){return request('lab-get');}
- async function tick(id){await get();if(!current||current.id!==id)throw Error('Test match changed; return to lobby.');if(current.status==='active')return request('lab-tick',{id:current.id,version:current.version});return {match:current};}
+ async function tick(id){await get();if(!current?.playerPlaytest||current.id!==id)throw Error('Test match changed; return to lobby.');if(current.status==='active')return request('lab-tick',{id:current.id,version:current.version});return {match:current};}
  return {async multiplayer(p){
-  if(p.action==='lobby'){await get();return {uid:YOU,skill:null,online:[{id:YOU,name:'You'},{id:BOT,name:'STRATOS',skill:null,busy:false}],matches:current?[current]:[]};}
+  if(p.action==='lobby'){await get();return {uid:YOU,skill:null,online:[{id:YOU,name:'You'},{id:BOT,name:'STRATOS',skill:null,busy:false}],matches:current?.playerPlaytest?[current]:[]};}
   if(p.action==='challenge'){
    if(p.target!==BOT||p.ranked)throw Error('Only private Social Warfare tests are supported.');
    return request('lab-start',{faction:p.faction,enemy:enemy(),mode:mode(),cp:0,round:1,ownedOnly:true});
