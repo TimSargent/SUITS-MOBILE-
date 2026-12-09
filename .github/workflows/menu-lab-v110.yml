@@ -1,0 +1,19 @@
+name: Menu Lab preview validation
+on:
+  pull_request:
+    paths:
+      - 'menu-lab-v110.html'
+      - '.github/workflows/menu-lab-v110.yml'
+  push:
+    branches: [menu-lab-v110]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';const h=readFileSync('menu-lab-v110.html','utf8');writeFileSync('/tmp/menu-lab.mjs',h.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/menu-lab.mjs
