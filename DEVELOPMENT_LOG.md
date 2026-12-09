@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 232**
+**Development commits: 233**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.17 | 2026-12-09 | Release v1.1.17 and refresh multiplayer playtest entry points | [3e784390](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e784390ae348ab386bd16d55929a75a913bcae3) |
 | 1.1.16 | 2026-12-09 | SUITS v1.1.16: restore XP purchases and validate owned arsenal in online matches | [821773e0](https://github.com/TimSargent/SUITS-MOBILE-/commit/821773e002db5282a3de96e46760c8d45f1e0158) |
 | 1.1.15 | 2026-12-09 | SUITS v1.1.15: consolidate browser rules entry point and guided Academy | [23219ff3](https://github.com/TimSargent/SUITS-MOBILE-/commit/23219ff3ceff0c2f792163d5c6d790df1f03c2fc) |
 | 1.1.14 | 2026-12-09 | SUITS v1.1.14: permanent patch notes and automatic development history | [99807e65](https://github.com/TimSargent/SUITS-MOBILE-/commit/99807e6540a13250a047c50567c14d7726b49049) |
@@ -108,6 +109,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [3e784390](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e784390ae348ab386bd16d55929a75a913bcae3) — Release v1.1.17 and refresh multiplayer playtest entry points
 - [0c855e34](https://github.com/TimSargent/SUITS-MOBILE-/commit/0c855e3432fb237705d5ebac0b68f73c62b3a304) — Keep diagnostic sessions out of normal playtest lobby
 - [967a40e0](https://github.com/TimSargent/SUITS-MOBILE-/commit/967a40e097906deca2afebe16189dc2ed80d1cd7) — Playtest using actual multiplayer lobby and battlefield against isolated STRATOS
 - [9417b6ed](https://github.com/TimSargent/SUITS-MOBILE-/commit/9417b6ed2065269f12ca93b476be8809fadf4005) — Expose legal infiltration target to private multiplayer lab

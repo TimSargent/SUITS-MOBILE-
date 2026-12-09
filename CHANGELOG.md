@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.17 — Multiplayer playtest (2026-12-09)
+
+- Fixed server permissions that could prevent multiplayer challenge acceptance.
+- Added a developer-only STRATOS opponent using the normal multiplayer battlefield, with isolated test match data.
+- Added automated production readiness checks and advanced multiplayer diagnostics.
+
 ## v1.1.16 — Earn your online arsenal (2026-12-09)
 
 - XP purchases are restored in the Arsenal. Existing unlocks and founder playtest access are preserved.
