@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {tacticalTip} from './carty-tips-v110-05.mjs';import {makeBattle} from './battle-lab-v110-05.mjs';
+const base={round:1,rounds:5,own:{faction:'Verd',hand:[2,3,4,14,10],played:[],life:15,cp:0},enemy:{faction:'Diamonds',played:[],life:15,cp:0},turn:0};
+test('recognizes small straight and no hidden enemy information',()=>{assert.match(tacticalTip(base),/Small Straight/);assert.equal(tacticalTip({...base,enemy:{...base.enemy,hand:[14]}}),tacticalTip(base))});
+test('conditional ace preservation and final round override',()=>{let a={...base,own:{...base.own,hand:[6,7,9,14,13]}};assert.match(tacticalTip(a),/Ace/);assert.match(tacticalTip({...a,round:5}),/Final round/);assert.match(tacticalTip({...a,own:{...a.own,life:2}}),/critical/)});
+test('faction tips change with deployment and turn',()=>{assert.match(tacticalTip({...base,own:{...base.own,played:[6],hand:[7,9,13]}}),/ascending/);assert.match(tacticalTip({...base,turn:1}),/Watch/);assert.equal(makeBattle({faction:'Verd',opponent:'Diamonds',hp:15}).cfg.smallStraightBonus,18)});
