@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.18 — Afton Down straights (2026-12-09)
+
+- Afton Down earns +7 for three consecutive printed ranks in any order, replacing enemy rank matching. Ace is high.
+- Collective Harmony adds +3 to a completed straight (10 total faction and ability bonus); cost remains 5 CP.
+- Universal 2–3–4 score bonus removed from new matches. Existing online matches retain their original scoring rules.
+- Mimics special opening card reduced from 12 to 11 in solo; online Mimics remains pending the shared-engine migration.
+
 ## v1.1.17 — Multiplayer playtest (2026-12-09)
 
 - Fixed server permissions that could prevent multiplayer challenge acceptance.
