@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.21",
+    "title": "Systems Sabotage clarity",
+    "date": "2026-12-09",
+    "changes": [
+      "Shared-engine Recon explains the 13 CP combined cost and why Sabotage is unavailable.",
+      "Shows armed Sabotage during combat and the sacrificed card in the round report.",
+      "No change to Sabotage rules: the targeted player chooses the sacrificed card."
+    ]
+  },
+  {
     "version": "1.1.20",
     "title": "Shared multiplayer engine pilot",
     "date": "2026-12-09",

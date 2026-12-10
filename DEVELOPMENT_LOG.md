@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 240**
+**Development commits: 241**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.21 | 2026-12-09 | v1.1.21 explain Sabotage requirements and display armed and resolved effects | [741b92f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/741b92f5a4ca0b2d38ae16d538ab20c39a28ed75) |
 | 1.1.20 | 2026-12-09 | v1.1.20: connect shared-engine pilot to actual eight-faction multiplayer battlefield | [a7c605a6](https://github.com/TimSargent/SUITS-MOBILE-/commit/a7c605a6c7f323e0c06a2f06f679a0fd071f3724) |
 | 1.1.19 | 2026-12-09 | v1.1.19 clarify Drone and Queen Countermeasure cancellations; regression tests | [c679a748](https://github.com/TimSargent/SUITS-MOBILE-/commit/c679a7487f0290a4c62d606f4edeb61ec2ff2832) |
 | 1.1.18 | 2026-12-09 | Release v1.1.18 with updated faction guidance and patch notes | [94be8e0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/94be8e0bdfcd803b8972d92906d8739d78eb1505) |
@@ -112,6 +113,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [741b92f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/741b92f5a4ca0b2d38ae16d538ab20c39a28ed75) — v1.1.21 explain Sabotage requirements and display armed and resolved effects
 - [a7c605a6](https://github.com/TimSargent/SUITS-MOBILE-/commit/a7c605a6c7f323e0c06a2f06f679a0fd071f3724) — v1.1.20: connect shared-engine pilot to actual eight-faction multiplayer battlefield
 - [a9337460](https://github.com/TimSargent/SUITS-MOBILE-/commit/a933746023dc8ce02eb50313066336cb54250775) — Add founder-only shared-engine multiplayer canary with isolated persistence and eight-faction tests
 - [2f42fa52](https://github.com/TimSargent/SUITS-MOBILE-/commit/2f42fa52747c724f03a2117a446cc8a4009f89d8) — Stage canonical rules bundle for private multiplayer migration; correct turn timing and views

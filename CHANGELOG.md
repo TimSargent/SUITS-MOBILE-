@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.21 — Systems Sabotage clarity (2026-12-09)
+
+- Shared-engine Recon explains the 13 CP combined cost and why Sabotage is unavailable.
+- Shows armed Sabotage during combat and the sacrificed card in the round report.
+- No change to Sabotage rules: the targeted player chooses the sacrificed card.
+
 ## v1.1.20 — Shared multiplayer engine pilot (2026-12-09)
 
 - Developer-only shared-engine playtest uses the normal online battlefield with all eight factions.
