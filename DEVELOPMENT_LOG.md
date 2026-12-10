@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 244**
+**Development commits: 245**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.24 | 2026-12-09 | v1.1.24: clarify Mimic battlefield effects and scoring without balance changes | [9ecff614](https://github.com/TimSargent/SUITS-MOBILE-/commit/9ecff6146fe1187977800f0f1dcb9ced406a66fc) |
 | 1.1.23 | 2026-12-09 | v1.1.23: implement tested Fog of War passive with match-scoped pricing and regression tests | [4cf08641](https://github.com/TimSargent/SUITS-MOBILE-/commit/4cf086419fe3ed0136ff713d7cb6d5eefd185e46) |
 | 1.1.22 | 2026-12-09 | Release v1.1.22 with updated CP economy UI and AI thresholds | [0d9ca472](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d9ca47276ba431c8562672001da044c0ad96ca3) |
 | 1.1.21 | 2026-12-09 | v1.1.21 explain Sabotage requirements and display armed and resolved effects | [741b92f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/741b92f5a4ca0b2d38ae16d538ab20c39a28ed75) |
@@ -115,6 +116,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [9ecff614](https://github.com/TimSargent/SUITS-MOBILE-/commit/9ecff6146fe1187977800f0f1dcb9ced406a66fc) — v1.1.24: clarify Mimic battlefield effects and scoring without balance changes
 - [4cf08641](https://github.com/TimSargent/SUITS-MOBILE-/commit/4cf086419fe3ed0136ff713d7cb6d5eefd185e46) — v1.1.23: implement tested Fog of War passive with match-scoped pricing and regression tests
 - [0d9ca472](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d9ca47276ba431c8562672001da044c0ad96ca3) — Release v1.1.22 with updated CP economy UI and AI thresholds
 - [005556b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/005556b3b0ef456d678cdde149db06530de03d6a) — Version CP economy per match and apply simulated discounts across rules engines

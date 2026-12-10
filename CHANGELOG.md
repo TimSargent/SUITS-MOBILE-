@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.24 — Mimic combat clarity (2026-12-10)
+
+- Mimic Copy and Exchange now show explicit battlefield labels, effective points and purple feedback.
+- Engagement reports show the copied/exchanged values and correct per-card score breakdown.
+- Presentation only: no changes to CP, faction balance, or card effects.
+
 ## v1.1.23 — Fog of War playtest (2026-12-09)
 
 - The Vanguards and Crystalline now have Fog of War: opposing abilities normally costing 7 CP or more cost 1 extra CP.
