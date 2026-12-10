@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.20 — Shared multiplayer engine pilot (2026-12-09)
+
+- Developer-only shared-engine playtest uses the normal online battlefield with all eight factions.
+- Added private Recon, Second Chance, Sabotage, All In and Full Offensive controls and correct Mimic/Crystalline scoring displays.
+- Shared-engine turn deadlines renew per deployment. Existing public multiplayer matches and matchmaking remain unchanged.
+
 ## v1.1.19 — Countermeasure clarity (2026-12-09)
 
 - Drone and Queen cancellations now prominently identify Countermeasure as the cause in combat and engagement reports.
