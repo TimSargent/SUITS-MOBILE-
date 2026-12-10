@@ -1,5 +1,5 @@
 import {ownedCatalog} from './arsenal-ownership-v1116.mjs';
-// Server transport for the canonical SUITS core. Staged; not yet deployed.
+// Server transport for the canonical SUITS core. Used by the private multiplayer canary.
 import * as core from './suits-core.mjs';
 import {activateAllIn,canActivateAllIn} from './all-in-v1044.mjs';
 export const ONLINE_CORE_VERSION=core.CORE_VERSION;
@@ -36,7 +36,7 @@ function actors(s,st=stage(s)){
  return [];
 }
 function sync(s,now,force=false){
- const st=stage(s),key=st+':'+s.round+(st==='recon'||st==='reaction'||st==='sabotage'?':'+actors(s,st)[0]:'');
+ const st=stage(s),key=st+':'+s.round+(st==='combat'?':'+s.turn+':'+s.players.map(p=>p.played.length).join(','):st==='recon'||st==='reaction'||st==='sabotage'?':'+actors(s,st)[0]:'');
  if(force||key!==s.clock.key){s.clock.stage=st;s.clock.key=key;s.clock.deadline=LIMITS[st]?new Date(now+LIMITS[st]*1000).toISOString():null;if(st==='resolve')s.clock.proceeded=[false,false];else delete s.clock.proceeded;}
 }
 function enterCommand(s){
@@ -49,7 +49,7 @@ function finishPrepared(s,rng){if(s.prepared.every(Boolean)){if(!core.ready(s,rn
 export function startOnline(factions,{ranked=false,profiles=null}={},rng=Math.random,now=Date.now()){
  if(!Array.isArray(factions)||factions.length!==2||factions.some(f=>!(ranked?core.factions:core.ALL_FACTIONS).includes(f)))throw Error('Invalid faction');
  const rules=core.standardRules();if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}const s=core.start(factions,rules,rng);
- s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0]};sync(s,now,true);return s;
+ s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0],resolveProceed:true};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}
 export function applyOnlineAction(s,i,b,rng=Math.random,now=Date.now()){
@@ -97,5 +97,5 @@ export function onlineView(s,i){
  const recon=st==='recon'&&mine?{enemyHand:[...o.hand],canSabotage:core.canArmSabotage(s,i,2)}:undefined;
  const reaction=st==='reaction'&&mine?{rank:s.discardReaction.rank}:undefined;
  const sacrifice=st==='sabotage'&&mine?{slots:core.sabotageSlots(s,i)}:undefined;
- return {engineVersion:s.engineVersion,round:s.round,turn:s.turn,phase:s.phase,clock:{stage:st,deadline:s.clock.deadline,misses:[...s.clock.misses],proceeded:s.clock.proceeded?[...s.clock.proceeded]:undefined},ranked:s.ranked,winner:s.winner,endReason:s.endReason,choices:[...s.choices],prepared:[...s.prepared],actionRequired:mine,recon,reaction,sacrifice,canFullOffensive:st==='prepare'&&mine&&core.canFullOffensive(s,i),canAllIn:st==='combat'&&mine&&canActivateAllIn(s,i),result:s.result?structuredClone(s.result):null,players:s.players.map((q,j)=>({faction:q.faction,life:q.life,cp:q.cp,played:[...q.played],handCount:q.hand.length,deploymentLimit:core.deploymentLimit(q),fieldValues:q.fieldValues?[...q.fieldValues]:undefined,...(j===i?{hand:[...p.hand],discard:[...p.discard],ability:p.ability,target:p.target,remaining:p.remaining,revealed:[...p.revealed],shop:st==='command'?[...core.shopFor(p.faction),...[core.infiltrationShop(s,i)].filter(Boolean)].map(x=>({...x,owned:!Array.isArray(s.cfg.abilityAccess?.[i])||s.cfg.abilityAccess[i].includes(x.id)})):[],infiltrationTarget:core.infiltrationTarget(s,i),sabotageArmed:!!p.sabotageArmed}: {})}))};
+ return {engineVersion:s.engineVersion,round:s.round,turn:s.turn,phase:s.phase,clock:{stage:st,resolveProceed:true,deadline:s.clock.deadline,misses:[...s.clock.misses],proceeded:s.clock.proceeded?[...s.clock.proceeded]:undefined},cfg:{smallStraightBonus:s.cfg.smallStraightBonus,aftonStraight:s.cfg.aftonStraight,phasedRounds:true},aftonEvents:s.aftonEvents,infiltrationSwap:s.infiltrationSwap,ranked:s.ranked,winner:s.winner,endReason:s.endReason,choices:[...s.choices],prepared:[...s.prepared],actionRequired:mine,recon,reaction,sacrifice,canFullOffensive:st==='prepare'&&mine&&core.canFullOffensive(s,i),canAllIn:st==='combat'&&mine&&canActivateAllIn(s,i),result:s.result?structuredClone(s.result):null,players:s.players.map((q,j)=>({faction:q.faction,life:q.life,cp:q.cp,played:[...q.played],handCount:q.hand.length,deploymentLimit:core.deploymentLimit(q),fieldValues:q.fieldValues?[...q.fieldValues]:undefined,lossStreak:q.lossStreak,alienTier:q.alienTier,extraPlayTriggers:q.extraPlayTriggers,swarmActive:s.phase==='play'&&q.ability===core.SWARM,...(j===i?{hand:[...p.hand],legalRanks:st==='combat'&&mine?p.hand.filter(r=>core.canDeployRank(p,r)):[],infiltrationRefunded:!!p.infiltrationRefunded,swarmRefunded:!!p.swarmRefunded,intelInitial:p.intelInitial,discard:[...p.discard],ability:p.ability,target:p.target,remaining:p.remaining,revealed:[...p.revealed],shop:st==='command'?[...core.shopFor(p.faction),...[core.infiltrationShop(s,i)].filter(Boolean)].map(x=>({...x,owned:!Array.isArray(s.cfg.abilityAccess?.[i])||s.cfg.abilityAccess[i].includes(x.id)})):[],infiltrationTarget:core.infiltrationTarget(s,i),sabotageArmed:!!p.sabotageArmed}: {})}))};
 }
