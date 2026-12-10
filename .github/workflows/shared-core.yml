@@ -20,4 +20,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test suits-core.test.mjs pvp-core-adapter-v1115.test.mjs afton-straight-v1118.test.mjs new-races-v1109.test.mjs drone-countermeasure-v1119.test.mjs supabase/functions/suits-pvp/shared-core-lab.test.mjs multiplayer-core-playtest.test.mjs cp-economy-v1122.test.mjs
+      - run: node --test suits-core.test.mjs pvp-core-adapter-v1115.test.mjs afton-straight-v1118.test.mjs new-races-v1109.test.mjs drone-countermeasure-v1119.test.mjs supabase/functions/suits-pvp/shared-core-lab.test.mjs multiplayer-core-playtest.test.mjs cp-economy-v1122.test.mjs fog-of-war-v1123.test.mjs
