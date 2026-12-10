@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 241**
+**Development commits: 242**
 
 ## Version index
 
@@ -113,6 +113,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [005556b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/005556b3b0ef456d678cdde149db06530de03d6a) — Version CP economy per match and apply simulated discounts across rules engines
 - [741b92f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/741b92f5a4ca0b2d38ae16d538ab20c39a28ed75) — v1.1.21 explain Sabotage requirements and display armed and resolved effects
 - [a7c605a6](https://github.com/TimSargent/SUITS-MOBILE-/commit/a7c605a6c7f323e0c06a2f06f679a0fd071f3724) — v1.1.20: connect shared-engine pilot to actual eight-faction multiplayer battlefield
 - [a9337460](https://github.com/TimSargent/SUITS-MOBILE-/commit/a933746023dc8ce02eb50313066336cb54250775) — Add founder-only shared-engine multiplayer canary with isolated persistence and eight-faction tests
