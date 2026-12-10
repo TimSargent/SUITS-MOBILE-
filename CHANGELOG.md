@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.26 — Multiplayer connection recovery (2026-12-10)
+
+- Automatic active match restoration when reopening Multiplayer Warfare. Connection status and safe resynchronization after interruptions.
+- Private account-scoped Realtime wakeups with adaptive polling fallback; hidden hands stay on the authoritative endpoint.
+- Interrupted actions are never blindly retried. Existing server timers and all balance rules remain unchanged.
+
 ## v1.1.25 — Shared multiplayer engine (2026-12-10)
 
 - New public Social and Ranked matches use the same canonical gameplay engine as solo. Social supports all eight factions; Ranked remains human-only.

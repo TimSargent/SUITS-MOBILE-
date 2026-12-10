@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.26",
+    "title": "Multiplayer connection recovery",
+    "date": "2026-12-10",
+    "changes": [
+      "Automatic active match restoration when reopening Multiplayer Warfare. Connection status and safe resynchronization after interruptions.",
+      "Private account-scoped Realtime wakeups with adaptive polling fallback; hidden hands stay on the authoritative endpoint.",
+      "Interrupted actions are never blindly retried. Existing server timers and all balance rules remain unchanged."
+    ]
+  },
+  {
     "version": "1.1.25",
     "title": "Shared multiplayer engine",
     "date": "2026-12-10",
