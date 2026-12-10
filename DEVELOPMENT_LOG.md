@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 236**
+**Development commits: 237**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.19 | 2026-12-09 | v1.1.19 clarify Drone and Queen Countermeasure cancellations; regression tests | [c679a748](https://github.com/TimSargent/SUITS-MOBILE-/commit/c679a7487f0290a4c62d606f4edeb61ec2ff2832) |
 | 1.1.18 | 2026-12-09 | Release v1.1.18 with updated faction guidance and patch notes | [94be8e0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/94be8e0bdfcd803b8972d92906d8739d78eb1505) |
 | 1.1.17 | 2026-12-09 | Release v1.1.17 and refresh multiplayer playtest entry points | [3e784390](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e784390ae348ab386bd16d55929a75a913bcae3) |
 | 1.1.16 | 2026-12-09 | SUITS v1.1.16: restore XP purchases and validate owned arsenal in online matches | [821773e0](https://github.com/TimSargent/SUITS-MOBILE-/commit/821773e002db5282a3de96e46760c8d45f1e0158) |
@@ -110,6 +111,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [c679a748](https://github.com/TimSargent/SUITS-MOBILE-/commit/c679a7487f0290a4c62d606f4edeb61ec2ff2832) — v1.1.19 clarify Drone and Queen Countermeasure cancellations; regression tests
 - [94be8e0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/94be8e0bdfcd803b8972d92906d8739d78eb1505) — Release v1.1.18 with updated faction guidance and patch notes
 - [9b7d0fd3](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b7d0fd3e5aa93cfed304326a73dafeac3be2898) — Apply Afton straight rules to solo and AI; balance Mimics opening card
 - [3a05873d](https://github.com/TimSargent/SUITS-MOBILE-/commit/3a05873d130608b95fecc1af8f2b03a5926d6eab) — Apply Afton Down straight balance to new multiplayer matches and private lab

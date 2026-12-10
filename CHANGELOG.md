@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.19 — Countermeasure clarity (2026-12-09)
+
+- Drone and Queen cancellations now prominently identify Countermeasure as the cause in combat and engagement reports.
+- Saving CP does not disable the Drone extra deployment. Countermeasure still cancels the first opposing card ability; card values and scoring are unchanged.
+- Added regression coverage for the reported Drone swarm scenario in the current solo and multiplayer engines.
+
 ## v1.1.18 — Afton Down straights (2026-12-09)
 
 - Afton Down earns +7 for three consecutive printed ranks in any order, replacing enemy rank matching. Ace is high.

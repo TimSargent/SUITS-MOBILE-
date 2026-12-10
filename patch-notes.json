@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.19",
+    "title": "Countermeasure clarity",
+    "date": "2026-12-09",
+    "changes": [
+      "Drone and Queen cancellations now prominently identify Countermeasure as the cause in combat and engagement reports.",
+      "Saving CP does not disable the Drone extra deployment. Countermeasure still cancels the first opposing card ability; card values and scoring are unchanged.",
+      "Added regression coverage for the reported Drone swarm scenario in the current solo and multiplayer engines."
+    ]
+  },
+  {
     "version": "1.1.18",
     "title": "Afton Down straights",
     "date": "2026-12-09",
