@@ -1,5 +1,5 @@
 // Public, read-only availability probe. Fixed queries, zero returned rows, no identifiers or credentials in response.
-export const healthRevision='2026-12-09.1';
+export const healthRevision='2026-12-10.1';
 export async function probeMultiplayer(db){
  try{
   const profiles=await db('suits_profiles?select=user_id,snapshot&limit=0');

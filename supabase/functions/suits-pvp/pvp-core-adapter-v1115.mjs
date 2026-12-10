@@ -1,3 +1,4 @@
+import {trace} from './match-replay-v1075.mjs';
 import {ownedCatalog} from './arsenal-ownership-v1116.mjs';
 // Server transport for the canonical SUITS core. Used by the private multiplayer canary.
 import * as core from './suits-core.mjs';
@@ -52,17 +53,18 @@ export function startOnline(factions,{ranked=false,profiles=null}={},rng=Math.ra
  s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0],resolveProceed:true};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}
+export function forfeitOnline(s,i,now=Date.now()){if(!sideOK(i)||s.engineVersion!==ONLINE_CORE_VERSION||s.phase==='end')return false;s.phase='end';s.winner=1-i;s.endReason='forfeit';trace(s,'match-end');sync(s,now,true);return true;}
 export function applyOnlineAction(s,i,b,rng=Math.random,now=Date.now()){
  if(!sideOK(i)||!b||s.engineVersion!==ONLINE_CORE_VERSION||s.clock.stage==='end'||(s.clock.deadline&&Date.parse(s.clock.deadline)<=now))return false;
  const st=stage(s);if(!actors(s,st).includes(i))return false;
  let ok=false;
- if(st==='resolve'&&b.action==='resolve-proceed'&&b.round===s.round){s.clock.proceeded[i]=true;ok=true;if(s.clock.proceeded.every(Boolean))enterCommand(s)}
- else if(st==='command'&&b.action==='shop'&&(b.ability===null||typeof b.ability==='string')){ok=b.ability===null||core.buy(s,i,b.ability);if(ok){s.choices[i]=true;finishChoices(s,rng)}}
+ if(st==='resolve'&&b.action==='resolve-proceed'&&b.round===s.round){s.clock.proceeded[i]=true;trace(s,'resolve-proceed',i);ok=true;if(s.clock.proceeded.every(Boolean))enterCommand(s)}
+ else if(st==='command'&&b.action==='shop'&&(b.ability===null||typeof b.ability==='string')){ok=b.ability===null||core.buy(s,i,b.ability);if(ok){if(b.ability===null)trace(s,'save-cp',i);s.choices[i]=true;finishChoices(s,rng)}}
  else if(st==='recon'&&b.action==='recon'&&rankOK(b.ownRank)&&rankOK(b.enemyRank)&&(b.sabotage===undefined||typeof b.sabotage==='boolean')){ok=core.applyRecon(s,i,b.ownRank,b.enemyRank,b.sabotage===true);if(ok)normalize(s)}
  else if(st==='reaction'&&b.action==='second-chance'&&typeof b.recover==='boolean'){ok=core.resolveSecondChance(s,i,b.recover);if(ok)normalize(s)}
  else if(st==='prepare'&&b.action==='prepare'&&rankOK(b.rank)){ok=core.prepare(s,i,b.rank,b.other,rng)}
  else if(st==='prepare'&&b.action==='full-offensive'){ok=core.activateFullOffensive(s,i)}
- else if(st==='prepare'&&b.action==='ready'){s.prepared[i]=true;ok=true;finishPrepared(s,rng)}
+ else if(st==='prepare'&&b.action==='ready'){s.prepared[i]=true;trace(s,'ready',i);ok=true;finishPrepared(s,rng)}
  else if(st==='combat'&&b.action==='play'&&rankOK(b.rank)){ok=core.play(s,i,b.rank,rng)}
  else if(st==='combat'&&b.action==='swap2'){ok=core.useInfiltration(s,i)}
  else if(st==='combat'&&b.action==='all-in'){ok=activateAllIn(s,i)}
@@ -75,9 +77,9 @@ export function advanceOnlineClock(s,now=Date.now(),rng=Math.random){
  const st=stage(s),pending=actors(s,st);
  if(st==='resolve'){enterCommand(s);sync(s,now,true);return true}
  if(!pending.length)throw Error('No pending actor');
- for(const i of pending)s.clock.misses[i]++;
+ for(const i of pending){s.clock.misses[i]++;trace(s,'timeout',i);}
  const forfeits=pending.filter(i=>s.clock.misses[i]>=3);
- if(forfeits.length){s.phase='end';s.winner=forfeits.length===2?-1:1-forfeits[0];s.endReason='inactivity';sync(s,now,true);return true}
+ if(forfeits.length){s.phase='end';s.winner=forfeits.length===2?-1:1-forfeits[0];s.endReason='inactivity';trace(s,'match-end');sync(s,now,true);return true}
  if(st==='command'){for(const i of pending)s.choices[i]=true;finishChoices(s,rng)}
  else if(st==='recon'){if(!core.botRecon(s,pending[0]))throw Error('Automatic Recon failed');normalize(s)}
  else if(st==='reaction'){if(!core.resolveSecondChance(s,pending[0],false))throw Error('Automatic reaction failed');normalize(s)}
