@@ -140,7 +140,7 @@ finally{checkingIn=false}
 }
 async function refresh(force=false){
  if(leavingPage)return;
- if(document.hidden||busy||polling||reporting||(!force&&!needsSync&&Date.now()<touchUntil)){queuePoll(120);return;}
+ if(document.hidden){queuePoll(2000);return;}if(busy||polling||reporting||(!force&&!needsSync&&Date.now()<touchUntil)){queuePoll(120);return;}
  if(navigator.onLine===false){interrupted();queuePoll();return;}
  signal?.connect();polling=true;wakePending=false;const rev=revision,id=current;
  try{
