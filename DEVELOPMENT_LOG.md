@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 245**
+**Development commits: 246**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.25 | 2026-12-09 | v1.1.25: migrate public multiplayer to version-gated canonical engine | [07fd2a69](https://github.com/TimSargent/SUITS-MOBILE-/commit/07fd2a6935f55fd462c55ac81c2cbd5662051eb8) |
 | 1.1.24 | 2026-12-09 | v1.1.24: clarify Mimic battlefield effects and scoring without balance changes | [9ecff614](https://github.com/TimSargent/SUITS-MOBILE-/commit/9ecff6146fe1187977800f0f1dcb9ced406a66fc) |
 | 1.1.23 | 2026-12-09 | v1.1.23: implement tested Fog of War passive with match-scoped pricing and regression tests | [4cf08641](https://github.com/TimSargent/SUITS-MOBILE-/commit/4cf086419fe3ed0136ff713d7cb6d5eefd185e46) |
 | 1.1.22 | 2026-12-09 | Release v1.1.22 with updated CP economy UI and AI thresholds | [0d9ca472](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d9ca47276ba431c8562672001da044c0ad96ca3) |
@@ -116,6 +117,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [07fd2a69](https://github.com/TimSargent/SUITS-MOBILE-/commit/07fd2a6935f55fd462c55ac81c2cbd5662051eb8) — v1.1.25: migrate public multiplayer to version-gated canonical engine
 - [9ecff614](https://github.com/TimSargent/SUITS-MOBILE-/commit/9ecff6146fe1187977800f0f1dcb9ced406a66fc) — v1.1.24: clarify Mimic battlefield effects and scoring without balance changes
 - [4cf08641](https://github.com/TimSargent/SUITS-MOBILE-/commit/4cf086419fe3ed0136ff713d7cb6d5eefd185e46) — v1.1.23: implement tested Fog of War passive with match-scoped pricing and regression tests
 - [0d9ca472](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d9ca47276ba431c8562672001da044c0ad96ca3) — Release v1.1.22 with updated CP economy UI and AI thresholds

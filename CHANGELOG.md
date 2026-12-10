@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.25 — Shared multiplayer engine (2026-12-10)
+
+- New public Social and Ranked matches use the same canonical gameplay engine as solo. Social supports all eight factions; Ranked remains human-only.
+- Both players must refresh before starting a new match. Existing active matches retain their legacy engine.
+- Server-authoritative turns, ability ownership, Fog of War, Mimic effects, timers and forfeits are preserved. No faction balance changes.
+
 ## v1.1.24 — Mimic combat clarity (2026-12-10)
 
 - Mimic Copy and Exchange now show explicit battlefield labels, effective points and purple feedback.
