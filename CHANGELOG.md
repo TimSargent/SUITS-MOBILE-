@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.23 — Fog of War playtest (2026-12-09)
+
+- The Vanguards and Crystalline now have Fog of War: opposing abilities normally costing 7 CP or more cost 1 extra CP.
+- No surcharge for abilities costing less than 7 CP, and no passive for Mimics or Alien Collective. The Collective may still be affected by the passive, but its 4 CP Swarm ability is unchanged.
+- Command Center shows Fog of War and original versus adjusted prices. Existing matches keep their original rules. All other faction mechanics, HP and CP income unchanged.
+
 ## v1.1.22 — CP economy playtest (2026-12-09)
 
 - Rebalanced ability CP prices across all four human factions. Advanced Recon 7 CP, Systems Sabotage 2 CP, Infiltration 7 CP, Full Offensive 8 CP.
