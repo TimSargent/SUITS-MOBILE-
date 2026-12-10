@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.20",
+    "title": "Shared multiplayer engine pilot",
+    "date": "2026-12-09",
+    "changes": [
+      "Developer-only shared-engine playtest uses the normal online battlefield with all eight factions.",
+      "Added private Recon, Second Chance, Sabotage, All In and Full Offensive controls and correct Mimic/Crystalline scoring displays.",
+      "Shared-engine turn deadlines renew per deployment. Existing public multiplayer matches and matchmaking remain unchanged."
+    ]
+  },
+  {
     "version": "1.1.19",
     "title": "Countermeasure clarity",
     "date": "2026-12-09",
