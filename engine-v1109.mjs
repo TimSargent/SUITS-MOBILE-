@@ -1,3 +1,4 @@
+import {cpPrice,pricedAbility,pricedCatalog} from './cp-economy-v1122.mjs';
 import {aftonStraightPoints,aftonHarmonyPoints,straightBotRank} from './afton-straight-v1118.mjs';
 import {MIMICS,CRYSTALLINE,MIMIC_DECK,CRYSTAL_DECK,isNewRace,specialValue,resetGrowth,grow,openingLegal,fieldValue,applyMimic,M4,M8,M12} from './new-races-v1109.mjs';
 import {abilityAllowed,availableItems} from './adaptive-arsenal-v1105.mjs';
@@ -42,11 +43,11 @@ Diamonds:[item("retreat","Tactical Retreat",2,"Exchange one card before deployme
 Verd:[item("mutation","Mutation",2,"Select a card to gain +2 score if deployed."),item("growth","Rapid Growth",4,"Draw one extra card."),item("overgrowth","Overgrowth",5,"Double your ascending bonus."),item("predatory","Predatory Instinct",10,"+6 score."),item("apex","Apex Evolution",15,"+3 per deployed card.")],
 "Afton Down":[item("regen","Regeneration",2,"Restore 2 HP."),COUNTERMEASURE,item("harmony","Collective Harmony",5,"Completed straights gain an additional +3 score."),item("restore","Restoration",10,"Restore 6 HP."),ASSASSIN],
 Boffin:[item("surveil","Surveillance",2,"Reveal one random enemy card."),item("analysis","Data Analysis",4,"Reveal three random enemy cards."),item("overclock","Overclock",5,"Select a card to gain +4 score if deployed."),item("advanced","Advanced Recon",10,"After the draw, reveal the enemy hand and choose one card to discard from each hand. No immediate replacements."),item("singularity","Singularity",15,"Double highest deployed card value.")]};
-export const shopFor=f=>shops[f]||[];
+export const shopFor=(f,cfg)=>pricedCatalog(shops[f]||[],cfg);
 export const FULL_OFFENSIVE={id:'full-offensive',name:'Full Offensive',cost:10,desc:'From round 3, spend 10 CP before your first deployment if your five-card hand is a straight. Deploy all five.'};
 export function isStraight(hand){return hand.length===5&&hand.every(r=>Number.isInteger(r)&&r>=2&&r<=14)&&[...hand].sort((a,b)=>a-b).every((r,i,a)=>!i||r===a[i-1]+1)}
-export function canFullOffensive(s,i){const p=s?.players?.[i];return !!(p&&s.cfg.fullOffensive&&abilityAllowed(s,i,FULL_OFFENSIVE.id)&&s.round>=3&&(s.cfg.phasedRounds?s.phase==='prepare':s.phase==='play'&&s.turn===i)&&usesCP(p)&&!p.played.length&&!p.ability&&p.cp>=FULL_OFFENSIVE.cost&&isStraight(p.hand))}
-export function activateFullOffensive(s,i){if(!canFullOffensive(s,i))return false;const p=s.players[i];p.cp-=FULL_OFFENSIVE.cost;p.ability=FULL_OFFENSIVE.id;trace(s,"tactic",i,{ability:FULL_OFFENSIVE.id,cost:FULL_OFFENSIVE.cost});return true}
+export function canFullOffensive(s,i){const p=s?.players?.[i];return !!(p&&s.cfg.fullOffensive&&abilityAllowed(s,i,FULL_OFFENSIVE.id)&&s.round>=3&&(s.cfg.phasedRounds?s.phase==='prepare':s.phase==='play'&&s.turn===i)&&usesCP(p)&&!p.played.length&&!p.ability&&p.cp>=cpPrice(s.cfg,FULL_OFFENSIVE.id,FULL_OFFENSIVE.cost)&&isStraight(p.hand))}
+export function activateFullOffensive(s,i){if(!canFullOffensive(s,i))return false;const p=s.players[i];p.cp-=cpPrice(s.cfg,FULL_OFFENSIVE.id,FULL_OFFENSIVE.cost);p.ability=FULL_OFFENSIVE.id;trace(s,"tactic",i,{ability:FULL_OFFENSIVE.id,cost:cpPrice(s.cfg,FULL_OFFENSIVE.id,FULL_OFFENSIVE.cost)});return true}
 export const INFILTRATION_FACTION='Afton Down';
 const ownsInfiltration=p=>p?.faction===INFILTRATION_FACTION;
 export const INFILTRATION={id:'infiltration',name:'Infiltration',cost:10,desc:'On a reply, deploy a 2 from your pre-round hand to swap it with the enemy card that just landed.'};
@@ -54,11 +55,11 @@ function operationEnabled(s,round){return s.cfg.infiltration&&round>=3}
 export function infiltrationShop(s,i){
  if(!s?.players?.[i]||!s.cfg.infiltration||!abilityAllowed(s,i,INFILTRATION.id)||!ownsInfiltration(s.players[i])||s.phase!=='shop')return null;
  const p=s.players[i],round=s.cfg.phasedRounds?s.round:s.round+1;
- const reason=!operationEnabled(s,round)?'Available from Round 3.':(s.cfg.phasedRounds?s.leader:1-s.leader)===i?'Opponent must lead this engagement.':p.cp<INFILTRATION.cost?'Need 10 CP.':p.pending?'One purchase per round.':'';
- return {...INFILTRATION,reason};
+ const reason=!operationEnabled(s,round)?'Available from Round 3.':(s.cfg.phasedRounds?s.leader:1-s.leader)===i?'Opponent must lead this engagement.':p.cp<cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost)?'Need '+cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost)+' CP.':p.pending?'One purchase per round.':'';
+ return {...pricedAbility(INFILTRATION,s.cfg),reason};
 }
 export function canArmInfiltration(s,i){return false}
-export function armInfiltration(s,i){if(!canArmInfiltration(s,i))return false;const p=s.players[i];p.cp-=INFILTRATION.cost;p.ability=INFILTRATION.id;p.infiltrationReady=true;return true}
+export function armInfiltration(s,i){if(!canArmInfiltration(s,i))return false;const p=s.players[i];p.cp-=cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost);p.ability=INFILTRATION.id;p.infiltrationReady=true;return true}
 export function beginCommand(s){if(!s.cfg.phasedRounds||s.phase!=='resolve')return false;s.round++;s.leader=1-s.leader;s.turn=s.leader;s.phase='shop';return true}
 export function infiltrationTarget(s,i){
  const p=s?.players?.[i],opp=s?.players?.[1-i];
@@ -173,7 +174,7 @@ export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
 }
 export function canArmSabotage(s,side,ownRank){
  const p=s.players[side],op=s.players[1-side];
- return !!(s.cfg.systemsSabotage?.[side]===true&&p?.faction==='Boffin'&&p.ability==='advanced'&&ownRank===2&&p.hand.includes(2)&&p.cp>=SYSTEMS_SABOTAGE.cost&&!p.sabotageArmed&&!isPredator(op)&&canResolveRecon(s,side));
+ return !!(s.cfg.systemsSabotage?.[side]===true&&p?.faction==='Boffin'&&p.ability==='advanced'&&ownRank===2&&p.hand.includes(2)&&p.cp>=cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)&&!p.sabotageArmed&&!isPredator(op)&&canResolveRecon(s,side));
 }
 export function sabotageSlots(s,target){
  if(isPredator(s.players[target]))return [];
@@ -190,8 +191,8 @@ export function chooseSabotageDiscard(s,target,slot){
  if(p.allInCards)p.allInCards.splice(slot,1);
  if(swap&&swap[swapKey]>=0)swap[swapKey]=swap[swapKey]===slot?-1:swap[swapKey]>slot?swap[swapKey]-1:swap[swapKey];
  if(p.infiltrationLost){if(p.infiltrationLost.slot===slot)delete p.infiltrationLost;else if(p.infiltrationLost.slot>slot)p.infiltrationLost.slot--;}
- (s.sabotageLog??=[]).push({actor:pending.actor,target,slot,rank,cost:SYSTEMS_SABOTAGE.cost});
- trace(s,'sabotage-discard',target,{rank,slot,ability:SYSTEMS_SABOTAGE.id,cost:SYSTEMS_SABOTAGE.cost});
+ (s.sabotageLog??=[]).push({actor:pending.actor,target,slot,rank,cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)});
+ trace(s,'sabotage-discard',target,{rank,slot,ability:SYSTEMS_SABOTAGE.id,cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)});
  delete s.sabotagePending;resolve(s);return true;
 }
 export function botSabotageSlot(s,target){
@@ -206,7 +207,7 @@ function resolve(s){
   const p=s.players[actor];if(!p.sabotageArmed)continue;
   p.sabotageArmed=false;
   const target=1-actor;
-  if(!sabotageSlots(s,target).length){p.cp+=SYSTEMS_SABOTAGE.cost;(s.sabotageLog??=[]).push({actor,target,refunded:true,cost:SYSTEMS_SABOTAGE.cost});continue;}
+  if(!sabotageSlots(s,target).length){p.cp+=cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost);(s.sabotageLog??=[]).push({actor,target,refunded:true,cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)});continue;}
   s.sabotagePending={actor,target};s.turn=target;return;
  }
 
@@ -216,7 +217,7 @@ function resolve(s){
   if(trackedCounter(s,i,'singularity',strongest))p.singularityCancelled=true;
  }
  let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map((p,i)=>({shield:3,iron:10,ascend:4}[p.ability]||0)+(details[i].signature?.shield??0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));const allIn=settleAllIn(s.players);s.result={round:s.round,scores,details,damage,rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),...(s.mimicEvents?.length?{mimicEvents:s.mimicEvents.map(x=>({...x}))}:{}),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),targets:s.players.map(p=>p.target),...(s.players.some(isAlien)?{extraPlayTriggers:s.players.map(p=>[...(p.extraPlayTriggers??[])])}:{}),...(allIn?{allIn}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{}),...(s.reconLog?.length?{recon:s.reconLog.map(x=>({...x}))}:{}),...(s.sabotageLog?.length?{sabotage:s.sabotageLog.map(x=>({...x}))}:{})};s.log.push(s.result);trace(s,"resolve");s.players.forEach((p,i)=>{if(isPredator(p))p.lossStreak=nextPredatorStreak(p.lossStreak,scores[i],scores[1-i])});if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;trace(s,"match-end");return}const interference=hiveInterference(s);if(interference)s.result.hiveInterference=interference;s.players.forEach((p,i)=>{if(earnsCP(p))p.cp+=interference?.affected===i?interference.awarded:s.cfg.income;if(isAlien(p)&&["invasion","extinction"].includes(p.alienTier))p.biomass=Math.min(4,p.biomass+1);p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase=s.cfg.phasedRounds?"resolve":"shop";trace(s,"round-income")}
-export function buy(s,i,id){let p=s.players[i],x=id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
+export function buy(s,i,id){let p=s.players[i],x=id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
 export function nextRecon(s) {
   if(!s?.cfg.advancedReconDisruption||s.phase!=='prepare'||s.discardReaction)return null;
   return [s.leader,1-s.leader].find(i=>s.players[i].reconPending)??null;
@@ -227,7 +228,7 @@ export function canResolveRecon(s,side) {
 export function refundRecon(s,side) {
   if(nextRecon(s)!==side||canResolveRecon(s,side))return false;
   const p=s.players[side];
-  p.cp+=shopFor(p.faction).find(x=>x.id==='advanced').cost;
+  p.cp+=shopFor(p.faction,s.cfg).find(x=>x.id==='advanced').cost;
   p.ability=null;p.reconPending=false;p.reconRefunded=true;
   return true;
 }
@@ -236,7 +237,7 @@ export function applyRecon(s,side,ownRank,opposingRank,sabotage=false) {
   if(!canResolveRecon(s,side)||!discardWithRecovery(s,side,ownRank,opposingRank,[deploymentLimit(s.players[side]),deploymentLimit(s.players[1-side])]))return false;
   s.players[side].reconPending=false;
   // Discarded growth is reset when the round is cleaned up; newly drawn cards never grow early.
-  if(sabotage){s.players[side].cp-=SYSTEMS_SABOTAGE.cost;s.players[side].sabotageArmed=true;trace(s,'purchase',side,{ability:SYSTEMS_SABOTAGE.id,cost:SYSTEMS_SABOTAGE.cost});}
+  if(sabotage){s.players[side].cp-=cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost);s.players[side].sabotageArmed=true;trace(s,'purchase',side,{ability:SYSTEMS_SABOTAGE.id,cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)});}
   (s.reconLog??=[]).push({side,ownRank,opposingRank,recovered:false});
   return true;
 }
@@ -256,7 +257,7 @@ export function botRecon(s,side) {
   const enemy=[...b.hand].sort((x,y)=>value(y)-value(x))[0];
   return applyRecon(s,side,own,enemy,canArmSabotage(s,side,own));
 }
-export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;delete s.reconLog;delete s.discardReaction;delete s.sabotageLog;delete s.sabotagePending;delete s.mimicEvents;s.players.forEach((p,i)=>{p.ability=p.pending;p.pending=null;p.revealed=[];delete p.intelInitial;p.reconPending=!!s.cfg.advancedReconDisruption&&p.faction==='Boffin'&&p.ability==='advanced';p.reconRefunded=false;delete p.sabotageArmed;p.discard=p.discard.map(resetGrowth);p.discard.push(...discarded[i].map(resetGrowth));if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);p.played=[];delete p.fieldValues;delete p.pendingCopies;delete p.mimicExchangeUsed;delete p.secondDeploymentValue;delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.extraPlayTriggers;delete p.allInCards;delete p.signatureRanks;delete p.infiltrationLost;delete p.swarmRefunded;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)+(s.cfg.signatureCombos?(s.result?.details[i]?.signature?.nextDraw??0):0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=ownsInfiltration(p)&&p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=INFILTRATION.cost;p.ability=null}}});if(!s.cfg.phasedRounds){s.round++;s.leader=1-s.leader}s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(asymmetricMatch(s)||s.cfg.fullOffensive)roundRandom.set(s,rng);return true}
+export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;delete s.reconLog;delete s.discardReaction;delete s.sabotageLog;delete s.sabotagePending;delete s.mimicEvents;s.players.forEach((p,i)=>{p.ability=p.pending;p.pending=null;p.revealed=[];delete p.intelInitial;p.reconPending=!!s.cfg.advancedReconDisruption&&p.faction==='Boffin'&&p.ability==='advanced';p.reconRefunded=false;delete p.sabotageArmed;p.discard=p.discard.map(resetGrowth);p.discard.push(...discarded[i].map(resetGrowth));if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);p.played=[];delete p.fieldValues;delete p.pendingCopies;delete p.mimicExchangeUsed;delete p.secondDeploymentValue;delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.extraPlayTriggers;delete p.allInCards;delete p.signatureRanks;delete p.infiltrationLost;delete p.swarmRefunded;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)+(s.cfg.signatureCombos?(s.result?.details[i]?.signature?.nextDraw??0):0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=ownsInfiltration(p)&&p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost);p.ability=null}}});if(!s.cfg.phasedRounds){s.round++;s.leader=1-s.leader}s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(asymmetricMatch(s)||s.cfg.fullOffensive)roundRandom.set(s,rng);return true}
 export function prepare(s,i,r,other,rng=Math.random){let p=s.players[i],k=p.hand.indexOf(r);if(s.phase!=="prepare"||!p.remaining||k<0)return false;if(["mutation","overclock"].includes(p.ability)){p.target=r;p.remaining=0;trace(s,'prepare',i,{ability:p.ability});return true}if(p.ability==="recall"){let j=p.discard.indexOf(other);if(j<0)return false;p.discard.splice(j,1);p.hand[k]=other;p.discard.push(r)}else{p.hand.splice(k,1);draw(p,1,rng);p.discard.push(r)}p.remaining--;trace(s,'prepare',i,{ability:p.ability});return true}
 export function ready(s,rng=Math.random){if(s.phase!=="prepare"||nextRecon(s)!==null||s.discardReaction)return false;s.players.forEach((p,i)=>{if(p.ability===SWARM&&p.hand.filter(r=>r!==DEMON).length<3){p.cp+=4;p.ability=null;p.swarmRefunded=true;trace(s,'ability-refund',i,{ability:SWARM,cost:4});}p.remaining=0;let n=({surveil:1,analysis:3,advanced:13}[p.ability]||0);p.revealed=n?shuffle(s.players[1-i].hand,rng).slice(0,n):[];p.intelInitial=[...p.revealed]});s.phase="play";trace(s,"engagement-start",s.leader);if(asymmetricMatch(s)||shortEngagement(s))advanceAlienTurn(s,s.leader);return true}
 export function botPrepare(s,i,rng=Math.random){let p=s.players[i];while(p.remaining){let low=[...p.hand].sort((a,b)=>value(a)-value(b))[0],high=[...p.hand].sort((a,b)=>value(b)-value(a))[0];if(["mutation","overclock"].includes(p.ability)){prepare(s,i,high,null,rng);break}let best=[...p.discard].sort((a,b)=>value(b)-value(a))[0];if(p.ability==="recall"&&(!best||value(best)<=value(low)))break;if(!prepare(s,i,low,best,rng))break}}
@@ -283,7 +284,7 @@ export function chooseAlienCard(s,i){
  return choice;
 }
 export function botCard(s,i,style="adaptive"){if(s.cfg.aftonStraight&&s.players[i].faction==="Afton Down"){const r=straightBotRank(s.players[i],value);if(r!==null)return r;}if(isNewRace(s.players[i])||isNewRace(s.players[1-i]))return raceBotCard(s,i,style);if(isAlien(s.players[i]))return chooseAlienCard(s,i);let p=s.players[i],o=s.players[1-i],last=p.played.at(-1);let score=r=>value(r)+(r===p.target?(p.ability==="overclock"?4:2):0)+(p.faction==="Diamonds"&&!p.played.length&&o.played.length&&order(r)<order(o.played[0])?3:0)+(p.faction==="Verd"&&last<r?(p.ability==="overgrowth"?2:1):0)+(p.faction==="Boffin"&&last>r?1:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&o.played.includes(r)?2:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&p.revealed.includes(r)?0.8:0)-(style==="investor"&&s.round<3&&r>=10?3:0);return [...p.hand].sort((a,b)=>score(b)-score(a)||b-a)[0]}
-export function botBuy(s,i,style="adaptive"){let p=s.players[i];if(isAlien(p)){const id=p.cp>=4&&p.hand.filter(r=>r!==DEMON).length>=2?SWARM:null;return id&&buy(s,i,id)?id:null;}if(style==="investor"&&s.round<3&&p.life>7)return null;let choices=shopFor(p.faction).filter(x=>x.cost<=p.cp);if(style==="defender"||p.life<=7){let d=choices.filter(x=>["shield","iron","regen","restore","ascend"].includes(x.id));if(d.length)choices=d}if(style==="adaptive"&&s.round<3&&p.life>15&&p.cp>=5&&p.faction!=="Afton Down")return null;if(p.faction==="Afton Down"&&p.life===s.cfg.life)choices=choices.filter(x=>!["regen","restore"].includes(x.id));choices.sort((a,b)=>b.cost-a.cost);if(choices.length&&buy(s,i,choices[0].id))return choices[0].id;return null}
+export function botBuy(s,i,style="adaptive"){let p=s.players[i];if(isAlien(p)){const id=p.cp>=4&&p.hand.filter(r=>r!==DEMON).length>=2?SWARM:null;return id&&buy(s,i,id)?id:null;}if(style==="investor"&&s.round<3&&p.life>7)return null;let choices=shopFor(p.faction,s.cfg).filter(x=>x.cost<=p.cp);if(style==="defender"||p.life<=7){let d=choices.filter(x=>["shield","iron","regen","restore","ascend"].includes(x.id));if(d.length)choices=d}if(style==="adaptive"&&s.round<3&&p.life>15&&p.cp>=5&&p.faction!=="Afton Down")return null;if(p.faction==="Afton Down"&&p.life===s.cfg.life)choices=choices.filter(x=>!["regen","restore"].includes(x.id));choices.sort((a,b)=>b.cost-a.cost);if(choices.length&&buy(s,i,choices[0].id))return choices[0].id;return null}
 export function simulate(f,styles,rng=Math.random,cfg={}){let s=start(f,cfg,rng);while(s.phase!=="end"){if(s.phase==="resolve"){beginCommand(s)}else if(s.phase==="shop"){s.players.forEach((p,i)=>botBuy(s,i,styles[i]));next(s,rng)}else if(s.phase==="prepare"){while(s.discardReaction||nextRecon(s)!==null){if(s.discardReaction){const {side,rank}=s.discardReaction;resolveSecondChance(s,side,canUseSecondChance(s,side)&&value(rank)>2)}else botRecon(s,nextRecon(s))}s.players.forEach((p,i)=>botPrepare(s,i,rng));ready(s,rng)}else {if(s.sabotagePending){const target=s.sabotagePending.target;if(!chooseSabotageDiscard(s,target,botSabotageSlot(s,target)))throw Error('Sabotage stalled');continue;}const i=s.turn,r=botCard(s,i,styles[i]);if(!play(s,i,r,rng))throw Error('Simulation stalled');}}return s}
 
 // Uses only public deployments and own hand. Retain lower crystals when it is safe; exploit known Mimic values.
