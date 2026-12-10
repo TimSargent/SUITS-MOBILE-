@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 237**
+**Development commits: 238**
 
 ## Version index
 
@@ -111,6 +111,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-09
 
+- [2f42fa52](https://github.com/TimSargent/SUITS-MOBILE-/commit/2f42fa52747c724f03a2117a446cc8a4009f89d8) — Stage canonical rules bundle for private multiplayer migration; correct turn timing and views
 - [c679a748](https://github.com/TimSargent/SUITS-MOBILE-/commit/c679a7487f0290a4c62d606f4edeb61ec2ff2832) — v1.1.19 clarify Drone and Queen Countermeasure cancellations; regression tests
 - [94be8e0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/94be8e0bdfcd803b8972d92906d8739d78eb1505) — Release v1.1.18 with updated faction guidance and patch notes
 - [9b7d0fd3](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b7d0fd3e5aa93cfed304326a73dafeac3be2898) — Apply Afton straight rules to solo and AI; balance Mimics opening card
