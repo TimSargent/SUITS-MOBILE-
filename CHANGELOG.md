@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.22 — CP economy playtest (2026-12-09)
+
+- Rebalanced ability CP prices across all four human factions. Advanced Recon 7 CP, Systems Sabotage 2 CP, Infiltration 7 CP, Full Offensive 8 CP.
+- Standard income stays at 5 CP; HP, damage, unlock prices and ability effects unchanged.
+- New matches use discounted prices. Existing online matches retain the prior schedule. Updated Arsenal, command center, AI and refund paths.
+
 ## v1.1.21 — Systems Sabotage clarity (2026-12-09)
 
 - Shared-engine Recon explains the 13 CP combined cost and why Sabotage is unavailable.
