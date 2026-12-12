@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 287**
+**Development commits: 289**
 
 ## Version index
 
@@ -126,6 +126,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-12
+
+- [020fb813](https://github.com/TimSargent/SUITS-MOBILE-/commit/020fb813b950d7a05a45a652a9e04a6fa95e3a9a) — Implement Undying Roots post-sabotage recovery with card ownership and score recalculation
+- [2348396d](https://github.com/TimSargent/SUITS-MOBILE-/commit/2348396d07c9bf10e36a089f619e1a1bb398dd51) — Implement Undying Roots post-sabotage recovery with card ownership and score recalculation
 
 ### 2026-12-11
 
