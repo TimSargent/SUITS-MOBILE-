@@ -91,13 +91,13 @@ function ownerDiscards(s){
   else if(swap.ownSlot>=0){cards[1-swap.side].push(...cards[swap.side].splice(swap.ownSlot,1));}
   else if(swap.enemySlot>=0){cards[swap.side].push(...cards[1-swap.side].splice(swap.enemySlot,1));}
  }
- return cards;
+ return cards.map(rs=>rs.filter(r=>!isVerdArtifact(r)));
 }
-export const value=r=>specialValue(r)??alienValues[r]??predatorValue(r)??(r===14?11:Math.min(r,10));
-export const label=r=>specialValue(r)?.toString()??alienLabels[r]??predatorValue(r)?.toString()??({11:"J",12:"Q",13:"K",14:"A"}[r]||String(r));
+export const value=r=>verdTokenValue(r)??specialValue(r)??alienValues[r]??predatorValue(r)??(r===14?11:Math.min(r,10));
+export const label=r=>isVerdArtifact(r)?String(verdTokenValue(r)):specialValue(r)?.toString()??alienLabels[r]??predatorValue(r)?.toString()??({11:"J",12:"Q",13:"K",14:"A"}[r]||String(r));
 export function shuffle(a,rng=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const order=r=>specialValue(r)??alienValues[r]??predatorValue(r)??r;
-export function bonus(f,a,b,cfg={}){if(f===ALIEN||f===PREDATOR||f===MIMICS||f===CRYSTALLINE)return 0;if(f==="Diamonds")return order(a[0])<order(b[0])?3:0;if(f==="Afton Down"&&cfg.aftonStraight)return aftonStraightPoints(a);if(f==="Afton Down")return Math.min(3,2*[...new Set(a.map(order))].filter(x=>b.map(order).includes(x)).length);return a.slice(1).reduce((n,r,i)=>n+Number(f==="Verd"?a[i]<r:a[i]>r),0)}
+const order=r=>verdTokenRank(r)??specialValue(r)??alienValues[r]??predatorValue(r)??r;
+export function bonus(f,a,b,cfg={}){if(f===ALIEN||f===PREDATOR||f===MIMICS||f===CRYSTALLINE)return 0;if(f==="Diamonds")return order(a[0])<order(b[0])?3:0;if(f==="Afton Down"&&cfg.aftonStraight)return aftonStraightPoints(a);if(f==="Afton Down")return Math.min(3,2*[...new Set(a.map(order))].filter(x=>b.map(order).includes(x)).length);return a.slice(1).reduce((n,r,i)=>n+Number(f==="Verd"?verdOrder(a[i])<verdOrder(r):verdOrder(a[i])>verdOrder(r)),0)}
 export function draw(p,n,rng){while(n-- >0){if(!p.deck.length){p.deck=shuffle(p.discard.map(resetGrowth),rng);p.discard=[]}if(!p.deck.length)break;p.hand.push(p.deck.pop())}}
 
 export function start(f=["Diamonds","Verd"],cfg={},rng=Math.random){cfg={...defaults,...cfg};cfg.fogOfWar=fogOfWarFor(f,cfg);if(!alienTiers.includes(cfg.alienTier))cfg.alienTier="scout";let players=f.map((faction,i)=>({faction,alienTier:i===0&&alienTiers.includes(cfg.playerAlienTier)?cfg.playerAlienTier:cfg.alienTier,biomass:0,...(faction===PREDATOR?{lossStreak:0}:{}),life:cfg.life,cp:0,hand:[],deck:shuffle(faction===ALIEN?alienDeck:faction===PREDATOR?PREDATOR_DECK:faction===MIMICS?MIMIC_DECK:faction===CRYSTALLINE?CRYSTAL_DECK:Array.from({length:13},(_,i)=>i+2),rng),discard:[],played:[],ability:null,target:null,remaining:0,revealed:[],pending:null}));players.forEach(p=>draw(p,cfg.hand,rng));let leader=Math.floor(rng()*2);const state={cfg,players,round:1,leader,turn:leader,phase:"play",log:[],result:null,winner:null};if(asymmetricMatch(state)){roundRandom.set(state,rng);advanceAlienTurn(state,leader)}return state}
@@ -119,10 +119,10 @@ function hiveInterference(s){
  const side=s.players.findIndex((p,i)=>isAlien(p)&&usesCP(s.players[1-i])&&alienDeployed(p).filter(r=>r===DEMON).length>=demons);
  return side<0?null:{side,affected:1-side,normal,awarded:awardCap};
 }
-function canDeploy(p){return p.hand.some(r=>canDeployRank(p,r))&&p.played.length<deploymentLimit(p)}
+function canDeploy(p,s=null,i=null){return p.played.length<deploymentLimit(p)&&(p.hand.some(r=>canDeployRank(p,r))||!!(s&&verdDiscardChoices(s,i).length))}
 function advanceAlienTurn(s,preferred){
- if(canDeploy(s.players[preferred]))s.turn=preferred;
- else if(canDeploy(s.players[1-preferred]))s.turn=1-preferred;
+ if(canDeploy(s.players[preferred],s,preferred))s.turn=preferred;
+ else if(canDeploy(s.players[1-preferred],s,1-preferred))s.turn=1-preferred;
  else resolve(s);
 }
 function playClassic(s,i,r,deployed=r){if(s.phase!=="play"||s.turn!==i)return false;let p=s.players[i],k=p.hand.indexOf(r);if(k<0||p.played.length===3)return false;p.hand.splice(k,1);p.played.push(deployed);trace(s,"deploy",i,{rank:deployed,slot:p.played.length-1});checkCardBoost(s,i,r);if(p.allInCards)p.allInCards.push(r);recordSignaturePlay(p,r,s.cfg);if(s.cfg.infiltration)s.lastDeployment={side:i};s.players[1-i].revealed=s.players[1-i].revealed.filter(x=>x!==r);if(s.players.every(p=>p.played.length===3))resolve(s);else s.turn=1-i;return true}
@@ -165,7 +165,7 @@ function applyDeployment(s,i,r,rng,deployed=r){
 }
 export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
  if(s.sabotagePending||s.undyingRootsPending||!s.players[i]||!canDeployRank(s.players[i],r))return false;
- if(!asymmetricMatch(s)&&!shortEngagement(s)&&!s.players.some(p=>p.ability===FULL_OFFENSIVE.id))return playClassic(s,i,r,deployed);
+ if(!asymmetricMatch(s)&&!shortEngagement(s)&&!s.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability)))return playClassic(s,i,r,deployed);
  if(s.phase!=='play'||s.turn!==i)return false;
  const p=s.players[i],k=p.hand.indexOf(r);
  if(k<0||!canDeploy(p))return false;
@@ -188,7 +188,7 @@ export function chooseSabotageDiscard(s,target,slot){
  const p=s.players[target],swap=s.infiltrationSwap,rank=p.played[slot];
  const swapKey=swap&&(swap.side===target?'ownSlot':'enemySlot');
  const originalOwner=swap&&swap[swapKey]===slot?1-target:target;
- p.played.splice(slot,1);s.players[originalOwner].discard.push(resetGrowth(rank));if(p.fieldValues)p.fieldValues.splice(slot,1);if(p.pendingCopies)p.pendingCopies=p.pendingCopies.filter(k=>k!==slot).map(k=>k>slot?k-1:k);
+ p.played.splice(slot,1);if(!discardVerdArtifact(s,rank))s.players[originalOwner].discard.push(resetGrowth(rank));if(p.fieldValues)p.fieldValues.splice(slot,1);if(p.pendingCopies)p.pendingCopies=p.pendingCopies.filter(k=>k!==slot).map(k=>k>slot?k-1:k);
  if(p.signatureRanks)p.signatureRanks.splice(slot,1);
  if(p.allInCards)p.allInCards.splice(slot,1);
  if(swap&&swap[swapKey]>=0)swap[swapKey]=swap[swapKey]===slot?-1:swap[swapKey]>slot?swap[swapKey]-1:swap[swapKey];
@@ -225,7 +225,7 @@ function resolve(s){
   const strongest=p.played.reduce((a,b)=>order(b)>order(a)?b:a);
   if(trackedCounter(s,i,'singularity',strongest))p.singularityCancelled=true;
  }
- let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map((p,i)=>({shield:3,iron:10,ascend:4}[p.ability]||0)+(details[i].signature?.shield??0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));const allIn=settleAllIn(s.players),wealthEvents=finishShareTheWealth(s);s.result={round:s.round,scores,details,damage,...(wealthEvents.length?{shareTheWealth:wealthEvents}:{}),...(s.undyingRootsLog?.length?{undyingRoots:s.undyingRootsLog.map(x=>({...x}))}:{}),rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),...(s.mimicEvents?.length?{mimicEvents:s.mimicEvents.map(x=>({...x}))}:{}),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),targets:s.players.map(p=>p.target),...(s.players.some(isAlien)?{extraPlayTriggers:s.players.map(p=>[...(p.extraPlayTriggers??[])])}:{}),...(allIn?{allIn}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{}),...(s.reconLog?.length?{recon:s.reconLog.map(x=>({...x}))}:{}),...(s.sabotageLog?.length?{sabotage:s.sabotageLog.map(x=>({...x}))}:{})};s.log.push(s.result);trace(s,"resolve");s.players.forEach((p,i)=>{if(isPredator(p))p.lossStreak=nextPredatorStreak(p.lossStreak,scores[i],scores[1-i])});if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;trace(s,"match-end");return}const interference=hiveInterference(s);if(interference)s.result.hiveInterference=interference;s.players.forEach((p,i)=>{if(earnsCP(p))p.cp+=interference?.affected===i?interference.awarded:s.cfg.income;if(isAlien(p)&&["invasion","extinction"].includes(p.alienTier))p.biomass=Math.min(4,p.biomass+1);p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase=s.cfg.phasedRounds?"resolve":"shop";trace(s,"round-income")}
+ let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map((p,i)=>({shield:3,iron:10,ascend:4}[p.ability]||0)+(details[i].signature?.shield??0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));finishVerdArtifacts(s);const massEvents=finishMassExtinction(s);for(const event of massEvents)damage[1-event.side]+=event.damage;s.players.forEach((p,i)=>refundUnavailableVerdDiscard(s,i));const allIn=settleAllIn(s.players),wealthEvents=finishShareTheWealth(s);s.result={round:s.round,scores,details,damage,...(wealthEvents.length?{shareTheWealth:wealthEvents}:{}),...(s.undyingRootsLog?.length?{undyingRoots:s.undyingRootsLog.map(x=>({...x}))}:{}),...(s.verdDiscardLog?.length?{verdDiscard:s.verdDiscardLog.map(x=>({...x}))}:{}),...(massEvents.length?{massExtinction:massEvents}:{}),rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),...(s.mimicEvents?.length?{mimicEvents:s.mimicEvents.map(x=>({...x}))}:{}),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),targets:s.players.map(p=>p.target),...(s.players.some(isAlien)?{extraPlayTriggers:s.players.map(p=>[...(p.extraPlayTriggers??[])])}:{}),...(allIn?{allIn}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{}),...(s.reconLog?.length?{recon:s.reconLog.map(x=>({...x}))}:{}),...(s.sabotageLog?.length?{sabotage:s.sabotageLog.map(x=>({...x}))}:{})};s.log.push(s.result);trace(s,"resolve");s.players.forEach((p,i)=>{if(isPredator(p))p.lossStreak=nextPredatorStreak(p.lossStreak,scores[i],scores[1-i])});if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;trace(s,"match-end");return}const interference=hiveInterference(s);if(interference)s.result.hiveInterference=interference;s.players.forEach((p,i)=>{if(earnsCP(p))p.cp+=interference?.affected===i?interference.awarded:s.cfg.income;if(isAlien(p)&&["invasion","extinction"].includes(p.alienTier))p.biomass=Math.min(4,p.biomass+1);p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase=s.cfg.phasedRounds?"resolve":"shop";trace(s,"round-income")}
 // Referral access is set explicitly at match creation, not through the XP store.
 export function shareTheWealthShop(s,i){
  const p=s?.players?.[i],t=s?.players?.[1-i];
@@ -251,6 +251,64 @@ function finishShareTheWealth(s){
   trace(s,'remove-card',i,{ability:SHARE_THE_WEALTH.id,count:x.removed.length});
  }
  return events;
+}
+export const PARASITIC_ROOTS=Object.freeze({id:'parasitic-roots',name:'Parasitic Roots',cost:4,desc:'Deploy one card from your opponent’s discard instead of a hand card. It returns to its owner after combat; only its base points are borrowed.'});
+export const SYMBIOSIS=Object.freeze({id:'symbiosis',name:'Symbiosis',cost:5,desc:'Fuse two of your discarded cards into one deployment worth their combined point values. Both source cards are permanently consumed.'});
+export const MASS_EXTINCTION=Object.freeze({id:'mass-extinction',name:'Mass Extinction',cost:15,desc:'After ordinary combat, permanently consume your entire discard pile. Deal 1 unavoidable HP damage per card consumed, even if you lost the engagement.'});
+export const VERD_DISCARD_ABILITIES=Object.freeze([PARASITIC_ROOTS,SYMBIOSIS,MASS_EXTINCTION]);
+const VERD_DISCARD_IDS=[PARASITIC_ROOTS.id,SYMBIOSIS.id];
+// Token identities are round-local; source cards are never duplicated into normal decks.
+export const isVerdArtifact=r=>Number.isInteger(r)&&((r>=10000&&r<12000)||(r>=20000&&r<22000));
+export const isVerdHybrid=r=>isVerdArtifact(r)&&r>=20000;
+export const verdBorrowedRank=r=>isVerdArtifact(r)&&r<12000?(r-10000)%1000:null;
+function verdTokenValue(r){if(!isVerdArtifact(r))return undefined;return isVerdHybrid(r)?(r-20000)%1000:value(verdBorrowedRank(r))}
+function verdTokenRank(r){if(!isVerdArtifact(r))return undefined;const original=verdBorrowedRank(r);return original!==null&&original>=2&&original<=14?original:verdTokenValue(r)}
+const verdOrder=r=>verdTokenRank(r)??r;
+export function verdDiscardShop(s,i){
+ const p=s?.players?.[i];if(!p||p.faction!=='Verd'||s.phase!=='shop'||s.cfg.verdDiscardAccess?.[i]!==true)return [];
+ return VERD_DISCARD_ABILITIES.map(a=>{const reason=p.pending?'One purchase per engagement.':p.cp<a.cost?'Need '+a.cost+' CP.':'';return {...a,reason}});
+}
+function verdDiscardChoices(s,i){
+ const p=s?.players?.[i];if(!p||p.faction!=='Verd'||p.verdDiscardUsed||p.allInCards||p.played.length>=deploymentLimit(p)||!VERD_DISCARD_IDS.includes(p.ability))return [];
+ const pool=p.ability===PARASITIC_ROOTS.id?s.players[1-i].discard:p.discard;
+ const ranks=[...new Set(pool.filter(r=>!isVerdArtifact(r)))];
+ return p.ability===SYMBIOSIS.id&&ranks.length<2?[]:ranks;
+}
+export function verdDiscardOptions(s,i){
+ if(s.phase!=='play'||s.turn!==i||s.sabotagePending||s.undyingRootsPending)return [];
+ return verdDiscardChoices(s,i);
+}
+export function deployVerdDiscard(s,i,r,other=null,rng=roundRandom.get(s)||Math.random){
+ const ranks=verdDiscardOptions(s,i),p=s.players[i];if(!ranks.includes(r))return false;
+ const fusion=p.ability===SYMBIOSIS.id;if(fusion&&(!ranks.includes(other)||r===other))return false;
+ const owner=fusion?i:1-i,pool=s.players[owner].discard;
+ if(!pool.includes(r)||fusion&&!pool.includes(other))return false;
+ pool.splice(pool.indexOf(r),1);if(fusion){pool.splice(pool.indexOf(other),1);(p.removed??=[]).push(r,other)}
+ const token=fusion?20000+i*1000+value(r)+value(other):10000+i*1000+r;
+ (s.verdArtifacts??={})[token]={owner,rank:r,fusion,returned:false};
+ p.verdDiscardUsed=true;
+ (s.verdDiscardLog??=[]).push({side:i,ability:p.ability,rank:r,...(fusion?{other}:{}),points:value(token)});
+ trace(s,'tactic',i,{ability:p.ability,rank:r,otherRank:other});
+ applyDeployment(s,i,token,rng);advanceAlienTurn(s,1-i);return true;
+}
+function discardVerdArtifact(s,r){
+ const x=s.verdArtifacts?.[r];if(!isVerdArtifact(r))return false;
+ if(x&&!x.fusion&&!x.returned){s.players[x.owner].discard.push(resetGrowth(x.rank));x.returned=true}
+ return true;
+}
+function finishVerdArtifacts(s){for(const key of Object.keys(s.verdArtifacts??{}))discardVerdArtifact(s,+key)}
+function finishMassExtinction(s){
+ const events=[];
+ for(const [i,p] of s.players.entries())if(p.ability===MASS_EXTINCTION.id){
+  const ranks=p.discard.splice(0).filter(r=>!isVerdArtifact(r));(p.removed??=[]).push(...ranks);
+  const damage=ranks.length;events.push({side:i,damage});s.players[1-i].life=Math.max(0,s.players[1-i].life-damage);
+  trace(s,'tactic',i,{ability:MASS_EXTINCTION.id,cost:15});
+ }
+ return events;
+}
+function refundUnavailableVerdDiscard(s,i){
+ const p=s.players[i];if(!VERD_DISCARD_IDS.includes(p.ability)||p.verdDiscardUsed||p.played.length>=deploymentLimit(p)&&p.verdDiscardWasAvailable)return;
+ if(!p.verdDiscardWasAvailable){p.cp+=VERD_DISCARD_ABILITIES.find(a=>a.id===p.ability).cost;(s.verdDiscardLog??=[]).push({side:i,ability:p.ability,refunded:true});p.ability=null}
 }
 export const UNDYING_ROOTS=Object.freeze({id:'undying-roots',name:'Undying Roots',cost:10,desc:'After deployments and enemy sabotage, sacrifice a discarded 2 permanently. Recover a different discarded card to replace one of your deployed cards or fill a slot lost to sabotage. Scores are calculated afterward.'});
 export function undyingRootsShop(s,i){
@@ -283,7 +341,7 @@ export function chooseUndyingRoots(s,i,slot,rank){
   if(swap&&swap[key]>=slot)swap[key]++;
  }else{
   replaced=p.played[slot];const owner=swap&&swap[key]===slot?1-i:i;
-  s.players[owner].discard.push(resetGrowth(replaced));p.played[slot]=rank;
+  if(!discardVerdArtifact(s,replaced))s.players[owner].discard.push(resetGrowth(replaced));p.played[slot]=rank;
   if(p.fieldValues)delete p.fieldValues[slot];
   if(p.signatureRanks)p.signatureRanks[slot]=rank;
   if(p.pendingCopies)p.pendingCopies=p.pendingCopies.filter(k=>k!==slot);
@@ -304,7 +362,7 @@ export function botUndyingRoots(s){
  }
  return chooseUndyingRoots(s,q.side,best.slot,best.rank);
 }
-export function buy(s,i,id){let p=s.players[i],x=id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
+export function buy(s,i,id){let p=s.players[i],x=VERD_DISCARD_ABILITIES.some(a=>a.id===id)?verdDiscardShop(s,i).find(a=>a.id===id):id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
 export function nextRecon(s) {
   if(!s?.cfg.advancedReconDisruption||s.phase!=='prepare'||s.discardReaction)return null;
   return [s.leader,1-s.leader].find(i=>s.players[i].reconPending)??null;
@@ -344,9 +402,9 @@ export function botRecon(s,side) {
   const enemy=[...b.hand].sort((x,y)=>value(y)-value(x))[0];
   return applyRecon(s,side,own,enemy,canArmSabotage(s,side,own));
 }
-export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;delete s.reconLog;delete s.discardReaction;delete s.sabotageLog;delete s.sabotagePending;delete s.mimicEvents;delete s.undyingRootsLog;delete s.undyingRootsPending;s.players.forEach((p,i)=>{delete p.undyingRootsChecked;p.ability=p.pending;p.pending=null;p.revealed=[];delete p.intelInitial;p.reconPending=!!s.cfg.advancedReconDisruption&&p.faction==='Boffin'&&p.ability==='advanced';p.reconRefunded=false;delete p.sabotageArmed;p.discard=p.discard.map(resetGrowth);p.discard.push(...discarded[i].map(resetGrowth));if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);p.played=[];delete p.fieldValues;delete p.pendingCopies;delete p.mimicExchangeUsed;delete p.secondDeploymentValue;delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.extraPlayTriggers;delete p.allInCards;delete p.signatureRanks;delete p.infiltrationLost;delete p.swarmRefunded;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)+(s.cfg.signatureCombos?(s.result?.details[i]?.signature?.nextDraw??0):0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=ownsInfiltration(p)&&p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost);p.ability=null}}});if(!s.cfg.phasedRounds){s.round++;s.leader=1-s.leader}for(const p of s.players)delete p.shareTheWealthRefunded;s.players.forEach((p,i)=>activateShareTheWealth(s,i));s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(asymmetricMatch(s)||s.cfg.fullOffensive)roundRandom.set(s,rng);return true}
+export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;delete s.reconLog;delete s.discardReaction;delete s.sabotageLog;delete s.sabotagePending;delete s.mimicEvents;delete s.undyingRootsLog;delete s.undyingRootsPending;delete s.verdArtifacts;delete s.verdDiscardLog;s.players.forEach((p,i)=>{delete p.verdDiscardUsed;delete p.verdDiscardWasAvailable;delete p.undyingRootsChecked;p.ability=p.pending;p.pending=null;p.revealed=[];delete p.intelInitial;p.reconPending=!!s.cfg.advancedReconDisruption&&p.faction==='Boffin'&&p.ability==='advanced';p.reconRefunded=false;delete p.sabotageArmed;p.discard=p.discard.map(resetGrowth);p.discard.push(...discarded[i].map(resetGrowth));if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);p.played=[];delete p.fieldValues;delete p.pendingCopies;delete p.mimicExchangeUsed;delete p.secondDeploymentValue;delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.extraPlayTriggers;delete p.allInCards;delete p.signatureRanks;delete p.infiltrationLost;delete p.swarmRefunded;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)+(s.cfg.signatureCombos?(s.result?.details[i]?.signature?.nextDraw??0):0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=ownsInfiltration(p)&&p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost);p.ability=null}}});if(!s.cfg.phasedRounds){s.round++;s.leader=1-s.leader}for(const p of s.players)delete p.shareTheWealthRefunded;s.players.forEach((p,i)=>activateShareTheWealth(s,i));s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(asymmetricMatch(s)||s.cfg.fullOffensive)roundRandom.set(s,rng);return true}
 export function prepare(s,i,r,other,rng=Math.random){let p=s.players[i],k=p.hand.indexOf(r);if(s.phase!=="prepare"||!p.remaining||k<0)return false;if(["mutation","overclock"].includes(p.ability)){p.target=r;p.remaining=0;trace(s,'prepare',i,{ability:p.ability});return true}if(p.ability==="recall"){let j=p.discard.indexOf(other);if(j<0)return false;p.discard.splice(j,1);p.hand[k]=other;p.discard.push(r)}else{p.hand.splice(k,1);draw(p,1,rng);p.discard.push(r)}p.remaining--;trace(s,'prepare',i,{ability:p.ability});return true}
-export function ready(s,rng=Math.random){if(s.phase!=="prepare"||nextRecon(s)!==null||s.discardReaction)return false;s.players.forEach((p,i)=>{if(p.ability===SWARM&&p.hand.filter(r=>r!==DEMON).length<3){p.cp+=4;p.ability=null;p.swarmRefunded=true;trace(s,'ability-refund',i,{ability:SWARM,cost:4});}p.remaining=0;let n=({surveil:1,analysis:3,advanced:13}[p.ability]||0);p.revealed=n?shuffle(s.players[1-i].hand,rng).slice(0,n):[];p.intelInitial=[...p.revealed]});s.phase="play";trace(s,"engagement-start",s.leader);if(asymmetricMatch(s)||shortEngagement(s))advanceAlienTurn(s,s.leader);return true}
+export function ready(s,rng=Math.random){if(s.phase!=="prepare"||nextRecon(s)!==null||s.discardReaction)return false;s.players.forEach((p,i)=>{if(p.ability===SWARM&&p.hand.filter(r=>r!==DEMON).length<3){p.cp+=4;p.ability=null;p.swarmRefunded=true;trace(s,'ability-refund',i,{ability:SWARM,cost:4});}p.remaining=0;p.verdDiscardWasAvailable=verdDiscardChoices(s,i).length>0;let n=({surveil:1,analysis:3,advanced:13}[p.ability]||0);p.revealed=n?shuffle(s.players[1-i].hand,rng).slice(0,n):[];p.intelInitial=[...p.revealed]});s.phase="play";trace(s,"engagement-start",s.leader);if(asymmetricMatch(s)||shortEngagement(s)||s.players.some(p=>VERD_DISCARD_IDS.includes(p.ability)))advanceAlienTurn(s,s.leader);return true}
 export function botPrepare(s,i,rng=Math.random){let p=s.players[i];while(p.remaining){let low=[...p.hand].sort((a,b)=>value(a)-value(b))[0],high=[...p.hand].sort((a,b)=>value(b)-value(a))[0];if(["mutation","overclock"].includes(p.ability)){prepare(s,i,high,null,rng);break}let best=[...p.discard].sort((a,b)=>value(b)-value(a))[0];if(p.ability==="recall"&&(!best||value(best)<=value(low)))break;if(!prepare(s,i,low,best,rng))break}}
 // Maximize the round over legal sequences, treating the Queen draw as hidden.
 // Counts are known from this player's own thirteen-card deck; never peek at order.
@@ -372,7 +430,7 @@ export function chooseAlienCard(s,i){
 }
 export function botCard(s,i,style="adaptive"){if(s.cfg.aftonStraight&&s.players[i].faction==="Afton Down"){const r=straightBotRank(s.players[i],value);if(r!==null)return r;}if(isNewRace(s.players[i])||isNewRace(s.players[1-i]))return raceBotCard(s,i,style);if(isAlien(s.players[i]))return chooseAlienCard(s,i);let p=s.players[i],o=s.players[1-i],last=p.played.at(-1);let score=r=>value(r)+(r===p.target?(p.ability==="overclock"?4:2):0)+(p.faction==="Diamonds"&&!p.played.length&&o.played.length&&order(r)<order(o.played[0])?3:0)+(p.faction==="Verd"&&last<r?(p.ability==="overgrowth"?2:1):0)+(p.faction==="Boffin"&&last>r?1:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&o.played.includes(r)?2:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&p.revealed.includes(r)?0.8:0)-(style==="investor"&&s.round<3&&r>=10?3:0);return [...p.hand].sort((a,b)=>score(b)-score(a)||b-a)[0]}
 export function botBuy(s,i,style="adaptive"){let p=s.players[i];if(isAlien(p)){const id=p.cp>=4&&p.hand.filter(r=>r!==DEMON).length>=2?SWARM:null;return id&&buy(s,i,id)?id:null;}if(style==="investor"&&s.round<3&&p.life>7)return null;let choices=shopFor(p.faction,s.cfg).filter(x=>x.cost<=p.cp);if(style==="defender"||p.life<=7){let d=choices.filter(x=>["shield","iron","regen","restore","ascend"].includes(x.id));if(d.length)choices=d}if(style==="adaptive"&&s.round<3&&p.life>15&&p.cp>=5&&p.faction!=="Afton Down")return null;if(p.faction==="Afton Down"&&p.life===s.cfg.life)choices=choices.filter(x=>!["regen","restore"].includes(x.id));choices.sort((a,b)=>b.cost-a.cost);if(choices.length&&buy(s,i,choices[0].id))return choices[0].id;return null}
-export function simulate(f,styles,rng=Math.random,cfg={}){let s=start(f,cfg,rng);while(s.phase!=="end"){if(s.phase==="resolve"){beginCommand(s)}else if(s.phase==="shop"){s.players.forEach((p,i)=>botBuy(s,i,styles[i]));next(s,rng)}else if(s.phase==="prepare"){while(s.discardReaction||nextRecon(s)!==null){if(s.discardReaction){const {side,rank}=s.discardReaction;resolveSecondChance(s,side,canUseSecondChance(s,side)&&value(rank)>2)}else botRecon(s,nextRecon(s))}s.players.forEach((p,i)=>botPrepare(s,i,rng));ready(s,rng)}else {if(s.sabotagePending){const target=s.sabotagePending.target;if(!chooseSabotageDiscard(s,target,botSabotageSlot(s,target)))throw Error('Sabotage stalled');continue;}const i=s.turn,r=botCard(s,i,styles[i]);if(!play(s,i,r,rng))throw Error('Simulation stalled');}}return s}
+export function simulate(f,styles,rng=Math.random,cfg={}){let s=start(f,cfg,rng);while(s.phase!=="end"){if(s.phase==="resolve"){beginCommand(s)}else if(s.phase==="shop"){s.players.forEach((p,i)=>botBuy(s,i,styles[i]));next(s,rng)}else if(s.phase==="prepare"){while(s.discardReaction||nextRecon(s)!==null){if(s.discardReaction){const {side,rank}=s.discardReaction;resolveSecondChance(s,side,canUseSecondChance(s,side)&&value(rank)>2)}else botRecon(s,nextRecon(s))}s.players.forEach((p,i)=>botPrepare(s,i,rng));ready(s,rng)}else {if(s.sabotagePending){const target=s.sabotagePending.target;if(!chooseSabotageDiscard(s,target,botSabotageSlot(s,target)))throw Error('Sabotage stalled');continue;}if(s.undyingRootsPending){if(!botUndyingRoots(s))throw Error('Roots stalled');continue;}const i=s.turn,r=botCard(s,i,styles[i]);if(!play(s,i,r,rng))throw Error('Simulation stalled');}}return s}
 
 // Uses only public deployments and own hand. Retain lower crystals when it is safe; exploit known Mimic values.
 export function raceBotCard(s,i,style='adaptive'){if(s.cfg.aftonStraight&&s.players[i].faction==='Afton Down'){const r=straightBotRank(s.players[i],value);if(r!==null)return r;}
