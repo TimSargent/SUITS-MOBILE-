@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 299**
+**Development commits: 301**
 
 ## Version index
 
@@ -132,6 +132,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [8fe5fff6](https://github.com/TimSargent/SUITS-MOBILE-/commit/8fe5fff626b51b859d288f90ff287287468f7d80) — Add complete Tables field manual to lobby and battlefield with live timer notice
+- [7d093ae8](https://github.com/TimSargent/SUITS-MOBILE-/commit/7d093ae8bf945f1d637f7479eca20de106f3907e) — Add persistent Tables Rules action to in-match command menu
 - [f9000498](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9000498eff0d2d6ccd9341499c9f75ad7e227cb) — Include Verd discard toolkit in shared core regression suite
 - [fc17c9a9](https://github.com/TimSargent/SUITS-MOBILE-/commit/fc17c9a9b3244e2fbfc6d0dcfb8310457cff1258) — Add regression coverage for Verd discard toolkit ownership, damage and eligibility
 - [bd11c757](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd11c75708a499f79ed929ad0dbc8321873ed33c) — Enable complete experimental Verd discard kit in Career with manual card selection, scoring and timeout handling (v1.1.38)
