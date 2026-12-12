@@ -698,13 +698,13 @@ function selectMatchSetup(m,preserve=false){
 async function openShareSuits(){
  const d=document.createElement('dialog');d.setAttribute('aria-label','Share SUITS');d.style.cssText='max-width:min(90vw,420px);padding:20px;border:1px solid #536674;border-radius:12px;background:#151d25;color:#edf2f5';
  const title=document.createElement('h2');title.textContent='SHARE SUITS';
- const desc=document.createElement('p');desc.textContent='Call to Arms · Invite a friend to unlock an exclusive CP ability when they register and verify their SUITS account.';
+ const desc=document.createElement('p');desc.textContent='Share the Wealth · Invite a friend to unlock an exclusive CP ability when they register and verify their SUITS account.';
  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Getting your referral link…';
  const input=document.createElement('input');input.readOnly=true;input.setAttribute('aria-label','Your personal referral link');input.style.width='100%';input.hidden=true;
  const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';copy.disabled=true;
  const close=document.createElement('button');close.type='button';close.textContent='CLOSE';close.onclick=()=>d.close();
  d.append(title,desc,status,input,copy,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
- try{const data=await syncCloud.referralStatus();if(!d.open)return;if(!data?.token||!/^[0-9a-f-]{36}$/i.test(data.token))throw Error('Referral link unavailable');const url=new URL('https://playsuits.app/');url.searchParams.set('ref',data.token);input.value=url.href;input.hidden=false;copy.disabled=false;status.textContent=data.unlocked?'Call to Arms entitlement earned · '+data.qualified+' verified referral(s). Ability integration pending.':'0 verified referrals · Exclusive reward locked.';
+ try{const data=await syncCloud.referralStatus();if(!d.open)return;if(!data?.token||!/^[0-9a-f-]{36}$/i.test(data.token))throw Error('Referral link unavailable');const url=new URL('https://playsuits.app/');url.searchParams.set('ref',data.token);input.value=url.href;input.hidden=false;copy.disabled=false;status.textContent=data.unlocked?'Share the Wealth entitlement earned · '+data.qualified+' verified referral(s). Ability integration pending.':'0 verified referrals · Exclusive reward locked.';
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);status.textContent='Link copied. Send it to a friend!'}catch{input.focus();input.select();status.textContent='Select and copy your link manually.'}};
  }catch(e){if(d.open)status.textContent='Referral service unavailable: '+e.message}
 }
