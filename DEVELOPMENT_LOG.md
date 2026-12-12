@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 303**
+**Development commits: 304**
 
 ## Version index
 
@@ -134,6 +134,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [6ca2b6b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/6ca2b6b70737ca7dc7f5891496eba964c5e2d736) — Condense Tables field manual into ten quick gameplay bullets
 - [0cef363c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0cef363c14589889228e3717a4741d649ab7a1c1) — Publish Tables rules entry points with fresh cache version v1.1.39
 - [26eae8a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/26eae8a115cd82b77d0c666a4e8a7db3d6ac94b7) — Publish Tables rules entry points with fresh cache version v1.1.39
 - [8fe5fff6](https://github.com/TimSargent/SUITS-MOBILE-/commit/8fe5fff626b51b859d288f90ff287287468f7d80) — Add complete Tables field manual to lobby and battlefield with live timer notice
