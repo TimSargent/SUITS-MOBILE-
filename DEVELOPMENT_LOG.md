@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 301**
+**Development commits: 303**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.39 | 2026-12-12 | Publish Tables rules entry points with fresh cache version v1.1.39 | [0cef363c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0cef363c14589889228e3717a4741d649ab7a1c1) |
+| 1.1.39 | 2026-12-12 | Publish Tables rules entry points with fresh cache version v1.1.39 | [26eae8a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/26eae8a115cd82b77d0c666a4e8a7db3d6ac94b7) |
 | 1.1.38 | 2026-12-12 | Enable complete experimental Verd discard kit in Career with manual card selection, scoring and timeout handling (v1.1.38) | [bd11c757](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd11c75708a499f79ed929ad0dbc8321873ed33c) |
 | 1.1.37 | 2026-12-12 | Prevent legacy menu flash at launch; gate first paint until live shell mounts, preload brand font, recover from startup failure (v1.1.37) | [dc145910](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc145910a846573ed5246f6f7d84de9f3f9ae7ae) |
 | 1.1.36 | 2026-12-12 | Enable Undying Roots Career playtest with slot selection, timeout fallback and debrief; v1.1.36 | [685917f0](https://github.com/TimSargent/SUITS-MOBILE-/commit/685917f06e37b9ef84cac835cd57c9b5816bd0fe) |
@@ -132,6 +134,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [0cef363c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0cef363c14589889228e3717a4741d649ab7a1c1) — Publish Tables rules entry points with fresh cache version v1.1.39
+- [26eae8a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/26eae8a115cd82b77d0c666a4e8a7db3d6ac94b7) — Publish Tables rules entry points with fresh cache version v1.1.39
 - [8fe5fff6](https://github.com/TimSargent/SUITS-MOBILE-/commit/8fe5fff626b51b859d288f90ff287287468f7d80) — Add complete Tables field manual to lobby and battlefield with live timer notice
 - [7d093ae8](https://github.com/TimSargent/SUITS-MOBILE-/commit/7d093ae8bf945f1d637f7479eca20de106f3907e) — Add persistent Tables Rules action to in-match command menu
 - [f9000498](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9000498eff0d2d6ccd9341499c9f75ad7e227cb) — Include Verd discard toolkit in shared core regression suite
