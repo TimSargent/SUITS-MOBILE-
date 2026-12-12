@@ -2,12 +2,15 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 275**
+**Development commits: 278**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [7dc60c27](https://github.com/TimSargent/SUITS-MOBILE-/commit/7dc60c274eab21cf47d7185a441ef16173316f35) |
+| 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [c1da76f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c1da76f45b4402909cdf3086fb3b48db22a49032) |
+| 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [a983a9a3](https://github.com/TimSargent/SUITS-MOBILE-/commit/a983a9a30573be83401ce50d241bb094ab638bad) |
 | 1.1.33 | 2026-12-11 | Release carousel navigation fix v1.1.33 | [4554a718](https://github.com/TimSargent/SUITS-MOBILE-/commit/4554a718d8a0b9f1f613d4d93b5a59f10d735e6a) |
 | 1.1.33 | 2026-12-11 | Release carousel navigation fix v1.1.33 | [35cc636a](https://github.com/TimSargent/SUITS-MOBILE-/commit/35cc636ada14e851fdadd5ac4f52f681f9cb011b) |
 | 1.1.32 | 2026-12-11 | Name referral feature SHARE THE WEALTH (v1.1.32) | [3e54e1b1](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e54e1b19045a9f887773aa58146513a675ffdb2) |
@@ -126,6 +129,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [7dc60c27](https://github.com/TimSargent/SUITS-MOBILE-/commit/7dc60c274eab21cf47d7185a441ef16173316f35) — Make SHARE THE WEALTH the main referral card title; v1.1.34
+- [c1da76f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c1da76f45b4402909cdf3086fb3b48db22a49032) — Make SHARE THE WEALTH the main referral card title; v1.1.34
+- [a983a9a3](https://github.com/TimSargent/SUITS-MOBILE-/commit/a983a9a30573be83401ce50d241bb094ab638bad) — Make SHARE THE WEALTH the main referral card title; v1.1.34
 - [4554a718](https://github.com/TimSargent/SUITS-MOBILE-/commit/4554a718d8a0b9f1f613d4d93b5a59f10d735e6a) — Release carousel navigation fix v1.1.33
 - [35cc636a](https://github.com/TimSargent/SUITS-MOBILE-/commit/35cc636ada14e851fdadd5ac4f52f681f9cb011b) — Release carousel navigation fix v1.1.33
 - [6db8d078](https://github.com/TimSargent/SUITS-MOBILE-/commit/6db8d078a2971f2dd01a59058c0ba50eee72ba0a) — Fix carousel hardcoded four-slide wrap; reach Share the Wealth fifth card
