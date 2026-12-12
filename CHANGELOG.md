@@ -4,6 +4,10 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.30 — Development update (2026-12-11)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
 ## v1.1.29 — Development update (2026-12-11)
 
 - A versioned development update was recorded. Detailed player-facing notes were not archived.

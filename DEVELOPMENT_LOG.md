@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 263**
+**Development commits: 264**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.30 | 2026-12-11 | Refresh multiplayer navigation for v1.1.30 | [8456b1df](https://github.com/TimSargent/SUITS-MOBILE-/commit/8456b1df1e3f278909db308c72e66c2e40627353) |
 | 1.1.29 | 2026-12-11 | Bump SUITS to v1.1.29 with responsive Tables UI | [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) |
 | 1.1.26 | 2026-12-09 | v1.1.26: resilient multiplayer recovery, private realtime wakeups and adaptive polling | [66cf673f](https://github.com/TimSargent/SUITS-MOBILE-/commit/66cf673f0a0022087ac24e7d3d2ecd445eb21595) |
 | 1.1.25 | 2026-12-09 | v1.1.25: migrate public multiplayer to version-gated canonical engine | [07fd2a69](https://github.com/TimSargent/SUITS-MOBILE-/commit/07fd2a6935f55fd462c55ac81c2cbd5662051eb8) |
@@ -119,6 +120,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [8456b1df](https://github.com/TimSargent/SUITS-MOBILE-/commit/8456b1df1e3f278909db308c72e66c2e40627353) — Refresh multiplayer navigation for v1.1.30
 - [46a8c9e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/46a8c9e75eaf72d4a1c322324bc6543a96ea3e7b) — Make Tables visible directly in Multiplayer Warfare lobby
 - [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) — Bump SUITS to v1.1.29 with responsive Tables UI
 - [188964db](https://github.com/TimSargent/SUITS-MOBILE-/commit/188964db5693a3cc81a8f85c599505b267e47c14) — Refresh Tables device-specific styles on existing installs
