@@ -75,3 +75,8 @@ body.tables-in-match>#app{height:100%;overflow:hidden}
 @media(max-height:620px){.table-battle{gap:2px;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}.table-heading small{display:none}.table-seat{padding:3px;gap:2px}.table-hand-fixed .card{max-height:56px}.table-status{padding:2px}.table-slot{width:25px}.table-battle .card .corner{display:none}}
 @media(orientation:landscape) and (max-height:520px){.table-battle{max-width:none;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:3px}.table-top,.table-phasebar,.table-stages,.table-fog-inline{grid-column:1/3}.table-arena{grid-column:1;grid-row:5/7}.table-own{grid-column:2;grid-row:5;align-self:start}.table-status{grid-column:2;grid-row:5;align-self:end}.table-hand-fixed{grid-column:2;grid-row:6}.table-actions{grid-column:2;grid-row:6;align-self:end;background:#0b1016}.table-battle[data-phase="targeting"] .table-hand-fixed,.table-battle[data-phase="finished"] .table-hand-fixed{visibility:hidden}.table-hand-fixed .card{width:40px;max-height:54px}.table-slot{width:25px}}
 @media(prefers-reduced-motion:reduce){.table-battle *{transition:none!important;animation:none!important}}
+
+.table-battle{position:relative}
+.table-battle .arriving-card{visibility:hidden}
+.table-attack-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+@media (orientation:portrait),(min-height:521px){.table-top{grid-row:1}.table-phasebar{grid-row:2}.table-stages{grid-row:3}.table-fog-inline{grid-row:4}.table-arena{grid-row:5}.table-own{grid-row:6}.table-status{grid-row:7}.table-hand-fixed{grid-row:8}.table-actions{grid-row:9}}
