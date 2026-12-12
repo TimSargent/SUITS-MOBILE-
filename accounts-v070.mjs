@@ -1,6 +1,6 @@
 const REFERRAL='suits.referral.signup.v1';
 const isReferral=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
-export function captureReferral(storage,url){const code=new URL(url).searchParams.get('ref');if(isReferral(code)){try{if(!isReferral(storage.getItem(REFERRAL)))storage.setItem(REFERRAL,code)}catch{}}}
+export function captureReferral(storage,url){const code=new globalThis.URL(url).searchParams.get('ref');if(isReferral(code)){try{if(!isReferral(storage.getItem(REFERRAL)))storage.setItem(REFERRAL,code)}catch{}}}
 const URL='https://amvuwsogyepmcmankdfh.supabase.co',KEY="sb_publishable_kmU6YV3lKRcpt6eKJjpP5w_wC0TL97f",SESSION='suits.cloud.session.v1',CONSENT='suits.cloud.consent.v1';
 export const pvpRealtimeURL=URL.replace(/^https:/,'wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=2.0.0';
 export function accounts(storage,notify,fetcher=fetch){let session=null,tail=Promise.resolve(),active=null,refreshing=null;
