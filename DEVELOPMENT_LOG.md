@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 264**
+**Development commits: 267**
 
 ## Version index
 
@@ -120,6 +120,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [2858b30a](https://github.com/TimSargent/SUITS-MOBILE-/commit/2858b30af37d2bc83b73a1c8d41731735fd059c6) — Add Share SUITS to rotating Command Center briefing
+- [30d74dbc](https://github.com/TimSargent/SUITS-MOBILE-/commit/30d74dbcf5f698a416838435d10e5ee86358ef32) — Enable personal referral links and first-signup attribution in production client
+- [61aabf00](https://github.com/TimSargent/SUITS-MOBILE-/commit/61aabf002206a84f8a30fc1ac167b2e49e0c5ce3) — Publish private referral attribution and reward entitlement schema
 - [8456b1df](https://github.com/TimSargent/SUITS-MOBILE-/commit/8456b1df1e3f278909db308c72e66c2e40627353) — Refresh multiplayer navigation for v1.1.30
 - [46a8c9e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/46a8c9e75eaf72d4a1c322324bc6543a96ea3e7b) — Make Tables visible directly in Multiplayer Warfare lobby
 - [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) — Bump SUITS to v1.1.29 with responsive Tables UI
