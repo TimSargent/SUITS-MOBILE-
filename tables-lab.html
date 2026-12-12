@@ -10,7 +10,7 @@ let state=null,busy=false,polling=false,epoch=0,signature='';
 const el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!=null)x.textContent=content;if(cls)x.className=cls;return x};
 const add=(parent,...nodes)=>{parent.append(...nodes);return parent};
 const section=(title)=>add(el('section'),el('h2',title));
-function button(label,body,cls){const x=el('button',label,cls);x.onclick=()=>act(typeof body==='function'?body():body);return x}
+function button(label,body,cls){const x=el('button',label,cls);x.onclick=()=>{const request=typeof body==='function'?body():body;if(request)act(request)};return x}
 function select(values,current){const x=el('select');for(const v of values){const o=el('option',String(v));o.value=v;x.append(o)}if(current!=null)x.value=current;return x}
 function field(label,x){return add(el('label',label+' '),x)}
 function render(s){
@@ -26,14 +26,14 @@ function render(s){
  }
  const r=s.room,host=r.host===s.me,locked=r.status==='locked',room=section(r.name+' · '+s.seats.length+'/'+r.capacity);
  room.append(el('small',r.starting_hp+' HP · '+(locked?'Locked for combat lab':'Awaiting players')));
- const list=el('div');list.id='seatlist';for(const p of s.seats){const seat=el('div',null,'seat');add(seat,el('strong',p.name+(p.player===r.host?' · HOST':'')),el('div',(p.faction||'Choose faction')+' · '+(p.ready?'READY':'NOT READY'),p.ready?'ready':''));if(host&&!locked&&p.player!==s.me)seat.append(button('Remove',{action:'kick',player:p.player}));list.append(seat)}room.append(list);
+ const list=el('div');list.id='seatlist';for(const p of s.seats){const seat=el('div',null,'seat');add(seat,el('strong',p.name+(p.player===r.host?' · HOST':'')),el('div',(p.faction||'Choose faction')+' · '+(p.ready?'READY':'NOT READY'),p.ready?'ready':''));if(!p.active)seat.append(el('small','INACTIVE · No lobby contact for 60 seconds','warning'));if(host&&!locked&&p.player!==s.me)seat.append(button(p.active?'Remove player':'Boot inactive player',()=>confirm('Remove '+p.name+' from this table?')?{action:'kick',player:p.player}:null));list.append(seat)}room.append(list);
  const me=s.seats.find(p=>p.player===s.me);
  if(!locked){const f=select(factions,me?.faction||factions[0]);add(room,field('Your faction',f),button(me?.ready?'Not ready':'Ready',()=>({action:'ready',faction:f.value,ready:!me?.ready})));f.onchange=()=>act({action:'ready',faction:f.value,ready:false});}
- if(host){if(!locked){const start=button('Lock table (lab)',{action:'lock'},'primary');start.disabled=s.seats.length<2||!s.seats.every(p=>p.ready);room.append(start)}else room.append(button('Return to lobby',{action:'reopen'}));room.append(button('Close table',{action:'close'}))}
+ if(host){if(!locked){const ready=s.seats.filter(p=>p.active&&p.ready&&p.faction).length;const start=button('Begin with '+s.seats.length+' players (lab)',()=>s.outgoing.length&&!confirm('Start now? '+s.outgoing.length+' outstanding invitation(s) will be canceled.')?null:{action:'lock'},'primary');start.disabled=s.seats.length<2||ready!==s.seats.length;const hint=s.seats.length<2?'At least two seated players required.':ready!==s.seats.length?'Wait for seated players to ready up, or remove inactive/unready seats.':'Ready to start — empty seats and pending invitations do not block play.';add(room,el('small',ready+'/'+s.seats.length+' ready · '+(r.capacity-s.seats.length)+' empty seats · '+s.outgoing.length+' pending invites'),el('p',hint),start)}else room.append(button('Return to lobby',{action:'reopen'}));room.append(button('Close table',{action:'close'}))}
  room.append(button('Leave table',{action:'leave'}));app.append(room);
- if(host&&!locked){const war=section('Invite from War Room');for(const p of s.available){const invited=s.outgoing.some(i=>i.player===p.player);add(war,add(el('div',null,'row'),el('span',p.name),button(invited?'Cancel invite':'Invite',{action:invited?'cancel-invite':'invite',player:p.player})))}if(!s.available.length)war.append(el('small','No available players'));app.append(war)}
+ if(host&&!locked){const war=section('Invite from War Room');for(const p of s.available){const invited=s.outgoing.some(i=>i.player===p.player);add(war,add(el('div',null,'row'),el('span',p.name),button(invited?'Cancel invite':'Invite',{action:invited?'cancel-invite':'invite',player:p.player})))}if(!s.available.length)war.append(el('small','No available players'));for(const i of s.outgoing.filter(i=>!s.available.some(p=>p.player===i.player)))add(war,add(el('div',null,'row'),el('span',i.name+' · Invitation pending'),button('Cancel invite',{action:'cancel-invite',player:i.player})));app.append(war)}
 }
 async function act(body){if(busy)return;busy=true;epoch++;error.textContent='';try{state=await api.tables(body);signature='';document.activeElement?.blur();render(state)}catch(e){error.textContent=e.message}finally{busy=false}}
-async function poll(){if(busy||polling)return;polling=true;const e=epoch;try{const s=await api.tables({action:'view'});if(e===epoch&&!busy){state=s;render(s)}}catch(e){error.textContent=e.message}finally{polling=false}}
+async function poll(){if(busy||polling)return;polling=true;const e=epoch;try{const s=await api.tables({action:'view'});if(e===epoch&&!busy){if(state?.room&&!s.room)error.textContent='You are no longer seated at that table. The host may have removed you or closed it.';state=s;render(s)}}catch(e){error.textContent=e.message}finally{polling=false}}
 await poll();setInterval(poll,3000);
 </script></body></html>
