@@ -21,6 +21,18 @@ create table suits_tables_private.seats (
  joined_at timestamptz not null default now(),
  last_seen_at timestamptz not null default now()
 );
+-- Raw hands, decks and secret targets are never readable by clients.
+create table public.suits_table_matches (
+ id uuid primary key default gen_random_uuid(),
+ room uuid not null unique references suits_tables_private.rooms(id) on delete cascade,
+ version int not null default 0 check(version>=0),
+ status text not null check(status in ('active','finished')),
+ state jsonb not null,
+ updated_at timestamptz not null default now()
+);
+alter table public.suits_table_matches enable row level security;
+revoke all on public.suits_table_matches from public,anon,authenticated;
+grant select,insert,update,delete on public.suits_table_matches to service_role;
 create table suits_tables_private.invites (
  room uuid not null references suits_tables_private.rooms(id) on delete cascade,
  player uuid not null references auth.users(id) on delete cascade,
@@ -76,6 +88,7 @@ begin
    select * into rec from suits_tables_private.rooms where id=room_id;
    if act not in ('ready','leave') and rec.host<>u then raise exception 'Host only'; end if;
    if rec.status<>'lobby' and act not in ('reopen','close','leave') then raise exception 'Table locked'; end if;
+   if rec.status='locked' and exists(select 1 from public.suits_table_matches m where m.room=room_id and m.status='active') then raise exception 'Match in progress'; end if;
    if act='invite' then
      target_id := (b->>'player')::uuid;
      if target_id=u or exists(select 1 from suits_tables_private.seats where player=target_id)
@@ -98,13 +111,14 @@ begin
      update suits_tables_private.seats set ready=false where room=room_id;
    elsif act='ready' then
      f := b->>'faction';
-     if f is null or f not in ('Diamonds','Verd','Afton Down','Boffin','Alien Collective','Predator','Mimics','Crystalline') then raise exception 'Choose a valid faction'; end if;
+     if f is null or f not in ('Diamonds','Verd','Afton Down','Boffin') then raise exception 'Choose a valid faction'; end if;
      update suits_tables_private.seats set faction=f,ready=coalesce((b->>'ready')::boolean,false) where player=u;
    elsif act='leave' then
      delete from suits_tables_private.seats where player=u;
      if not exists(select 1 from suits_tables_private.seats where room=room_id) then
        delete from suits_tables_private.rooms where id=room_id;
      elsif rec.host=u then
+       delete from public.suits_table_matches where room=room_id;
        update suits_tables_private.rooms set host=(select player from suits_tables_private.seats where room=room_id order by joined_at,player limit 1),status='lobby' where id=room_id;
        update suits_tables_private.seats set ready=false where room=room_id;
      end if;
@@ -113,14 +127,9 @@ begin
      delete from suits_tables_private.rooms where id=room_id;
      room_id:=null;
    elsif act='lock' then
-     -- Capacity is a maximum, not a minimum. Pending invitations never block launch.
-     if (select count(*) from suits_tables_private.seats where room=room_id)<2 then raise exception 'At least two seated players required'; end if;
-     if exists(select 1 from suits_tables_private.seats where room=room_id and last_seen_at<=now()-interval '60 seconds') then raise exception 'Remove inactive players before starting'; end if;
-     if exists(select 1 from suits_tables_private.seats where room=room_id and (not ready or faction is null)) then raise exception 'Wait for seated players to ready up or remove them'; end if;
-     -- Lobby-only milestone: combat initialization must be integrated atomically before launch.
-     update suits_tables_private.rooms set status='locked' where id=room_id;
-     delete from suits_tables_private.invites where room=room_id;
+     raise exception 'Start matches through the authenticated Tables engine';
    elsif act='reopen' then
+     delete from public.suits_table_matches where room=room_id;
      update suits_tables_private.rooms set status='lobby' where id=room_id;
      update suits_tables_private.seats set ready=false where room=room_id;
    end if;
@@ -144,4 +153,38 @@ create function public.suits_table_lobby(b jsonb) returns jsonb
 language sql security invoker set search_path='' as $$ select suits_tables_private.lobby(b) $$;
 revoke all on function public.suits_table_lobby(jsonb) from public,anon,authenticated;
 grant execute on function public.suits_table_lobby(jsonb) to authenticated;
+-- Called only by the server after generating the shuffled state. The same advisory lock
+-- as the lobby prevents joins, kicks, settings edits and duplicate starts racing the deal.
+create function suits_tables_private.start_match(p_host uuid,p_room uuid,p_roster jsonb,p_hp int,p_state jsonb)
+returns jsonb language plpgsql security definer set search_path='' as $
+declare rec suits_tables_private.rooms%rowtype; roster jsonb; result jsonb; n int;
+begin
+ perform pg_catalog.pg_advisory_xact_lock(831401);
+ select * into rec from suits_tables_private.rooms where id=p_room;
+ if not found or rec.host<>p_host then raise exception 'Host only'; end if;
+ if rec.status='locked' then
+   select to_jsonb(m) into result from public.suits_table_matches m where m.room=p_room;
+   if result is null then raise exception 'Table unavailable'; end if;
+   return result;
+ end if;
+ select count(*),coalesce(jsonb_agg(jsonb_build_object('id',s.player,'faction',s.faction) order by s.joined_at,s.player),'[]'::jsonb)
+ into n,roster from suits_tables_private.seats s where s.room=p_room;
+ if n<2 or n>rec.capacity or roster is distinct from p_roster or rec.starting_hp<>p_hp then raise exception 'Table changed; refresh and try again'; end if;
+ if exists(select 1 from suits_tables_private.seats s where s.room=p_room and (not s.ready or s.faction is null or s.last_seen_at<=now()-interval '60 seconds')) then raise exception 'All seated players must be active and ready'; end if;
+ if p_state->>'engineVersion'<>'tables-1' or (p_state->>'version')::int<>0 or p_state->>'phase'<>'targeting' then raise exception 'Invalid initial match'; end if;
+ insert into public.suits_table_matches(room,version,status,state) values(p_room,0,'active',p_state);
+ update suits_tables_private.rooms set status='locked' where id=p_room;
+ delete from suits_tables_private.invites where room=p_room;
+ select to_jsonb(m) into result from public.suits_table_matches m where m.room=p_room;
+ return result;
+end $;
+revoke all on function suits_tables_private.start_match(uuid,uuid,jsonb,int,jsonb) from public,anon,authenticated;
+grant usage on schema suits_tables_private to service_role;
+grant execute on function suits_tables_private.start_match(uuid,uuid,jsonb,int,jsonb) to service_role;
+create function public.suits_table_start(p_host uuid,p_room uuid,p_roster jsonb,p_hp int,p_state jsonb)
+returns jsonb language sql security invoker set search_path='' as $
+ select suits_tables_private.start_match(p_host,p_room,p_roster,p_hp,p_state)
+$;
+revoke all on function public.suits_table_start(uuid,uuid,jsonb,int,jsonb) from public,anon,authenticated;
+grant execute on function public.suits_table_start(uuid,uuid,jsonb,int,jsonb) to service_role;
 commit;
