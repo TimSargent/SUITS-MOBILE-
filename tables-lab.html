@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUITS · Tables lab</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#0b1015;color:#edf2f5}body{max-width:700px;margin:auto;padding:20px}h1{letter-spacing:.18em}h2{font-size:18px;color:#a8bbc7}section{background:#14202a;border:1px solid #334858;border-radius:12px;margin:12px 0;padding:16px}button,input,select{font:inherit;padding:10px;border:1px solid #526b7a;border-radius:8px;background:#1e3440;color:inherit;margin:4px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5}a{color:#8ed8e6}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.ready{color:#81e1ab}.warning{color:#f7c77a}small{color:#a8bbc7}.primary{background:#235d45}#error{color:#f5a6a6;min-height:1.5em}label{display:block}#seatlist{display:grid;gap:8px}.seat{border:1px solid #334858;padding:12px;border-radius:8px}</style></head>
+<body><a href="./accounts-v070.html">← Multiplayer Warfare</a><h1>SUITS TABLES</h1><p class="warning">Development lobby · Combat not connected</p><div id="error" role="status"></div><main id="app"></main>
+<script type="module">
+import {accounts} from './accounts-v070.mjs';
+const api=accounts(localStorage,()=>{}),app=document.querySelector('#app'),error=document.querySelector('#error');
+const factions=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Predator','Mimics','Crystalline'];
+let state=null,busy=false,polling=false,epoch=0,signature='';
+const el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!=null)x.textContent=content;if(cls)x.className=cls;return x};
+const add=(parent,...nodes)=>{parent.append(...nodes);return parent};
+const section=(title)=>add(el('section'),el('h2',title));
+function button(label,body,cls){const x=el('button',label,cls);x.onclick=()=>act(typeof body==='function'?body():body);return x}
+function select(values,current){const x=el('select');for(const v of values){const o=el('option',String(v));o.value=v;x.append(o)}if(current!=null)x.value=current;return x}
+function field(label,x){return add(el('label',label+' '),x)}
+function render(s){
+ const key=JSON.stringify(s);if(key===signature)return;signature=key;
+ const focused=document.activeElement;if(focused&&['INPUT','SELECT'].includes(focused.tagName)){signature='';return}
+ app.replaceChildren();
+ if(!s.room){
+  const create=section('Host a table'),name=el('input'),hp=el('input'),capacity=select([2,3,4,5],5),visibility=select(['Invite only','Public']);
+  name.placeholder='Table name (optional)';hp.type='number';hp.min=1;hp.max=100;hp.value=15;
+  add(create,field('Name',name),field('Seats',capacity),field('Starting HP',hp),field('Access',visibility),button('Create table',()=>({action:'create',name:name.value,capacity:Number(capacity.value),hp:Number(hp.value),public:visibility.value==='Public'}),'primary'));app.append(create);
+  const invitations=section('Invitations');for(const i of s.incoming){add(invitations,add(el('div',null,'row'),el('span',i.name+' · '+i.host),button('Accept',{action:'join',room:i.room}),button('Decline',{action:'decline',room:i.room})))}if(!s.incoming.length)invitations.append(el('small','No invitations'));app.append(invitations);
+  const rooms=section('Public tables');for(const r of s.public_rooms)add(rooms,add(el('div',null,'row'),el('span',r.name+' · '+r.occupied+'/'+r.capacity),button('Join',{action:'join',room:r.id})));if(!s.public_rooms.length)rooms.append(el('small','No open public tables'));app.append(rooms);return;
+ }
+ const r=s.room,host=r.host===s.me,locked=r.status==='locked',room=section(r.name+' · '+s.seats.length+'/'+r.capacity);
+ room.append(el('small',r.starting_hp+' HP · '+(locked?'Locked for combat lab':'Awaiting players')));
+ const list=el('div');list.id='seatlist';for(const p of s.seats){const seat=el('div',null,'seat');add(seat,el('strong',p.name+(p.player===r.host?' · HOST':'')),el('div',(p.faction||'Choose faction')+' · '+(p.ready?'READY':'NOT READY'),p.ready?'ready':''));if(host&&!locked&&p.player!==s.me)seat.append(button('Remove',{action:'kick',player:p.player}));list.append(seat)}room.append(list);
+ const me=s.seats.find(p=>p.player===s.me);
+ if(!locked){const f=select(factions,me?.faction||factions[0]);add(room,field('Your faction',f),button(me?.ready?'Not ready':'Ready',()=>({action:'ready',faction:f.value,ready:!me?.ready})));f.onchange=()=>act({action:'ready',faction:f.value,ready:false});}
+ if(host){if(!locked){const start=button('Lock table (lab)',{action:'lock'},'primary');start.disabled=s.seats.length<2||!s.seats.every(p=>p.ready);room.append(start)}else room.append(button('Return to lobby',{action:'reopen'}));room.append(button('Close table',{action:'close'}))}
+ room.append(button('Leave table',{action:'leave'}));app.append(room);
+ if(host&&!locked){const war=section('Invite from War Room');for(const p of s.available){const invited=s.outgoing.some(i=>i.player===p.player);add(war,add(el('div',null,'row'),el('span',p.name),button(invited?'Cancel invite':'Invite',{action:invited?'cancel-invite':'invite',player:p.player})))}if(!s.available.length)war.append(el('small','No available players'));app.append(war)}
+}
+async function act(body){if(busy)return;busy=true;epoch++;error.textContent='';try{state=await api.tables(body);signature='';document.activeElement?.blur();render(state)}catch(e){error.textContent=e.message}finally{busy=false}}
+async function poll(){if(busy||polling)return;polling=true;const e=epoch;try{const s=await api.tables({action:'view'});if(e===epoch&&!busy){state=s;render(s)}}catch(e){error.textContent=e.message}finally{polling=false}}
+await poll();setInterval(poll,3000);
+</script></body></html>
