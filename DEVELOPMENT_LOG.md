@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 289**
+**Development commits: 290**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.36 | 2026-12-12 | Enable Undying Roots Career playtest with slot selection, timeout fallback and debrief; v1.1.36 | [685917f0](https://github.com/TimSargent/SUITS-MOBILE-/commit/685917f06e37b9ef84cac835cd57c9b5816bd0fe) |
 | 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [7dc60c27](https://github.com/TimSargent/SUITS-MOBILE-/commit/7dc60c274eab21cf47d7185a441ef16173316f35) |
 | 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [c1da76f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c1da76f45b4402909cdf3086fb3b48db22a49032) |
 | 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [a983a9a3](https://github.com/TimSargent/SUITS-MOBILE-/commit/a983a9a30573be83401ce50d241bb094ab638bad) |
@@ -129,6 +130,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [685917f0](https://github.com/TimSargent/SUITS-MOBILE-/commit/685917f06e37b9ef84cac835cd57c9b5816bd0fe) — Enable Undying Roots Career playtest with slot selection, timeout fallback and debrief; v1.1.36
 - [020fb813](https://github.com/TimSargent/SUITS-MOBILE-/commit/020fb813b950d7a05a45a652a9e04a6fa95e3a9a) — Implement Undying Roots post-sabotage recovery with card ownership and score recalculation
 - [2348396d](https://github.com/TimSargent/SUITS-MOBILE-/commit/2348396d07c9bf10e36a089f619e1a1bb398dd51) — Implement Undying Roots post-sabotage recovery with card ownership and score recalculation
 
