@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 267**
+**Development commits: 269**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.31 | 2026-12-11 | Release Share SUITS referral dialog and signup capture in v1.1.31 | [e3aa5eda](https://github.com/TimSargent/SUITS-MOBILE-/commit/e3aa5eda8508800bcfd6a86813ffe761e02dfbd9) |
 | 1.1.30 | 2026-12-11 | Refresh multiplayer navigation for v1.1.30 | [8456b1df](https://github.com/TimSargent/SUITS-MOBILE-/commit/8456b1df1e3f278909db308c72e66c2e40627353) |
 | 1.1.29 | 2026-12-11 | Bump SUITS to v1.1.29 with responsive Tables UI | [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) |
 | 1.1.26 | 2026-12-09 | v1.1.26: resilient multiplayer recovery, private realtime wakeups and adaptive polling | [66cf673f](https://github.com/TimSargent/SUITS-MOBILE-/commit/66cf673f0a0022087ac24e7d3d2ecd445eb21595) |
@@ -120,6 +121,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [e3aa5eda](https://github.com/TimSargent/SUITS-MOBILE-/commit/e3aa5eda8508800bcfd6a86813ffe761e02dfbd9) — Release Share SUITS referral dialog and signup capture in v1.1.31
+- [c3c6755e](https://github.com/TimSargent/SUITS-MOBILE-/commit/c3c6755e9401604f947e1dd017a791afd04f17e6) — Refresh carousel dependency for Share SUITS release
 - [2858b30a](https://github.com/TimSargent/SUITS-MOBILE-/commit/2858b30af37d2bc83b73a1c8d41731735fd059c6) — Add Share SUITS to rotating Command Center briefing
 - [30d74dbc](https://github.com/TimSargent/SUITS-MOBILE-/commit/30d74dbcf5f698a416838435d10e5ee86358ef32) — Enable personal referral links and first-signup attribution in production client
 - [61aabf00](https://github.com/TimSargent/SUITS-MOBILE-/commit/61aabf002206a84f8a30fc1ac167b2e49e0c5ce3) — Publish private referral attribution and reward entitlement schema
