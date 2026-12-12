@@ -34,7 +34,7 @@ export function commandItems(profile,now=new Date()){
  {id:'news',tag:"WHAT’S NEW",title:latestPatch.title,desc:latestPatch.changes[0],foot:'Explore v'+latestPatch.version},
  {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?displayFaction(last.faction)+' · '+({overpowered:'STRATOS',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
  {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip},
- {id:'share',tag:'SHARE SUITS',title:'Call in reinforcements',desc:'Invite a friend through your personal link. Earn the exclusive Share the Wealth reward when they join and verify.',foot:'Get your referral link'}];
+ {id:'share',tag:'SHARE THE WEALTH',title:'Call in reinforcements',desc:'Invite a friend through your personal link. Earn the exclusive Share the Wealth reward when they join and verify.',foot:'Get your referral link'}];
 }
 export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},motion=()=>true}={}){
  const section=document.createElement('section');section.className='v116-command';section.setAttribute('aria-label','Command Center');
@@ -45,7 +45,7 @@ export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},m
  function schedule(){clearTimeout(timer);if(!manualPause&&!hover&&!section.contains(document.activeElement)&&motion()&&enabled())timer=setTimeout(()=>go(index+1),4000)}
  function paint(){items=commandItems(getProfile());const item=items[index];button.dataset.slide=item.id;content.replaceChildren();for(const [tag,text,cls] of [['small',item.tag,'v116-tag'],['strong',item.title,'v116-title'],['span',item.desc,'v116-description'],['span',item.foot+'  ›','v116-foot']]){const e=document.createElement(tag);e.className=cls;e.innerHTML=brandText(text);content.append(e)}for(const [i,d] of [...dots.children].entries())d.setAttribute('aria-current',String(i===index));}
  function go(next,animate=true){clearTimeout(transition);index=(next+4)%4;if(animate&&motion()){content.style.opacity='0';transition=setTimeout(()=>{paint();content.style.opacity='1'},150)}else{paint();content.style.opacity='1'}schedule()}
- for(let i=0;i<items.length;i++){const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show '+['daily challenge','release notes','quick deploy','tactical brief','share SUITS'][i]);dot.onclick=()=>go(i);dots.append(dot)}
+ for(let i=0;i<items.length;i++){const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show '+['daily challenge','release notes','quick deploy','tactical brief','Share the Wealth'][i]);dot.onclick=()=>go(i);dots.append(dot)}
  pause.onclick=()=>{manualPause=!manualPause;pause.textContent=manualPause?'▶':'Ⅱ';pause.setAttribute('aria-label',manualPause?'Resume rotation':'Pause rotation');schedule()};
  button.onclick=()=>{if(ignoreClick){ignoreClick=false;return}const item=items[index];if(item.id==='news'){patch.open();schedule()}else onAction(item)};
  section.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});section.addEventListener('pointerleave',()=>{hover=false;schedule()});
