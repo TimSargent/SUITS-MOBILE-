@@ -164,7 +164,7 @@ function applyDeployment(s,i,r,rng,deployed=r){
  return queen&&!p.cancelledQueen;
 }
 export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
- if(s.sabotagePending||!s.players[i]||!canDeployRank(s.players[i],r))return false;
+ if(s.sabotagePending||s.undyingRootsPending||!s.players[i]||!canDeployRank(s.players[i],r))return false;
  if(!asymmetricMatch(s)&&!shortEngagement(s)&&!s.players.some(p=>p.ability===FULL_OFFENSIVE.id))return playClassic(s,i,r,deployed);
  if(s.phase!=='play'||s.turn!==i)return false;
  const p=s.players[i],k=p.hand.indexOf(r);
@@ -203,7 +203,7 @@ export function botSabotageSlot(s,target){
  return sabotageSlots(s,target).sort((a,b)=>score(b)-score(a)||a-b)[0];
 }
 function resolve(s){
- if(s.sabotagePending)return;
+ if(s.sabotagePending||s.undyingRootsPending)return;
  // Both deployments are complete. Never reopen combat after a removal.
  for(const actor of [s.leader,1-s.leader]){
   const p=s.players[actor];if(!p.sabotageArmed)continue;
@@ -214,11 +214,18 @@ function resolve(s){
  }
 
  for(const [i,p] of s.players.entries()){
+  if(p.ability!==UNDYING_ROOTS.id||p.undyingRootsChecked)continue;
+  p.undyingRootsChecked=true;
+  const options=rootsOptions(s,i);
+  if(options){s.undyingRootsPending=options;s.turn=i;return}
+  p.cp+=UNDYING_ROOTS.cost;p.ability=null;(s.undyingRootsLog??=[]).push({side:i,refunded:true});trace(s,'ability-refund',i,{ability:UNDYING_ROOTS.id,cost:10});
+ }
+ for(const [i,p] of s.players.entries()){
   if(p.ability!=='singularity'||!p.played.length)continue;
   const strongest=p.played.reduce((a,b)=>order(b)>order(a)?b:a);
   if(trackedCounter(s,i,'singularity',strongest))p.singularityCancelled=true;
  }
- let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map((p,i)=>({shield:3,iron:10,ascend:4}[p.ability]||0)+(details[i].signature?.shield??0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));const allIn=settleAllIn(s.players),wealthEvents=finishShareTheWealth(s);s.result={round:s.round,scores,details,damage,...(wealthEvents.length?{shareTheWealth:wealthEvents}:{}),rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),...(s.mimicEvents?.length?{mimicEvents:s.mimicEvents.map(x=>({...x}))}:{}),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),targets:s.players.map(p=>p.target),...(s.players.some(isAlien)?{extraPlayTriggers:s.players.map(p=>[...(p.extraPlayTriggers??[])])}:{}),...(allIn?{allIn}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{}),...(s.reconLog?.length?{recon:s.reconLog.map(x=>({...x}))}:{}),...(s.sabotageLog?.length?{sabotage:s.sabotageLog.map(x=>({...x}))}:{})};s.log.push(s.result);trace(s,"resolve");s.players.forEach((p,i)=>{if(isPredator(p))p.lossStreak=nextPredatorStreak(p.lossStreak,scores[i],scores[1-i])});if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;trace(s,"match-end");return}const interference=hiveInterference(s);if(interference)s.result.hiveInterference=interference;s.players.forEach((p,i)=>{if(earnsCP(p))p.cp+=interference?.affected===i?interference.awarded:s.cfg.income;if(isAlien(p)&&["invasion","extinction"].includes(p.alienTier))p.biomass=Math.min(4,p.biomass+1);p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase=s.cfg.phasedRounds?"resolve":"shop";trace(s,"round-income")}
+ let [a,b]=s.players;let details=s.players.map((p,i)=>breakdown(p,s.players[1-i],s.cfg)),scores=details.map(x=>x.total),shields=s.players.map((p,i)=>({shield:3,iron:10,ascend:4}[p.ability]||0)+(details[i].signature?.shield??0)),damage=scores.map((v,i)=>Math.max(0,rawDamage(scores[1-i]-v)-shields[i]));s.players.forEach((p,i)=>p.life=Math.max(0,p.life-damage[i]));const allIn=settleAllIn(s.players),wealthEvents=finishShareTheWealth(s);s.result={round:s.round,scores,details,damage,...(wealthEvents.length?{shareTheWealth:wealthEvents}:{}),...(s.undyingRootsLog?.length?{undyingRoots:s.undyingRootsLog.map(x=>({...x}))}:{}),rawDamage:scores.map((v,i)=>rawDamage(scores[1-i]-v)),blocked:scores.map((v,i)=>Math.min(shields[i],rawDamage(scores[1-i]-v))),cards:s.players.map(p=>[...p.played]),...(s.mimicEvents?.length?{mimicEvents:s.mimicEvents.map(x=>({...x}))}:{}),life:s.players.map(p=>p.life),abilities:s.players.map(p=>p.ability),...(s.aftonEvents?.length?{aftonEvents:[...s.aftonEvents]}:{}),targets:s.players.map(p=>p.target),...(s.players.some(isAlien)?{extraPlayTriggers:s.players.map(p=>[...(p.extraPlayTriggers??[])])}:{}),...(allIn?{allIn}:{}),...(s.infiltrationSwap?{infiltration:{...s.infiltrationSwap}}:{}),...(s.reconLog?.length?{recon:s.reconLog.map(x=>({...x}))}:{}),...(s.sabotageLog?.length?{sabotage:s.sabotageLog.map(x=>({...x}))}:{})};s.log.push(s.result);trace(s,"resolve");s.players.forEach((p,i)=>{if(isPredator(p))p.lossStreak=nextPredatorStreak(p.lossStreak,scores[i],scores[1-i])});if(a.life===0||b.life===0||s.round===s.cfg.rounds){s.phase="end";s.winner=a.life===b.life?-1:a.life>b.life?0:1;trace(s,"match-end");return}const interference=hiveInterference(s);if(interference)s.result.hiveInterference=interference;s.players.forEach((p,i)=>{if(earnsCP(p))p.cp+=interference?.affected===i?interference.awarded:s.cfg.income;if(isAlien(p)&&["invasion","extinction"].includes(p.alienTier))p.biomass=Math.min(4,p.biomass+1);p.pending=null;p.ability=null;p.target=null;p.remaining=0;p.revealed=[]});s.phase=s.cfg.phasedRounds?"resolve":"shop";trace(s,"round-income")}
 // Referral access is set explicitly at match creation, not through the XP store.
 export function shareTheWealthShop(s,i){
  const p=s?.players?.[i],t=s?.players?.[1-i];
@@ -245,7 +252,59 @@ function finishShareTheWealth(s){
  }
  return events;
 }
-export function buy(s,i,id){let p=s.players[i],x=id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
+export const UNDYING_ROOTS=Object.freeze({id:'undying-roots',name:'Undying Roots',cost:10,desc:'After deployments and enemy sabotage, sacrifice a discarded 2 permanently. Recover a different discarded card to replace one of your deployed cards or fill a slot lost to sabotage. Scores are calculated afterward.'});
+export function undyingRootsShop(s,i){
+ const p=s?.players?.[i];if(!p||p.faction!=='Verd'||s.phase!=='shop'||s.cfg.undyingRootsAccess?.[i]!==true)return null;
+ const reason=p.pending?'One purchase per engagement.':p.cp<UNDYING_ROOTS.cost?'Need 10 CP.':!p.discard.includes(2)&&!p.played.includes(2)?'A 2 must be in your discard pile.':'';
+ return {...UNDYING_ROOTS,reason,desc:UNDYING_ROOTS.desc+(reason?' '+reason:'')};
+}
+function rootsOptions(s,i){
+ const p=s.players[i];if(!p.discard.includes(2))return null;
+ const ranks=[...new Set(p.discard.filter(r=>r!==2&&Number.isInteger(r)&&r>=3&&r<=14))];
+ const hit=(s.sabotageLog??[]).find(x=>x.target===i&&!x.refunded&&Number.isInteger(x.slot));
+ const slots=hit&&p.played.length<3?[Math.min(hit.slot,p.played.length)]:p.played.map((_,k)=>k);
+ return ranks.length&&slots.length?{side:i,ranks,slots,restore:!!hit&&p.played.length<3}:null;
+}
+export function undyingRootsOptions(s){return s?.undyingRootsPending??null}
+export function chooseUndyingRoots(s,i,slot,rank){
+ const q=s.undyingRootsPending,p=s.players[i];
+ if(s.phase!=='play'||q?.side!==i)return false;
+ // A null rank is a deliberate pass. The committed CP is not refunded.
+ if(rank===null){delete s.undyingRootsPending;resolve(s);return true}
+ if(!q.slots.includes(slot)||!q.ranks.includes(rank)||!p.discard.includes(2)||!p.discard.includes(rank))return false;
+ p.discard.splice(p.discard.indexOf(2),1);p.discard.splice(p.discard.indexOf(rank),1);(p.removed??=[]).push(2);
+ const swap=s.infiltrationSwap,key=swap&&(swap.side===i?'ownSlot':'enemySlot');
+ let replaced=null;
+ if(q.restore){
+  p.played.splice(slot,0,rank);
+  if(p.fieldValues)p.fieldValues.splice(slot,0,undefined);
+  if(p.signatureRanks)p.signatureRanks.splice(slot,0,rank);
+  if(p.pendingCopies)p.pendingCopies=p.pendingCopies.map(k=>k>=slot?k+1:k);
+  if(swap&&swap[key]>=slot)swap[key]++;
+ }else{
+  replaced=p.played[slot];const owner=swap&&swap[key]===slot?1-i:i;
+  s.players[owner].discard.push(resetGrowth(replaced));p.played[slot]=rank;
+  if(p.fieldValues)delete p.fieldValues[slot];
+  if(p.signatureRanks)p.signatureRanks[slot]=rank;
+  if(p.pendingCopies)p.pendingCopies=p.pendingCopies.filter(k=>k!==slot);
+  if(swap&&swap[key]===slot)swap[key]=-1;
+ }
+ (s.undyingRootsLog??=[]).push({side:i,slot,rank,replaced,restored:q.restore});
+ trace(s,'tactic',i,{ability:UNDYING_ROOTS.id,rank,slot,cost:10});
+ delete s.undyingRootsPending;resolve(s);return true;
+}
+export function botUndyingRoots(s){
+ const q=undyingRootsOptions(s);if(!q)return false;
+ const p=s.players[q.side],o=s.players[1-q.side];let best=null;
+ for(const slot of q.slots)for(const rank of q.ranks){
+  const cards=[...p.played];if(q.restore)cards.splice(slot,0,rank);else cards[slot]=rank;
+  const trial={...p,played:cards,fieldValues:undefined,signatureRanks:cards};
+  const score=breakdown(trial,o,s.cfg).total-breakdown(o,trial,s.cfg).total;
+  if(!best||score>best.score)best={slot,rank,score};
+ }
+ return chooseUndyingRoots(s,q.side,best.slot,best.rank);
+}
+export function buy(s,i,id){let p=s.players[i],x=id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
 export function nextRecon(s) {
   if(!s?.cfg.advancedReconDisruption||s.phase!=='prepare'||s.discardReaction)return null;
   return [s.leader,1-s.leader].find(i=>s.players[i].reconPending)??null;
@@ -285,7 +344,7 @@ export function botRecon(s,side) {
   const enemy=[...b.hand].sort((x,y)=>value(y)-value(x))[0];
   return applyRecon(s,side,own,enemy,canArmSabotage(s,side,own));
 }
-export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;delete s.reconLog;delete s.discardReaction;delete s.sabotageLog;delete s.sabotagePending;delete s.mimicEvents;s.players.forEach((p,i)=>{p.ability=p.pending;p.pending=null;p.revealed=[];delete p.intelInitial;p.reconPending=!!s.cfg.advancedReconDisruption&&p.faction==='Boffin'&&p.ability==='advanced';p.reconRefunded=false;delete p.sabotageArmed;p.discard=p.discard.map(resetGrowth);p.discard.push(...discarded[i].map(resetGrowth));if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);p.played=[];delete p.fieldValues;delete p.pendingCopies;delete p.mimicExchangeUsed;delete p.secondDeploymentValue;delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.extraPlayTriggers;delete p.allInCards;delete p.signatureRanks;delete p.infiltrationLost;delete p.swarmRefunded;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)+(s.cfg.signatureCombos?(s.result?.details[i]?.signature?.nextDraw??0):0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=ownsInfiltration(p)&&p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost);p.ability=null}}});if(!s.cfg.phasedRounds){s.round++;s.leader=1-s.leader}for(const p of s.players)delete p.shareTheWealthRefunded;s.players.forEach((p,i)=>activateShareTheWealth(s,i));s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(asymmetricMatch(s)||s.cfg.fullOffensive)roundRandom.set(s,rng);return true}
+export function next(s,rng=Math.random){if(s.phase!=="shop")return false;const discarded=ownerDiscards(s);delete s.infiltrationSwap;delete s.lastDeployment;delete s.aftonEvents;delete s.reconLog;delete s.discardReaction;delete s.sabotageLog;delete s.sabotagePending;delete s.mimicEvents;delete s.undyingRootsLog;delete s.undyingRootsPending;s.players.forEach((p,i)=>{delete p.undyingRootsChecked;p.ability=p.pending;p.pending=null;p.revealed=[];delete p.intelInitial;p.reconPending=!!s.cfg.advancedReconDisruption&&p.faction==='Boffin'&&p.ability==='advanced';p.reconRefunded=false;delete p.sabotageArmed;p.discard=p.discard.map(resetGrowth);p.discard.push(...discarded[i].map(resetGrowth));if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);p.played=[];delete p.fieldValues;delete p.pendingCopies;delete p.mimicExchangeUsed;delete p.secondDeploymentValue;delete p.counterUsed;delete p.cancelledQueen;delete p.cancelledDrone;delete p.singularityCancelled;delete p.extraPlayTriggers;delete p.allInCards;delete p.signatureRanks;delete p.infiltrationLost;delete p.swarmRefunded;draw(p,s.cfg.hand+(p.ability==="growth"?1:0)+(s.cfg.signatureCombos?(s.result?.details[i]?.signature?.nextDraw??0):0)-p.hand.length,rng);p.life=Math.min(s.cfg.life,p.life+({regen:2,restore:6,ascend:8}[p.ability]||0));p.remaining=({retreat:1,resource:2,recall:1,mutation:1,overclock:1}[p.ability]||0);});removeTargets(s,order);s.players.forEach(p=>{if(s.cfg.infiltration){p.infiltrationReady=ownsInfiltration(p)&&p.ability===INFILTRATION.id&&p.hand.includes(2);p.infiltrationRefunded=p.ability===INFILTRATION.id&&!p.infiltrationReady;if(p.infiltrationRefunded){p.cp+=cpPrice(s.cfg,INFILTRATION.id,INFILTRATION.cost);p.ability=null}}});if(!s.cfg.phasedRounds){s.round++;s.leader=1-s.leader}for(const p of s.players)delete p.shareTheWealthRefunded;s.players.forEach((p,i)=>activateShareTheWealth(s,i));s.turn=s.leader;s.phase="prepare";trace(s,"draw",s.leader);for(const e of s.aftonEvents??[])if(e.type==="assassin")trace(s,"remove-card",e.side,{rank:e.rank,ability:"assassin"});if(asymmetricMatch(s)||s.cfg.fullOffensive)roundRandom.set(s,rng);return true}
 export function prepare(s,i,r,other,rng=Math.random){let p=s.players[i],k=p.hand.indexOf(r);if(s.phase!=="prepare"||!p.remaining||k<0)return false;if(["mutation","overclock"].includes(p.ability)){p.target=r;p.remaining=0;trace(s,'prepare',i,{ability:p.ability});return true}if(p.ability==="recall"){let j=p.discard.indexOf(other);if(j<0)return false;p.discard.splice(j,1);p.hand[k]=other;p.discard.push(r)}else{p.hand.splice(k,1);draw(p,1,rng);p.discard.push(r)}p.remaining--;trace(s,'prepare',i,{ability:p.ability});return true}
 export function ready(s,rng=Math.random){if(s.phase!=="prepare"||nextRecon(s)!==null||s.discardReaction)return false;s.players.forEach((p,i)=>{if(p.ability===SWARM&&p.hand.filter(r=>r!==DEMON).length<3){p.cp+=4;p.ability=null;p.swarmRefunded=true;trace(s,'ability-refund',i,{ability:SWARM,cost:4});}p.remaining=0;let n=({surveil:1,analysis:3,advanced:13}[p.ability]||0);p.revealed=n?shuffle(s.players[1-i].hand,rng).slice(0,n):[];p.intelInitial=[...p.revealed]});s.phase="play";trace(s,"engagement-start",s.leader);if(asymmetricMatch(s)||shortEngagement(s))advanceAlienTurn(s,s.leader);return true}
 export function botPrepare(s,i,rng=Math.random){let p=s.players[i];while(p.remaining){let low=[...p.hand].sort((a,b)=>value(a)-value(b))[0],high=[...p.hand].sort((a,b)=>value(b)-value(a))[0];if(["mutation","overclock"].includes(p.ability)){prepare(s,i,high,null,rng);break}let best=[...p.discard].sort((a,b)=>value(b)-value(a))[0];if(p.ability==="recall"&&(!best||value(best)<=value(low)))break;if(!prepare(s,i,low,best,rng))break}}
