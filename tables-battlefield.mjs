@@ -19,15 +19,15 @@ function flight(card,slot){
  const animation=ghost.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+','+b.height/a.height+')'}],{duration:250,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
  return {ghost,animation,remove(){animation.cancel();ghost.remove()},settle(destination){const finish=()=>{destination?.classList.remove('arriving-card');ghost.remove();animation.cancel()};destination?.classList.add('arriving-card');animation.finished.then(finish,finish)},async rollback(){try{animation.reverse();await animation.finished}catch{}finally{ghost.remove();animation.cancel()}}};
 }
-export function mountTableBattlefield(root,{send,clock,fogTemplate}){
+export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  const effects=installCardEffects({storage:localStorage});
  const board=el('section','table-battle');
  const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES'),title=el('strong','table-title');
  label.append(brand,title);
  const drawer=document.createElement('dialog');drawer.className='table-drawer';
  const drawerBody=el('div','table-drawer-body'),close=makeButton('Return to battle',()=>drawer.close(),'primary');
- drawer.append(drawerBody,close);
- const menu=makeButton('☰',()=>{drawMenu();drawer.showModal()},'table-menu');menu.setAttribute('aria-label','Table status and host controls');
+ const rulesButton=makeButton('TABLES RULES',()=>{drawer.close();openRules?.()},'table-rules-button');rulesButton.setAttribute('aria-haspopup','dialog');drawer.append(rulesButton,drawerBody,close);
+ const menu=makeButton('☰',()=>{drawMenu();drawer.showModal()},'table-menu');menu.setAttribute('aria-label','Table menu, rules and host controls');
  head.append(label,menu);
  const phasebar=el('div','table-phasebar'),round=el('small'),phase=el('strong'),timer=el('strong','table-clock');timer.id='match-clock';phasebar.append(round,phase,timer);
  const stages=el('div','table-stages');const stageNodes=['TARGET','COMBAT','RESOLVE'].map(x=>el('span','',x));stages.append(...stageNodes);
