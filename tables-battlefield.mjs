@@ -9,7 +9,7 @@ const motion=()=>pref('motion')&&!matchMedia('(prefers-reduced-motion: reduce)')
 const rankLabel=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
 const makeButton=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
 function card(rank,faction){const t=document.createElement('template');t.innerHTML=humanCard(rank,faction,'','table-rank');return t.content.firstElementChild}
-function flight(card,slot,reverse=false){
+function flight(card,slot){
  if(!motion()||!card?.animate||!slot)return null;
  const a=card.getBoundingClientRect(),b=slot.getBoundingClientRect();
  if(!a.width||!b.width)return null;
@@ -17,7 +17,7 @@ function flight(card,slot,reverse=false){
  Object.assign(ghost.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:'0',zIndex:'99',pointerEvents:'none',transformOrigin:'top left'});
  document.body.append(ghost);
  const animation=ghost.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+','+b.height/a.height+')'}],{duration:250,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
- return {ghost,animation,remove(){animation.cancel();ghost.remove()}};
+ return {ghost,animation,remove(){animation.cancel();ghost.remove()},settle(destination){const finish=()=>{destination?.classList.remove('arriving-card');ghost.remove();animation.cancel()};destination?.classList.add('arriving-card');animation.finished.then(finish,finish)},async rollback(){try{animation.reverse();await animation.finished}catch{}finally{ghost.remove();animation.cancel()}}};
 }
 export function mountTableBattlefield(root,{send,clock,fogTemplate}){
  const effects=installCardEffects({storage:localStorage});
@@ -46,7 +46,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate}){
   node.style.setProperty('--team',factionColor(p.faction));meta.append(who,hp);track.append(fill);
   const slots=Array.from({length:3},()=>{const e=el('div','table-slot','—');field.append(e);return e});
   node.append(meta,track,field,note);
-  node.onclick=()=>{const m=current.match,me=ownPlayer();if(!isMe&&m.phase==='targeting'&&!me.eliminated&&!me.targetLocked&&!p.eliminated&&!locked){selection=p.id;update(current)}};
+  node.onclick=()=>{const m=current.match,me=ownPlayer();if(!isMe&&m.phase==='targeting'&&!me.eliminated&&!me.targetLocked&&!m.players.find(x=>x.id===p.id)?.eliminated&&!locked){selection=p.id;update(current)}};
   (isMe?own:opponents).append(node);
   const item={node,who,hp,fill,slots,note,lastHp:null,ranks:[null,null,null]};players.set(p.id,item);return item;
  }
@@ -54,7 +54,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate}){
   if(!current)return;const s=current,m=s.match;
   drawerBody.replaceChildren(el('h2','','Table command'),el('p','',s.room.name+' · '+(s.room.host===s.me?'You are host':'Host: '+name(s.room.host))));
   for(const p of m.players){const seat=s.seats.find(x=>x.player===p.id);drawerBody.append(el('p','',name(p.id)+' · '+(p.eliminated?'Spectating':seat?.active?'Connected':'Inactive · auto-play')))}
-  drawerBody.append(el('small','','Invites, removals and settings are locked during combat.'));
+  drawerBody.append(el('small','','Invites, removals and settings are locked during combat.'));if(m.result){const log=el('div','table-reveal-list');log.append(el('h3','','Damage report'));for(const a of m.result.attacks)log.append(el('small','',name(a.from)+' → '+name(a.to)+' · '+a.damage+' raw damage'));drawerBody.append(log)}
  }
  function showResult(m){
   const r=m.result;if(!r)return;
@@ -64,11 +64,15 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate}){
   // Show every attack, including blocked attacks, without revealing anything before settlement.
   const list=el('div','table-reveal-list');
   for(const a of r.attacks)list.append(el('small','',name(a.from)+' → '+name(a.to)+' · '+a.damage));
-  drawerBody.replaceChildren(el('h2','','Engagement '+r.round+' damage'),list);
+  if(m.phase==='reveal'&&motion()){
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),box=board.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);svg.classList.add('table-attack-overlay');board.append(svg);
+   for(const a of r.attacks){const from=players.get(a.from)?.node,to=players.get(a.to)?.node;if(!from||!to)continue;const x=from.getBoundingClientRect(),y=to.getBoundingClientRect(),line=document.createElementNS(ns,'line');const color=factionColor(m.players.find(p=>p.id===a.from).faction);line.setAttribute('x1',String(x.left+x.width/2-box.left));line.setAttribute('y1',String(x.top+x.height/2-box.top));line.setAttribute('x2',String(y.left+y.width/2-box.left));line.setAttribute('y2',String(y.top+y.height/2-box.top));line.setAttribute('stroke',color);line.setAttribute('stroke-width',a.damage?3:1);line.setAttribute('stroke-dasharray',a.damage?'none':'4 5');svg.append(line);if(line.animate)line.animate([{opacity:0},{opacity:.9},{opacity:0}],{duration:1200,fill:'forwards'});}
+   setTimeout(()=>svg.remove(),1250);
+  }
  }
  function update(s){
   if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;
-  if(old?.round!==m.round){selection=null;for(const a of players.values())a.ranks=[null,null,null]}
+  if(old?.round!==m.round){selection=null;}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
   txt(title,s.room.name);txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{targeting:'CLASSIFIED',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
@@ -99,7 +103,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate}){
   }
   if(pending){
    const confirmed=pending.round===m.round&&me.played[pending.slot]===pending.rank;
-   if(confirmed){pending.flight?.remove();pending=null}
+   if(confirmed){pending.flight?.settle(players.get(s.me).slots[pending.slot].firstElementChild);pending=null}
    else if(m.round!==pending.round||m.phase==='finished'||me.eliminated||m.version>pending.version){pending.flight?.remove();pending=null}
   }
   const desired=m.phase==='finished'||me.eliminated?[]:m.ownHand;
@@ -120,7 +124,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate}){
  }
  async function dispatch(body){
   if(locked||dead)return;locked=true;update(current);
-  try{await send(body)}finally{locked=false;if(!dead)update(current)}
+  try{return await send(body)}finally{locked=false;if(!dead)update(current)}
  }
  async function deploy(rank,n){
   if(locked||dead||current.match.phase!=='combat'||current.match.turn!==current.me||!current.match.ownHand.includes(rank))return;
@@ -129,7 +133,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate}){
   pending={rank,slot:me.played.length,round:m.round,version:m.version,flight:flight(n,slot)};
   n.classList.add('pending-card');
   try{await dispatch({action:'play',rank})}finally{
-   if(pending?.rank===rank){const ghost=pending.flight?.ghost;pending.flight?.remove();pending=null;n.classList.remove('pending-card');if(n.isConnected&&motion())n.animate([{opacity:.3,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:250})}
+   if(pending?.rank===rank){const failed=pending;locked=true;await failed.flight?.rollback();if(pending===failed)pending=null;locked=false;n.classList.remove('pending-card')}
    if(!dead)update(current);
   }
  }
