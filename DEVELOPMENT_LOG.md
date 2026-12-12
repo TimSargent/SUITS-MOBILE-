@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 280**
+**Development commits: 283**
 
 ## Version index
 
@@ -129,6 +129,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [61a9d8f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/61a9d8f1212a13081dfc8b00207a49bdc3d09a8e) — Integrate five-card referral ability into shared engine behind explicit per-match access
+- [48417def](https://github.com/TimSargent/SUITS-MOBILE-/commit/48417defd9a8d80a22b0a8d7f1263b93c4530147) — Integrate five-card referral ability into shared engine behind explicit per-match access
+- [fb4dad32](https://github.com/TimSargent/SUITS-MOBILE-/commit/fb4dad32d31a6b552707f2d578cd0f4a425a8b0d) — Add browser-accessible Share the Wealth rules module
 - [d23df583](https://github.com/TimSargent/SUITS-MOBILE-/commit/d23df583a628686aa6263d7af96a7c3be634eaaa) — Test five-card referral ability, discard cap and once-per-match restrictions
 - [26e0ef33](https://github.com/TimSargent/SUITS-MOBILE-/commit/26e0ef336759327109a41aba0d1d82d3716a50c0) — Commit SHARE THE WEALTH five-card balance: 15 CP, one use per match
 - [7dc60c27](https://github.com/TimSargent/SUITS-MOBILE-/commit/7dc60c274eab21cf47d7185a441ef16173316f35) — Make SHARE THE WEALTH the main referral card title; v1.1.34
