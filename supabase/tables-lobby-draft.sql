@@ -156,7 +156,7 @@ grant execute on function public.suits_table_lobby(jsonb) to authenticated;
 -- Called only by the server after generating the shuffled state. The same advisory lock
 -- as the lobby prevents joins, kicks, settings edits and duplicate starts racing the deal.
 create function suits_tables_private.start_match(p_host uuid,p_room uuid,p_roster jsonb,p_hp int,p_state jsonb)
-returns jsonb language plpgsql security definer set search_path='' as $
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare rec suits_tables_private.rooms%rowtype; roster jsonb; result jsonb; n int;
 begin
  perform pg_catalog.pg_advisory_xact_lock(831401);
@@ -177,14 +177,14 @@ begin
  delete from suits_tables_private.invites where room=p_room;
  select to_jsonb(m) into result from public.suits_table_matches m where m.room=p_room;
  return result;
-end $;
+end $$;
 revoke all on function suits_tables_private.start_match(uuid,uuid,jsonb,int,jsonb) from public,anon,authenticated;
 grant usage on schema suits_tables_private to service_role;
 grant execute on function suits_tables_private.start_match(uuid,uuid,jsonb,int,jsonb) to service_role;
 create function public.suits_table_start(p_host uuid,p_room uuid,p_roster jsonb,p_hp int,p_state jsonb)
-returns jsonb language sql security invoker set search_path='' as $
+returns jsonb language sql security invoker set search_path='' as $$
  select suits_tables_private.start_match(p_host,p_room,p_roster,p_hp,p_state)
-$;
+$$;
 revoke all on function public.suits_table_start(uuid,uuid,jsonb,int,jsonb) from public,anon,authenticated;
 grant execute on function public.suits_table_start(uuid,uuid,jsonb,int,jsonb) to service_role;
 commit;
