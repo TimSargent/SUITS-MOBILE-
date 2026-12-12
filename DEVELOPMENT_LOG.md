@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 290**
+**Development commits: 292**
 
 ## Version index
 
@@ -130,6 +130,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [57324b5d](https://github.com/TimSargent/SUITS-MOBILE-/commit/57324b5d6d43fccea8f189b67a658aaa315ee7cf) — Run Undying Roots tests in shared core CI
+- [9b821c70](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b821c70a40cef768be69ee8bc6f5668154f6373) — Add Undying Roots regression tests for sabotage, ownership, timeout and eligibility
 - [685917f0](https://github.com/TimSargent/SUITS-MOBILE-/commit/685917f06e37b9ef84cac835cd57c9b5816bd0fe) — Enable Undying Roots Career playtest with slot selection, timeout fallback and debrief; v1.1.36
 - [020fb813](https://github.com/TimSargent/SUITS-MOBILE-/commit/020fb813b950d7a05a45a652a9e04a6fa95e3a9a) — Implement Undying Roots post-sabotage recovery with card ownership and score recalculation
 - [2348396d](https://github.com/TimSargent/SUITS-MOBILE-/commit/2348396d07c9bf10e36a089f619e1a1bb398dd51) — Implement Undying Roots post-sabotage recovery with card ownership and score recalculation
