@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 260**
+**Development commits: 262**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.29 | 2026-12-11 | Bump SUITS to v1.1.29 with responsive Tables UI | [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) |
 | 1.1.26 | 2026-12-09 | v1.1.26: resilient multiplayer recovery, private realtime wakeups and adaptive polling | [66cf673f](https://github.com/TimSargent/SUITS-MOBILE-/commit/66cf673f0a0022087ac24e7d3d2ecd445eb21595) |
 | 1.1.25 | 2026-12-09 | v1.1.25: migrate public multiplayer to version-gated canonical engine | [07fd2a69](https://github.com/TimSargent/SUITS-MOBILE-/commit/07fd2a6935f55fd462c55ac81c2cbd5662051eb8) |
 | 1.1.24 | 2026-12-09 | v1.1.24: clarify Mimic battlefield effects and scoring without balance changes | [9ecff614](https://github.com/TimSargent/SUITS-MOBILE-/commit/9ecff6146fe1187977800f0f1dcb9ced406a66fc) |
@@ -118,6 +119,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) — Bump SUITS to v1.1.29 with responsive Tables UI
+- [188964db](https://github.com/TimSargent/SUITS-MOBILE-/commit/188964db5693a3cc81a8f85c599505b267e47c14) — Refresh Tables device-specific styles on existing installs
 - [67b7a4f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/67b7a4f5e12ff54f6ad9257010f0e005c8243775) — Optimize Tables for large iPhones, iPad portrait, landscape and split view
 - [5ddf9f5b](https://github.com/TimSargent/SUITS-MOBILE-/commit/5ddf9f5b3d26c09f686f16087209066752142cb7) — Launch SUITS Tables beta from Multiplayer Warfare menu
 - [077c4759](https://github.com/TimSargent/SUITS-MOBILE-/commit/077c475913a71814ea28620352a2c25afc5890db) — Enable Tables transport in live SUITS client without referral changes
