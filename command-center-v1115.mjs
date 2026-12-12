@@ -33,7 +33,8 @@ export function commandItems(profile,now=new Date()){
  return [{id:'daily',tag:'DAILY CHALLENGE',title:'Operation: '+d.faction,desc:'Win 3 engagements as '+d.faction+' in Career.',foot:d.earned?'Completed · +250 XP earned':d.progress+'/3 complete · +250 XP',d},
  {id:'news',tag:"WHAT’S NEW",title:latestPatch.title,desc:latestPatch.changes[0],foot:'Explore v'+latestPatch.version},
  {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?displayFaction(last.faction)+' · '+({overpowered:'STRATOS',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
- {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip}];
+ {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip},
+ {id:'share',tag:'SHARE SUITS',title:'Call in reinforcements',desc:'Invite a friend. When they join through your link and verify their account, unlock the exclusive Call to Arms CP ability.',foot:'Get your personal referral link'}];
 }
 export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},motion=()=>true}={}){
  const section=document.createElement('section');section.className='v116-command';section.setAttribute('aria-label','Command Center');
@@ -43,8 +44,8 @@ export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},m
  const enabled=()=>!document.hidden&&!section.closest('[hidden]')&&!section.closest('[inert]')&&section.getClientRects().length>0&&!dialog.open;
  function schedule(){clearTimeout(timer);if(!manualPause&&!hover&&!section.contains(document.activeElement)&&motion()&&enabled())timer=setTimeout(()=>go(index+1),4000)}
  function paint(){items=commandItems(getProfile());const item=items[index];button.dataset.slide=item.id;content.replaceChildren();for(const [tag,text,cls] of [['small',item.tag,'v116-tag'],['strong',item.title,'v116-title'],['span',item.desc,'v116-description'],['span',item.foot+'  ›','v116-foot']]){const e=document.createElement(tag);e.className=cls;e.innerHTML=brandText(text);content.append(e)}for(const [i,d] of [...dots.children].entries())d.setAttribute('aria-current',String(i===index));}
- function go(next,animate=true){clearTimeout(transition);index=(next+4)%4;if(animate&&motion()){content.style.opacity='0';transition=setTimeout(()=>{paint();content.style.opacity='1'},150)}else{paint();content.style.opacity='1'}schedule()}
- for(let i=0;i<4;i++){const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show '+['daily challenge','release notes','quick deploy','tactical brief'][i]);dot.onclick=()=>go(i);dots.append(dot)}
+ function go(next,animate=true){clearTimeout(transition);index=((next%items.length)+items.length)%items.length;if(animate&&motion()){content.style.opacity='0';transition=setTimeout(()=>{paint();content.style.opacity='1'},150)}else{paint();content.style.opacity='1'}schedule()}
+ for(let i=0;i<items.length;i++){const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show '+['daily challenge','release notes','quick deploy','tactical brief','share SUITS'][i]);dot.onclick=()=>go(i);dots.append(dot)}
  pause.onclick=()=>{manualPause=!manualPause;pause.textContent=manualPause?'▶':'Ⅱ';pause.setAttribute('aria-label',manualPause?'Resume rotation':'Pause rotation');schedule()};
  button.onclick=()=>{if(ignoreClick){ignoreClick=false;return}const item=items[index];if(item.id==='news'){patch.open();schedule()}else onAction(item)};
  section.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});section.addEventListener('pointerleave',()=>{hover=false;schedule()});
