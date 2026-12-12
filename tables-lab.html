@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUITS · Tables lab</title><style>
-:root{color-scheme:dark;font:16px system-ui;background:#0b1015;color:#edf2f5}body{max-width:700px;margin:auto;padding:20px}h1{letter-spacing:.18em}h2{font-size:18px;color:#a8bbc7}section{background:#14202a;border:1px solid #334858;border-radius:12px;margin:12px 0;padding:16px}button,input,select{font:inherit;padding:10px;border:1px solid #526b7a;border-radius:8px;background:#1e3440;color:inherit;margin:4px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5}a{color:#8ed8e6}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.ready{color:#81e1ab}.warning{color:#f7c77a}small{color:#a8bbc7}.primary{background:#235d45}#error{color:#f5a6a6;min-height:1.5em}label{display:block}#seatlist{display:grid;gap:8px}.seat{border:1px solid #334858;padding:12px;border-radius:8px}.dense-fog{background:#151d25;border-radius:12px;padding:16px;text-align:center;overflow:hidden;margin:12px 0}.dense-fog svg{display:block;max-height:100px}.dense-fog p{color:#c0cdd7;font-weight:600;margin:4px 0 8px}.dense-fog small{color:#96a6b4;font-size:14px}.dense-fog-mist{animation:dense-fog-drift 9s ease-in-out infinite alternate;transform-origin:center}@keyframes dense-fog-drift{from{transform:translateX(-8px);opacity:.78}to{transform:translateX(8px);opacity:1}}@media(prefers-reduced-motion:reduce){.dense-fog-mist{animation:none}}.combatants{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.combatant{background:#101820;border:1px solid #334858;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere}.combatant.turn{border-color:#81e1ab}.combatant.out{opacity:.55}.hp-track{height:6px;border-radius:4px;background:#35434b;overflow:hidden;margin:8px 0}.hp-fill{height:100%;background:#81e1ab}.table-hand{display:flex;flex-wrap:wrap;gap:5px}.table-card{min-width:47px;padding:12px 8px;font-weight:800;background:#e6e9e8;color:#17252f}.table-card:disabled{opacity:.6}.table-phase{font-weight:700;letter-spacing:.09em;color:#a8bbc7}.timer{font-variant-numeric:tabular-nums;font-weight:700}.battle-log{border-top:1px solid #334858;padding-top:9px}.battle-log p{margin:6px 0}.faction-Diamonds{color:#99c9f5}.faction-Verd{color:#85dca0}.faction-Afton-Down{color:#e7c87c}.faction-Boffin{color:#bfaef5}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SUITS · Tables lab</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#0b1015;color:#edf2f5}body{max-width:700px;margin:auto;padding:20px}h1{letter-spacing:.18em}h2{font-size:18px;color:#a8bbc7}section{background:#14202a;border:1px solid #334858;border-radius:12px;margin:12px 0;padding:16px}button,input,select{font:inherit;padding:10px;border:1px solid #526b7a;border-radius:8px;background:#1e3440;color:inherit;margin:4px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5}a{color:#8ed8e6}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.ready{color:#81e1ab}.warning{color:#f7c77a}small{color:#a8bbc7}.primary{background:#235d45}#error{color:#f5a6a6;min-height:1.5em}label{display:block}#seatlist{display:grid;gap:8px}.seat{border:1px solid #334858;padding:12px;border-radius:8px}.dense-fog{background:#151d25;border-radius:12px;padding:16px;text-align:center;overflow:hidden;margin:12px 0}.dense-fog svg{display:block;max-height:100px}.dense-fog p{color:#c0cdd7;font-weight:600;margin:4px 0 8px}.dense-fog small{color:#96a6b4;font-size:14px}.dense-fog-mist{animation:dense-fog-drift 9s ease-in-out infinite alternate;transform-origin:center}@keyframes dense-fog-drift{from{transform:translateX(-8px);opacity:.78}to{transform:translateX(8px);opacity:1}}@media(prefers-reduced-motion:reduce){.dense-fog-mist{animation:none}}.combatants{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.combatant{background:#101820;border:1px solid #334858;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere}.combatant.turn{border-color:#81e1ab}.combatant.out{opacity:.55}.hp-track{height:6px;border-radius:4px;background:#35434b;overflow:hidden;margin:8px 0}.hp-fill{height:100%;background:#81e1ab}.table-hand{display:flex;flex-wrap:wrap;gap:5px}.table-card{min-width:47px;padding:12px 8px;font-weight:800;background:#e6e9e8;color:#17252f}.table-card:disabled{opacity:.6}.table-phase{font-weight:700;letter-spacing:.09em;color:#a8bbc7}.timer{font-variant-numeric:tabular-nums;font-weight:700}.battle-log{border-top:1px solid #334858;padding-top:9px}.battle-log p{margin:6px 0}.faction-Diamonds{color:#99c9f5}.faction-Verd{color:#85dca0}.faction-Afton-Down{color:#e7c87c}.faction-Boffin{color:#bfaef5}</style><link rel="stylesheet" href="./tables-battlefield.css"></head>
 <body><a href="./accounts-v070.html">← Multiplayer Warfare</a><h1>SUITS TABLES</h1><p class="warning">Development playtest · Human factions · CP purchases disabled</p><div id="error" role="status"></div><main id="app"></main><template id="fog-template"><aside class="dense-fog" aria-label="Dense Fog of War"><svg viewBox="0 0 320 70" width="100%" aria-hidden="true"><defs><radialGradient id="dense-fog-mist"><stop offset="0%" stop-color="#b5c9d7" stop-opacity=".3"/><stop offset="100%" stop-color="#b5c9d7" stop-opacity="0"/></radialGradient></defs><g class="dense-fog-mist"><ellipse cx="0" cy="15" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="47" cy="34" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="94" cy="53" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="141" cy="27" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="188" cy="46" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="235" cy="20" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="282" cy="39" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="9" cy="58" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="56" cy="32" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="103" cy="51" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="150" cy="25" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="197" cy="44" rx="80" ry="24" fill="url(#dense-fog-mist)"/></g><text x="160" y="39" font-size="14" letter-spacing="3" font-weight="bold" text-anchor="middle" fill="#e1e9ee">DENSE FOG OF WAR</text></svg><p>Visibility severely reduced.</p><small>Incoming damage is limited during the opening engagement.</small></aside></template>
 <script type="module">
 import {accounts} from './accounts-v070.mjs';
+import {mountTableBattlefield} from './tables-battlefield.mjs';
 const api=accounts(localStorage,()=>{}),app=document.querySelector('#app'),error=document.querySelector('#error');
 const factions=['Diamonds','Verd','Afton Down','Boffin'];
-let state=null,busy=false,polling=false,epoch=0,signature='',serverOffset=0,lastPresence=0;
+let state=null,busy=false,polling=false,epoch=0,signature='',serverOffset=0,lastPresence=0,battle=null,battleId=null;
 const el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!=null)x.textContent=content;if(cls)x.className=cls;return x};
 const add=(parent,...nodes)=>{parent.append(...nodes);return parent};
 const section=(title)=>add(el('section'),el('h2',title));
@@ -14,6 +15,8 @@ function button(label,body,cls){const x=el('button',label,cls);x.onclick=()=>{co
 function select(values,current){const x=el('select');for(const v of values){const o=el('option',String(v));o.value=v;x.append(o)}if(current!=null)x.value=current;return x}
 function field(label,x){return add(el('label',label+' '),x)}
 function render(s){
+ if(s.match){document.body.classList.add('tables-in-match');if(battleId!==s.match.id){battle?.destroy();battle=mountTableBattlefield(app,{send:act,clock:paintClock,fogTemplate:document.querySelector('#fog-template')});battleId=s.match.id;}battle.update(s);return;}
+ if(battle){battle.destroy();battle=null;battleId=null;signature='';}document.body.classList.remove('tables-in-match');
  const key=JSON.stringify(s,(k,v)=>k==='serverNow'?undefined:v);if(key===signature)return;signature=key;
  const focused=document.activeElement;if(focused&&['INPUT','SELECT'].includes(focused.tagName)){signature='';return}
  app.replaceChildren();
@@ -24,7 +27,6 @@ function render(s){
   const invitations=section('Invitations');for(const i of s.incoming){add(invitations,add(el('div',null,'row'),el('span',i.name+' · '+i.host),button('Accept',{action:'join',room:i.room}),button('Decline',{action:'decline',room:i.room})))}if(!s.incoming.length)invitations.append(el('small','No invitations'));app.append(invitations);
   const rooms=section('Public tables');for(const r of s.public_rooms)add(rooms,add(el('div',null,'row'),el('span',r.name+' · '+r.occupied+'/'+r.capacity),button('Join',{action:'join',room:r.id})));if(!s.public_rooms.length)rooms.append(el('small','No open public tables'));app.append(rooms);return;
  }
- if(s.match){renderMatch(s);return;}
  const r=s.room,host=r.host===s.me,locked=r.status==='locked',room=section(r.name+' · '+s.seats.length+'/'+r.capacity);
  room.append(el('small',r.starting_hp+' HP · '+(locked?'Loading combat':'Awaiting players')));
  const list=el('div');list.id='seatlist';for(const p of s.seats){const seat=el('div',null,'seat');add(seat,el('strong',p.name+(p.player===r.host?' · HOST':'')),el('div',(p.faction||'Choose faction')+' · '+(p.ready?'READY':'NOT READY'),p.ready?'ready':''));if(!p.active)seat.append(el('small','INACTIVE · No lobby contact for 60 seconds','warning'));if(host&&!locked&&p.player!==s.me)seat.append(button(p.active?'Remove player':'Boot inactive player',()=>confirm('Remove '+p.name+' from this table?')?{action:'kick',player:p.player}:null));list.append(seat)}room.append(list);
@@ -33,47 +35,6 @@ function render(s){
  if(host){if(!locked){const ready=s.seats.filter(p=>p.active&&p.ready&&p.faction).length;const start=button('Begin with '+s.seats.length+' players',()=>s.outgoing.length&&!confirm('Start now? '+s.outgoing.length+' outstanding invitation(s) will be canceled.')?null:{action:'start'},'primary');start.disabled=s.seats.length<2||ready!==s.seats.length;const hint=s.seats.length<2?'At least two seated players required.':ready!==s.seats.length?'Wait for seated players to ready up, or remove inactive/unready seats.':'Ready to start — empty seats and pending invitations do not block play.';add(room,el('small',ready+'/'+s.seats.length+' ready · '+(r.capacity-s.seats.length)+' empty seats · '+s.outgoing.length+' pending invites'),el('p',hint),start)}else room.append(el('small','Waiting for match synchronization…'));if(!locked)room.append(button('Close table',{action:'close'}))}
  if(!locked)room.append(button('Leave table',{action:'leave'}));app.append(room);
  if(host&&!locked){const war=section('Invite from War Room');for(const p of s.available){const invited=s.outgoing.some(i=>i.player===p.player);add(war,add(el('div',null,'row'),el('span',p.name),button(invited?'Cancel invite':'Invite',{action:invited?'cancel-invite':'invite',player:p.player})))}if(!s.available.length)war.append(el('small','No available players'));for(const i of s.outgoing.filter(i=>!s.available.some(p=>p.player===i.player)))add(war,add(el('div',null,'row'),el('span',i.name+' · Invitation pending'),button('Cancel invite',{action:'cancel-invite',player:i.player})));app.append(war)}
-}
-const rankLabel=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
-const matchName=(s,id)=>s.seats.find(p=>p.player===id)?.name||'Commander';
-function renderMatch(s){
- const m=s.match,me=m.players.find(p=>p.id===s.me),host=s.room.host===s.me,name=id=>matchName(s,id);
- const battlefield=section(s.room.name+' · Engagement '+m.round+' / 4');
- const phase={targeting:'CLASSIFIED TARGETING',combat:'COMBAT',reveal:'DAMAGE REVEAL',finished:'MATCH COMPLETE'}[m.phase];
- const timer=el('span','','timer');timer.id='match-clock';
- add(battlefield,add(el('div',null,'row'),el('span',phase,'table-phase'),timer));
- if(m.fog.active&&m.phase!=='finished'){battlefield.append(document.querySelector('#fog-template').content.cloneNode(true));battlefield.append(el('small','Incoming damage cap: '+m.fog.cap+' HP'))}
- const grid=el('div',null,'combatants');
- for(const p of m.players){
-  const card=el('article',null,'combatant'+(m.turn===p.id?' turn':'')+(p.eliminated?' out':''));
-  add(card,el('strong',name(p.id)+(p.id===s.me?' · YOU':'')),el('div',p.faction,'faction-'+p.faction.replaceAll(' ','-')),el('div',p.life+' / '+m.startingHp+' HP'));
-  const track=el('div',null,'hp-track'),fill=el('div',null,'hp-fill');fill.style.width=Math.max(0,Math.min(100,p.life/m.startingHp*100))+'%';track.append(fill);card.append(track);
-  card.append(el('small',p.eliminated?'OUT · '+(p.eliminationReason==='cards'?'Deck exhausted':'HP depleted'):p.cardsLeft+' cards remaining'));
-  if(m.phase==='targeting'&&!p.eliminated){card.append(el('div',p.targetLocked?'Target locked':'Choosing target',p.targetLocked?'ready':''))}
-  if(m.phase!=='targeting'){card.append(el('div','Deployed: '+(p.played.map(rankLabel).join(' · ')||'—')))}
-  if(m.phase==='targeting'&&!me.eliminated&&!me.targetLocked&&!p.eliminated&&p.id!==s.me){card.append(button('Target',()=>confirm('Classify '+name(p.id)+' as your target?')?{action:'target',target:p.id}:null,'primary'))}
-  if(m.ownTarget===p.id&&m.phase!=='reveal'&&m.phase!=='finished')card.append(el('small','YOUR CLASSIFIED TARGET','warning'));
-  grid.append(card);
- }
- battlefield.append(grid);
- if(me.eliminated&&m.phase!=='reveal'&&m.phase!=='finished')battlefield.append(el('p','You are spectating the remaining commanders.'));
- else if(m.phase==='targeting')battlefield.append(el('p',me.targetLocked?'Target classified. Waiting for the others.':'Secretly select one opponent. Targets stay hidden until the damage reveal.'));
- else if(m.phase==='combat'){
-  battlefield.append(el('p',m.turn===s.me?'Your turn — deploy a card.':name(m.turn)+' is deploying.'));
-  const hand=el('div',null,'table-hand');for(const rank of m.ownHand){const b=button(rankLabel(rank),{action:'play',rank},'table-card');b.disabled=m.turn!==s.me||me.eliminated;hand.append(b)}battlefield.append(hand);
- }
- if(m.result){
-  const result=add(el('div',null,'battle-log'),el('h2','Engagement '+m.result.round+' results'));
-  for(const attack of m.result.attacks)result.append(el('p',name(attack.from)+' → '+name(attack.to)+' · '+attack.damage+' raw damage'));
-  for(const p of m.result.players){if(!Object.hasOwn(m.result.damage,p.id))continue;const absorbed=m.result.fog.absorbed[p.id]||0;result.append(el('p',name(p.id)+': '+m.result.damage[p.id]+' damage taken'+(absorbed?' · '+absorbed+' absorbed by fog':'')+' · '+p.life+' HP'))}
-  battlefield.append(result);
- }
- if(m.phase==='finished'){
-  battlefield.append(el('h2',m.draw?'Draw':name(m.winner)+' wins!'));
-  if(host){battlefield.append(button('Return everyone to lobby',{action:'reopen'},'primary'));battlefield.append(button('Close table',{action:'close'}))}
-  battlefield.append(button('Leave table',{action:'leave'}));
- }
- app.append(battlefield);paintClock();
 }
 function paintClock(){const el=document.querySelector('#match-clock'),deadline=state?.match?.deadline;if(el)el.textContent=deadline==null?'':Math.max(0,Math.ceil((deadline-Date.now()-serverOffset)/1000))+'s'}
 async function withMatch(lobby){
@@ -88,7 +49,8 @@ async function act(body){
    serverOffset=m.serverNow-Date.now();state={...state,room:{...state.room,status:'locked'},outgoing:[],match:m};
   }else state=await withMatch(await api.tables(body));
   signature='';document.activeElement?.blur();render(state);
- }catch(e){error.textContent=e.message}finally{busy=false}
+ }catch(e){error.textContent=e.message;return false}finally{busy=false}
+ return true;
 }
 async function poll(){
  if(busy||polling)return;polling=true;const e=epoch;
