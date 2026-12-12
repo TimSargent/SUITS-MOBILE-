@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 294**
+**Development commits: 296**
 
 ## Version index
 
@@ -131,6 +131,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [ee772331](https://github.com/TimSargent/SUITS-MOBILE-/commit/ee7723311f416d7c7bf8c68fb6cd249d7392e74b) — Add gated Verd discard abilities: Parasitic Roots, Symbiosis and Mass Extinction
+- [adc090f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/adc090f126c9541c1516b1508e9fd0ffd527bc33) — Add gated Verd discard abilities: Parasitic Roots, Symbiosis and Mass Extinction
 - [3c7f3d6c](https://github.com/TimSargent/SUITS-MOBILE-/commit/3c7f3d6cec17f2e3abdb92ee52f9692bc2aa7b1b) — Match redirect launch background to current SUITS interface and avoid transient heading
 - [dc145910](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc145910a846573ed5246f6f7d84de9f3f9ae7ae) — Prevent legacy menu flash at launch; gate first paint until live shell mounts, preload brand font, recover from startup failure (v1.1.37)
 - [57324b5d](https://github.com/TimSargent/SUITS-MOBILE-/commit/57324b5d6d43fccea8f189b67a658aaa315ee7cf) — Run Undying Roots tests in shared core CI
