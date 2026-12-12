@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 248**
+**Development commits: 259**
 
 ## Version index
 
@@ -115,6 +115,20 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-11
+
+- [5ddf9f5b](https://github.com/TimSargent/SUITS-MOBILE-/commit/5ddf9f5b3d26c09f686f16087209066752142cb7) — Launch SUITS Tables beta from Multiplayer Warfare menu
+- [077c4759](https://github.com/TimSargent/SUITS-MOBILE-/commit/077c475913a71814ea28620352a2c25afc5890db) — Enable Tables transport in live SUITS client without referral changes
+- [d83157e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/d83157e876d269fbd80b63e5fd8a83aa00b48d7e) — Publish Tables beta: tables-lab.html
+- [1574d262](https://github.com/TimSargent/SUITS-MOBILE-/commit/1574d2628f8369bb8221a85ae69771be5fbc6f38) — Publish Tables beta: tables-battlefield.css
+- [76715b63](https://github.com/TimSargent/SUITS-MOBILE-/commit/76715b6324bcaa4b5ade6fc1f1ec9d9d76807b8b) — Publish Tables beta: tables-battlefield.mjs
+- [6681fa0e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6681fa0eb309dce93818913f7ea3de2c922389db) — Publish Tables beta: index.ts
+- [114b5e64](https://github.com/TimSargent/SUITS-MOBILE-/commit/114b5e64945d0bec4493d7d7d22eacb6bc4953da) — Publish Tables beta: tables-engine.test.mjs
+- [c7039c76](https://github.com/TimSargent/SUITS-MOBILE-/commit/c7039c76cd16873f0effa3f4ee76feabd8d225c0) — Publish Tables beta: tables-rules.test.mjs
+- [dec6276e](https://github.com/TimSargent/SUITS-MOBILE-/commit/dec6276ee224fa9317ab22b365123935b29e99c1) — Publish Tables beta: tables-engine.mjs
+- [56b5133d](https://github.com/TimSargent/SUITS-MOBILE-/commit/56b5133d7e686c45a228db82ba286f76ce6e11f9) — Publish Tables beta: tables-rules.mjs
+- [c7ab3b1c](https://github.com/TimSargent/SUITS-MOBILE-/commit/c7ab3b1cf1a6b1b37905ae2057b0fbab6a1aa78b) — Publish Tables beta: tables-lobby-draft.sql
 
 ### 2026-12-09
 
