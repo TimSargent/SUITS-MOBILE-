@@ -18,7 +18,8 @@ create table suits_tables_private.seats (
  player uuid primary key references auth.users(id) on delete cascade,
  faction text,
  ready boolean not null default false,
- joined_at timestamptz not null default now()
+ joined_at timestamptz not null default now(),
+ last_seen_at timestamptz not null default now()
 );
 create table suits_tables_private.invites (
  room uuid not null references suits_tables_private.rooms(id) on delete cascade,
@@ -50,6 +51,8 @@ begin
  perform pg_catalog.pg_advisory_xact_lock(831401);
  delete from suits_tables_private.invites where expires_at<=now();
  select room into room_id from suits_tables_private.seats where player=u;
+ -- Refresh only the authenticated caller's seat; invitations do not count as seats.
+ update suits_tables_private.seats set last_seen_at=now() where player=u;
  if act='create' then
    if room_id is not null then raise exception 'Leave your current table first'; end if;
    insert into suits_tables_private.rooms(host,name,capacity,starting_hp,public_join)
@@ -85,6 +88,7 @@ begin
    elsif act='kick' then
      target_id := (b->>'player')::uuid;
      if target_id=u then raise exception 'Host must leave instead'; end if;
+     if not exists(select 1 from suits_tables_private.seats where room=room_id and player=target_id) then raise exception 'Player is no longer seated'; end if;
      delete from suits_tables_private.seats where room=room_id and player=target_id;
      delete from suits_tables_private.invites where room=room_id and player=target_id;
    elsif act='configure' then
@@ -109,7 +113,10 @@ begin
      delete from suits_tables_private.rooms where id=room_id;
      room_id:=null;
    elsif act='lock' then
-     if (select count(*) from suits_tables_private.seats where room=room_id)<2 or exists(select 1 from suits_tables_private.seats where room=room_id and (not ready or faction is null)) then raise exception 'At least two ready players required'; end if;
+     -- Capacity is a maximum, not a minimum. Pending invitations never block launch.
+     if (select count(*) from suits_tables_private.seats where room=room_id)<2 then raise exception 'At least two seated players required'; end if;
+     if exists(select 1 from suits_tables_private.seats where room=room_id and last_seen_at<=now()-interval '60 seconds') then raise exception 'Remove inactive players before starting'; end if;
+     if exists(select 1 from suits_tables_private.seats where room=room_id and (not ready or faction is null)) then raise exception 'Wait for seated players to ready up or remove them'; end if;
      -- Lobby-only milestone: combat initialization must be integrated atomically before launch.
      update suits_tables_private.rooms set status='locked' where id=room_id;
      delete from suits_tables_private.invites where room=room_id;
@@ -124,7 +131,7 @@ begin
  return jsonb_build_object(
   'me',u,
   'room',(select to_jsonb(r) from suits_tables_private.rooms r where id=room_id),
-  'seats',coalesce((select jsonb_agg(jsonb_build_object('player',s.player,'name',a.screen_name,'faction',s.faction,'ready',s.ready) order by s.joined_at,s.player) from suits_tables_private.seats s join public.suits_accounts a on a.user_id=s.player where s.room=room_id),'[]'::jsonb),
+  'seats',coalesce((select jsonb_agg(jsonb_build_object('player',s.player,'name',a.screen_name,'faction',s.faction,'ready',s.ready,'active',s.last_seen_at>now()-interval '60 seconds') order by s.joined_at,s.player) from suits_tables_private.seats s join public.suits_accounts a on a.user_id=s.player where s.room=room_id),'[]'::jsonb),
   'incoming',coalesce((select jsonb_agg(jsonb_build_object('room',i.room,'name',r.name,'host',a.screen_name,'expires_at',i.expires_at)) from suits_tables_private.invites i join suits_tables_private.rooms r on r.id=i.room join public.suits_accounts a on a.user_id=r.host where i.player=u and r.status='lobby'),'[]'::jsonb),
   'outgoing',coalesce((select jsonb_agg(jsonb_build_object('player',i.player,'name',a.screen_name,'expires_at',i.expires_at)) from suits_tables_private.invites i join public.suits_accounts a on a.user_id=i.player where i.room=room_id and exists(select 1 from suits_tables_private.rooms r where r.id=room_id and r.host=u)),'[]'::jsonb),
   'available',coalesce((select jsonb_agg(jsonb_build_object('player',a.user_id,'name',a.screen_name) order by a.screen_name) from public.suits_pvp_presence p join public.suits_accounts a on a.user_id=p.user_id where p.seen_at>=now()-interval '45 seconds' and p.user_id<>u and not exists(select 1 from suits_tables_private.seats s where s.player=p.user_id)),'[]'::jsonb),
