@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 297**
+**Development commits: 299**
 
 ## Version index
 
@@ -132,6 +132,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [f9000498](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9000498eff0d2d6ccd9341499c9f75ad7e227cb) — Include Verd discard toolkit in shared core regression suite
+- [fc17c9a9](https://github.com/TimSargent/SUITS-MOBILE-/commit/fc17c9a9b3244e2fbfc6d0dcfb8310457cff1258) — Add regression coverage for Verd discard toolkit ownership, damage and eligibility
 - [bd11c757](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd11c75708a499f79ed929ad0dbc8321873ed33c) — Enable complete experimental Verd discard kit in Career with manual card selection, scoring and timeout handling (v1.1.38)
 - [ee772331](https://github.com/TimSargent/SUITS-MOBILE-/commit/ee7723311f416d7c7bf8c68fb6cd249d7392e74b) — Add gated Verd discard abilities: Parasitic Roots, Symbiosis and Mass Extinction
 - [adc090f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/adc090f126c9541c1516b1508e9fd0ffd527bc33) — Add gated Verd discard abilities: Parasitic Roots, Symbiosis and Mass Extinction
