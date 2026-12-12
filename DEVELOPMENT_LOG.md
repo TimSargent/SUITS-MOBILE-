@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 262**
+**Development commits: 263**
 
 ## Version index
 
@@ -119,6 +119,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [46a8c9e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/46a8c9e75eaf72d4a1c322324bc6543a96ea3e7b) — Make Tables visible directly in Multiplayer Warfare lobby
 - [353a75d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/353a75d592e6a638065eabf98ba7a2669abc77d1) — Bump SUITS to v1.1.29 with responsive Tables UI
 - [188964db](https://github.com/TimSargent/SUITS-MOBILE-/commit/188964db5693a3cc81a8f85c599505b267e47c14) — Refresh Tables device-specific styles on existing installs
 - [67b7a4f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/67b7a4f5e12ff54f6ad9257010f0e005c8243775) — Optimize Tables for large iPhones, iPad portrait, landscape and split view
