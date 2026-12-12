@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 283**
+**Development commits: 285**
 
 ## Version index
 
@@ -129,6 +129,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [e107772d](https://github.com/TimSargent/SUITS-MOBILE-/commit/e107772df11c671bb43fd1584e80c5ea29114bce) — Vault Predator and Mimics from public new-match faction selection; retain private test and history support
+- [6d0d0e56](https://github.com/TimSargent/SUITS-MOBILE-/commit/6d0d0e569637806c037d46ea028f5dc2f427d4fe) — Enable referral-exclusive Share the Wealth in eligible Career matches and update dialog; reduce roster to six
 - [61a9d8f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/61a9d8f1212a13081dfc8b00207a49bdc3d09a8e) — Integrate five-card referral ability into shared engine behind explicit per-match access
 - [48417def](https://github.com/TimSargent/SUITS-MOBILE-/commit/48417defd9a8d80a22b0a8d7f1263b93c4530147) — Integrate five-card referral ability into shared engine behind explicit per-match access
 - [fb4dad32](https://github.com/TimSargent/SUITS-MOBILE-/commit/fb4dad32d31a6b552707f2d578cd0f4a425a8b0d) — Add browser-accessible Share the Wealth rules module
