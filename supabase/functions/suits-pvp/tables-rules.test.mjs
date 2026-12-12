@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {resolveTableRound,lockTableTarget,tableTargetView} from './tables-rules.mjs';
+const score=(p)=>p.score;
+const p=(id,attackTarget,score,life=20,cardsLeft=10)=>({id,attackTarget,score,life,cardsLeft,played:[2,3,4]});
+test("stacking",()=>assert.ok((()=>{const x=resolveTableRound([p("a","b",27),p("b","c",22),p("c","b",25)],score);return x.damage.b===8&&x.players[1].life===12})()));
+test("simultaneous",()=>assert.ok((()=>{const x=resolveTableRound([p("a","b",30,2),p("b","c",25,4),p("c","a",35,10)],score);return x.players[0].eliminated&&x.players[1].eliminated&&x.winner==="c"&&x.attacks[0].damage===5})()));
+test("exhaustion",()=>assert.ok((()=>{const x=resolveTableRound([p("a","b",20,20,1),p("b","a",18,20,1)],score);return x.finished&&x.winner==="a"})()));
+test("tie",()=>assert.ok((()=>{const x=resolveTableRound([p("a","b",20,20,1),p("b","a",20,20,1)],score);return x.draw})()));
+test("target privacy",()=>assert.ok((()=>{let x=lockTableTarget({phase:"targeting",active:["a","b"],targets:{}},"a","b");return !Object.hasOwn(tableTargetView(x,"b"),"targets")&&tableTargetView(x,"b").ownTarget===null})()));
+test("target immutable",()=>assert.ok((()=>{let x=lockTableTarget({phase:"targeting",active:["a","b"],targets:{}},"a","b");try{lockTableTarget(x,"a","b");return false}catch{return true}})()));
+test("mandatory cards",()=>assert.ok((()=>{try{resolveTableRound([{...p("a","b",20),played:[2]},p("b","a",18)],score);return false}catch{return true}})()));
