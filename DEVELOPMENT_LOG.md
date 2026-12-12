@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 272**
+**Development commits: 275**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.33 | 2026-12-11 | Release carousel navigation fix v1.1.33 | [4554a718](https://github.com/TimSargent/SUITS-MOBILE-/commit/4554a718d8a0b9f1f613d4d93b5a59f10d735e6a) |
+| 1.1.33 | 2026-12-11 | Release carousel navigation fix v1.1.33 | [35cc636a](https://github.com/TimSargent/SUITS-MOBILE-/commit/35cc636ada14e851fdadd5ac4f52f681f9cb011b) |
 | 1.1.32 | 2026-12-11 | Name referral feature SHARE THE WEALTH (v1.1.32) | [3e54e1b1](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e54e1b19045a9f887773aa58146513a675ffdb2) |
 | 1.1.32 | 2026-12-11 | Name referral feature SHARE THE WEALTH (v1.1.32) | [15120771](https://github.com/TimSargent/SUITS-MOBILE-/commit/1512077191d27779d8c7d79694fe6feb618c9de7) |
 | 1.1.32 | 2026-12-11 | Name referral feature SHARE THE WEALTH (v1.1.32) | [cdc04051](https://github.com/TimSargent/SUITS-MOBILE-/commit/cdc04051d8f3d0bc032b4e73cf0c640598336c35) |
@@ -124,6 +126,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-11
 
+- [4554a718](https://github.com/TimSargent/SUITS-MOBILE-/commit/4554a718d8a0b9f1f613d4d93b5a59f10d735e6a) — Release carousel navigation fix v1.1.33
+- [35cc636a](https://github.com/TimSargent/SUITS-MOBILE-/commit/35cc636ada14e851fdadd5ac4f52f681f9cb011b) — Release carousel navigation fix v1.1.33
+- [6db8d078](https://github.com/TimSargent/SUITS-MOBILE-/commit/6db8d078a2971f2dd01a59058c0ba50eee72ba0a) — Fix carousel hardcoded four-slide wrap; reach Share the Wealth fifth card
 - [3e54e1b1](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e54e1b19045a9f887773aa58146513a675ffdb2) — Name referral feature SHARE THE WEALTH (v1.1.32)
 - [15120771](https://github.com/TimSargent/SUITS-MOBILE-/commit/1512077191d27779d8c7d79694fe6feb618c9de7) — Name referral feature SHARE THE WEALTH (v1.1.32)
 - [cdc04051](https://github.com/TimSargent/SUITS-MOBILE-/commit/cdc04051d8f3d0bc032b4e73cf0c640598336c35) — Name referral feature SHARE THE WEALTH (v1.1.32)
