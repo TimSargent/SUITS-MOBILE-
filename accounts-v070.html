@@ -222,7 +222,7 @@ import {cardAgainstAsymmetricDeck,soloRandomPool} from './solo-ai-v1043.mjs';
 import {ALL_IN,canActivateAllIn,activateAllIn,canPlayAllInCard} from './all-in-v1044.mjs';
 import {signatureFor} from './signature-combos-v1045.mjs';
 import {blank,load,save,settle,level,rank,xpProgress} from './progression-v1104.mjs';
-import {accounts} from './accounts-v070.mjs?v=1048';
+import {accounts,captureReferral} from './accounts-v070.mjs?v=1048-referral';
 import {installPullRefresh} from './pull-refresh-v1015.mjs';
 import {createPullMotion} from './pull-motion-v1018.mjs';
 import {medals,collect,behavior,cardDecision,cpDecision,awardMedals} from './medals-v1071.mjs';
@@ -367,7 +367,7 @@ function animateInfiltration(){
  }catch(e){console.warn('Swap animation skipped',e);finish()}
 }
 function deployAnimated(r,source){if(flight||s.phase!=='play'||s.turn!==0||!s.players[0].hand.includes(r)||!canDeployRank(s.players[0],r))return;let k=s.players[0].played.length,target=$('field-0')?.children[k],n=epoch,ghost=null,completed=false;const finish=()=>{if(completed)return;completed=true;if(n!==epoch){ghost?.remove();return}flight=false;lastPlayed={i:0,k};roundPlay(0,r);if(!fx)render();ghost?.remove();if(source?.isConnected)source.style.visibility='';advanceBot()};if(!source||!target||!source.animate||!motionAllowed()){finish();return}flight=true;clearTimeout(timer);try{let a=source.getBoundingClientRect(),b=target.getBoundingClientRect();if(!a.width||!a.height||!b.width||!b.height){finish();return}ghost=source.cloneNode(true);ghost.removeAttribute('data-action');ghost.classList.add('flying-card');ghost.style.cssText='position:fixed;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;margin:0;z-index:60;pointer-events:none;transform-origin:top left;';document.body.appendChild(ghost);let animation=ghost.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+','+b.width/a.width+')'}],{duration:220,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});animation.onfinish=finish;animation.oncancel=finish;setTimeout(finish,400);source.style.visibility='hidden'}catch(e){console.warn('Deployment animation skipped',e);finish()}}
-function cloudStatus(v){$('cloud-status').textContent=v;$('cloud-label').textContent=v}const syncCloud=accounts(storage,cloudStatus);let presenceBusy=false,presenceLast=0,globalInvite=null,inviteBusy=false,inviteGeneration=0;
+function cloudStatus(v){$('cloud-status').textContent=v;$('cloud-label').textContent=v}const syncCloud=accounts(storage,cloudStatus);captureReferral(storage,location.href);let presenceBusy=false,presenceLast=0,globalInvite=null,inviteBusy=false,inviteGeneration=0;
 const globalAlerts=installLobbyAlertSound({src:'./assets/notification-alert-v1061.mp3',storage});
 const inviteBanner=$('global-challenge');
 function positionInvite(){const modal=document.querySelector('dialog:modal');const parent=modal||document.body;if(inviteBanner.parentNode!==parent)parent.append(inviteBanner)}
@@ -614,7 +614,7 @@ let devRoomCheck=0;
 async function showDevRoomLink(){const check=++devRoomCheck,link=$('dev-room-menu');link.hidden=true;
  try{const result=await syncCloud.devRoom({action:'access'});if(devRoomCheck===check&&accountReady&&result.allowed===true)link.hidden=false}catch{}
 }
-async function finishVerified(knownUser){let u=knownUser||await syncCloud.user();if(!u?.email_confirmed_at)throw Error('Sign in with your email and password after confirming your email.');let meta=u.user_metadata||{},name=typeof meta.suits_screen_name==='string'?meta.suits_screen_name.trim():'';if(profile.accountUid===u.id&&validName(profile.nickname))return enter(profile.nickname,profile,u);let local=freshProfile();if(factions.includes(meta.suits_preferred_faction))local.preferredFaction=meta.suits_preferred_faction;try{await enter(validName(name)?name:'',local,u)}catch(e){if(!e.status||e.status>=500||e.status===429)throw e;mode('claim');openOnboarding();if(validName(name))input.value=name;if(factions.includes(local.preferredFaction)){let radio=Array.from(form.querySelectorAll('input[name="onboard-faction"]')).find(x=>x.value===local.preferredFaction);if(radio)radio.checked=true}status.textContent='Email verified! '+(e.message||'Choose your unique screen name to finish setup.')}}async function enter(name,local,verifiedUser){let p=await syncCloud.restore(name,local,verifiedUser);profile=p;liveRankedSkill=null;persisted=save(profile,storage);accountReady=true;playtestSettings.accountChanged();void soloAttempts.flush();void matchOutbox.flush();void showDevRoomLink();void refreshPresence();$('nickname').value=profile.nickname;$('nickname').readOnly=true;if(factions.includes(profile.preferredFaction))$('f').value=profile.preferredFaction;$('home').inert=false;updateProfile();if(dialog.open)dialog.close();void syncCloud.sync(profile)}
+async function finishVerified(knownUser){let u=knownUser||await syncCloud.user();if(!u?.email_confirmed_at)throw Error('Sign in with your email and password after confirming your email.');let meta=u.user_metadata||{},name=typeof meta.suits_screen_name==='string'?meta.suits_screen_name.trim():'';if(profile.accountUid===u.id&&validName(profile.nickname))return enter(profile.nickname,profile,u);let local=freshProfile();if(factions.includes(meta.suits_preferred_faction))local.preferredFaction=meta.suits_preferred_faction;try{await enter(validName(name)?name:'',local,u)}catch(e){if(!e.status||e.status>=500||e.status===429)throw e;mode('claim');openOnboarding();if(validName(name))input.value=name;if(factions.includes(local.preferredFaction)){let radio=Array.from(form.querySelectorAll('input[name="onboard-faction"]')).find(x=>x.value===local.preferredFaction);if(radio)radio.checked=true}status.textContent='Email verified! '+(e.message||'Choose your unique screen name to finish setup.')}}async function enter(name,local,verifiedUser){let p=await syncCloud.restore(name,local,verifiedUser);profile=p;liveRankedSkill=null;persisted=save(profile,storage);accountReady=true;void syncCloud.referralStatus().catch(()=>{});playtestSettings.accountChanged();void soloAttempts.flush();void matchOutbox.flush();void showDevRoomLink();void refreshPresence();$('nickname').value=profile.nickname;$('nickname').readOnly=true;if(factions.includes(profile.preferredFaction))$('f').value=profile.preferredFaction;$('home').inert=false;updateProfile();if(dialog.open)dialog.close();void syncCloud.sync(profile)}
 function chosen(){return form.querySelector('input[name="onboard-faction"]:checked')?.value||'Diamonds'}function freshProfile(){let p=blank();p.preferredFaction=chosen();return p}
 function validName(n){return /^[A-Za-z0-9_ -]{3,24}$/.test(n)&&n.toLowerCase()!=='guest'}
 function validPass(){if(password.value.length<8||password.value!==confirm.value)throw Error('Passwords must match and contain at least 8 characters')}
@@ -695,8 +695,22 @@ function selectMatchSetup(m,preserve=false){
  $('setup-intro').textContent='Choose any faction and AI opponent. Both sides have full CP and passive access at every difficulty.';
  $(m+'-slot').append($('setup'));
 }
+async function openShareSuits(){
+ const d=document.createElement('dialog');d.setAttribute('aria-label','Share SUITS');d.style.cssText='max-width:min(90vw,420px);padding:20px;border:1px solid #536674;border-radius:12px;background:#151d25;color:#edf2f5';
+ const title=document.createElement('h2');title.textContent='SHARE SUITS';
+ const desc=document.createElement('p');desc.textContent='Call to Arms · Invite a friend to unlock an exclusive CP ability when they register and verify their SUITS account.';
+ const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Getting your referral link…';
+ const input=document.createElement('input');input.readOnly=true;input.setAttribute('aria-label','Your personal referral link');input.style.width='100%';input.hidden=true;
+ const copy=document.createElement('button');copy.type='button';copy.textContent='COPY LINK';copy.disabled=true;
+ const close=document.createElement('button');close.type='button';close.textContent='CLOSE';close.onclick=()=>d.close();
+ d.append(title,desc,status,input,copy,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ try{const data=await syncCloud.referralStatus();if(!d.open)return;if(!data?.token||!/^[0-9a-f-]{36}$/i.test(data.token))throw Error('Referral link unavailable');const url=new URL('https://playsuits.app/');url.searchParams.set('ref',data.token);input.value=url.href;input.hidden=false;copy.disabled=false;status.textContent=data.unlocked?'Call to Arms entitlement earned · '+data.qualified+' verified referral(s). Ability integration pending.':'0 verified referrals · Exclusive reward locked.';
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);status.textContent='Link copied. Send it to a friend!'}catch{input.focus();input.select();status.textContent='Select and copy your link manually.'}};
+ }catch(e){if(d.open)status.textContent='Referral service unavailable: '+e.message}
+}
 function handleCommandCenter(item){
  if(!hasPlayerIdentity()){openOnboarding();return}
+ if(item.id==='share'){void openShareSuits();return}
  closeHomeMenu();
  if(item.id==='tip'){openHomeMenu('arsenal');$('store-faction').value=item.tip.faction;renderStore();return}
  const last=item.id==='quick'?item.last:null,m=last?.mode==='competitive'?'competitive':'career';
