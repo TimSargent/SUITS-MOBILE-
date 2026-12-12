@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 304**
+**Development commits: 306**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.40 | 2026-12-12 | Bump v1.1.40 and refresh Tables rules cache key | [b047ce32](https://github.com/TimSargent/SUITS-MOBILE-/commit/b047ce3243296fc4f81407d409a7a9f4d2366e23) |
+| 1.1.40 | 2026-12-12 | Bump v1.1.40 and refresh Tables rules cache key | [75c6afaf](https://github.com/TimSargent/SUITS-MOBILE-/commit/75c6afaf0d6a700a1618db562783cb14c5c9cc14) |
 | 1.1.39 | 2026-12-12 | Publish Tables rules entry points with fresh cache version v1.1.39 | [0cef363c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0cef363c14589889228e3717a4741d649ab7a1c1) |
 | 1.1.39 | 2026-12-12 | Publish Tables rules entry points with fresh cache version v1.1.39 | [26eae8a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/26eae8a115cd82b77d0c666a4e8a7db3d6ac94b7) |
 | 1.1.38 | 2026-12-12 | Enable complete experimental Verd discard kit in Career with manual card selection, scoring and timeout handling (v1.1.38) | [bd11c757](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd11c75708a499f79ed929ad0dbc8321873ed33c) |
@@ -134,6 +136,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [b047ce32](https://github.com/TimSargent/SUITS-MOBILE-/commit/b047ce3243296fc4f81407d409a7a9f4d2366e23) — Bump v1.1.40 and refresh Tables rules cache key
+- [75c6afaf](https://github.com/TimSargent/SUITS-MOBILE-/commit/75c6afaf0d6a700a1618db562783cb14c5c9cc14) — Bump v1.1.40 and refresh Tables rules cache key
 - [6ca2b6b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/6ca2b6b70737ca7dc7f5891496eba964c5e2d736) — Condense Tables field manual into ten quick gameplay bullets
 - [0cef363c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0cef363c14589889228e3717a4741d649ab7a1c1) — Publish Tables rules entry points with fresh cache version v1.1.39
 - [26eae8a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/26eae8a115cd82b77d0c666a4e8a7db3d6ac94b7) — Publish Tables rules entry points with fresh cache version v1.1.39
