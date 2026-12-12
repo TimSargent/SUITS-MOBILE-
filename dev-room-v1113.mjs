@@ -3,6 +3,12 @@ import {installPlayerSnapshots} from './dev-room-player-snapshots-v1113.mjs';
 import {installReplayRoom} from './dev-room-replay-v1113.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {accounts} from './accounts-v070.mjs?v=1039';
+export function humanAiBalance(matchups=[]){
+ const humans=['Diamonds','Verd','Afton Down','Boffin'];
+ const rows=humans.map(faction=>({faction,matches:0,wins:0,losses:0,draws:0}));
+ for(const m of matchups){if(!humans.includes(m.faction)||!humans.includes(m.opponent))continue;const row=rows.find(x=>x.faction===m.opponent);row.matches+=Number(m.matches)||0;row.wins+=Number(m.losses)||0;row.losses+=Number(m.wins)||0;row.draws+=Number(m.draws)||0;}
+ return rows;
+}
 const $=id=>document.getElementById(id);
 let api=accounts(localStorage,()=>{});
 const fmt=new Intl.NumberFormat();
@@ -26,7 +32,7 @@ function gate(title,detail,{signin=false,retry=false}={}){
   generation++;snapshotBusy=false;asking=false;history=[];queueReady=false;queueBusy=false;ticketBusy=false;requestId=null;requestKey='';
   $('room').hidden=true;$('gate').hidden=false;$('gate-title').textContent=title;$('gate-text').textContent=detail;
   $('signin').hidden=!signin;$('retry').hidden=!retry;
-  for(const id of ['factions','side-factions','side-matchups','individual-matchups','founders','chat-log','request-list'])$(id).replaceChildren();
+  for(const id of ['factions','side-factions','side-matchups','individual-matchups','human-ai-balance','founders','chat-log','request-list'])$(id).replaceChildren();
   for(const id of ['verified','names','solo','solo-week','pvp','forfeits','straight','straight-wins','asof','dash-error','chat-status','chat-mode','request-status','queue-status'])$(id).textContent='';
   $('request-form').reset();$('copy-chat').disabled=true;$('refresh-requests').disabled=false;$('send-request').disabled=false;
   $('question').value='';$('refresh').disabled=false;$('send').disabled=false;$('clear').disabled=false;
@@ -47,6 +53,7 @@ function paint(s,m){
   $('side-factions').replaceChildren(...(s.soloBySide||[]).map(x=>row([x.side,...record(x)])));
   $('side-matchups').replaceChildren(...(s.soloBySideMatchup||[]).map(x=>row([x.side+' vs '+x.enemy,...record(x)])));
   $('individual-matchups').replaceChildren(...(s.soloByMatchup||[]).map(x=>row([displayFaction(x.faction)+' vs '+displayFaction(x.opponent),...record(x)])));
+  $('human-ai-balance').replaceChildren(...humanAiBalance(s.soloByMatchup||[]).map(x=>row([displayFaction(x.faction),...record(x)])));
   $('founders').replaceChildren(...s.founders.map(x=>row([x.name,n(x.soloMatches),n(x.multiplayerResults)])));
   mode(m);
 }

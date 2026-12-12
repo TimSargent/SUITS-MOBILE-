@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SUITS · Tables lab</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#0b1015;color:#edf2f5}body{max-width:700px;margin:auto;padding:20px}h1{letter-spacing:.18em}h2{font-size:18px;color:#a8bbc7}section{background:#14202a;border:1px solid #334858;border-radius:12px;margin:12px 0;padding:16px}button,input,select{font:inherit;padding:10px;border:1px solid #526b7a;border-radius:8px;background:#1e3440;color:inherit;margin:4px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5}a{color:#8ed8e6}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.ready{color:#81e1ab}.warning{color:#f7c77a}small{color:#a8bbc7}.primary{background:#235d45}#error{color:#f5a6a6;min-height:1.5em}label{display:block}#seatlist{display:grid;gap:8px}.seat{border:1px solid #334858;padding:12px;border-radius:8px}.dense-fog{background:#151d25;border-radius:12px;padding:16px;text-align:center;overflow:hidden;margin:12px 0}.dense-fog svg{display:block;max-height:100px}.dense-fog p{color:#c0cdd7;font-weight:600;margin:4px 0 8px}.dense-fog small{color:#96a6b4;font-size:14px}.dense-fog-mist{animation:dense-fog-drift 9s ease-in-out infinite alternate;transform-origin:center}@keyframes dense-fog-drift{from{transform:translateX(-8px);opacity:.78}to{transform:translateX(8px);opacity:1}}@media(prefers-reduced-motion:reduce){.dense-fog-mist{animation:none}}.combatants{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.combatant{background:#101820;border:1px solid #334858;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere}.combatant.turn{border-color:#81e1ab}.combatant.out{opacity:.55}.hp-track{height:6px;border-radius:4px;background:#35434b;overflow:hidden;margin:8px 0}.hp-fill{height:100%;background:#81e1ab}.table-hand{display:flex;flex-wrap:wrap;gap:5px}.table-card{min-width:47px;padding:12px 8px;font-weight:800;background:#e6e9e8;color:#17252f}.table-card:disabled{opacity:.6}.table-phase{font-weight:700;letter-spacing:.09em;color:#a8bbc7}.timer{font-variant-numeric:tabular-nums;font-weight:700}.battle-log{border-top:1px solid #334858;padding-top:9px}.battle-log p{margin:6px 0}.faction-Diamonds{color:#99c9f5}.faction-Verd{color:#85dca0}.faction-Afton-Down{color:#e7c87c}.faction-Boffin{color:#bfaef5}</style><link rel="stylesheet" href="./tables-battlefield.css"></head>
+<body><a href="./accounts-v070.html">← Multiplayer Warfare</a><h1>SUITS TABLES</h1><p class="warning">Development playtest · Human factions · CP purchases disabled</p><div id="error" role="status"></div><main id="app"></main><template id="fog-template"><aside class="dense-fog" aria-label="Dense Fog of War"><svg viewBox="0 0 320 70" width="100%" aria-hidden="true"><defs><radialGradient id="dense-fog-mist"><stop offset="0%" stop-color="#b5c9d7" stop-opacity=".3"/><stop offset="100%" stop-color="#b5c9d7" stop-opacity="0"/></radialGradient></defs><g class="dense-fog-mist"><ellipse cx="0" cy="15" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="47" cy="34" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="94" cy="53" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="141" cy="27" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="188" cy="46" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="235" cy="20" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="282" cy="39" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="9" cy="58" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="56" cy="32" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="103" cy="51" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="150" cy="25" rx="80" ry="24" fill="url(#dense-fog-mist)"/><ellipse cx="197" cy="44" rx="80" ry="24" fill="url(#dense-fog-mist)"/></g><text x="160" y="39" font-size="14" letter-spacing="3" font-weight="bold" text-anchor="middle" fill="#e1e9ee">DENSE FOG OF WAR</text></svg><p>Visibility severely reduced.</p><small>Incoming damage is limited during the opening engagement.</small></aside></template>
+<script type="module">
+import {accounts} from './accounts-v070.mjs';
+import {mountTableBattlefield} from './tables-battlefield.mjs';
+const api=accounts(localStorage,()=>{}),app=document.querySelector('#app'),error=document.querySelector('#error');
+const factions=['Diamonds','Verd','Afton Down','Boffin'];
+let state=null,busy=false,polling=false,epoch=0,signature='',serverOffset=0,lastPresence=0,battle=null,battleId=null;
+const el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!=null)x.textContent=content;if(cls)x.className=cls;return x};
+const add=(parent,...nodes)=>{parent.append(...nodes);return parent};
+const section=(title)=>add(el('section'),el('h2',title));
+function button(label,body,cls){const x=el('button',label,cls);x.onclick=()=>{const request=typeof body==='function'?body():body;if(request)act(request)};return x}
+function select(values,current){const x=el('select');for(const v of values){const o=el('option',String(v));o.value=v;x.append(o)}if(current!=null)x.value=current;return x}
+function field(label,x){return add(el('label',label+' '),x)}
+function render(s){
+ if(s.match){document.body.classList.add('tables-in-match');if(battleId!==s.match.id){battle?.destroy();battle=mountTableBattlefield(app,{send:act,clock:paintClock,fogTemplate:document.querySelector('#fog-template')});battleId=s.match.id;}battle.update(s);return;}
+ if(battle){battle.destroy();battle=null;battleId=null;signature='';}document.body.classList.remove('tables-in-match');
+ const key=JSON.stringify(s,(k,v)=>k==='serverNow'?undefined:v);if(key===signature)return;signature=key;
+ const focused=document.activeElement;if(focused&&['INPUT','SELECT'].includes(focused.tagName)){signature='';return}
+ app.replaceChildren();
+ if(!s.room){
+  const create=section('Host a table'),name=el('input'),hp=el('input'),capacity=select([2,3,4,5],5),visibility=select(['Invite only','Public']);
+  name.placeholder='Table name (optional)';hp.type='number';hp.min=1;hp.max=100;hp.value=15;
+  add(create,field('Name',name),field('Seats',capacity),field('Starting HP',hp),field('Access',visibility),button('Create table',()=>({action:'create',name:name.value,capacity:Number(capacity.value),hp:Number(hp.value),public:visibility.value==='Public'}),'primary'));app.append(create);
+  const invitations=section('Invitations');for(const i of s.incoming){add(invitations,add(el('div',null,'row'),el('span',i.name+' · '+i.host),button('Accept',{action:'join',room:i.room}),button('Decline',{action:'decline',room:i.room})))}if(!s.incoming.length)invitations.append(el('small','No invitations'));app.append(invitations);
+  const rooms=section('Public tables');for(const r of s.public_rooms)add(rooms,add(el('div',null,'row'),el('span',r.name+' · '+r.occupied+'/'+r.capacity),button('Join',{action:'join',room:r.id})));if(!s.public_rooms.length)rooms.append(el('small','No open public tables'));app.append(rooms);return;
+ }
+ const r=s.room,host=r.host===s.me,locked=r.status==='locked',room=section(r.name+' · '+s.seats.length+'/'+r.capacity);
+ room.append(el('small',r.starting_hp+' HP · '+(locked?'Loading combat':'Awaiting players')));
+ const list=el('div');list.id='seatlist';for(const p of s.seats){const seat=el('div',null,'seat');add(seat,el('strong',p.name+(p.player===r.host?' · HOST':'')),el('div',(p.faction||'Choose faction')+' · '+(p.ready?'READY':'NOT READY'),p.ready?'ready':''));if(!p.active)seat.append(el('small','INACTIVE · No lobby contact for 60 seconds','warning'));if(host&&!locked&&p.player!==s.me)seat.append(button(p.active?'Remove player':'Boot inactive player',()=>confirm('Remove '+p.name+' from this table?')?{action:'kick',player:p.player}:null));list.append(seat)}room.append(list);
+ const me=s.seats.find(p=>p.player===s.me);
+ if(!locked){const f=select(factions,me?.faction||factions[0]);add(room,field('Your faction',f),button(me?.ready?'Not ready':'Ready',()=>({action:'ready',faction:f.value,ready:!me?.ready})));f.onchange=()=>act({action:'ready',faction:f.value,ready:false});}
+ if(host){if(!locked){const ready=s.seats.filter(p=>p.active&&p.ready&&p.faction).length;const start=button('Begin with '+s.seats.length+' players',()=>s.outgoing.length&&!confirm('Start now? '+s.outgoing.length+' outstanding invitation(s) will be canceled.')?null:{action:'start'},'primary');start.disabled=s.seats.length<2||ready!==s.seats.length;const hint=s.seats.length<2?'At least two seated players required.':ready!==s.seats.length?'Wait for seated players to ready up, or remove inactive/unready seats.':'Ready to start — empty seats and pending invitations do not block play.';add(room,el('small',ready+'/'+s.seats.length+' ready · '+(r.capacity-s.seats.length)+' empty seats · '+s.outgoing.length+' pending invites'),el('p',hint),start)}else room.append(el('small','Waiting for match synchronization…'));if(!locked)room.append(button('Close table',{action:'close'}))}
+ if(!locked)room.append(button('Leave table',{action:'leave'}));app.append(room);
+ if(host&&!locked){const war=section('Invite from War Room');for(const p of s.available){const invited=s.outgoing.some(i=>i.player===p.player);add(war,add(el('div',null,'row'),el('span',p.name),button(invited?'Cancel invite':'Invite',{action:invited?'cancel-invite':'invite',player:p.player})))}if(!s.available.length)war.append(el('small','No available players'));for(const i of s.outgoing.filter(i=>!s.available.some(p=>p.player===i.player)))add(war,add(el('div',null,'row'),el('span',i.name+' · Invitation pending'),button('Cancel invite',{action:'cancel-invite',player:i.player})));app.append(war)}
+}
+function paintClock(){const el=document.querySelector('#match-clock'),deadline=state?.match?.deadline;if(el)el.textContent=deadline==null?'':Math.max(0,Math.ceil((deadline-Date.now()-serverOffset)/1000))+'s'}
+async function withMatch(lobby){
+ if(lobby.room?.status==='locked'){const m=await api.tableMatch({action:'view',room:lobby.room.id});serverOffset=m.serverNow-Date.now();return {...lobby,match:m}}
+ return lobby;
+}
+async function act(body){
+ if(busy)return;busy=true;epoch++;error.textContent='';
+ try{
+  if(['start','target','play'].includes(body.action)){
+   const m=await api.tableMatch({...body,room:state.room.id,...(state.match?{match:state.match.id,version:state.match.version}:{})});
+   serverOffset=m.serverNow-Date.now();state={...state,room:{...state.room,status:'locked'},outgoing:[],match:m};
+  }else state=await withMatch(await api.tables(body));
+  signature='';document.activeElement?.blur();render(state);
+ }catch(e){error.textContent=e.message;return false}finally{busy=false}
+ return true;
+}
+async function poll(){
+ if(busy||polling)return;polling=true;const e=epoch;
+ try{
+  if(Date.now()-lastPresence>20000){lastPresence=Date.now();void api.multiplayer({action:'lobby'}).catch(()=>{})}
+  const s=await withMatch(await api.tables({action:'view'}));
+  if(e===epoch&&!busy){if(state?.room&&!s.room)error.textContent='You are no longer seated at that table. The host may have removed you or closed it.';state=s;render(s)}
+ }catch(e){error.textContent=e.message}finally{polling=false}
+}
+await poll();setInterval(poll,1200);setInterval(paintClock,200);
+</script></body></html>
