@@ -17,7 +17,7 @@ create table suits_referrals_private.attributions (
 );
 create table suits_referrals_private.entitlements (
  owner uuid not null references auth.users(id) on delete cascade,
- ability text not null check(ability='call-to-arms'),
+ ability text not null check(ability='share-the-wealth'),
  earned_at timestamptz not null default now(),
  primary key(owner,ability)
 );
@@ -51,11 +51,11 @@ begin
  -- Called after a successful account claim. Each new verified account can credit one inviter once.
  update suits_referrals_private.attributions set qualified_at=now() where referred=u and qualified_at is null;
  insert into suits_referrals_private.entitlements(owner,ability)
- select referrer,'call-to-arms' from suits_referrals_private.attributions where referred=u and qualified_at is not null
+ select referrer,'share-the-wealth' from suits_referrals_private.attributions where referred=u and qualified_at is not null
  on conflict(owner,ability) do nothing;
  select count(*) into qualified from suits_referrals_private.attributions where referrer=u and qualified_at is not null;
- select exists(select 1 from suits_referrals_private.entitlements where owner=u and ability='call-to-arms') into earned;
- return jsonb_build_object('token',token_id,'qualified',qualified,'unlocked',earned,'ability','call-to-arms');
+ select exists(select 1 from suits_referrals_private.entitlements where owner=u and ability='share-the-wealth') into earned;
+ return jsonb_build_object('token',token_id,'qualified',qualified,'unlocked',earned,'ability','share-the-wealth');
 end $$;
 revoke all on function suits_referrals_private.status() from public,anon,authenticated;
 grant execute on function suits_referrals_private.status() to authenticated;
