@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 292**
+**Development commits: 293**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.37 | 2026-12-12 | Prevent legacy menu flash at launch; gate first paint until live shell mounts, preload brand font, recover from startup failure (v1.1.37) | [dc145910](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc145910a846573ed5246f6f7d84de9f3f9ae7ae) |
 | 1.1.36 | 2026-12-12 | Enable Undying Roots Career playtest with slot selection, timeout fallback and debrief; v1.1.36 | [685917f0](https://github.com/TimSargent/SUITS-MOBILE-/commit/685917f06e37b9ef84cac835cd57c9b5816bd0fe) |
 | 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [7dc60c27](https://github.com/TimSargent/SUITS-MOBILE-/commit/7dc60c274eab21cf47d7185a441ef16173316f35) |
 | 1.1.34 | 2026-12-11 | Make SHARE THE WEALTH the main referral card title; v1.1.34 | [c1da76f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c1da76f45b4402909cdf3086fb3b48db22a49032) |
@@ -130,6 +131,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [dc145910](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc145910a846573ed5246f6f7d84de9f3f9ae7ae) — Prevent legacy menu flash at launch; gate first paint until live shell mounts, preload brand font, recover from startup failure (v1.1.37)
 - [57324b5d](https://github.com/TimSargent/SUITS-MOBILE-/commit/57324b5d6d43fccea8f189b67a658aaa315ee7cf) — Run Undying Roots tests in shared core CI
 - [9b821c70](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b821c70a40cef768be69ee8bc6f5668154f6373) — Add Undying Roots regression tests for sabotage, ownership, timeout and eligibility
 - [685917f0](https://github.com/TimSargent/SUITS-MOBILE-/commit/685917f06e37b9ef84cac835cd57c9b5816bd0fe) — Enable Undying Roots Career playtest with slot selection, timeout fallback and debrief; v1.1.36
