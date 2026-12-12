@@ -34,7 +34,7 @@ export function commandItems(profile,now=new Date()){
  {id:'news',tag:"WHAT’S NEW",title:latestPatch.title,desc:latestPatch.changes[0],foot:'Explore v'+latestPatch.version},
  {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?displayFaction(last.faction)+' · '+({overpowered:'STRATOS',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
  {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip},
- {id:'share',tag:'SHARE THE WEALTH',title:'Call in reinforcements',desc:'Invite a friend through your personal link. Earn the exclusive Share the Wealth reward when they join and verify.',foot:'Get your referral link'}];
+ {id:'share',tag:'REFERRAL REWARD',title:'SHARE THE WEALTH',desc:'Invite a friend through your personal link. Earn an exclusive CP ability when they join and verify.',foot:'Get your referral link'}];
 }
 export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},motion=()=>true}={}){
  const section=document.createElement('section');section.className='v116-command';section.setAttribute('aria-label','Command Center');
