@@ -54,12 +54,12 @@ function fusionBattle(ordinary,source=[13,14],sabotage=false,slot=0){
  }
  return s;
 }
-test('Symbiosis exempts fusion value; ordinary 7 and 8 never trigger sacrifice',()=>{
- const s=fusionBattle([7,8]);assert.equal(symbiosisSacrificeOptions(s),null);
- assert.equal(s.result.details[0].base,36);assert.equal(s.result.cards[0].length,3);
+test('Symbiosis exempts fusion value; ordinary numbered cards through 10 never trigger sacrifice',()=>{
+ const s=fusionBattle([9,10]);assert.equal(symbiosisSacrificeOptions(s),null);
+ assert.equal(s.result.details[0].base,40);assert.equal(s.result.cards[0].length,3);
 });
-test('Ordinary 10 triggers required choice; either ordinary card is valid, fused card is not',()=>{
- const s=fusionBattle([8,10]);assert.deepEqual(symbiosisSacrificeOptions(s).slots,[1,2]);
+test('Ordinary Jack triggers required choice; either ordinary card is valid, fused card is not',()=>{
+ const s=fusionBattle([8,11]);assert.deepEqual(symbiosisSacrificeOptions(s).slots,[1,2]);
  assert.equal(chooseSymbiosisSacrifice(s,0,0),false);
  assert.equal(play(s,0,s.players[0].hand[0]),false);
  assert.ok(chooseSymbiosisSacrifice(s,0,1));assert.equal(s.result.details[0].base,31);
@@ -68,12 +68,22 @@ test('Ordinary 10 triggers required choice; either ordinary card is valid, fused
  assert.equal(chooseSymbiosisSacrifice(s,0,2),false);
 });
 test('Low-value fusion does not avoid sacrifice; middle fusion slot exempt and timeout resolves',()=>{
- const s=fusionBattle([9,10],[3,4],false,1);assert.deepEqual(symbiosisSacrificeOptions(s).slots,[0,2]);
+ const s=fusionBattle([9,12],[3,4],false,1);assert.deepEqual(symbiosisSacrificeOptions(s).slots,[0,2]);
  assert.ok(botSymbiosisSacrifice(s));assert.equal(s.result.symbiosisSacrifice.length,1);
  assert.equal(s.result.cards[0].length,2);
 });
 test('Mandatory Symbiosis sacrifice happens independently before Boffin sabotage',()=>{
- const s=fusionBattle([8,10],[13,14],true);assert.ok(s.symbiosisPending);assert.equal(s.sabotagePending,undefined);
+ const s=fusionBattle([8,11],[13,14],true);assert.ok(s.symbiosisPending);assert.equal(s.sabotagePending,undefined);
  assert.ok(chooseSymbiosisSacrifice(s,0,1));assert.equal(s.sabotagePending.target,0);
  assert.ok(chooseSabotageDiscard(s,0,0));assert.equal(s.result.cards[0].length,1);
+});
+
+test('Each face rank and Ace triggers, every numbered card is safe',()=>{
+ for(let rank=2;rank<=14;rank++){
+  const other=rank===8?7:8;
+  const source=[2,3,4,5,6,7,9,10,11,12,13,14].filter(r=>r!==rank&&r!==other).slice(0,2);
+  const s=fusionBattle([other,rank],source);
+  if(rank<=10){assert.equal(symbiosisSacrificeOptions(s),null);assert.equal(s.result.cards[0].length,3);}
+  else {assert.deepEqual(symbiosisSacrificeOptions(s).slots,[1,2]);assert.ok(chooseSymbiosisSacrifice(s,0,1));assert.equal(s.result.cards[0].length,2);}
+ }
 });
