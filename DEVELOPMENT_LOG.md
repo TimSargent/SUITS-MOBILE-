@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 309**
+**Development commits: 311**
 
 ## Version index
 
@@ -137,6 +137,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [5c579959](https://github.com/TimSargent/SUITS-MOBILE-/commit/5c579959d3cd5949e518d427cb15df461ec00d94) — Run shared-core regressions on discard ability test changes
+- [c5ff3c77](https://github.com/TimSargent/SUITS-MOBILE-/commit/c5ff3c772835eba48417c4f44120e8374688f8d2) — Add Symbiosis threshold, choice, timeout and independent sabotage regression tests
 - [8e134da8](https://github.com/TimSargent/SUITS-MOBILE-/commit/8e134da8e4ad5536c36484314abc0eed8686a86b) — Show mandatory Symbiosis sacrifice selection, timeout fallback and combat report (v1.1.41)
 - [375af46b](https://github.com/TimSargent/SUITS-MOBILE-/commit/375af46b87f349c0893e1dd24093618a1f9d4590) — Rebalance Symbiosis: choose one non-fused deployment to discard when either exceeds 8 points
 - [c26af1f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c26af1f42bfe18de850d065c9fcc1db979303146) — Rebalance Symbiosis: choose one non-fused deployment to discard when either exceeds 8 points
