@@ -1,0 +1,52 @@
+/* WAR COMMS — approved Tables drawer. Uses the existing SUITS visual language. */
+@font-face{font-family:"Suits Stencil";src:url("./suits-stencil-v1032.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+.war-comms-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px!important;padding:6px 11px!important;border:1px solid #526b7a!important;border-radius:8px!important;background:#14212a!important;color:#d4e0e7!important;font:400 12px "Suits Stencil",system-ui,sans-serif!important;white-space:nowrap;margin:0!important;flex:none;touch-action:manipulation}
+.table-top>.war-comms-trigger{margin-left:auto!important}
+.war-comms-unread{font:700 12px system-ui,sans-serif;color:#e5c477}
+.war-comms-dialog{box-sizing:border-box;position:fixed;inset:auto 0 var(--comms-keyboard,0px);margin:0 auto;width:min(100%,760px);max-width:100%;height:min(52dvh,480px);max-height:var(--comms-available,100dvh);min-height:0;padding:0;border:1px solid #526b7a;border-bottom:0;border-radius:16px 16px 0 0;background:#14212a;color:#edf2f5;overflow:hidden;font:14px system-ui,sans-serif;box-shadow:0 -12px 32px #0005;color-scheme:dark}
+.war-comms-dialog[open]{display:flex;flex-direction:column;animation:comms-rise .24s cubic-bezier(.22,.75,.22,1) both}
+.war-comms-dialog::backdrop{background:#03070b36;animation:comms-dim .24s ease both}
+.war-comms-dialog[data-closing]{animation:comms-fall .18s ease-in both}
+.war-comms-dialog[data-closing]::backdrop{animation:comms-undim .18s ease both}
+@keyframes comms-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes comms-fall{to{transform:translateY(100%)}}
+@keyframes comms-dim{from{opacity:0}to{opacity:1}}
+@keyframes comms-undim{to{opacity:0}}
+.war-comms-head{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border-bottom:1px solid #35444e;background:#182831}
+.war-comms-title{font:400 clamp(17px,4.8vw,24px) "Suits Stencil",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;color:#edf2f5}
+.war-comms-channel{margin-left:auto;font-size:10px;letter-spacing:.08em;color:#a8bbc7;white-space:nowrap}
+.war-comms-dialog button{box-sizing:border-box;cursor:pointer;border:1px solid #526b7a;border-radius:7px;background:#1e3440;color:#e7edf2;font:inherit;padding:7px 10px;margin:0;max-width:100%;touch-action:manipulation}
+.war-comms-dialog button:focus-visible,.war-comms-trigger:focus-visible,.war-comms-dialog input:focus-visible{outline:2px solid #8ed8e6;outline-offset:2px}
+.war-comms-dialog .war-comms-close{min-width:44px;min-height:44px;font-size:22px;line-height:1;border:0;background:transparent;padding:4px}
+.war-comms-hint{display:block;flex:none;padding:4px 12px;font-size:10px;line-height:1.3;color:#a8bbc7}
+.war-comms-feed{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 12px;scrollbar-width:thin;scrollbar-color:#526b7a transparent}
+.war-comms-msg{position:relative;padding:8px 2px;border-bottom:1px solid #35444e;overflow-wrap:anywhere}
+.war-comms-msg-head{display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:3px}
+.war-comms-msg b{font-size:11px;font-weight:700;color:#a8bbc7;text-transform:uppercase;letter-spacing:.04em}
+.war-comms-msg-body{font-size:14px;line-height:1.35;white-space:pre-wrap;color:#edf2f5}
+.war-comms-msg.system{margin:8px 0;padding:9px 10px;border:1px solid #455c6b;border-radius:8px;background:#1c303d}
+.war-comms-msg.system b{font:400 14px "Suits Stencil",system-ui,sans-serif;letter-spacing:.13em;color:#8ed8e6}
+.war-comms-msg.system .war-comms-msg-body{font-weight:650}
+.war-comms-recap-hp{font-size:12px;line-height:1.4;color:#a8bbc7;margin-top:2px}
+.war-comms-msg-tools{margin-left:auto;font-size:16px;line-height:1}
+.war-comms-msg-tools summary{cursor:pointer;list-style:none;color:#a8bbc7;padding:5px 8px}
+.war-comms-msg-tools summary::-webkit-details-marker{display:none}
+.war-comms-msg-tools div{display:flex;gap:5px;margin-top:4px}
+.war-comms-msg-tools button{font-size:11px;min-height:32px}
+.war-comms-status{flex:none;color:#e5c477;font-size:11px;padding:0 12px;overflow-wrap:anywhere}
+.war-comms-status:not(:empty){padding-block:4px}
+.war-comms-footer{flex:none;padding:6px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #35444e;background:#14212a}
+.war-comms-form{display:flex;gap:6px}
+.war-comms-form input{box-sizing:border-box;min-width:0;flex:1;font:16px system-ui,sans-serif;background:#182831;color:inherit;border:1px solid #526b7a;border-radius:8px;padding:10px;margin:0}
+.war-comms-form button{min-height:44px;font:400 13px "Suits Stencil",system-ui,sans-serif;background:#344f5e}
+.war-comms-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.war-comms-quick button{min-height:36px;font-size:12px}
+.war-comms-blocked{color:#a8bbc7;font-size:10px;margin-top:5px}
+.war-comms-blocked summary{cursor:pointer;padding:4px 0}
+.war-comms-blocked button{font-size:11px;min-height:30px;margin-left:5px}
+.war-comms-dialog [hidden],.war-comms-trigger[hidden],.war-comms-unread[hidden]{display:none!important}
+@media(max-width:350px){.war-comms-channel{display:none}.war-comms-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:520px){.war-comms-dialog{inset:0 0 var(--comms-keyboard,0px) auto;width:min(48%,440px);height:auto;max-height:var(--comms-available,100dvh);border-radius:12px 0 0 12px;border:1px solid #526b7a}.war-comms-dialog[open]{animation-name:comms-side-in}.war-comms-dialog[data-closing]{animation-name:comms-side-out}.war-comms-hint{padding-block:2px}.war-comms-head{padding-block:2px}.war-comms-msg{padding-block:4px}.war-comms-quick button{min-height:30px}}
+@keyframes comms-side-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes comms-side-out{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.war-comms-dialog[open],.war-comms-dialog::backdrop{animation:none!important}}
