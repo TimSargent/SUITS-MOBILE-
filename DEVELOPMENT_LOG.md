@@ -2,12 +2,15 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 311**
+**Development commits: 314**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.42 | 2026-12-12 | Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42) | [6429704a](https://github.com/TimSargent/SUITS-MOBILE-/commit/6429704a80732eb521220cd98aa163618cb81742) |
+| 1.1.42 | 2026-12-12 | Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42) | [af90e23e](https://github.com/TimSargent/SUITS-MOBILE-/commit/af90e23e288ab0c5763cd12f7c75bf9360764bf8) |
+| 1.1.42 | 2026-12-12 | Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42) | [76875003](https://github.com/TimSargent/SUITS-MOBILE-/commit/768750034a405af3e48c00d9a5dac1dc98c50fcc) |
 | 1.1.41 | 2026-12-12 | Show mandatory Symbiosis sacrifice selection, timeout fallback and combat report (v1.1.41) | [8e134da8](https://github.com/TimSargent/SUITS-MOBILE-/commit/8e134da8e4ad5536c36484314abc0eed8686a86b) |
 | 1.1.40 | 2026-12-12 | Bump v1.1.40 and refresh Tables rules cache key | [b047ce32](https://github.com/TimSargent/SUITS-MOBILE-/commit/b047ce3243296fc4f81407d409a7a9f4d2366e23) |
 | 1.1.40 | 2026-12-12 | Bump v1.1.40 and refresh Tables rules cache key | [75c6afaf](https://github.com/TimSargent/SUITS-MOBILE-/commit/75c6afaf0d6a700a1618db562783cb14c5c9cc14) |
@@ -137,6 +140,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [6429704a](https://github.com/TimSargent/SUITS-MOBILE-/commit/6429704a80732eb521220cd98aa163618cb81742) — Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42)
+- [af90e23e](https://github.com/TimSargent/SUITS-MOBILE-/commit/af90e23e288ab0c5763cd12f7c75bf9360764bf8) — Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42)
+- [76875003](https://github.com/TimSargent/SUITS-MOBILE-/commit/768750034a405af3e48c00d9a5dac1dc98c50fcc) — Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42)
 - [5c579959](https://github.com/TimSargent/SUITS-MOBILE-/commit/5c579959d3cd5949e518d427cb15df461ec00d94) — Run shared-core regressions on discard ability test changes
 - [c5ff3c77](https://github.com/TimSargent/SUITS-MOBILE-/commit/c5ff3c772835eba48417c4f44120e8374688f8d2) — Add Symbiosis threshold, choice, timeout and independent sabotage regression tests
 - [8e134da8](https://github.com/TimSargent/SUITS-MOBILE-/commit/8e134da8e4ad5536c36484314abc0eed8686a86b) — Show mandatory Symbiosis sacrifice selection, timeout fallback and combat report (v1.1.41)
