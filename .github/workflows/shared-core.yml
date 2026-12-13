@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'suits-core.mjs'
+      - '*-discard.test.mjs'
+      - 'undying-roots.test.mjs'
       - 'engine-v*.mjs'
       - '*-v*.mjs'
       - 'accounts-v070.html'
