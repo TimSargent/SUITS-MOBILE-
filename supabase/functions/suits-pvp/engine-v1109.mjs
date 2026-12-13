@@ -225,7 +225,7 @@ function resolve(s){
   if(p.ability!==SYMBIOSIS.id||!p.verdDiscardUsed||p.symbiosisChecked)continue;
   p.symbiosisChecked=true;
   const slots=p.played.map((_,k)=>k).filter(k=>k!==p.symbiosisSlot&&!isVerdHybrid(p.played[k]));
-  if(slots.some(k=>deployedValue(p,p.played[k],k)>8)){s.symbiosisPending={side:i,slots};s.turn=i;return}
+  if(slots.some(k=>Number.isInteger(p.played[k])&&p.played[k]>=11&&p.played[k]<=14)){s.symbiosisPending={side:i,slots};s.turn=i;return}
  }
  // Both deployments are complete. Never reopen combat after a removal.
  for(const actor of [s.leader,1-s.leader]){
@@ -276,7 +276,7 @@ function finishShareTheWealth(s){
  return events;
 }
 export const PARASITIC_ROOTS=Object.freeze({id:'parasitic-roots',name:'Parasitic Roots',cost:4,desc:'Deploy one card from your opponent’s discard instead of a hand card. It returns to its owner after combat; only its base points are borrowed.'});
-export const SYMBIOSIS=Object.freeze({id:'symbiosis',name:'Symbiosis',cost:5,desc:'Fuse two of your discarded cards into one deployment worth their combined point values. Both source cards are permanently consumed. If either of your other two deployed cards exceeds 8 points, discard one of those two before scoring.'});
+export const SYMBIOSIS=Object.freeze({id:'symbiosis',name:'Symbiosis',cost:5,desc:'Fuse two of your discarded cards into one deployment worth their combined point values. Both source cards are permanently consumed. If either of your other two deployed cards is a Jack, Queen, King or Ace, discard one of those two before scoring. Numbered cards 2–10 are safe.'});
 export const MASS_EXTINCTION=Object.freeze({id:'mass-extinction',name:'Mass Extinction',cost:15,desc:'After ordinary combat, permanently consume your entire discard pile. Deal 1 unavoidable HP damage per card consumed, even if you lost the engagement.'});
 export const VERD_DISCARD_ABILITIES=Object.freeze([PARASITIC_ROOTS,SYMBIOSIS,MASS_EXTINCTION]);
 const VERD_DISCARD_IDS=[PARASITIC_ROOTS.id,SYMBIOSIS.id];
