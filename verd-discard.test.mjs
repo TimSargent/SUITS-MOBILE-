@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {start,buy,next,ready,play,value,beginCommand,deployVerdDiscard,verdDiscardOptions,isVerdArtifact,chooseSabotageDiscard} from './suits-core.mjs';
+import {start,buy,next,ready,play,value,beginCommand,deployVerdDiscard,verdDiscardOptions,isVerdArtifact,chooseSabotageDiscard,symbiosisSacrificeOptions,chooseSymbiosisSacrifice,botSymbiosisSacrifice} from './suits-core.mjs';
 const rng=()=>.42;
 function scenario(id){
  const s=start(['Verd','Boffin'],{life:100,rounds:5,phasedRounds:true,verdDiscardAccess:[true,false]},rng);
@@ -36,4 +36,44 @@ test('Sabotaging a borrowed card returns it only once',()=>{
 test('New discard abilities are gated off for other modes and factions',()=>{
  const s=start(['Verd','Boffin'],{},rng);s.phase='shop';s.players.forEach(p=>p.cp=30);
  for(const id of ['parasitic-roots','symbiosis','mass-extinction']){assert.equal(buy(s,0,id),false);assert.equal(buy(s,1,id),false)}
+});
+
+function fusionBattle(ordinary,source=[13,14],sabotage=false,slot=0){
+ const s=start(['Verd','Boffin'],{life:100,rounds:5,phasedRounds:true,verdDiscardAccess:[true,false]},rng);
+ s.phase='shop';s.round=4;s.players[0].cp=25;
+ const available=Array.from({length:13},(_,i)=>i+2).filter(r=>!ordinary.includes(r)&&!source.includes(r));
+ Object.assign(s.players[0],{hand:[...ordinary,...available.slice(0,3)],discard:source.slice(),deck:available.slice(3)});
+ Object.assign(s.players[1],{hand:[4,7,13,5,6],discard:[2,14,3],deck:[8,9,10,11,12]});
+ assert.ok(buy(s,0,'symbiosis'));assert.ok(next(s,rng));assert.ok(ready(s,rng));
+ if(sabotage)s.players[1].sabotageArmed=true;
+ let n=0,index=0;
+ while(s.phase==='play'&&!s.symbiosisPending&&!s.sabotagePending){
+  assert.ok(++n<=6);const i=s.turn,p=s.players[i];
+  if(i===0&&p.played.length===slot)assert.ok(deployVerdDiscard(s,i,...source,rng));
+  else assert.ok(play(s,i,i===0?ordinary[index++]:p.hand[0],rng));
+ }
+ return s;
+}
+test('Symbiosis exempts fusion value; ordinary 7 and 8 never trigger sacrifice',()=>{
+ const s=fusionBattle([7,8]);assert.equal(symbiosisSacrificeOptions(s),null);
+ assert.equal(s.result.details[0].base,36);assert.equal(s.result.cards[0].length,3);
+});
+test('Ordinary 10 triggers required choice; either ordinary card is valid, fused card is not',()=>{
+ const s=fusionBattle([8,10]);assert.deepEqual(symbiosisSacrificeOptions(s).slots,[1,2]);
+ assert.equal(chooseSymbiosisSacrifice(s,0,0),false);
+ assert.equal(play(s,0,s.players[0].hand[0]),false);
+ assert.ok(chooseSymbiosisSacrifice(s,0,1));assert.equal(s.result.details[0].base,31);
+ assert.equal(s.result.cards[0].length,2);assert.equal(s.players[0].discard.includes(8),true);
+ assert.equal(s.players[0].removed.includes(8),false);
+ assert.equal(chooseSymbiosisSacrifice(s,0,2),false);
+});
+test('Low-value fusion does not avoid sacrifice; middle fusion slot exempt and timeout resolves',()=>{
+ const s=fusionBattle([9,10],[3,4],false,1);assert.deepEqual(symbiosisSacrificeOptions(s).slots,[0,2]);
+ assert.ok(botSymbiosisSacrifice(s));assert.equal(s.result.symbiosisSacrifice.length,1);
+ assert.equal(s.result.cards[0].length,2);
+});
+test('Mandatory Symbiosis sacrifice happens independently before Boffin sabotage',()=>{
+ const s=fusionBattle([8,10],[13,14],true);assert.ok(s.symbiosisPending);assert.equal(s.sabotagePending,undefined);
+ assert.ok(chooseSymbiosisSacrifice(s,0,1));assert.equal(s.sabotagePending.target,0);
+ assert.ok(chooseSabotageDiscard(s,0,0));assert.equal(s.result.cards[0].length,1);
 });
