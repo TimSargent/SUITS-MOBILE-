@@ -5,7 +5,7 @@ export function warfareRecap(m,names){
  const [a,b]=r.scores;if(!Number.isFinite(a)||!Number.isFinite(b))return [];
  const winner=a===b?'Draw':names[a>b?0:1]+' wins '+Math.max(a,b)+'–'+Math.min(a,b);
  const loss=r.damage.map((d,i)=>d>0?names[i]+' −'+d+' HP':null).filter(Boolean).join(', ')||'No damage';
- const hp=(r.life||s.players.map(p=>p.life)).map((v,i)=>names[i]+' '+v).join(' · ');
+ const hp=(Array.isArray(r.life)?r.life:s.players.map(p=>p.life)).map((v,i)=>names[i]+' '+v).join(' · ');
  return [{key:m.id+':'+r.round,body:'R'+r.round+' · '+winner+' · '+loss+' | HP: '+hp}];
 }
 export function tablesRecaps(m,seats){
@@ -27,7 +27,7 @@ export function mountWarComms({api,mode,enabled=true}){
  const status=el('div');status.className='war-comms-status';status.setAttribute('role','status');
  const composer=el('div'),blocked=el('details'),blockedSummary=el('summary','Blocked players'),blockedList=el('div');blocked.append(blockedSummary,blockedList);
  dialog.append(head,hint,feed,status,composer,blocked);document.body.append(dialog);
- let scope=null,gen=0,me=null,unread=0,initialized=false,readBusy=false,writeBusy=false,rows=[],blocks=[],recaps=new Map(),names={},timer=null,writable=true;
+ let scope=null,gen=0,writeSeq=0,me=null,unread=0,initialized=false,readBusy=false,writeBusy=false,rows=[],blocks=[],recaps=new Map(),names={},timer=null,writable=true;
  const seen=new Set();let signature='';
  function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b}
  function badge(){trigger.textContent='COMMS'+(unread?' · '+Math.min(unread,99):'');trigger.setAttribute('aria-label',unread?'War Comms, '+unread+' unread':'War Comms')}
@@ -45,14 +45,14 @@ export function mountWarComms({api,mode,enabled=true}){
  }
  function update(data){me=data.me;rows=data.messages||[];blocks=data.blocked||[];for(const r of rows){if(initialized&&!seen.has(r.id)&&r.sender!==me&&!dialog.open)unread++;seen.add(r.id)}initialized=true;paint()}
  function queue(ms){clearTimeout(timer);if(scope&&!document.hidden)timer=setTimeout(read,ms??(dialog.open?3000:8000))}
- async function read(){if(!scope||document.hidden)return;if(readBusy||writeBusy){queue(1000);return}readBusy=true;const g=gen;try{const data=await api.comms({action:'view',mode,scope});if(g===gen){update(data);status.textContent=''}}catch(e){if(g===gen)status.textContent='Comms unavailable · '+e.message}finally{readBusy=false;queue()}}
- async function write(action,extra){if(!scope||writeBusy||action==='send'&&!writable)return false;writeBusy=true;const g=gen;try{const data=await api.comms({action,mode,scope,...extra});if(g===gen){update(data);status.textContent=action==='report'?'Report recorded.':''}return g===gen}catch(e){if(g===gen)status.textContent=e.message;return false}finally{writeBusy=false;queue()}}
+ async function read(){if(!scope||document.hidden)return;if(readBusy||writeBusy){queue(1000);return}readBusy=true;const g=gen,seq=writeSeq;try{const data=await api.comms({action:'view',mode,scope});if(g===gen&&seq===writeSeq){update(data);status.textContent=''}}catch(e){if(g===gen)status.textContent='Comms unavailable · '+e.message}finally{readBusy=false;queue()}}
+ async function write(action,extra){if(!scope||writeBusy||action==='send'&&!writable)return false;writeBusy=true;writeSeq++;const g=gen;try{const data=await api.comms({action,mode,scope,...extra});if(g===gen){update(data);status.textContent=action==='report'?'Report recorded.':''}return g===gen}catch(e){if(g===gen)status.textContent=e.message;return false}finally{writeBusy=false;queue()}}
  if(mode==='warfare'){composer.className='war-comms-quick';for(const q of QUICK)composer.append(button(q,()=>void write('send',{body:q})))}
  else {const form=el('form');form.className='war-comms-form';const input=el('input');input.maxLength=180;input.placeholder='Transmit message…';input.setAttribute('aria-label','Message');const send=el('button','Send');send.type='submit';form.append(input,send);form.onsubmit=async e=>{e.preventDefault();const body=input.value.trim();if(body&&await write('send',{body})&&input.value.trim()===body)input.value=''};composer.append(form)}
  trigger.onclick=()=>{if(!scope||dialog.open)return;unread=0;signature='';dialog.showModal();paint();feed.scrollTop=feed.scrollHeight;void read()};close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{unread=0;badge();queue()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else queue(0)});window.addEventListener('pagehide',()=>clearTimeout(timer));window.addEventListener('pageshow',()=>queue(0));
  return {set(id,target,{recaps:reports=[],players={},canSend=true}={}){
-  if(id!==scope){gen++;scope=id;rows=[];blocks=[];seen.clear();recaps.clear();unread=0;initialized=false;signature='';status.textContent='';if(dialog.open)dialog.close();clearTimeout(timer);if(scope)queue(0)}
+  if(id!==scope){gen++;scope=id;const input=composer.querySelector('input');if(input)input.value='';rows=[];blocks=[];seen.clear();recaps.clear();unread=0;initialized=false;signature='';status.textContent='';if(dialog.open)dialog.close();clearTimeout(timer);if(scope)queue(0)}
   writable=canSend;composer.hidden=!writable;names=players;
   if(!id||!target){trigger.hidden=true;return}if(trigger.parentNode!==target)target.append(trigger);trigger.hidden=false;
   for(const r of reports)if(!recaps.has(r.key)){recaps.set(r.key,{...r,time:Date.now(),system:true});if(!dialog.open)unread++}paint();
