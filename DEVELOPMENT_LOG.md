@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 306**
+**Development commits: 308**
 
 ## Version index
 
@@ -136,6 +136,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [375af46b](https://github.com/TimSargent/SUITS-MOBILE-/commit/375af46b87f349c0893e1dd24093618a1f9d4590) — Rebalance Symbiosis: choose one non-fused deployment to discard when either exceeds 8 points
+- [c26af1f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c26af1f42bfe18de850d065c9fcc1db979303146) — Rebalance Symbiosis: choose one non-fused deployment to discard when either exceeds 8 points
 - [b047ce32](https://github.com/TimSargent/SUITS-MOBILE-/commit/b047ce3243296fc4f81407d409a7a9f4d2366e23) — Bump v1.1.40 and refresh Tables rules cache key
 - [75c6afaf](https://github.com/TimSargent/SUITS-MOBILE-/commit/75c6afaf0d6a700a1618db562783cb14c5c9cc14) — Bump v1.1.40 and refresh Tables rules cache key
 - [6ca2b6b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/6ca2b6b70737ca7dc7f5891496eba964c5e2d736) — Condense Tables field manual into ten quick gameplay bullets
