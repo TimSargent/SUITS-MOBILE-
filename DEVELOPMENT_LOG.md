@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 308**
+**Development commits: 309**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.41 | 2026-12-12 | Show mandatory Symbiosis sacrifice selection, timeout fallback and combat report (v1.1.41) | [8e134da8](https://github.com/TimSargent/SUITS-MOBILE-/commit/8e134da8e4ad5536c36484314abc0eed8686a86b) |
 | 1.1.40 | 2026-12-12 | Bump v1.1.40 and refresh Tables rules cache key | [b047ce32](https://github.com/TimSargent/SUITS-MOBILE-/commit/b047ce3243296fc4f81407d409a7a9f4d2366e23) |
 | 1.1.40 | 2026-12-12 | Bump v1.1.40 and refresh Tables rules cache key | [75c6afaf](https://github.com/TimSargent/SUITS-MOBILE-/commit/75c6afaf0d6a700a1618db562783cb14c5c9cc14) |
 | 1.1.39 | 2026-12-12 | Publish Tables rules entry points with fresh cache version v1.1.39 | [0cef363c](https://github.com/TimSargent/SUITS-MOBILE-/commit/0cef363c14589889228e3717a4741d649ab7a1c1) |
@@ -136,6 +137,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-12
 
+- [8e134da8](https://github.com/TimSargent/SUITS-MOBILE-/commit/8e134da8e4ad5536c36484314abc0eed8686a86b) — Show mandatory Symbiosis sacrifice selection, timeout fallback and combat report (v1.1.41)
 - [375af46b](https://github.com/TimSargent/SUITS-MOBILE-/commit/375af46b87f349c0893e1dd24093618a1f9d4590) — Rebalance Symbiosis: choose one non-fused deployment to discard when either exceeds 8 points
 - [c26af1f4](https://github.com/TimSargent/SUITS-MOBILE-/commit/c26af1f42bfe18de850d065c9fcc1db979303146) — Rebalance Symbiosis: choose one non-fused deployment to discard when either exceeds 8 points
 - [b047ce32](https://github.com/TimSargent/SUITS-MOBILE-/commit/b047ce3243296fc4f81407d409a7a9f4d2366e23) — Bump v1.1.40 and refresh Tables rules cache key
