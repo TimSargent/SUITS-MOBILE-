@@ -4,11 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.43 — War Comms beta (2026-12-13)
+## v1.1.43 — Development update (2026-12-13)
 
-- Tables channel and Warfare quick messages with a collapsible drawer, unread counter, and faction colors.
-- STRATOS posts concise settled engagement reports without exposing secret targets or private hands.
-- Verified-account channel access, message throttling, basic filtering, blocking and reporting. Live beta; real-device multiplayer verification remains outstanding.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.42 — Development update (2026-12-12)
 
