@@ -101,7 +101,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    seat.node.classList.toggle('turn',m.phase==='combat'&&m.turn===p.id);seat.node.classList.toggle('out',p.eliminated);
    seat.node.classList.toggle('target',m.ownTarget===p.id||(!me.targetLocked&&selection===p.id&&m.phase==='targeting'));
    seat.node.classList.toggle('selectable',m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me&&!locked);
-   txt(seat.meta.querySelector('.v11-deployed b'),p.played.reduce((sum,r)=>sum+value(r),0));txt(seat.cp,p.faction==='Crystalline'?'Growth':(p.cp??0)+' CP');
+   txt(seat.meta.querySelector('.v11-deployed b'),p.played.reduce((sum,r)=>sum+value(r)+(p.ability==='swarm-ascendancy'&&r===106?1:0),0));txt(seat.cp,p.faction==='Crystalline'?'Growth':(p.cp??0)+' CP');
    const hpText=hp=>String(hp);if(seat.lastHp!==p.life){const before=seat.lastHp;seat.lastHp=p.life;updateHealthMeter(seat.fill,p.life,m.startingHp);if(before!=null&&before>p.life&&motion()){const start=performance.now(),target=p.life;const tick=now=>{if(dead||seat.lastHp!==target)return;const q=Math.min(1,(now-start)/520);txt(seat.hp,hpText(Math.round(before+(target-before)*q)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}else txt(seat.hp,hpText(p.life))}else if(!old||old.players.find(x=>x.id===p.id)?.cp!==p.cp)txt(seat.hp,hpText(p.life));
    const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
    for(let i=0;i<slotCount;i++){const slot=seat.slots[i],rank=ranks[i]??null;if(seat.ranks[i]!==rank||(!slot.firstElementChild&&rank!==null)){
@@ -121,7 +121,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   const desired=m.phase==='finished'||me.eliminated?[]:m.ownHand;
   const occurrences={},keys=desired.map(rank=>rank+':'+(occurrences[rank]=(occurrences[rank]||0)+1));
   for(const [key,n] of handCards){if(!keys.includes(key)){n.remove();handCards.delete(key)}}
-  for(let i=0;i<desired.length;i++){const rank=desired[i],key=keys[i];let n=handCards.get(key);if(!n){n=card(rank,me.faction,me.ability==='swarm-ascendancy'?(rank===106?'swarm-boost':rank===108?'swarm-blocked':''):'');n.type='button';n.onclick=()=>deploy(rank,n);handCards.set(key,n);hand.append(n)}
+  for(let i=0;i<desired.length;i++){const rank=desired[i],key=keys[i];let n=handCards.get(key);const style=me.ability==='swarm-ascendancy'?(rank===106?'swarm-boost':rank===108?'swarm-blocked':''):'';if(n&&n.dataset.unitStyle!==style){n.remove();handCards.delete(key);n=null}if(!n){n=card(rank,me.faction,style);n.dataset.unitStyle=style;n.type='button';n.onclick=()=>deploy(rank,n);handCards.set(key,n)}hand.append(n)
    n.classList.toggle('swarm-blocked',me.ability==='swarm-ascendancy'&&rank===108);n.disabled=locked||m.phase!=='combat'||m.turn!==s.me||!!(m.ownLegal&&!m.ownLegal.includes(rank));n.classList.toggle('pending-card',pending?.node===n);
   }
   const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET CLASSIFIED · STANDBY':'SELECT YOUR TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
