@@ -61,7 +61,7 @@ Deno.serve(async(req:Request)=>{
   // may rebase safely, but a stale card deployment must never be replayed.
   if(b.match!==m.id)return reply({error:'This match has changed'},409);
   const request={type:b.action,version:b.version,round:b.round,phase:b.phase,target:b.target,rank:b.rank,ability:b.ability,requestId:b.requestId};
-  const rejected=(message:string)=>reply({...project(m,uid),actionRejected:message});
+  const rejected=(message:string)=>b.clientFlow===true?reply({...project(m,uid),actionRejected:message}):reply({error:message},409);
   for(let attempt=0;attempt<4;attempt++){
    if(!member(m,uid)||b.match!==m.id)return reply({error:'Match unavailable'},404);
    if(typeof b.requestId==='string'&&m.state.receipts?.some((x:any)=>x.actor===uid&&x.id===b.requestId))return reply(project(m,uid));
