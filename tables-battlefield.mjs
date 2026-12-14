@@ -9,14 +9,14 @@ import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {raceCard} from './race-card-v1112.mjs';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value} from './suits-core.mjs';
-export const TABLES_UI_BUILD='1.1.50';
+export const TABLES_UI_BUILD='1.1.51';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
 const motion=()=>pref('motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rankLabel=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
 const makeButton=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
-function card(rank,faction,extra=''){const t=document.createElement('template');t.innerHTML=alienCard(rank,'','table-rank '+extra)||(faction==='Crystalline'&&rank>=400?raceCard(rank,'','table-rank '+extra):humanCard(rank,faction,'','table-rank '+extra));return t.content.firstElementChild}
+function card(rank,faction,extra=''){const t=document.createElement('template');if(rank>=20000){const c=el('button','card table-rank '+extra,'');c.disabled=true;c.style.background='#234632';c.style.color='#c8f4cf';c.append(el('strong','',String(rank-20000)),el('small','','FUSED'));return c}t.innerHTML=alienCard(rank,'','table-rank '+extra)||(faction==='Crystalline'&&rank>=400?raceCard(rank,'','table-rank '+extra):humanCard(rank,faction,'','table-rank '+extra));return t.content.firstElementChild}
 function flight(card,slot){
  if(!motion()||!card?.animate||!slot)return null;
  const a=card.getBoundingClientRect(),b=slot.getBoundingClientRect();
@@ -46,7 +46,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  arena.append(center,opponents,debrief);debrief.hidden=true;
  board.append(head,phasebar,stages,fog,arena,own,status,hand,actions,commandBody,summary,drawer,fogDialog);root.replaceChildren(board);
  const players=new Map(),handCards=new Map();
- let current=null,pending=null,selection=null,seenFog=false,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='';
+ let current=null,pending=null,selection=null,seenFog=false,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',seenAbilities=new Set();
  const name=id=>current?.seats.find(x=>x.player===id)?.name||'Commander';
  const ownPlayer=()=>current.match.players.find(x=>x.id===current.me);
  function createSeat(p,isMe){
@@ -84,11 +84,11 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  }
  function update(s){
   if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;
-  if(old?.round!==m.round){selection=null;shopChoice=null;boostRank=null;commandKey='';}
+  if(old?.round!==m.round){selection=null;shopChoice=null;boostRank=null;otherRank=null;commandKey='';}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
-  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
-  const stageKey=m.phase+':'+m.players.filter(p=>!p.eliminated).length;if(stages.dataset.key!==stageKey){stages.dataset.key=stageKey;stages.innerHTML=phaseTracker(({command:0,targeting:2,combat:3,reveal:4,finished:4}[m.phase]));const prepare=stages.querySelectorAll('.phase-step')[2];if(prepare&&m.players.filter(p=>!p.eliminated).length>2)prepare.querySelector('span').textContent='Target';}
+  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',reaction:'ABILITY',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
+  const stageKey=m.phase+':'+m.players.filter(p=>!p.eliminated).length;if(stages.dataset.key!==stageKey){stages.dataset.key=stageKey;stages.innerHTML=phaseTracker(({command:0,targeting:2,reaction:2,combat:3,reveal:4,finished:4}[m.phase]));const prepare=stages.querySelectorAll('.phase-step')[2];if(prepare&&m.players.filter(p=>!p.eliminated).length>2)prepare.querySelector('span').textContent='Target';}
   board.dataset.phase=m.phase;board.dataset.duel=String(m.players.filter(p=>!p.eliminated).length===2);if(m.phase!=='reveal'&&m.phase!=='finished')debrief.hidden=true;board.classList.toggle('motion-off',!motion());
   fog.hidden=!m.fog.active||m.phase==='finished';txt(fog,'◈ DENSE FOG · '+(m.fog.cap??0)+' HP MAX DAMAGE');
   if(m.fog.active&&!seenFog){seenFog=true;if(m.phase==='targeting'||m.phase==='combat'){fogDialog.showModal();setTimeout(()=>{if(fogDialog.open)fogDialog.close()},2200)}}
@@ -101,7 +101,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    seat.node.classList.toggle('turn',m.phase==='combat'&&m.turn===p.id);seat.node.classList.toggle('out',p.eliminated);
    seat.node.classList.toggle('target',m.ownTarget===p.id||(!me.targetLocked&&selection===p.id&&m.phase==='targeting'));
    seat.node.classList.toggle('selectable',m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me&&!locked);
-   txt(seat.meta.querySelector('.v11-deployed b'),p.played.reduce((sum,r)=>sum+value(r)+(p.ability==='swarm-ascendancy'&&r===106?1:0),0));txt(seat.cp,p.faction==='Crystalline'?'Growth':(p.cp??0)+' CP');
+   txt(seat.meta.querySelector('.v11-deployed b'),p.played.reduce((sum,r)=>sum+(r>=20000?r-20000:value(r))+(p.ability==='swarm-ascendancy'&&r===106?1:0),0));txt(seat.cp,p.faction==='Crystalline'?'Growth':(p.cp??0)+' CP');
    const hpText=hp=>String(hp);if(seat.lastHp!==p.life){const before=seat.lastHp;seat.lastHp=p.life;updateHealthMeter(seat.fill,p.life,m.startingHp);if(before!=null&&before>p.life&&motion()){const start=performance.now(),target=p.life;const tick=now=>{if(dead||seat.lastHp!==target)return;const q=Math.min(1,(now-start)/520);txt(seat.hp,hpText(Math.round(before+(target-before)*q)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}else txt(seat.hp,hpText(p.life))}else if(!old||old.players.find(x=>x.id===p.id)?.cp!==p.cp)txt(seat.hp,hpText(p.life));
    const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
    for(let i=0;i<slotCount;i++){const slot=seat.slots[i],rank=ranks[i]??null;if(seat.ranks[i]!==rank||(!slot.firstElementChild&&rank!==null)){
@@ -126,27 +126,44 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   }
   const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET CLASSIFIED · STANDBY':'SELECT YOUR TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
   txt(status,text);status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
-  const choosing=m.phase==='command'&&!me.commandLocked&&!me.eliminated;board.classList.toggle('career-choosing',choosing);commandBody.hidden=!choosing;if(choosing)paintCommand();summary.hidden=m.phase!=='finished';if(m.phase==='finished')paintSummary();const actionKey=[m.phase,me.commandLocked,me.cp,me.targetLocked,me.eliminated,selection,host,locked].join('|');
+  const choosing=(m.phase==='command'&&!me.commandLocked&&!me.eliminated)||!!m.ownReaction;board.classList.toggle('career-choosing',choosing);commandBody.hidden=!choosing;if(m.ownReaction)paintReaction();else if(choosing)paintCommand();summary.hidden=m.phase!=='finished';if(m.phase==='finished')paintSummary();const actionKey=[m.phase,me.commandLocked,me.cp,me.targetLocked,me.eliminated,selection,host,locked,JSON.stringify(m.ownSpecial),m.turn].join('|');
   if(actions.dataset.key!==actionKey){actions.dataset.key=actionKey;actions.replaceChildren();
 
+   if(m.ownSpecial){const x=m.ownSpecial;if(x.infiltrate)actions.append(makeButton('Infiltration · Swap your 2',()=>void dispatch({action:'infiltrate'}),'primary'));if(x.fuse?.length>=2)actions.append(makeButton('Symbiosis · Fuse discarded cards',()=>specialPicker('fuse',x.fuse),'primary'));if(x.reserve)actions.append(makeButton('Synaptic Network · Reserve a unit',()=>specialPicker('reserve',m.ownHand),'primary'))}
    if(m.phase==='targeting'&&!me.targetLocked&&!me.eliminated){const b=makeButton(selection?'Confirm '+name(selection):'Choose an opponent',()=>{if(selection)void dispatch({action:'target',target:selection})},'primary');b.disabled=!selection||locked;actions.append(b)}
    if(m.phase==='finished'){if(host)actions.append(makeButton('Return to lobby',()=>send({action:'reopen'}),'primary'),makeButton('Close table',()=>send({action:'close'})));actions.append(makeButton('Leave table',()=>send({action:'leave'})))}
   }
-  if(m.result)showResult(m);
+  if(m.result)showResult(m);for(const e of m.abilityEvents||[]){const key=JSON.stringify(e);if(seenAbilities.has(key))continue;seenAbilities.add(key);if(e.kind==='reckoning'){const msg=e.hit?'RECKONING · '+e.rank+' sacrificed · −'+e.damage+' HP':'RECKONING · MISPLAY · No 3, 4 or 5';const n=el('div','table-ability-toast',msg);board.append(n);setTimeout(()=>n.remove(),3500)}}
   if(drawer.open)drawMenu();
   clock();
  }
  function paintCommand(){
-  const m=current.match,me=ownPlayer(),choices=m.ownAbilities||[],choice=choices.find(a=>a.id===shopChoice);const key=JSON.stringify([m.round,me.cp,choices,m.ownHand,shopChoice,boostRank,locked]);if(key===commandKey)return;commandKey=key;
+  const m=current.match,me=ownPlayer(),choices=m.ownAbilities||[],choice=choices.find(a=>a.id===shopChoice);const key=JSON.stringify([m.round,me.cp,choices,m.ownHand,shopChoice,boostRank,otherRank,locked]);if(key===commandKey)return;commandKey=key;
   const previous=commandBody.querySelector('.command-scroll')?.scrollTop||0;
   commandBody.replaceChildren();
   const scroll=el('div','command-scroll'),panel=el('div','panel shop');panel.append(el('h2','',displayFaction(me.faction)+' command center · '+me.cp+' CP'));
-  for(const a of choices){const t=document.createElement('template');t.innerHTML=commandChoice({...a,selected:shopChoice===a.id,disabled:!a.available||locked});const btn=t.content.firstElementChild;btn.onclick=()=>{shopChoice=shopChoice===a.id?null:a.id;boostRank=null;paintCommand()};panel.append(btn)}
-  const save=makeButton('Save CP',()=>{shopChoice=null;boostRank=null;paintCommand()},'save-choice'+(!shopChoice?' selected':''));save.disabled=locked;panel.append(save);
-  if(shopChoice==='overclock'){const prep=el('div','panel prepare');prep.append(el('h2','','Choose a card to gain +4 score when deployed'));const cards=el('div','cards');for(const r of m.ownHand){const c=card(r,me.faction,r===boostRank?'mark':'');c.disabled=locked;c.onclick=()=>{boostRank=r;paintCommand()};cards.append(c)}prep.append(cards);panel.append(prep)}
-  scroll.append(panel);commandBody.append(scroll);const t=document.createElement('template');t.innerHTML=commandFooter({cp:me.cp,choice,disabled:locked||shopChoice==='overclock'&&boostRank===null});const footer=t.content.firstElementChild;footer.querySelector('button').onclick=()=>void dispatch({action:'command',ability:shopChoice,...(shopChoice==='overclock'?{rank:boostRank}:{})});commandBody.append(footer);scroll.scrollTop=previous;
+  for(const a of choices){const t=document.createElement('template');t.innerHTML=commandChoice({...a,selected:shopChoice===a.id,disabled:!a.available||locked});const btn=t.content.firstElementChild;btn.onclick=()=>{shopChoice=shopChoice===a.id?null:a.id;boostRank=null;otherRank=null;paintCommand()};panel.append(btn)}
+  const save=makeButton('Save CP',()=>{shopChoice=null;boostRank=null;otherRank=null;paintCommand()},'save-choice'+(!shopChoice?' selected':''));save.disabled=locked;panel.append(save);
+  if(['overclock','mutation','retreat','recall'].includes(shopChoice)){const prep=el('div','panel prepare');prep.append(el('h2','','Select a card from your hand'));const cards=el('div','cards');for(const r of m.ownHand){const c=card(r,me.faction,r===boostRank?'mark':'');c.disabled=locked;c.onclick=()=>{boostRank=r;paintCommand()};cards.append(c)}prep.append(cards);if(shopChoice==='recall'){prep.append(el('h2','','Choose discarded card to recover'));const pool=el('div','cards');for(const r of m.ownDiscard||[]){const c=card(r,me.faction,r===otherRank?'mark':'');c.disabled=locked;c.onclick=()=>{otherRank=r;paintCommand()};pool.append(c)}prep.append(pool)}panel.append(prep)}
+  scroll.append(panel);commandBody.append(scroll);const t=document.createElement('template');t.innerHTML=commandFooter({cp:me.cp,choice,disabled:locked||(['overclock','mutation','retreat','recall'].includes(shopChoice)&&boostRank===null)||shopChoice==='recall'&&otherRank===null});const footer=t.content.firstElementChild;footer.querySelector('button').onclick=()=>void dispatch({action:'command',ability:shopChoice,...(['overclock','mutation','retreat','recall'].includes(shopChoice)?{rank:boostRank,other:otherRank}:{})});commandBody.append(footer);scroll.scrollTop=previous;
  }
  function paintSummary(){const m=current.match;if(summaryKey===m.id)return;summaryKey=m.id;const hero=el('div','summary-hero'),win=m.winner===current.me;hero.dataset.result=m.draw?'draw':win?'win':'loss';hero.append(el('small','v11-kicker','MATCH COMPLETE'),el('span','summary-symbol',m.draw?'−':win?'✓':'×'),el('h2','',m.draw?'Draw':win?'Victory':'Defeat'),el('p','muted',m.round+' engagements · '+(m.draw?'Draw':name(m.winner)+' wins')));const totals=el('div','summary-hp');for(const p of m.players){const item=el('div',teamClass(p.id!==current.me));item.style.cssText=factionStyle(p.faction);item.append(el('small','suits-team-name',name(p.id)),el('strong','',String(p.life)),el('small','','HP remaining'));totals.append(item)}const log=el('div','summary-log');log.append(el('h2','','Match history'));for(const r of m.history){const detail=el('details','round-review'),title=el('summary','','Engagement '+r.round);detail.append(title);for(const p of r.players)if(Object.hasOwn(r.scores,p.id))detail.append(el('p','',name(p.id)+' · '+r.scores[p.id]+' score · '+p.life+' HP'));log.append(detail)}summary.replaceChildren(hero,totals,log);}
+ function paintReaction(){
+  const m=current.match,q=m.ownReaction,key=JSON.stringify([m.version,q,locked]);if(reactionKey===key)return;reactionKey=key;commandKey='';commandBody.replaceChildren();const panel=el('div','panel shop');panel.append(el('h2','',({reckoning:'RECKONING · Choose your sacrifice',advanced:'ADVANCED RECON · Choose discards',symbiosis:'SYMBIOSIS · Sacrifice one deployed card',sabotage:'SYSTEMS SABOTAGE · Sacrifice one deployed card'}[q.kind])));let rank=null,other=null,slot=null;
+  const confirm=makeButton('Confirm & continue',()=>void dispatch({action:'react',rank,other,slot,sabotage:!!check?.checked}),'primary');let check=null;
+  const refresh=()=>{confirm.disabled=locked||(q.kind==='advanced'?(q.ranks.length&&q.enemyRanks.length&&(rank===null||other===null)):q.slots?q.slots.length&&slot===null:q.ranks.length&&rank===null)};
+  const choices=(arr,heading,choose)=>{panel.append(el('h2','',heading));const row=el('div','cards');for(const x of arr){const c=card(x.rank??x,ownPlayer().faction);c.disabled=locked;c.onclick=()=>{for(const n of row.children)n.classList.remove('mark');c.classList.add('mark');choose(x);refresh()};row.append(c)}panel.append(row)};
+  if(q.slots)choices(q.slots,'Your battlefield',x=>slot=x.slot);else choices(q.ranks,'Your hand',x=>rank=x);
+  if(q.kind==='advanced'){choices(q.enemyRanks,'Opponent hand',x=>other=x);if(q.sabotage){const label=el('label','',' Systems Sabotage (+2 CP, choose your 2)');check=el('input');check.type='checkbox';label.prepend(check);panel.append(label);check.onchange=()=>{if(check.checked&&rank!==2){check.checked=false;return}refresh()}}}
+  if(q.kind==='reckoning')panel.append(el('p','muted','The selected rank is discarded and its value deducted from your HP.'));
+  panel.append(confirm);commandBody.append(panel);refresh();
+ }
+ function specialPicker(kind,ranks){
+  const d=document.createElement('dialog');d.className='table-command-dialog';let first=null,second=null;const panel=el('div','panel shop'),row=el('div','cards');panel.append(el('h2','',kind==='fuse'?'Choose two discarded cards':'Choose a unit to reserve'));
+  const confirm=makeButton('Confirm',async()=>{const ok=await dispatch({action:kind,rank:first,other:second});if(ok)d.close()},'primary');confirm.disabled=true;
+  for(const r of ranks){const c=card(r,ownPlayer().faction);c.disabled=false;c.onclick=()=>{if(kind==='reserve'){first=r;for(const n of row.children)n.classList.remove('mark');c.classList.add('mark')}else if(first===null){first=r;c.classList.add('mark')}else if(first!==r){second=r;for(const n of row.children)if(n!==c&&n.dataset.rank!==String(first))n.classList.remove('mark');c.classList.add('mark')}else{first=null;second=null;for(const n of row.children)n.classList.remove('mark')}confirm.disabled=first===null||kind==='fuse'&&second===null};c.dataset.rank=r;row.append(c)}
+  panel.append(row,confirm,makeButton('Cancel',()=>d.close()));d.append(panel);board.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
+ }
  async function dispatch(body){
   if(locked||dead)return;locked=true;update(current);
   try{return await send(body)}finally{locked=false;if(!dead)update(current)}
