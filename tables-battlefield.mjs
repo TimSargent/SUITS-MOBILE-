@@ -9,7 +9,7 @@ import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {raceCard} from './race-card-v1112.mjs';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value} from './suits-core.mjs';
-export const TABLES_UI_BUILD='1.1.53';
+export const TABLES_UI_BUILD='1.1.54';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
