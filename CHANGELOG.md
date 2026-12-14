@@ -4,10 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.44 — Afton Down: Reckoning (2026-12-13)
+## v1.1.44 — Development update (2026-12-13)
 
-- Solo playtest: spend 6 CP during Command, blindly select printed rank 3, 4 or 5; after refill, discard that rank from the enemy hand and deal its value as direct HP damage. Misses consume CP; one purchase per engagement. Lethal strikes end the match before combat.
-- Available to Afton Down without an XP unlock during playtesting. STRATOS and online multiplayer do not purchase this experimental ability yet.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.43 — Development update (2026-12-13)
 
