@@ -1,4 +1,4 @@
-import { startTableMatch,applyTableAction,advanceTableClock,tableMatchView } from '../suits-pvp/tables-engine.mjs';
+import { startTableMatch,applyTableAction,advanceTableClock,tableMatchView,rebaseTableAction } from '../suits-pvp/tables-engine.mjs';
 
 const base=Deno.env.get('SUPABASE_URL')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const origins=['https://playsuits.app','https://timsargent.github.io'];
@@ -41,7 +41,7 @@ Deno.serve(async(req:Request)=>{
    }
    const roster=lobby.seats.map((p:any)=>({id:p.player,faction:p.faction}));
    if(roster.length<2||!lobby.seats.every((p:any)=>p.active&&p.ready&&p.faction))return reply({error:'At least two active, ready seats required'},409);
-   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true});
+   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true});
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }
@@ -57,12 +57,23 @@ Deno.serve(async(req:Request)=>{
    if(saved)break;
   }
   if(b.action==='view')return reply(project(m,uid));
-  // Match id protects a rematch against delayed actions from its predecessor.
-  if(b.match!==m.id||b.version!==m.version)return reply({error:'Match updated; refresh and try again'},409);
-  let next;
-  try{next=applyTableAction(m.state,uid,{type:b.action,version:b.version,target:b.target,rank:b.rank,ability:b.ability},Math.max(Date.now(),m.state.updatedAt))}
-  catch(e){return reply({error:e instanceof Error?e.message:'Invalid action'},409)}
-  const saved=await cas(m,next);if(!saved)return reply({error:'Match updated; refresh and try again'},409);
-  return reply(project(saved,uid));
+  // Match IDs prevent delayed requests from a previous match. Independent decisions
+  // may rebase safely, but a stale card deployment must never be replayed.
+  if(b.match!==m.id)return reply({error:'This match has changed'},409);
+  const request={type:b.action,version:b.version,round:b.round,phase:b.phase,target:b.target,rank:b.rank,ability:b.ability,requestId:b.requestId};
+  const rejected=(message:string)=>b.clientFlow===true?reply({...project(m,uid),actionRejected:message}):reply({error:message},409);
+  for(let attempt=0;attempt<4;attempt++){
+   if(!member(m,uid)||b.match!==m.id)return reply({error:'Match unavailable'},404);
+   if(typeof b.requestId==='string'&&m.state.receipts?.some((x:any)=>x.actor===uid&&x.id===b.requestId))return reply(project(m,uid));
+   const action=rebaseTableAction(m.state,uid,request);
+   if(!action)return rejected('Battle updated. Your current turn is shown.');
+   let next;
+   try{next=applyTableAction(m.state,uid,action,Math.max(Date.now(),m.state.updatedAt))}
+   catch(e){return rejected(e instanceof Error?e.message:'Action unavailable')}
+   const saved=await cas(m,next);if(saved)return reply(project(saved,uid));
+   m=await getMatch(room);
+  }
+  if(!member(m,uid)||b.match!==m.id)return reply({error:'Match unavailable'},404);
+  return rejected('Battle synchronized. Choose your action again.');
  }catch(e){console.error('Tables request failed',e instanceof Error?e.message:'Unknown error');return reply({error:'Tables request failed; refresh and try again'},500)}
 });

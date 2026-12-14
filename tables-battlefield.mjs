@@ -32,10 +32,10 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  const phasebar=el('div','table-phasebar'),round=el('small'),phase=el('strong'),timer=el('strong','table-clock');timer.id='match-clock';phasebar.append(round,phase,timer);
  const stages=el('div','table-stages');const stageNodes=['COMMAND','TARGET','COMBAT','RESOLVE'].map(x=>el('span','',x));stages.append(...stageNodes);
  const fog=el('div','table-fog-inline'),arena=el('div','table-arena'),opponents=el('div','table-opponents'),center=el('div','table-center','SUITS'),own=el('div','table-own');
- const status=el('div','table-status'),hand=el('div','table-hand-fixed'),actions=el('div','table-actions');
+ const status=el('div','table-status'),debrief=el('div','table-round-debrief'),hand=el('div','table-hand-fixed'),actions=el('div','table-actions');
  const commandDialog=document.createElement('dialog');commandDialog.className='table-command-dialog';const commandBody=el('div','table-command-body');commandDialog.append(commandBody,makeButton('Close',()=>commandDialog.close()));const fogDialog=document.createElement('dialog');fogDialog.className='table-fog-dialog';fogDialog.append(fogTemplate.content.cloneNode(true));
  const fogClose=makeButton('Engage',()=>fogDialog.close(),'primary');fogDialog.append(fogClose);
- arena.append(center,opponents);
+ arena.append(center,opponents,debrief);debrief.hidden=true;
  board.append(head,phasebar,stages,fog,arena,own,status,hand,actions,drawer,fogDialog,commandDialog);root.replaceChildren(board);
  const players=new Map(),handCards=new Map();
  let current=null,pending=null,selection=null,seenFog=false,seenRound=0,seenResult=null,dead=false,locked=false;
@@ -62,8 +62,10 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   effects.debrief(r.round);
   for(const p of r.players){const seat=players.get(p.id),damage=r.damage[p.id]||0;if(damage&&seat&&motion())seat.node.animate([{boxShadow:'0 0 18px #ed6570'},{boxShadow:'none'}],{duration:650})}
   // Show every attack, including blocked attacks, without revealing anything before settlement.
-  const list=el('div','table-reveal-list');
-  for(const a of r.attacks)list.append(el('small','',name(a.from)+' → '+name(a.to)+' · '+a.damage));
+  const list=el('div','table-reveal-list');debrief.replaceChildren(el('strong','','ENGAGEMENT '+r.round+' · DEBRIEF'));
+  for(const p of r.players.filter(p=>Object.hasOwn(r.scores,p.id))){const row=el('div','table-debrief-row'),who=el('b','',name(p.id)),score=el('span','',r.scores[p.id]+' SCORE'),damage=el('span','',r.damage[p.id]?'−'+r.damage[p.id]+' HP':'0 HP LOST');who.style.color=factionColor(m.players.find(x=>x.id===p.id).faction);row.append(who,score,damage);list.append(row)}
+  for(const a of r.attacks)list.append(el('small','',name(a.from)+' → '+name(a.to)+' · '+a.damage+' raw damage'));
+  debrief.append(list);debrief.hidden=false;
   if(m.phase==='reveal'&&motion()){
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),box=board.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);svg.classList.add('table-attack-overlay');board.append(svg);
    for(const a of r.attacks){const from=players.get(a.from)?.node,to=players.get(a.to)?.node;if(!from||!to)continue;const x=from.getBoundingClientRect(),y=to.getBoundingClientRect(),line=document.createElementNS(ns,'line');const color=factionColor(m.players.find(p=>p.id===a.from).faction);line.setAttribute('x1',String(x.left+x.width/2-box.left));line.setAttribute('y1',String(x.top+x.height/2-box.top));line.setAttribute('x2',String(y.left+y.width/2-box.left));line.setAttribute('y2',String(y.top+y.height/2-box.top));line.setAttribute('stroke',color);line.setAttribute('stroke-width',a.damage?3:1);line.setAttribute('stroke-dasharray',a.damage?'none':'4 5');svg.append(line);if(line.animate)line.animate([{opacity:0},{opacity:.9},{opacity:0}],{duration:1200,fill:'forwards'});}
@@ -77,10 +79,10 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
   txt(title,s.room.name);txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
   stageNodes.forEach((n,i)=>n.classList.toggle('active',i===({command:0,targeting:1,combat:2,reveal:3,finished:3}[m.phase])));
-  board.dataset.phase=m.phase;board.classList.toggle('motion-off',!motion());
+  board.dataset.phase=m.phase;board.dataset.duel=String(m.players.filter(p=>!p.eliminated).length===2);stageNodes[1].hidden=!!m.careerFlow&&m.players.filter(p=>!p.eliminated).length===2;if(m.phase!=='reveal'&&m.phase!=='finished')debrief.hidden=true;board.classList.toggle('motion-off',!motion());
   fog.hidden=!m.fog.active||m.phase==='finished';txt(fog,'◈ DENSE FOG · '+(m.fog.cap??0)+' HP MAX DAMAGE');
-  if(m.fog.active&&!seenFog){seenFog=true;if(m.phase==='targeting'){fogDialog.showModal();setTimeout(()=>{if(fogDialog.open)fogDialog.close()},2200)}}
-  if(m.phase!=='targeting'&&fogDialog.open)fogDialog.close();
+  if(m.fog.active&&!seenFog){seenFog=true;if(m.phase==='targeting'||m.phase==='combat'){fogDialog.showModal();setTimeout(()=>{if(fogDialog.open)fogDialog.close()},2200)}}
+  if(!['targeting','combat'].includes(m.phase)&&fogDialog.open)fogDialog.close();
   const activeOpp=m.players.filter(p=>p.id!==s.me&&!p.eliminated);const showOpp=m.phase==='reveal'||m.phase==='finished'?m.players.filter(p=>p.id!==s.me):activeOpp;
   opponents.dataset.count=String(Math.max(1,showOpp.length));
   for(const p of m.players){
@@ -90,7 +92,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    seat.node.classList.toggle('target',m.ownTarget===p.id||(!me.targetLocked&&selection===p.id&&m.phase==='targeting'));
    seat.node.classList.toggle('selectable',m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me&&!locked);
    txt(seat.who,factionSymbol(p.faction)+' '+name(p.id)+(p.id===s.me?' · YOU':'')+(p.id===s.room.host?' ♛':''));
-   txt(seat.hp,p.life+' HP'+(m.arsenal&&p.faction!=='Crystalline'?' · '+p.cp+' CP':''));seat.fill.style.width=(100*p.life/m.startingHp)+'%';
+   const hpText=hp=>hp+' HP'+(m.arsenal&&p.faction!=='Crystalline'?' · '+p.cp+' CP':'');if(seat.lastHp!==p.life){const before=seat.lastHp;seat.lastHp=p.life;seat.fill.style.width=(100*p.life/m.startingHp)+'%';if(before!=null&&before>p.life&&motion()){const start=performance.now(),target=p.life;const tick=now=>{if(dead||seat.lastHp!==target)return;const q=Math.min(1,(now-start)/520);txt(seat.hp,hpText(Math.round(before+(target-before)*q)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}else txt(seat.hp,hpText(p.life))}else if(!old||old.players.find(x=>x.id===p.id)?.cp!==p.cp)txt(seat.hp,hpText(p.life));
    const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
    for(let i=0;i<slotCount;i++){const slot=seat.slots[i],rank=ranks[i]??null;if(seat.ranks[i]!==rank||(!slot.firstElementChild&&rank!==null)){
      slot.replaceChildren();if(rank===null)slot.textContent='—';else{const c=card(rank,p.faction);slot.append(c);
@@ -114,13 +116,13 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   }
   const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET CLASSIFIED · STANDBY':'SELECT YOUR TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
   txt(status,text);status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
-  if(m.phase!=='command'&&commandDialog.open)commandDialog.close();const actionKey=[m.phase,me.commandLocked,me.cp,me.targetLocked,me.eliminated,selection,host,locked].join('|');
+  if((m.phase!=='command'||me.commandLocked)&&commandDialog.open)commandDialog.close();const actionKey=[m.phase,me.commandLocked,me.cp,me.targetLocked,me.eliminated,selection,host,locked].join('|');
   if(actions.dataset.key!==actionKey){actions.dataset.key=actionKey;actions.replaceChildren();
    if(m.phase==='command'&&!me.commandLocked&&!me.eliminated){const open=makeButton('Command center · '+me.cp+' CP',()=>openCommand(),'primary');open.disabled=locked;const save=makeButton('Save CP',()=>void dispatch({action:'command',ability:null}));save.disabled=locked;actions.append(open,save)}
    if(m.phase==='targeting'&&!me.targetLocked&&!me.eliminated){const b=makeButton(selection?'Confirm '+name(selection):'Choose an opponent',()=>{if(selection)void dispatch({action:'target',target:selection})},'primary');b.disabled=!selection||locked;actions.append(b)}
    if(m.phase==='finished'){if(host)actions.append(makeButton('Return to lobby',()=>send({action:'reopen'}),'primary'),makeButton('Close table',()=>send({action:'close'})));actions.append(makeButton('Leave table',()=>send({action:'leave'})))}
   }
-  if(m.result)showResult(m);
+  if(m.result)showResult(m);if(m.phase==='command'&&old?.phase!=='command'&&!me.commandLocked&&!me.eliminated&&!document.querySelector('dialog[open]'))openCommand();
   if(drawer.open)drawMenu();
   clock();
  }
