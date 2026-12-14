@@ -4,10 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.45 — Reckoning: defender sacrifice (2026-12-13)
+## v1.1.45 — Development update (2026-12-13)
 
-- Afton Down spends 6 CP without selecting a rank. After refill, the defender reveals and discards one 3, 4 or 5 and takes matching direct HP damage. No eligible card means a miss; CP is still spent.
-- Solo defending AI chooses the lowest eligible rank. Online play remains unchanged.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.44 — Development update (2026-12-13)
 

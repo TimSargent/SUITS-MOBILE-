@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 317**
+**Development commits: 318**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.45 | 2026-12-13 | Release revised Reckoning v1.1.45 | [72fe9bb1](https://github.com/TimSargent/SUITS-MOBILE-/commit/72fe9bb1cc887091e05f819b53bc2b0f27f24a9c) |
 | 1.1.44 | 2026-12-13 | Release Afton Down Reckoning solo playtest v1.1.44 | [571cec83](https://github.com/TimSargent/SUITS-MOBILE-/commit/571cec833bd70befff630cf0fc3294e2da56d5d4) |
 | 1.1.43 | 2026-12-13 | Release War Comms beta v1.1.43 | [8ca0c228](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ca0c2287014049ce34bf8909c88daaa91ba6858) |
 | 1.1.42 | 2026-12-12 | Symbiosis sacrifice only for J/Q/K/A; numbered 2–10 safe (v1.1.42) | [6429704a](https://github.com/TimSargent/SUITS-MOBILE-/commit/6429704a80732eb521220cd98aa163618cb81742) |
@@ -142,6 +143,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-13
 
+- [72fe9bb1](https://github.com/TimSargent/SUITS-MOBILE-/commit/72fe9bb1cc887091e05f819b53bc2b0f27f24a9c) — Release revised Reckoning v1.1.45
 - [571cec83](https://github.com/TimSargent/SUITS-MOBILE-/commit/571cec833bd70befff630cf0fc3294e2da56d5d4) — Release Afton Down Reckoning solo playtest v1.1.44
 - [8ca0c228](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ca0c2287014049ce34bf8909c88daaa91ba6858) — Release War Comms beta v1.1.43
 
