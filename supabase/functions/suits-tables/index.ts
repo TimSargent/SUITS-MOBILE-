@@ -41,11 +41,11 @@ Deno.serve(async(req:Request)=>{
    }
    const roster=lobby.seats.map((p:any)=>({id:p.player,faction:p.faction}));
    if(roster.length<2||!lobby.seats.every((p:any)=>p.active&&p.ready&&p.faction))return reply({error:'At least two active, ready seats required'},409);
-   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true});
+   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true,specialized:b.specialized===true});
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }
-  if(!['view','target','play','command'].includes(b.action))return reply({error:'Unsupported action'},400);
+  if(!['view','target','play','command','react','fuse','infiltrate','reserve'].includes(b.action))return reply({error:'Unsupported action'},400);
   let m=await getMatch(room);if(!member(m,uid))return reply({error:'Match unavailable'},404);
   // Refresh overdue state on any authenticated request. A concurrent write wins exactly once.
   for(let attempt=0;attempt<3;attempt++){
@@ -60,7 +60,7 @@ Deno.serve(async(req:Request)=>{
   // Match IDs prevent delayed requests from a previous match. Independent decisions
   // may rebase safely, but a stale card deployment must never be replayed.
   if(b.match!==m.id)return reply({error:'This match has changed'},409);
-  const request={type:b.action,version:b.version,round:b.round,phase:b.phase,target:b.target,rank:b.rank,ability:b.ability,requestId:b.requestId};
+  const request={type:b.action,version:b.version,round:b.round,phase:b.phase,target:b.target,rank:b.rank,other:b.other,slot:b.slot,sabotage:b.sabotage===true,ability:b.ability,requestId:b.requestId};
   const rejected=(message:string)=>b.clientFlow===true?reply({...project(m,uid),actionRejected:message}):reply({error:message},409);
   for(let attempt=0;attempt<4;attempt++){
    if(!member(m,uid)||b.match!==m.id)return reply({error:'Match unavailable'},404);
