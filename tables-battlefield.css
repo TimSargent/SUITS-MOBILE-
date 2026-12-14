@@ -188,3 +188,33 @@ body.tables-in-match>#app{padding:0;max-width:none;min-height:0;margin:0}
 @media(orientation:landscape) and (max-height:520px){.career-battle .table-seat>.v11-stat{padding:3px 5px}.career-battle .table-seat .v11-hud-name b{font-size:11px}.career-battle .table-seat .v11-vitals .hp{font-size:16px}.career-battle .table-slot{width:clamp(28px,11dvh,58px)}.career-battle[data-duel="true"] .table-own .table-slot,.career-battle .table-opponents[data-count="1"] .table-slot{width:clamp(28px,13dvh,62px)}.career-battle.career-choosing{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:'head head' 'phase phase' 'stages stages' 'own command'}.career-battle.career-choosing>.table-fog-inline{display:none}.career-battle .table-slot .card .corner{display:none}}
 
 .table-ability-toast{position:absolute;z-index:90;left:12px;right:12px;top:20%;padding:16px;text-align:center;background:#202226;border:1px solid #e2b95e;border-radius:12px;color:#e2b95e;font-weight:bold;pointer-events:none}.career-battle .career-command>.shop{overflow:auto;min-height:0}.career-battle .career-command .cards{flex-wrap:wrap}.career-battle .career-command .cards .card{width:clamp(38px,14vw,65px);height:clamp(54px,18vw,88px)}
+
+/* v1.1.52: a duel is the Career battlefield, not a one-seat multi-player grid. */
+.table-battle>.table-duel-clock{grid-area:duel-clock}
+.table-battle>.duel-layout{grid-area:duel;min-height:0}
+.table-battle[data-unified="true"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;grid-template-areas:'head' 'phase' 'stages' 'duel-clock' 'fog' 'duel' 'actions';gap:4px;max-width:480px;background:#111113!important}
+.table-battle[data-unified="true"] .table-phasebar{font-size:14px}
+.table-battle[data-unified="true"] .table-phasebar>small{font-size:14px;font-weight:700;color:#f1f2f3}
+.table-battle[data-unified="true"] .table-duel-clock{margin:0 0 3px}
+.table-battle[data-unified="true"] .table-clock{font-size:23px;color:inherit}
+.table-battle[data-unified="true"] .duel-layout{display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain}
+.table-battle .duel-layout .arena{position:relative;flex:1;overflow:hidden;min-height:calc(20dvh + 70px)}
+.table-battle .duel-layout .table-field{overflow:visible}
+.table-battle .duel-layout .table-slot{box-sizing:border-box;display:grid;place-items:center;width:min(82px,calc((100% - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),calc(10dvh * .72));height:auto;aspect-ratio:18/25;max-width:none;max-height:none;min-width:0;flex:0 0 auto;border-radius:9px;background:#151517;border:1px solid #2c2c30;color:#65656b;font-size:18px}
+.table-battle .duel-layout .table-slot:has(.card){border:0;background:transparent}
+.table-battle .duel-layout .table-slot .card,.table-battle .duel-layout .hand .card{border:0!important;background:#fafafa!important;color:#141416!important;border-radius:9px;aspect-ratio:18/25;box-shadow:0 3px 10px #0005}
+.table-battle .duel-layout .table-slot .card{width:100%;height:100%}
+.table-battle .duel-layout .card.red{color:#d22f45!important}
+.table-battle .duel-layout .card.alien-card{background:#151020!important}
+.table-battle .duel-layout .card .corner{top:5px;left:6px;font-size:12px;display:flex}
+.table-battle .duel-layout .card .corner.bottom{top:auto;left:auto;right:6px;bottom:5px}
+.table-battle .duel-layout .hand .card .corner.bottom{display:none}
+.table-battle .duel-layout .hand .table-hand-fixed{padding:0;min-height:0}
+.table-battle .duel-layout .table-hand-fixed .card{max-height:none;min-height:0;flex:0 0 auto}
+.table-battle .duel-layout .hand .card:disabled{filter:none;opacity:.62}
+.table-battle .duel-layout .table-round-debrief{z-index:8}
+.table-battle:not([data-unified="true"]) .v11-advice{display:none}
+.table-battle:not([data-unified="true"]) .table-seat .economy,.table-battle:not([data-unified="true"]) .table-seat .abilities{display:none}
+.table-battle .duel-layout .pile-btn{min-height:24px;padding:2px 4px;font-size:10px;background:transparent;border:0}
+.table-battle .duel-layout .pile-btn:disabled{opacity:1}
+@media(orientation:landscape) and (max-height:520px){.table-battle[data-unified="true"]{max-width:920px}.table-battle[data-unified="true"] .duel-layout{overflow:auto}.table-battle .duel-layout .table-slot{min-width:32px}.table-battle .duel-layout .hand .card{min-width:36px}}
