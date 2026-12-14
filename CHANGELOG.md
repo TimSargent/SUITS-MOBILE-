@@ -4,11 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.47 — Tables faction arsenal (2026-12-13)
+## v1.1.47 — Development update (2026-12-13)
 
-- New tables support Alien Collective and Crystalline. Alien extra deployments and Crystalline retained-card growth use finite decks.
-- Surviving CP-enabled factions gain 5 CP per engagement. The Command Phase supports 13 initial faction purchases, or saving CP; timeouts save CP.
-- Complex targeted/discard/reaction abilities remain outside this first Tables arsenal playtest. Secret targets remain private until settlement.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.46 — Development update (2026-12-13)
 
