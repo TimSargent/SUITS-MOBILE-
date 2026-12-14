@@ -806,7 +806,7 @@ async function readPublishedVersion(){
 function displayVersionCheck(remote){
  const el=$('game-version');
  el.dataset.status=!remote?'unknown':remote===el.dataset.version?'current':'outdated';
- el.title=!remote?'Could not check for updates. Try again.':remote===el.dataset.version?'Home page is current — gameplay files are checked separately':'A different published version is available';
+ el.title=!remote?'Could not check for updates. Try again.':remote===el.dataset.version?'Home page is current — this does not verify other screens':'A different published version is available';
 }
 async function verifyPublishedVersion(){
  if(!new URL(location.href).searchParams.has('refresh'))return;
