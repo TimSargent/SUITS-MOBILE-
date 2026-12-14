@@ -1,4 +1,5 @@
 import {factions, value, bonus, shuffle, ALIEN, DRONE, DEMON, QUEEN, alienBonuses} from './suits-core.mjs';
+import {straightRuns,expandedStraightLegal} from './afton-straight-v1118.mjs';
 import {CRYSTALLINE,CRYSTAL_DECK,grow} from './new-races-v1109.mjs';
 import {resolveTableRound, lockTableTarget, denseFogCap, DENSE_FOG_DEFAULT} from './tables-rules.mjs';
 
@@ -21,11 +22,11 @@ const SPECIAL={
 };
 const alienDeck=()=>[...Array(7).fill(DRONE),...Array(5).fill(DEMON),QUEEN];
 const isAlien=p=>p.faction===ALIEN;
-const allowedRank=(p,r)=>p.ability!=='swarm-ascendancy'||r!==DEMON;
+const allowedRank=(p,r)=>expandedStraightLegal(p,r)&&(p.ability!=='swarm-ascendancy'||r!==DEMON);
 const cardValue=(p,r)=>(r>=20000?r-20000:value(r))+(p.ability==='swarm-ascendancy'&&r===DRONE?1:0);
-const limit=p=>isAlien(p)?3+Number((p.originalPlayed??p.played).includes(QUEEN))+Number((p.originalPlayed??p.played).filter(x=>x===DRONE).length>=3):3;
+const limit=p=>isAlien(p)?3+Number((p.originalPlayed??p.played).includes(QUEEN))+Number((p.originalPlayed??p.played).filter(x=>x===DRONE).length>=3):(p.offensiveLength??3);
 const canDeploy=p=>!p.eliminated&&p.played.length+Number(p.reserve!=null)<limit(p)&&(p.hand.some(r=>allowedRank(p,r))||p.ability==='symbiosis'&&!p.fused&&new Set(p.spent).size>=2);
-const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>r!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.includes(2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)}));
+const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand,a.length).length>0)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>r!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.includes(2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)}));
 const event=(s,e)=>(s.abilityEvents??=[]).push({round:s.round,...e});
 const queue=(s,e)=>(s.reactions??=[]).push(e);
 function discardHand(p,r){const i=p.hand.indexOf(r);check(i>=0,'Card unavailable');p.hand.splice(i,1);p.spent.push(r)}
@@ -102,7 +103,7 @@ function chooseCommand(s,id,ability,rank,now,other){
  const p=player(s,id);
  if(ability!==null){const a=commandOptions(p,s).find(x=>x.id===ability);check(a?.available,'Ability unavailable or insufficient CP');
   if(['overclock','mutation','retreat','recall'].includes(ability))check(Number.isInteger(rank)&&p.hand.includes(rank),'Choose a card in your hand');
-  p.cp-=a.cost;p.ability=ability;
+  p.cp-=a.cost;p.ability=ability;if(a.length)p.offensiveLength=a.length;
   if(['overclock','mutation'].includes(ability))p.boostRank=rank;
   if(ability==='retreat'){discardHand(p,rank);p.hand.push(p.deck.pop())}
   if(ability==='recall'){check(p.spent.includes(other),'Choose a discarded card');discardHand(p,rank);p.spent.splice(p.spent.indexOf(other),1);p.hand.push(other)}
@@ -120,7 +121,7 @@ const player=(s,id)=>s.players.find(p=>p.id===id);
 const cardsLeft=p=>p.hand.length+p.deck.length;
 const refill=p=>{while(p.hand.length<5&&p.deck.length)p.hand.push(p.deck.pop())};
 const score=(p,target)=>{
- const base=p.played.reduce((sum,r)=>sum+cardValue(p,r),0),f=isAlien(p)?alienBonuses(p.played,'swarm',0).total:bonus(p.faction,p.played,target.played,{aftonStraight:true});
+ const base=p.played.reduce((sum,r)=>sum+cardValue(p,r),0),f=isAlien(p)?alienBonuses(p.played,'swarm',0).total:bonus(p.faction,p.played,target.played,{aftonStraight:true,aftonExpanded:!!p.offensiveLength});
  const extra=p.ability==='elite'?5:p.ability==='overgrowth'?f:p.ability==='predatory'?6:p.ability==='apex'?3*p.played.length:p.ability==='harmony'&&f>0?3:['overclock','mutation'].includes(p.ability)&&p.played.includes(p.boostRank)?(p.ability==='mutation'?2:4):p.ability==='singularity'?Math.max(0,...p.played.map(r=>cardValue(p,r))):0;
  return base+f+extra;
 };
@@ -137,13 +138,13 @@ function beginTargeting(s,now){
  s.deadline=now+TABLE_TIMERS.target;
  if(s.careerFlow&&s.active.length===2){const [a,b]=s.active;s.targets={[a]:b,[b]:a};s.phase='combat';enterCombat(s,now)}
 }
-export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false,careerFlow=false,specialized=false}={}){
+export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false,careerFlow=false,specialized=false,aftonExpanded=false}={}){
  clock(now);check(typeof rng==='function','Server RNG required');denseFogCap(1,startingHp,fog);
  check(Array.isArray(seats)&&seats.length>=2&&seats.length<=5,'2–5 players required');
  check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&[ALIEN,CRYSTALLINE].includes(p.faction))),'Invalid seat or unsupported faction');
  check(new Set(seats.map(p=>p.id)).size===seats.length,'Duplicate seat');
  const players=seats.map(({id,faction})=>{const p={id,faction,life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
- const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
+ const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
  beginTargeting(s,now);return s;
 }
 function enterCombat(s,now){if(s.specialized){startSpecial(s,now);return}s.turn=s.leader;s.deadline=now+TABLE_TIMERS.card}
@@ -216,7 +217,7 @@ export function advanceTableClock(state,now,rng){
    const next=nextSeat(s,seatIndex(s,s.leader),p=>!p.eliminated);
    s.leader=next.id;s.round++;
    if(s.specialized){for(const p of s.players)for(const [i,r] of p.played.entries())if(r<20000)player(s,p.owners?.[i]??p.id).spent.push(r);for(const p of s.players){p.played=[];p.owners=[];p.originalPlayed=[];delete p.fused;delete p.infiltrated;delete p.reserved;delete p.sabotage;delete p.intel;if(p.reserve!=null){p.hand.push(p.reserve);delete p.reserve}}s.lastDeployment=null;s.abilityEvents=[]}
-   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);refill(p)}}
+   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);refill(p)}}
    if(s.arsenal)beginCommand(s,now);else beginTargeting(s,now);
   }
  }else throw Error('Invalid phase');

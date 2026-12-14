@@ -41,7 +41,7 @@ Deno.serve(async(req:Request)=>{
    }
    const roster=lobby.seats.map((p:any)=>({id:p.player,faction:p.faction}));
    if(roster.length<2||!lobby.seats.every((p:any)=>p.active&&p.ready&&p.faction))return reply({error:'At least two active, ready seats required'},409);
-   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true,specialized:b.specialized===true});
+   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true,specialized:b.specialized===true,aftonExpanded:b.aftonExpanded===true});
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }
