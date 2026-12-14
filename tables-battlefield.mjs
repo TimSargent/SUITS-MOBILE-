@@ -8,7 +8,7 @@ const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{
 const motion=()=>pref('motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rankLabel=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
 const makeButton=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
-function card(rank,faction){const t=document.createElement('template');const alien={106:'drone',108:'demon',103:'queen'}[rank];if(faction==='Alien Collective'&&alien){t.innerHTML='<button class="card table-rank table-alien-card" disabled aria-label="'+alien+'"><img src="./assets/alien-'+alien+'-v1055.webp" alt="'+alien+'"></button>'}else t.innerHTML=humanCard(rank,faction,'','table-rank');return t.content.firstElementChild}
+function card(rank,faction){const t=document.createElement('template');const alien={106:'drone',108:'demon',103:'queen'}[rank];if(faction==='Alien Collective'&&alien){t.innerHTML='<button class="card table-rank table-alien-card" disabled aria-label="'+alien+'"><img src="./assets/alien-'+alien+'-v1055.webp" alt="'+alien+'"></button>'}else if(faction==='Crystalline'&&rank>=400){const base=Math.floor((rank-400)/10),growth=2*((rank-400)%10);t.innerHTML=humanCard(base+growth,faction,'','table-rank');}else t.innerHTML=humanCard(rank,faction,'','table-rank');return t.content.firstElementChild}
 function flight(card,slot){
  if(!motion()||!card?.animate||!slot)return null;
  const a=card.getBoundingClientRect(),b=slot.getBoundingClientRect();
@@ -90,7 +90,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    seat.node.classList.toggle('target',m.ownTarget===p.id||(!me.targetLocked&&selection===p.id&&m.phase==='targeting'));
    seat.node.classList.toggle('selectable',m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me&&!locked);
    txt(seat.who,factionSymbol(p.faction)+' '+name(p.id)+(p.id===s.me?' · YOU':'')+(p.id===s.room.host?' ♛':''));
-   txt(seat.hp,p.life+' HP'+(m.arsenal?' · '+p.cp+' CP':''));seat.fill.style.width=(100*p.life/m.startingHp)+'%';
+   txt(seat.hp,p.life+' HP'+(m.arsenal&&p.faction!=='Crystalline'?' · '+p.cp+' CP':''));seat.fill.style.width=(100*p.life/m.startingHp)+'%';
    const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
    for(let i=0;i<slotCount;i++){const slot=seat.slots[i],rank=ranks[i]??null;if(seat.ranks[i]!==rank||(!slot.firstElementChild&&rank!==null)){
      slot.replaceChildren();if(rank===null)slot.textContent='—';else{const c=card(rank,p.faction);slot.append(c);
