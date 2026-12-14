@@ -45,17 +45,19 @@ Diamonds:[item("retreat","Tactical Retreat",2,"Exchange one card before deployme
 Verd:[item("mutation","Mutation",2,"Select a card to gain +2 score if deployed."),item("growth","Rapid Growth",4,"Draw one extra card."),item("overgrowth","Overgrowth",5,"Double your ascending bonus."),item("predatory","Predatory Instinct",10,"+6 score."),item("apex","Apex Evolution",15,"+3 per deployed card.")],
 "Afton Down":[item("regen","Regeneration",2,"Restore 2 HP."),COUNTERMEASURE,item("harmony","Collective Harmony",5,"Completed straights gain an additional +3 score."),item("restore","Restoration",10,"Restore 6 HP."),ASSASSIN],
 Boffin:[item("surveil","Surveillance",2,"Reveal one random enemy card."),item("analysis","Data Analysis",4,"Reveal three random enemy cards."),item("overclock","Overclock",5,"Select a card to gain +4 score if deployed."),item("advanced","Advanced Recon",10,"After the draw, reveal the enemy hand and choose one card to discard from each hand. No immediate replacements."),item("singularity","Singularity",15,"Double highest deployed card value.")]};
-export const RECKONING=Object.freeze({id:'reckoning',name:'Reckoning',cost:6,desc:'Blindly choose 3, 4 or 5. After refill, discard that printed rank from the opponent’s hand and deal its value as direct HP damage. Misses still cost CP.'});
+export const RECKONING=Object.freeze({id:'reckoning',name:'Reckoning',cost:6,desc:'After refill, the opponent must reveal and discard one 3, 4 or 5 of their choice and lose HP equal to its rank. If they have none, the ability misses and CP is spent.'});
 export const shopFor=(f,cfg)=>pricedCatalog([...(shops[f]||[]),...(f==='Afton Down'&&cfg?.reckoning===true?[RECKONING]:[])],cfg);
 export function resolveReckoning(s){
  if(s.cfg.reckoning!==true)return;
  for(const [side,p] of s.players.entries()){
-  const rank=p.reckoningRank;delete p.reckoningRank;
-  if(p.faction!=='Afton Down'||p.ability!==RECKONING.id||![3,4,5].includes(rank))continue;
-  const foe=s.players[1-side],index=foe.hand.indexOf(rank),hit=index>=0;
+  delete p.reckoningRank;
+  if(p.faction!=='Afton Down'||p.ability!==RECKONING.id)continue;
+  // Solo playtest: the defending AI sacrifices the lowest eligible rank to minimize HP loss.
+  // No attacker-side rank choice and no revelation of other cards.
+  const foe=s.players[1-side],rank=[3,4,5].find(r=>foe.hand.includes(r)),index=foe.hand.indexOf(rank),hit=index>=0;
   const damage=hit?Math.min(foe.life,rank):0;
   if(hit){foe.hand.splice(index,1);foe.discard.push(rank);foe.life=Math.max(0,foe.life-rank)}
-  (s.aftonEvents??=[]).push({type:'reckoning',side,rank,hit,damage});
+  (s.aftonEvents??=[]).push({type:'reckoning',side,...(hit?{rank}:{}),hit,damage});
   trace(s,hit?'remove-card':'tactic',side,{rank,ability:RECKONING.id});
  }
 }
@@ -398,7 +400,7 @@ export function botUndyingRoots(s){
  }
  return chooseUndyingRoots(s,q.side,best.slot,best.rank);
 }
-export function buy(s,i,id,rank){let p=s.players[i],x=VERD_DISCARD_ABILITIES.some(a=>a.id===id)?verdDiscardShop(s,i).find(a=>a.id===id):id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost||id===RECKONING.id&&![3,4,5].includes(rank))return false;p.cp-=x.cost;p.pending=id;if(id===RECKONING.id)p.reckoningRank=rank;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds),...(id===RECKONING.id?{rank}:{})});return true}
+export function buy(s,i,id){let p=s.players[i],x=VERD_DISCARD_ABILITIES.some(a=>a.id===id)?verdDiscardShop(s,i).find(a=>a.id===id):id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
 export function nextRecon(s) {
   if(!s?.cfg.advancedReconDisruption||s.phase!=='prepare'||s.discardReaction)return null;
   return [s.leader,1-s.leader].find(i=>s.players[i].reconPending)??null;
