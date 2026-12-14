@@ -41,11 +41,11 @@ Deno.serve(async(req:Request)=>{
    }
    const roster=lobby.seats.map((p:any)=>({id:p.player,faction:p.faction}));
    if(roster.length<2||!lobby.seats.every((p:any)=>p.active&&p.ready&&p.faction))return reply({error:'At least two active, ready seats required'},409);
-   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng});
+   const s=startTableMatch(roster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true});
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }
-  if(!['view','target','play'].includes(b.action))return reply({error:'Unsupported action'},400);
+  if(!['view','target','play','command'].includes(b.action))return reply({error:'Unsupported action'},400);
   let m=await getMatch(room);if(!member(m,uid))return reply({error:'Match unavailable'},404);
   // Refresh overdue state on any authenticated request. A concurrent write wins exactly once.
   for(let attempt=0;attempt<3;attempt++){
@@ -60,7 +60,7 @@ Deno.serve(async(req:Request)=>{
   // Match id protects a rematch against delayed actions from its predecessor.
   if(b.match!==m.id||b.version!==m.version)return reply({error:'Match updated; refresh and try again'},409);
   let next;
-  try{next=applyTableAction(m.state,uid,{type:b.action,version:b.version,target:b.target,rank:b.rank},Math.max(Date.now(),m.state.updatedAt))}
+  try{next=applyTableAction(m.state,uid,{type:b.action,version:b.version,target:b.target,rank:b.rank,ability:b.ability},Math.max(Date.now(),m.state.updatedAt))}
   catch(e){return reply({error:e instanceof Error?e.message:'Invalid action'},409)}
   const saved=await cas(m,next);if(!saved)return reply({error:'Match updated; refresh and try again'},409);
   return reply(project(saved,uid));
