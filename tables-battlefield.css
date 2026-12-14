@@ -218,3 +218,10 @@ body.tables-in-match>#app{padding:0;max-width:none;min-height:0;margin:0}
 .table-battle .duel-layout .pile-btn{min-height:24px;padding:2px 4px;font-size:10px;background:transparent;border:0}
 .table-battle .duel-layout .pile-btn:disabled{opacity:1}
 @media(orientation:landscape) and (max-height:520px){.table-battle[data-unified="true"]{max-width:920px}.table-battle[data-unified="true"] .duel-layout{overflow:auto}.table-battle .duel-layout .table-slot{min-width:32px}.table-battle .duel-layout .hand .card{min-width:36px}}
+
+/* Do not inherit the lobby's generic section decoration in the shared arena. */
+.table-battle .duel-layout .arena-side{background:transparent;border:0;border-radius:0;margin:0;padding:0}
+.table-battle[data-unified="true"] .duel-layout .v11-stat{flex-shrink:0}
+.table-battle .duel-layout .v11-intel-rail{height:24px;min-height:24px;max-height:24px}
+.table-battle .duel-layout .economy{min-height:18px}
+.table-battle .duel-layout .zone-head small{font-size:10px}
