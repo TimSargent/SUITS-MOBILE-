@@ -2,14 +2,14 @@ import {humanCard,factionColor,factionStyle,phaseTracker} from './battle-ui-v102
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
-import {hudHead} from './suits-live-v1115.mjs?v=1134';
+import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1134';
 import {healthMeter,updateHealthMeter,teamClass} from './match-hud-v1016.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {raceCard} from './race-card-v1112.mjs';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value} from './suits-core.mjs';
-export const TABLES_UI_BUILD='1.1.51';
+export const TABLES_UI_BUILD='1.1.52';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -37,14 +37,15 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  const rulesButton=makeButton('TABLES RULES',()=>{drawer.close();openRules?.()},'table-rules-button');rulesButton.setAttribute('aria-haspopup','dialog');drawer.append(rulesButton,drawerBody,close);
  const menu=makeButton('☰',()=>{drawMenu();drawer.showModal()},'table-menu');menu.setAttribute('aria-label','Table menu, rules and host controls');
  head.append(label,menu);
- const phasebar=el('div','table-phasebar'),round=el('small'),phase=el('strong'),timer=el('strong','table-clock');timer.id='match-clock';phasebar.append(round,phase,timer);
+ const phasebar=el('div','table-phasebar'),round=el('small'),phase=el('strong'),timer=el('strong','table-clock');timer.id='match-clock';phasebar.append(round,phase);const duelClock=el('div','shared-phase-clock table-duel-clock'),clockLabel=el('span','','COMBAT');duelClock.append(clockLabel,timer);
  const stages=el('div','table-stages career-stages');
  const fog=el('div','table-fog-inline'),arena=el('div','table-arena'),opponents=el('div','table-opponents'),center=el('div','table-center','SUITS'),own=el('div','table-own');
  const status=el('div','table-status'),debrief=el('div','table-round-debrief'),hand=el('div','table-hand-fixed'),actions=el('div','table-actions');
+ const duel=el('div','table-layout duel-layout'),duelArena=el('div','panel arena v11-zoned'),enemyZone=el('section','arena-side'),enemyHeader=el('div','zone-head'),enemyHidden=el('small'),ownZone=el('section','arena-side'),divider=el('div','arena-divider v11-intel-rail'),handPanel=el('div','panel hand'),handTitle=el('h2');enemyHeader.append(el('h2','','Enemy deployment'),enemyHidden);enemyZone.append(enemyHeader);ownZone.append(el('h2','','Your deployment'));divider.append(el('span','','ENGAGEMENT'));duelArena.append(enemyZone,divider,ownZone);handPanel.append(handTitle);duel.hidden=true;
  const commandBody=el('div','table-command-body career-command');commandBody.hidden=true;const summary=el('div','table-match-summary match-summary');summary.hidden=true;const fogDialog=document.createElement('dialog');fogDialog.className='table-fog-dialog';fogDialog.append(fogTemplate.content.cloneNode(true));
  const fogClose=makeButton('Engage',()=>fogDialog.close(),'primary');fogDialog.append(fogClose);
  arena.append(center,opponents,debrief);debrief.hidden=true;
- board.append(head,phasebar,stages,fog,arena,own,status,hand,actions,commandBody,summary,drawer,fogDialog);root.replaceChildren(board);
+ board.append(head,phasebar,stages,duelClock,fog,arena,own,status,hand,duel,actions,commandBody,summary,drawer,fogDialog);root.replaceChildren(board);
  const players=new Map(),handCards=new Map();
  let current=null,pending=null,selection=null,seenFog=false,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',seenAbilities=new Set();
  const name=id=>current?.seats.find(x=>x.player===id)?.name||'Commander';
@@ -52,14 +53,54 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  function createSeat(p,isMe){
   const node=el('article','table-seat'+(isMe?' own-seat':'')),meta=el('div','panel stat v11-stat '+teamClass(!isMe)),who=el('div'),hp=el('span'),track=el('div'),field=el('div','table-field cards'),note=el('small','seat-note');
   node.style.setProperty('--team',factionColor(p.faction));meta.style.cssText=factionStyle(p.faction);
-  meta.innerHTML=hudHead({side:isMe?'YOU':'OPPONENT',faction:displayFaction(p.faction),factionKey:p.faction,name:name(p.id),base:0});
-  const row=el('div','row v11-vitals'),life=el('span','hp'),cp=el('span','cp-value');life.append(hp,el('small','',' / '+current.match.startingHp+' HP'));track.innerHTML=healthMeter(p.life,current.match.startingHp);const bar=track.firstElementChild,fill=bar.firstElementChild;row.append(life,bar,cp);meta.append(row,note);
+  meta.innerHTML=hudHead({side:isMe?'YOU':'OPPONENT',faction:displayFaction(p.faction),factionKey:p.faction,name:name(p.id),base:0,adviceId:isMe?'table-duel-advice':null});
+  const row=el('div','row v11-vitals'),life=el('span','hp'),cp=el('span','cp-value');life.append(hp,el('small','',' / '+current.match.startingHp+' HP'));track.innerHTML=healthMeter(p.life,current.match.startingHp);const bar=track.firstElementChild,fill=bar.firstElementChild;row.append(life,bar,cp);const economy=el('div','economy'),abilities=el('div','abilities');meta.append(row,economy,abilities,note);
   const slots=Array.from({length:3},()=>{const e=el('div','table-slot slot','—');field.append(e);return e});
   if(isMe)node.append(field,meta);else node.append(meta,field);
   node.onclick=()=>{const m=current.match,me=ownPlayer();if(!isMe&&m.phase==='targeting'&&!me.eliminated&&!me.targetLocked&&!m.players.find(x=>x.id===p.id)?.eliminated&&!locked){selection=p.id;update(current)}};
   (isMe?own:opponents).append(node);
-  const item={node,meta,who,hp,cp,fill,field,slots,note,lastHp:null,ranks:[null,null,null]};players.set(p.id,item);return item;
+  const item={node,meta,who,hp,cp,fill,field,slots,note,economy,abilities,lastHp:null,ranks:[null,null,null]};players.set(p.id,item);return item;
  }
+ function placeBattle(s,showOpp){
+  const m=s.match,me=ownPlayer(),op=showOpp[0],useDuel=!me.eliminated&&showOpp.length===1&&m.phase!=='finished'&&m.phase!=='command'&&m.phase!=='reaction';
+  board.dataset.unified=String(useDuel);hand.classList.toggle('cards',useDuel);duel.hidden=!useDuel;arena.hidden=useDuel;own.hidden=useDuel;status.hidden=useDuel;
+  if(useDuel){
+   const a=players.get(s.me),b=players.get(op.id);
+   // Preserve mounted field nodes, so in-flight animations and card listeners survive layout changes.
+   if(b.meta.parentElement!==duel)duel.prepend(b.meta);
+   if(b.field.parentElement!==enemyZone)enemyZone.append(b.field);
+   if(a.field.parentElement!==ownZone)ownZone.append(a.field);
+   if(a.meta.parentElement!==duel)duel.append(a.meta);
+   if(hand.parentElement!==handPanel)handPanel.append(hand);
+   if(duelArena.parentElement!==duel)duel.insertBefore(duelArena,a.meta);
+   if(handPanel.parentElement!==duel)duel.append(handPanel);
+   if(debrief.parentElement!==duelArena)duelArena.append(debrief);
+   txt(enemyHidden,Number.isInteger(op.handCount)?op.handCount+' cards hidden':op.cardsLeft+' cards remaining');
+   txt(handTitle,'Your hand · '+m.ownHand.length+' cards');
+   for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
+   hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length));
+   const advice=a.meta.querySelector('#table-duel-advice');if(advice)txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':name(m.turn)+' is deploying.');
+   layoutBattle(duel);for(const seat of [a,b])seat.field.style.setProperty('--v11-count',seat.slots.length);
+   if(timer.parentElement!==duelClock)duelClock.append(timer);duelClock.hidden=false;
+  }else{
+   if(timer.parentElement!==phasebar)phasebar.append(timer);duelClock.hidden=true;
+   for(const [id,seat] of players){if(id===s.me){seat.node.append(seat.field,seat.meta)}else seat.node.append(seat.meta,seat.field)}
+   if(hand.parentElement!==board)board.insertBefore(hand,duel);
+   if(debrief.parentElement!==arena)arena.append(debrief);
+  }
+  for(const p of m.players){
+   const seat=players.get(p.id),isMe=p.id===s.me,handCount=isMe?m.ownHand.length:p.handCount,deckCount=isMe?(p.deckCount??Math.max(0,p.cardsLeft-handCount)):p.deckCount,discardCount=isMe?m.ownDiscard?.length:p.discardCount;
+   const key=JSON.stringify([handCount,deckCount,discardCount,p.cardsLeft]);if(seat.economy.dataset.key!==key){
+    seat.economy.dataset.key=key;seat.economy.replaceChildren();
+    const add=(label,num)=>{const span=el('span','',label+' ');span.append(el('b','',String(num)));seat.economy.append(span)};
+    if(Number.isInteger(handCount)&&Number.isInteger(deckCount)){add('HAND',handCount);add('DECK',deckCount)}else add('REMAINING',p.cardsLeft);
+    if(Number.isInteger(discardCount)){const btn=makeButton('DISCARD '+discardCount,()=>{if(isMe)showDiscard(current.match.ownDiscard||[],p.faction)},'pile-btn');btn.disabled=!isMe;seat.economy.append(btn)}
+   }
+   const ability=(m.ownAbilities||[]).find(x=>x.id===p.ability)?.name??p.ability?.replaceAll('-',' ')??'';
+   txt(seat.abilities,ability);seat.note.hidden=useDuel;
+  }
+ }
+ function showDiscard(ranks,faction){const d=document.createElement('dialog');d.className='table-drawer';d.append(el('h2','','Your discard pile'));const row=el('div','cards');for(const r of ranks)row.append(card(r,faction));d.append(row,makeButton('Close',()=>d.close(),'primary'));board.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}
  function drawMenu(){
   if(!current)return;const s=current,m=s.match;
   drawerBody.replaceChildren(el('h2','','Table command'),el('p','',s.room.name+' · '+(s.room.host===s.me?'You are host':'Host: '+name(s.room.host))));
@@ -70,7 +111,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   const r=m.result;if(!r)return;
   const key=m.id+':'+r.round;if(seenResult===key)return;seenResult=key;
   effects.debrief(r.round);
-  for(const p of r.players){const seat=players.get(p.id),damage=r.damage[p.id]||0;if(damage&&seat&&motion())seat.node.animate([{boxShadow:'0 0 18px #ed6570'},{boxShadow:'none'}],{duration:650})}
+  for(const p of r.players){const seat=players.get(p.id),damage=r.damage[p.id]||0;if(damage&&seat&&motion())seat.meta.animate([{boxShadow:'0 0 18px #ed6570'},{boxShadow:'none'}],{duration:650})}
   // Show every attack, including blocked attacks, without revealing anything before settlement.
   const list=el('div','table-reveal-list');debrief.replaceChildren(el('strong','','ENGAGEMENT '+r.round+' · DEBRIEF'));
   for(const p of r.players.filter(p=>Object.hasOwn(r.scores,p.id))){const row=el('div','table-debrief-row'),who=el('b','',name(p.id)),score=el('span','',r.scores[p.id]+' SCORE'),damage=el('span','',r.damage[p.id]?'−'+r.damage[p.id]+' HP':'0 HP LOST');who.style.color=factionColor(m.players.find(x=>x.id===p.id).faction);row.append(who,score,damage);list.append(row)}
@@ -78,7 +119,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   debrief.append(list);debrief.hidden=false;
   if(m.phase==='reveal'&&motion()){
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),box=board.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);svg.classList.add('table-attack-overlay');board.append(svg);
-   for(const a of r.attacks){const from=players.get(a.from)?.node,to=players.get(a.to)?.node;if(!from||!to)continue;const x=from.getBoundingClientRect(),y=to.getBoundingClientRect(),line=document.createElementNS(ns,'line');const color=factionColor(m.players.find(p=>p.id===a.from).faction);line.setAttribute('x1',String(x.left+x.width/2-box.left));line.setAttribute('y1',String(x.top+x.height/2-box.top));line.setAttribute('x2',String(y.left+y.width/2-box.left));line.setAttribute('y2',String(y.top+y.height/2-box.top));line.setAttribute('stroke',color);line.setAttribute('stroke-width',a.damage?3:1);line.setAttribute('stroke-dasharray',a.damage?'none':'4 5');svg.append(line);if(line.animate)line.animate([{opacity:0},{opacity:.9},{opacity:0}],{duration:1200,fill:'forwards'});}
+   for(const a of r.attacks){const from=players.get(a.from)?.meta,to=players.get(a.to)?.meta;if(!from||!to)continue;const x=from.getBoundingClientRect(),y=to.getBoundingClientRect(),line=document.createElementNS(ns,'line');const color=factionColor(m.players.find(p=>p.id===a.from).faction);line.setAttribute('x1',String(x.left+x.width/2-box.left));line.setAttribute('y1',String(x.top+x.height/2-box.top));line.setAttribute('x2',String(y.left+y.width/2-box.left));line.setAttribute('y2',String(y.top+y.height/2-box.top));line.setAttribute('stroke',color);line.setAttribute('stroke-width',a.damage?3:1);line.setAttribute('stroke-dasharray',a.damage?'none':'4 5');svg.append(line);if(line.animate)line.animate([{opacity:0},{opacity:.9},{opacity:0}],{duration:1200,fill:'forwards'});}
    setTimeout(()=>svg.remove(),1250);
   }
  }
@@ -87,7 +128,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   if(old?.round!==m.round){selection=null;shopChoice=null;boostRank=null;otherRank=null;commandKey='';}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
-  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',reaction:'ABILITY',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
+  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ROUND '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',reaction:'ABILITY',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
   const stageKey=m.phase+':'+m.players.filter(p=>!p.eliminated).length;if(stages.dataset.key!==stageKey){stages.dataset.key=stageKey;stages.innerHTML=phaseTracker(({command:0,targeting:2,reaction:2,combat:3,reveal:4,finished:4}[m.phase]));const prepare=stages.querySelectorAll('.phase-step')[2];if(prepare&&m.players.filter(p=>!p.eliminated).length>2)prepare.querySelector('span').textContent='Target';}
   board.dataset.phase=m.phase;board.dataset.duel=String(m.players.filter(p=>!p.eliminated).length===2);if(m.phase!=='reveal'&&m.phase!=='finished')debrief.hidden=true;board.classList.toggle('motion-off',!motion());
   fog.hidden=!m.fog.active||m.phase==='finished';txt(fog,'◈ DENSE FOG · '+(m.fog.cap??0)+' HP MAX DAMAGE');
@@ -103,7 +144,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    seat.node.classList.toggle('selectable',m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me&&!locked);
    txt(seat.meta.querySelector('.v11-deployed b'),p.played.reduce((sum,r)=>sum+(r>=20000?r-20000:value(r))+(p.ability==='swarm-ascendancy'&&r===106?1:0),0));txt(seat.cp,p.faction==='Crystalline'?'Growth':(p.cp??0)+' CP');
    const hpText=hp=>String(hp);if(seat.lastHp!==p.life){const before=seat.lastHp;seat.lastHp=p.life;updateHealthMeter(seat.fill,p.life,m.startingHp);if(before!=null&&before>p.life&&motion()){const start=performance.now(),target=p.life;const tick=now=>{if(dead||seat.lastHp!==target)return;const q=Math.min(1,(now-start)/520);txt(seat.hp,hpText(Math.round(before+(target-before)*q)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}else txt(seat.hp,hpText(p.life))}else if(!old||old.players.find(x=>x.id===p.id)?.cp!==p.cp)txt(seat.hp,hpText(p.life));
-   const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
+   const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
    for(let i=0;i<slotCount;i++){const slot=seat.slots[i],rank=ranks[i]??null;if(seat.ranks[i]!==rank||(!slot.firstElementChild&&rank!==null)){
      slot.replaceChildren();if(rank===null)slot.textContent='—';else{const c=card(rank,p.faction,p.ability==='swarm-ascendancy'&&rank===106?'swarm-boost':'');slot.append(c);
       const ownPending=p.id===s.me&&pending&&pending.round===m.round&&pending.slot===i&&pending.rank===rank;
@@ -113,6 +154,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    const dealt=m.result?.damage?.[p.id];const absorbed=m.result?.fog?.absorbed?.[p.id]||0;
    txt(seat.note,m.result&&dealt!==undefined?'−'+dealt+' HP'+(absorbed?' · '+absorbed+' fog':''):p.eliminated?'ELIMINATED':m.phase==='targeting'?(p.targetLocked?'TARGET LOCKED':selection===p.id?'SELECTED':'CHOOSING TARGET'):m.ownTarget===p.id?'⊙ YOUR TARGET':m.phase==='command'?(p.commandLocked?'COMMAND LOCKED':'CHOOSING ABILITY'):p.played.length+'/'+(p.limit||3)+' · '+p.cardsLeft+' left'+(p.ability?' · '+p.ability.replaceAll('-',' '):''));
   }
+  placeBattle(s,showOpp);
   if(pending){
    const confirmed=pending.round===m.round&&me.played[pending.slot]===pending.rank;
    if(confirmed){pending.flight?.settle(players.get(s.me).slots[pending.slot].firstElementChild);pending=null}
@@ -125,7 +167,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    n.classList.toggle('swarm-blocked',me.ability==='swarm-ascendancy'&&rank===108);n.disabled=locked||m.phase!=='combat'||m.turn!==s.me||!!(m.ownLegal&&!m.ownLegal.includes(rank));n.classList.toggle('pending-card',pending?.node===n);
   }
   const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET CLASSIFIED · STANDBY':'SELECT YOUR TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
-  txt(status,text);status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
+  txt(status,text);txt(clockLabel,({command:'COMMAND',targeting:'TARGET',reaction:'ABILITY',combat:'COMBAT',reveal:'RESOLVE',finished:'COMPLETE'}[m.phase]));if(board.dataset.unified==='true'){txt(phase,m.phase==='combat'?(m.turn===s.me?'Your turn':name(m.turn)+' is deploying'):m.phase==='reveal'?'Engagement resolved':text);phase.className='turn-chip '+(m.phase==='combat'&&m.turn===s.me?'live':'')}else phase.className='';status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
   const choosing=(m.phase==='command'&&!me.commandLocked&&!me.eliminated)||!!m.ownReaction;board.classList.toggle('career-choosing',choosing);commandBody.hidden=!choosing;if(m.ownReaction)paintReaction();else if(choosing)paintCommand();summary.hidden=m.phase!=='finished';if(m.phase==='finished')paintSummary();const actionKey=[m.phase,me.commandLocked,me.cp,me.targetLocked,me.eliminated,selection,host,locked,JSON.stringify(m.ownSpecial),m.turn].join('|');
   if(actions.dataset.key!==actionKey){actions.dataset.key=actionKey;actions.replaceChildren();
 
