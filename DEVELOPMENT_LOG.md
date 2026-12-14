@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 326**
+**Development commits: 327**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.54 | 2026-12-14 | Release Afton Down expanded straights v1.1.54 | [ae39b3c3](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae39b3c3afc72000651ed1835a27ccded986aa8f) |
 | 1.1.53 | 2026-12-14 | Release consistent Command Center button spacing v1.1.53 | [3bca31de](https://github.com/TimSargent/SUITS-MOBILE-/commit/3bca31def423c2ec4067d9ac22dd0bd3a5bce2c2) |
 | 1.1.52 | 2026-12-13 | Release unified Career duel battlefield v1.1.52 | [b5c832e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/b5c832e7e83caefcccf52af883e0dddcf2c58750) |
 | 1.1.51 | 2026-12-13 | Release specialized Tables abilities v1.1.51 | [aaf398a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/aaf398a428c1a71256fa94370790afbeb8c0027b) |
@@ -151,6 +152,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [ae39b3c3](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae39b3c3afc72000651ed1835a27ccded986aa8f) — Release Afton Down expanded straights v1.1.54
 - [3bca31de](https://github.com/TimSargent/SUITS-MOBILE-/commit/3bca31def423c2ec4067d9ac22dd0bd3a5bce2c2) — Release consistent Command Center button spacing v1.1.53
 
 ### 2026-12-13
