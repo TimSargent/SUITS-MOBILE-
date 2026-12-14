@@ -189,6 +189,7 @@ import {mountLiveMenu,paintLiveRecord,liveAdvice,hudHead,paintBattle,motionAllow
 let liveMenu=null,liveRankedSkill=null;
 
 import {teamClass,healthMeter,updateHealthMeter} from "./match-hud-v1016.mjs";
+import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {factionColor,factionStyle,humanCard,phaseTracker} from "./battle-ui-v1029.mjs";
 import {installCardEffects} from './card-sfx-v1111.mjs';
@@ -283,9 +284,7 @@ function card(r,f,action,extra=''){
  if(isVerdArtifact(r)){const hybrid=isVerdHybrid(r),v=value(r);return '<button class="card '+extra+'" style="background:#234632;color:#c8f4cf;border:1px solid #8bd29a" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="'+(hybrid?'Symbiosis fusion':'Parasitic Roots borrowed card')+', '+v+' points"><span class="corner">'+v+'</span><span class="pip"><strong>'+v+'</strong><i aria-hidden="true">'+(hybrid?'✦':'♣')+'</i><small style="font:8px system-ui">'+(hybrid?'FUSED':'BORROWED')+'</small></span></button>'}
  if(isMimicCard(r)||isCrystalCard(r))return raceCard(r,action,extra);
  if(isPredatorCard(r)){const v=label(r);return '<button class="card predator-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="Vanguard, '+v+' points'+(extra.includes('field-protected')?', protected from field discard':'')+'"><span class="corner">'+v+'</span><span class="pip"><strong>'+v+'</strong><i aria-hidden="true">'+factionEmblem(PREDATOR)+'</i></span></button>'}
- const art=alienCardArt[r];
- // Base unit identity follows the deployed card even if Infiltration changes its side.
- if(art){const name=label(r),boosted=r===DRONE&&extra.includes('swarm-boost'),points=boosted?7:value(r);return '<button class="card alien-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="'+name+', '+points+' points, Alien Collective"><img class="alien-face" src="'+art+'" alt="'+name+' · '+points+'" draggable="false">'+collectiveBadge()+(boosted?'<span class="swarm-points">7</span>':'')+(extra.includes('swarm-blocked')?'<span class="swarm-lock">BLOCKED</span>':'')+'</button>';}
+ const alien=alienCard(r,action,extra);if(alien)return alien;
 
  return humanCard(r,f,action,extra)}
 function aftonNotice(events){
