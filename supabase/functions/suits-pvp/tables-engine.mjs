@@ -24,13 +24,14 @@ const isAlien=p=>p.faction===ALIEN;
 const allowedRank=(p,r)=>p.ability!=='swarm-ascendancy'||r!==DEMON;
 const cardValue=(p,r)=>(r>=20000?r-20000:value(r))+(p.ability==='swarm-ascendancy'&&r===DRONE?1:0);
 const limit=p=>isAlien(p)?3+Number((p.originalPlayed??p.played).includes(QUEEN))+Number((p.originalPlayed??p.played).filter(x=>x===DRONE).length>=3):3;
-const canDeploy=p=>!p.eliminated&&p.played.length<limit(p)&&(p.hand.some(r=>allowedRank(p,r))||p.ability==='symbiosis'&&!p.fused&&new Set(p.spent).size>=2);
+const canDeploy=p=>!p.eliminated&&p.played.length+Number(p.reserve!=null)<limit(p)&&(p.hand.some(r=>allowedRank(p,r))||p.ability==='symbiosis'&&!p.fused&&new Set(p.spent).size>=2);
 const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>r!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.includes(2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)}));
 const event=(s,e)=>(s.abilityEvents??=[]).push({round:s.round,...e});
 const queue=(s,e)=>(s.reactions??=[]).push(e);
 function discardHand(p,r){const i=p.hand.indexOf(r);check(i>=0,'Card unavailable');p.hand.splice(i,1);p.spent.push(r)}
 function removeSlot(s,p,i){const r=p.played[i],owner=player(s,p.owners?.[i]??p.id);p.played.splice(i,1);p.owners?.splice(i,1);if(r<20000)owner.spent.push(r);return r}
 function nextReaction(s,now){
+ while(s.reactions?.length&&player(s,s.reactions[0].chooser)?.eliminated)s.reactions.shift();
  if(s.reactions?.length){s.phase='reaction';s.turn=s.reactions[0].chooser;s.deadline=now+20000;return}
  if(s.reactionStage==='settle'){s.reactionStage=null;resolveEngagement(s,now);return}
  s.reactionStage=null;
@@ -74,6 +75,7 @@ function reactionView(s,viewer){
 }
 function finishDeployment(s,now){
  if(!s.specialized){resolveEngagement(s,now);return}
+ for(const p of activePlayers(s))if(p.reserve!=null){p.hand.push(p.reserve);delete p.reserve;event(s,{kind:'synaptic-network',actor:p.id,returned:true})}
  s.reactions=[];s.reactionStage='settle';
  for(const p of activePlayers(s))if(p.fused&&p.played.some(r=>r>=11&&r<=14))queue(s,{kind:'symbiosis',actor:p.id,chooser:p.id});
  for(const p of activePlayers(s))if(p.sabotage){const target=player(s,s.targets[p.id]);if(target?.played.length)queue(s,{kind:'sabotage',actor:p.id,chooser:target.id});else p.cp+=2}
@@ -119,7 +121,7 @@ const cardsLeft=p=>p.hand.length+p.deck.length;
 const refill=p=>{while(p.hand.length<5&&p.deck.length)p.hand.push(p.deck.pop())};
 const score=(p,target)=>{
  const base=p.played.reduce((sum,r)=>sum+cardValue(p,r),0),f=isAlien(p)?alienBonuses(p.played,'swarm',0).total:bonus(p.faction,p.played,target.played,{aftonStraight:true});
- const extra=p.ability==='elite'?5:p.ability==='overgrowth'?f:p.ability==='predatory'?6:p.ability==='apex'?3*p.played.length:p.ability==='harmony'&&f>0?3:['overclock','mutation'].includes(p.ability)&&p.played.includes(p.boostRank)?(p.ability==='mutation'?2:4):p.ability==='singularity'?Math.max(...p.played.map(r=>cardValue(p,r))):0;
+ const extra=p.ability==='elite'?5:p.ability==='overgrowth'?f:p.ability==='predatory'?6:p.ability==='apex'?3*p.played.length:p.ability==='harmony'&&f>0?3:['overclock','mutation'].includes(p.ability)&&p.played.includes(p.boostRank)?(p.ability==='mutation'?2:4):p.ability==='singularity'?Math.max(0,...p.played.map(r=>cardValue(p,r))):0;
  return base+f+extra;
 };
 function nextSeat(s,from,eligible){
@@ -147,11 +149,11 @@ export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,r
 function enterCombat(s,now){if(s.specialized){startSpecial(s,now);return}s.turn=s.leader;s.deadline=now+TABLE_TIMERS.card}
 function resolveEngagement(s,now){
  const players=s.players.map(p=>({...p,attackTarget:s.targets[p.id],cardsLeft:cardsLeft(p),shield:p.ability==='shield'?3:p.ability==='iron'?10:0}));
- const out=resolveTableRound(players,score,p=>s.specialized?(p.played.length||3):p.played.length?Math.min(limit(p),Math.max(3,p.played.length)):3,{round:s.round,startingHp:s.startingHp,fog:s.fog});
+ const out=resolveTableRound(players,score,p=>s.specialized?p.played.length:p.played.length?Math.min(limit(p),Math.max(3,p.played.length)):3,{round:s.round,startingHp:s.startingHp,fog:s.fog,...(s.specialized?{minimumRemaining:3}:{})});
  // Only copy safe settlement fields back; targets and private deck state never enter public results.
  s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated&&p.faction!==CRYSTALLINE)p.cp+=5});
  const result={round:s.round,attacks:out.attacks,scores:out.scores,rawDamage:out.rawDamage,damage:out.damage,fog:out.fog,players:s.players.map(p=>({id:p.id,life:p.life,eliminated:p.eliminated,eliminationReason:p.eliminationReason,cards:[...p.played],ability:p.ability??null,cardsLeft:cardsLeft(p)})),finished:out.finished,winner:out.winner,draw:out.draw};
- s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
+ if(s.specialized)result.abilityEvents=copy(s.abilityEvents??[]);s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
  s.winner=out.winner;s.draw=out.draw;
 }
 function deploy(s,id,rank,now){
