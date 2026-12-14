@@ -228,7 +228,7 @@ import {cardAgainstAsymmetricDeck,soloRandomPool} from './solo-ai-v1043.mjs';
 import {ALL_IN,canActivateAllIn,activateAllIn,canPlayAllInCard} from './all-in-v1044.mjs';
 import {signatureFor} from './signature-combos-v1045.mjs';
 import {blank,load,save,settle,level,rank,xpProgress} from './progression-v1104.mjs';
-import {accounts,captureReferral} from './accounts-v070.mjs?v=1131';
+import {accounts,captureReferral} from './accounts-v070.mjs?v=1156';
 import {installPullRefresh} from './pull-refresh-v1015.mjs';
 import {createPullMotion} from './pull-motion-v1018.mjs';
 import {medals,collect,behavior,cardDecision,cpDecision,awardMedals} from './medals-v1071.mjs';
@@ -269,7 +269,7 @@ function updateOpponentBrief(){
 function updateAlienTierInfo(){ $('alien-tier-info').textContent=({scout:'Original extra deployments; no score bonuses.',swarm:'Drone, Demon and Queen synergy; up to +2 score.',invasion:'Synergy +2 and up to +2 evolution by round five.',extinction:'Synergy +3, up to +3 evolution and risk-aware tactical AI.'})[$('alien-tier').value]}$('alien-tier').addEventListener('change',updateAlienTierInfo);$('e').addEventListener('change',updateOpponentBrief);$('f').addEventListener('change',updateOpponentBrief);
 syncOpponentOptions('career',randomEnemy);
 const name=(p,id)=>isUniversal(id)?UNIVERSAL.find(x=>x.id===id).name:VERD_DISCARD_ABILITIES.some(a=>a.id===id)?VERD_DISCARD_ABILITIES.find(a=>a.id===id).name:id===UNDYING_ROOTS.id?UNDYING_ROOTS.name:id===SHARE_THE_WEALTH.id?SHARE_THE_WEALTH.name:id===FULL_OFFENSIVE.id?(p.offensiveLength?p.offensiveLength+'-card straight':FULL_OFFENSIVE.name):id===INFILTRATION.id?INFILTRATION.name:shopFor(p.faction,s?.cfg??standardRules()).find(x=>x.id===id)?.name||'';
-function fresh(repeat=false){if(!decks.ready){void loadAccountDecks();return}universalSelection=[];universalOwn=universalEnemy=null;verdPicker=false;verdPair=[];soloClock.clear();cancelQueenReveal();drawing=false;if(!hasPlayerIdentity()){openOnboarding();return}menuSound.stop();matchMedals=[];roundMedals=[];habits=behavior();home=false;$('home').hidden=true;$('home-back').hidden=false;$('rules').hidden=true;closeHomeMenu();$('game').hidden=false;rewardToken++;rewardResult=null;rewardShown=false;rewardRunning=false;matchId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);soundtrack.begin(matchId);if(!repeat)startMatchCue.play();clearTimeout(timer);epoch++;confirming=false;flight=false;lastScreen=null;document.querySelectorAll('.flying-card').forEach(el=>el.remove());inspect=null;fx=null;banner=false;announced=0;shopChoice=null;commandError='';recall=null;selected=null;lastPlayed=null;style=$('style').value;mode=$('mode').value;let raw=Number($('hp').value);let life=$('hp').value.trim()!==''&&Number.isFinite(raw)?Math.max(1,Math.min(100,Math.round(raw))):15;$('hp').value=life;const deck=decks.active,playerFaction=deck.faction,chosen=$('e').value;if(playerFaction===ALIEN)warmQueenReveal();
+function fresh(repeat=false){if(!hasPlayerIdentity()){openOnboarding();return}if(!decks.ready){void loadAccountDecks();return}universalSelection=[];universalOwn=universalEnemy=null;verdPicker=false;verdPair=[];soloClock.clear();cancelQueenReveal();drawing=false;if(!hasPlayerIdentity()){openOnboarding();return}menuSound.stop();matchMedals=[];roundMedals=[];habits=behavior();home=false;$('home').hidden=true;$('home-back').hidden=false;$('rules').hidden=true;closeHomeMenu();$('game').hidden=false;rewardToken++;rewardResult=null;rewardShown=false;rewardRunning=false;matchId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);soundtrack.begin(matchId);if(!repeat)startMatchCue.play();clearTimeout(timer);epoch++;confirming=false;flight=false;lastScreen=null;document.querySelectorAll('.flying-card').forEach(el=>el.remove());inspect=null;fx=null;banner=false;announced=0;shopChoice=null;commandError='';recall=null;selected=null;lastPlayed=null;style=$('style').value;mode=$('mode').value;let raw=Number($('hp').value);let life=$('hp').value.trim()!==''&&Number.isFinite(raw)?Math.max(1,Math.min(100,Math.round(raw))):15;$('hp').value=life;const deck=decks.active,playerFaction=deck.faction,chosen=$('e').value;if(playerFaction===ALIEN)warmQueenReveal();
 let opponent=chosen;
 if(chosen===randomEnemy){
  const pool=[...new Set([...soloRandomPool(playerFaction),CRYSTALLINE])].filter(f=>f!==playerFaction&&f!==PREDATOR&&f!==MIMICS);
@@ -656,7 +656,7 @@ $('confirm-sign-out').onclick=async()=>{
  button.disabled=cancel.disabled=true;
  status.hidden=false;status.textContent='Signing out…';
  try{
-  await syncCloud.logout();
+  await syncCloud.logout();decks.reset();
   accountReady=false;referralOwner=null;referralUnlocked=false;liveRankedSkill=null;clearGlobalInvite();playtestSettings.accountChanged();soloAttempts.reset();menuSound.stop();devRoomCheck++;$('dev-room-menu').hidden=true;presenceLast=0;$('active-players').textContent='Active Players: —';profile=blank();persisted=save(profile,storage);
   showHome();$('home').inert=true;mode('login');openOnboarding();
  }catch(e){status.textContent='Could not sign out. Try again.'}
