@@ -1,5 +1,5 @@
 import {factions, value, bonus, shuffle, ALIEN, DRONE, DEMON, QUEEN, alienBonuses} from './suits-core.mjs';
-import {universalCatalog,chooseDiscard,printed,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive,scoreMargin,discardChoices} from './universal-abilities-v1155.mjs';
+import {universalCatalog,chooseDiscard,printed,mapPrinted,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive,scoreMargin,discardChoices} from './universal-abilities-v1155.mjs';
 import {straightRuns,expandedStraightLegal} from './afton-straight-v1118.mjs';
 import {CRYSTALLINE,CRYSTAL_DECK,grow} from './new-races-v1109.mjs';
 import {resolveTableRound, lockTableTarget, denseFogCap, DENSE_FOG_DEFAULT} from './tables-rules.mjs';
@@ -44,7 +44,7 @@ function universalOptions(s,p){
 function retriggerEntry(s,p,r,slot){
  const rank=printed(r);
  if(rank===QUEEN){if(p.deck.length)p.hand.push(p.deck.pop());p.universalMinimum=Math.max(p.universalMinimum??0,p.played.length+1)}
- if(rank===DRONE&&p.played.map(printed).filter(x=>x===DRONE).length>=3&&!p.universalDrone){p.universalDrone=true;p.universalMinimum=Math.max(p.universalMinimum??0,p.played.length+1)}
+ if(rank===DRONE&&p.played.map(printed).filter(x=>x===DRONE).length===3&&!p.universalDrone){p.universalDrone=true;p.universalMinimum=Math.max(p.universalMinimum??0,p.played.length+1)}
 }
 function applyUniversalReaction(s,p,a){
  const opt=universalOptions(s,p);if(!opt)return;
@@ -261,7 +261,7 @@ export function advanceTableClock(state,now,rng){
    const next=nextSeat(s,seatIndex(s,s.leader),p=>!p.eliminated);
    s.leader=next.id;s.round++;
    if(s.specialized){for(const p of s.players)for(const [i,r] of p.played.entries())if(r<20000){const owner=player(s,p.owners?.[i]??p.id);if(zombie(r)||p.universalHalf?.includes(i))(owner.removed??=[]).push(r);else owner.spent.push(r)}for(const p of s.players){p.played=[];p.owners=[];p.originalPlayed=[];delete p.fused;delete p.infiltrated;delete p.reserved;delete p.sabotage;delete p.intel;delete p.universalUsed;delete p.universalBlocked;delete p.universalMinimum;delete p.universalExtra;delete p.universalDrone;delete p.universalHalf;if(p.reserve!=null){p.hand.push(p.reserve);delete p.reserve}}s.lastDeployment=null;s.abilityEvents=[]}
-   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(r=>tagged(r)?r:grow(r));refill(p)}}
+   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(r=>mapPrinted(r,grow));refill(p)}}
    if(s.arsenal)beginCommand(s,now);else beginTargeting(s,now);
   }
  }else throw Error('Invalid phase');
