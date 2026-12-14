@@ -230,3 +230,5 @@ body.tables-in-match>#app{padding:0;max-width:none;min-height:0;margin:0}
 .table-battle[data-unified="true"] .duel-layout .arena .card .pip strong{font-size:clamp(15px,6.5vw,32px)}
 .table-battle[data-unified="true"] .duel-layout .hand .card .pip strong{font-size:clamp(15px,5vw,26px)}
 .table-battle[data-unified="true"] .duel-layout .card .pip i{font-size:clamp(12px,4vw,19px)}
+
+.universal-card-note{position:absolute;left:2px;right:2px;bottom:2px;font:700 9px system-ui;text-align:center;background:#172a24;color:#d7f6da;padding:2px;border-radius:4px;pointer-events:none}.warp-banner{padding:4px 6px;background:#35254b;color:#dfc8ff;border:1px solid #a280ce;border-radius:6px;font-weight:700;font-size:10px}.table-heading .warp-banner{white-space:normal}
