@@ -4,11 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.46 — Reckoning feedback and cache fix (2026-12-13)
+## v1.1.46 — Development update (2026-12-13)
 
-- Refresh the solo core and engine together to avoid stale blind-rank purchase logic.
-- Show an explicit command confirmation error rather than silently rejecting a purchase.
-- Show Reckoning success or misplay before combat; reveal the sacrificed rank and animate the HP deduction on hit. Pause the phase timer until the result is acknowledged.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.45 — Development update (2026-12-13)
 
