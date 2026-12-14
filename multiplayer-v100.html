@@ -11,6 +11,7 @@ import {raceCard,isMimicCard,isCrystalCard,NEW_RACES} from './new-races-v1109.mj
 import {createPlaytestTransport} from './multiplayer-playtest-transport.mjs?v=1126';
 import {factionEmblem,collectiveBadge} from "./faction-emblems-v1113.mjs";
 import {intelRail,showIntel} from "./boffin-intel-v1115.mjs";
+import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {commandChoice} from './battle-command-ui.mjs?v=1150';
 import {optionTiles,liveAdvice,hudHead,paintBattle,motionAllowed} from './suits-live-v1115.mjs';
 
@@ -69,7 +70,7 @@ const unitArt={[DRONE]:'./assets/alien-drone-v1055.webp',[DEMON]:'./assets/alien
 function card(r,f,action='',extra=''){
  if(isMimicCard(r)||isCrystalCard(r))return raceCard(r,action,extra);
  const attr=action?'data-action="'+action+'"':'disabled';
- if(unitArt[r])return '<button class="card alien-card '+extra+'" '+attr+' aria-label="'+label(r)+' '+(extra.includes('swarm-boost')?7:value(r))+' points"><img src="'+unitArt[r]+'" alt="'+label(r)+'" draggable="false">'+collectiveBadge()+(extra.includes('swarm-boost')?'<span class="swarm-points">7</span>':'')+(extra.includes('swarm-blocked')?'<span class="swarm-lock">BLOCKED</span>':'')+'</button>';
+ const alien=alienCard(r,action,extra);if(alien)return alien;
  if(isPredatorCard(r))return '<button class="card gladiator-card '+extra+'" '+attr+' aria-label="Vanguard '+value(r)+' points"><span class="corner">'+value(r)+'</span><span class="pip"><strong>'+value(r)+'</strong><i>'+factionEmblem(PREDATOR)+'</i></span></button>';
  return humanCard(r,f,action,extra);
 }
