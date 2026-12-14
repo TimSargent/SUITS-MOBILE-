@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 323**
+**Development commits: 324**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.51 | 2026-12-13 | Release specialized Tables abilities v1.1.51 | [aaf398a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/aaf398a428c1a71256fa94370790afbeb8c0027b) |
 | 1.1.50 | 2026-12-13 | Share Career combat interface and command controls v1.1.50 | [9e3a9f83](https://github.com/TimSargent/SUITS-MOBILE-/commit/9e3a9f831c30b4718011bc96fd764b7ff72f711d) |
 | 1.1.49 | 2026-12-13 | Fix inconsistent release navigation and explicit refresh v1.1.49 | [b3eb5c8d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b3eb5c8d3b2e826e59c59d832c73f08926c97253) |
 | 1.1.48 | 2026-12-13 | Release Tables Career flow and synchronization v1.1.48 | [09b6bc8e](https://github.com/TimSargent/SUITS-MOBILE-/commit/09b6bc8e7fbe630404b96a49274ecb0448ea5167) |
@@ -148,6 +149,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-13
 
+- [aaf398a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/aaf398a428c1a71256fa94370790afbeb8c0027b) — Release specialized Tables abilities v1.1.51
 - [9e3a9f83](https://github.com/TimSargent/SUITS-MOBILE-/commit/9e3a9f831c30b4718011bc96fd764b7ff72f711d) — Share Career combat interface and command controls v1.1.50
 - [b3eb5c8d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b3eb5c8d3b2e826e59c59d832c73f08926c97253) — Fix inconsistent release navigation and explicit refresh v1.1.49
 - [09b6bc8e](https://github.com/TimSargent/SUITS-MOBILE-/commit/09b6bc8e7fbe630404b96a49274ecb0448ea5167) — Release Tables Career flow and synchronization v1.1.48
