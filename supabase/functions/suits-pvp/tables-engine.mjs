@@ -28,7 +28,7 @@ const baseCardValue=r=>r>=20000?r-20000:value(r);
 const cardValue=(p,r,slot)=>{const v=modifiedValue(r,baseCardValue)+(p.ability==='swarm-ascendancy'&&printed(r)===DRONE?1:0);return slot!=null&&p.universalHalf?.includes(slot)?Math.floor(v/2):v};
 const limit=p=>Math.max(p.universalMinimum??0,(isAlien(p)?3+Number((p.originalPlayed??p.played).map(printed).includes(QUEEN))+Number((p.originalPlayed??p.played).map(printed).filter(x=>x===DRONE).length>=3):(p.offensiveLength??3))+(p.universalExtra??0));
 const canDeploy=p=>!p.eliminated&&p.played.length+Number(p.reserve!=null)<limit(p)&&(p.hand.some(r=>allowedRank(p,r))||p.ability==='symbiosis'&&!p.fused&&new Set(p.spent).size>=2);
-const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand.map(printed),a.length).length>0)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>printed(r)!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.some(r=>printed(r)===2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)})).concat(s.universal?universalCatalog(p,p.spent):[]);
+const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand.map(printed),a.length).length>0)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>printed(r)!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.some(r=>printed(r)===2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)})).concat(s.universal?universalCatalog(p,p.spent):[]).filter(a=>!Array.isArray(p.deckAbilities)||p.deckAbilities.includes(a.id));
 const event=(s,e)=>(s.abilityEvents??=[]).push({round:s.round,...e});
 const queue=(s,e)=>(s.reactions??=[]).push(e);
 function discardHand(p,r){const i=p.hand.indexOf(r);check(i>=0,'Card unavailable');p.hand.splice(i,1);p.spent.push(r)}
@@ -96,7 +96,7 @@ function react(s,id,a,now){
  }else if(q.kind==='advanced'){
   const target=player(s,q.target);if(!p.eliminated&&!target.eliminated&&p.hand.length&&target.hand.length){
    check(p.hand.includes(a.rank)&&target.hand.includes(a.other),'Choose one card from each hand');
-   if(a.sabotage){check(printed(a.rank)===2&&p.cp>=2,'Sabotage requires discarding a 2 and 2 CP');p.cp-=2;p.sabotage=true}
+   if(a.sabotage){check((!Array.isArray(p.deckAbilities)||p.deckAbilities.includes('systems-sabotage'))&&printed(a.rank)===2&&p.cp>=2,'Sabotage requires discarding a 2 and 2 CP');p.cp-=2;p.sabotage=true}
    discardHand(p,a.rank);discardHand(target,a.other);event(s,{kind:'advanced',actor:id,target:target.id,rank:a.other,sabotage:!!a.sabotage});
   }
  }else if(q.kind==='symbiosis'||q.kind==='sabotage'){
@@ -108,7 +108,7 @@ function reactionView(s,viewer){
  const q=s.reactions?.[0];if(s.phase!=='reaction'||!q||q.chooser!==viewer)return null;const p=player(s,viewer);
  if(['boomerang','annex'].includes(q.kind))return universalOptions(s,p)??{kind:q.kind,slots:[],enemySlots:[]};
  if(q.kind==='reckoning')return {kind:q.kind,ranks:p.hand.filter(r=>[3,4,5].includes(printed(r)))};
- if(q.kind==='advanced'){const target=player(s,q.target);return {kind:q.kind,ranks:[...p.hand],enemyRanks:[...target.hand],sabotage:p.cp>=2&&p.hand.some(r=>printed(r)===2)}}
+ if(q.kind==='advanced'){const target=player(s,q.target);return {kind:q.kind,ranks:[...p.hand],enemyRanks:[...target.hand],sabotage:(!Array.isArray(p.deckAbilities)||p.deckAbilities.includes('systems-sabotage'))&&p.cp>=2&&p.hand.some(r=>printed(r)===2)}}
  return {kind:q.kind,slots:p.played.map((rank,slot)=>({rank,slot})).filter(x=>q.kind!=='symbiosis'||x.rank<20000)};
 }
 function finishDeployment(s,now){
@@ -182,7 +182,7 @@ export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,r
  check(Array.isArray(seats)&&seats.length>=2&&seats.length<=5,'2–5 players required');
  check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&[ALIEN,CRYSTALLINE].includes(p.faction))),'Invalid seat or unsupported faction');
  check(new Set(seats.map(p=>p.id)).size===seats.length,'Duplicate seat');
- const players=seats.map(({id,faction})=>{const p={id,faction,life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
+ const players=seats.map(({id,faction,deckAbilities})=>{const p={id,faction,...(Array.isArray(deckAbilities)?{deckAbilities:[...deckAbilities]}:{}),life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
  const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
  beginTargeting(s,now);return s;
 }
