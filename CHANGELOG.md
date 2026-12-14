@@ -4,12 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.50 — Shared Career combat interface (2026-12-13)
+## v1.1.50 — Development update (2026-12-13)
 
-- Career, Warfare and Tables use a common in-match CP choice renderer and alien card renderer.
-- Tables uses Career's HUD, faction emblems, HP meter, phase tracker, card art and styles. Replaces the generic Command Center dialog with a full in-match choice/confirmation screen.
-- Overclock requires explicitly selecting a hand card. Adds match completion screen and engagement history.
-- Tables still uses its own server rules, targeting, and multi-seat layout. Additional specialized abilities and full animation parity remain outstanding.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.49 — Development update (2026-12-13)
 
