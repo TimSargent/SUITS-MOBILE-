@@ -4,12 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.48 — Tables Career flow (2026-12-13)
+## v1.1.48 — Development update (2026-12-13)
 
-- Automatically target the sole opponent when two combatants remain. Preserve secret targeting for larger tables.
-- Reconcile simultaneous command and target choices without stale-version refresh errors; stale card deployments remain rejected.
-- Five-minute invitations with resend and visible expiry.
-- Career-inspired battlefield, enlarged duel deployments, animated HP deduction, automatic Command Center and engagement score/damage debrief.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.47 — Development update (2026-12-13)
 
