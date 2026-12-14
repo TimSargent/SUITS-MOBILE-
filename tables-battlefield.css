@@ -124,3 +124,65 @@ body.tables-in-match>#app{height:100%;overflow:hidden}
 .table-round-debrief .table-reveal-list small{font-size:10px;color:#a8b3c0;text-align:center}
 .table-command-dialog{background:#1c1c1e;border-color:#43434a}
 @media(orientation:landscape) and (max-height:520px){.table-battle[data-duel="true"] .table-own .table-slot,.table-battle .table-opponents[data-count="1"] .table-slot{width:clamp(30px,14dvh,64px)}.table-battle[data-duel="true"] .table-own .table-seat{grid-template-rows:auto 4px auto auto}.table-round-debrief{max-height:70%}}
+
+/* Career UI components are imported from the same stylesheets as solo. Only table geometry is local. */
+body.tables-in-match>#app{padding:0;max-width:none;min-height:0;margin:0}
+.career-battle{--v11-line:#35383e;max-width:560px;background:transparent!important;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto auto}
+.career-battle>.career-stages{display:block}
+.career-stages .phase-tracker{margin:0}
+.career-battle>.table-arena{background:radial-gradient(ellipse at 50% 60%,#1d1e20,#131416);border-color:var(--v11-line)}
+.career-battle .table-opponents{padding:5px;gap:6px}
+.career-battle .table-seat{display:flex!important;flex-direction:column;gap:5px;background:transparent;border:1px solid transparent;padding:4px;overflow:visible;min-height:0}
+.career-battle .table-seat.target{border-color:var(--team)}
+.career-battle .table-seat.turn{border-color:var(--team)}
+.career-battle .table-seat>.v11-stat{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 9px;margin:0;background:#202226;border:1px solid var(--v11-line);border-radius:12px;min-width:0}
+.career-battle .table-seat .v11-hud-name{min-width:0;overflow:hidden}
+.career-battle .table-seat .v11-hud-name small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.career-battle .table-seat .v11-vitals{display:flex;align-items:center;gap:7px}
+.career-battle .table-seat .v11-vitals .hp{font-size:22px;white-space:nowrap}
+.career-battle .table-seat .v11-vitals .hp small{font-size:10px}
+.career-battle .table-seat .v11-vitals .bar{flex:1;min-width:12px;margin:0}
+.career-battle .table-seat .v11-vitals .cp-value{font-size:13px;white-space:nowrap}
+.career-battle .table-field{flex:1;min-height:0;align-items:center;gap:5px}
+.career-battle .table-slot{border:1px dashed #41454c;border-radius:8px;background:#17191d;width:clamp(30px,12vw,66px);max-height:none}
+.career-battle .table-slot:has(.card){border:0}
+.career-battle .table-slot .card .pip strong{font-size:clamp(18px,5vw,30px)}
+.career-battle .table-slot .card .pip i{font-size:15px}
+.career-battle .table-slot .card .corner{display:flex}
+.career-battle .table-opponents[data-count="1"]{padding:4px}
+.career-battle .table-opponents[data-count="1"] .table-field{flex:1}
+.career-battle[data-duel="true"] .table-own .table-seat{display:flex;flex-direction:column}
+.career-battle[data-duel="true"] .table-own .table-field{min-height:min(12dvh,104px)}
+.career-battle[data-duel="true"] .table-own .table-slot,.career-battle .table-opponents[data-count="1"] .table-slot{width:min(76px,17vw,10dvh);max-width:26%}
+.career-battle .card.alien-card{background:#151020!important;border-color:#8570aa!important}
+.career-battle .alien-face{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.career-battle .card .pip strong{font-family:var(--suits-lettering);font-weight:400}
+.career-battle .table-hand-fixed{padding:6px 3px}
+.career-battle .table-hand-fixed .card{width:min(76px,15vw);max-height:min(13dvh,105px)}
+.career-battle .career-command{grid-area:command;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.career-battle .command-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.career-battle .shop{display:grid;gap:6px;background:#202226;padding:12px;margin:0}
+.career-battle .shop button{width:100%;text-align:left;min-height:46px;border-left:3px solid var(--accent,#a3e9bc);padding:8px}
+.career-battle .shop .selected{outline:2px solid var(--accent,#a3e9bc)}
+.career-battle .shop .save-choice{text-align:center}
+.career-battle .shop .choice-row{display:flex;justify-content:space-between;gap:8px}
+.career-battle .shop .choice-row .price{white-space:nowrap;font-size:14px}
+.career-battle .shop small{display:block;font-size:12px;line-height:1.4}
+.career-battle .shop-footer{flex:none;padding:4px 0}
+.career-battle .shop-footer small{display:block;text-align:center;margin-bottom:5px}
+.career-battle .shop-footer button{width:100%;min-height:44px}
+.career-battle .prepare .cards .card{width:min(62px,15vw);min-height:54px;border:0;padding:0!important}
+.career-battle.career-choosing{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr);grid-template-areas:'head' 'phase' 'stages' 'fog' 'own' 'command'}
+.career-battle.career-choosing>.table-arena,.career-battle.career-choosing>.table-hand-fixed,.career-battle.career-choosing>.table-status,.career-battle.career-choosing>.table-actions,.career-battle.career-choosing .table-own .table-field{display:none}
+.career-battle .table-match-summary{grid-area:summary;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.career-battle .summary-hero{text-align:center;padding:12px 0}
+.career-battle .summary-hero h2{font-size:38px;color:#f1f2f3;margin:8px 0;font-family:var(--suits-lettering)}
+.career-battle .summary-symbol{display:inline-grid;place-content:center;width:52px;height:52px;border-radius:50%;background:#242426;font-size:30px}
+.career-battle .summary-hp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.career-battle .summary-hp>div{display:flex;flex-direction:column;gap:4px}
+.career-battle .summary-hp strong{font-size:36px}
+.career-battle .round-review{background:#202226;border:1px solid var(--v11-line);padding:9px;border-radius:8px}
+.career-battle[data-phase="finished"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:'head' 'phase' 'summary' 'actions'}
+.career-battle[data-phase="finished"]>:is(.table-arena,.table-own,.table-status,.table-hand-fixed,.table-stages,.table-fog-inline){display:none}
+@media(min-width:650px){.career-battle{max-width:940px}}
+@media(orientation:landscape) and (max-height:520px){.career-battle .table-seat>.v11-stat{padding:3px 5px}.career-battle .table-seat .v11-hud-name b{font-size:11px}.career-battle .table-seat .v11-vitals .hp{font-size:16px}.career-battle .table-slot{width:clamp(28px,11dvh,58px)}.career-battle[data-duel="true"] .table-own .table-slot,.career-battle .table-opponents[data-count="1"] .table-slot{width:clamp(28px,13dvh,62px)}.career-battle.career-choosing{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:'head head' 'phase phase' 'stages stages' 'own command'}.career-battle.career-choosing>.table-fog-inline{display:none}.career-battle .table-slot .card .corner{display:none}}
