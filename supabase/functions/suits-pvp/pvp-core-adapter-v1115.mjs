@@ -1,4 +1,4 @@
-import {equipped,modeAbilities} from './deck-loadouts-v1156.mjs';
+import {equipped,modeAbilities,entitledDeck} from './deck-loadouts-v1156.mjs';
 import {trace} from './match-replay-v1075.mjs';
 import {ownedCatalog} from './arsenal-ownership-v1116.mjs';
 // Server transport for the canonical SUITS core. Used by the private multiplayer canary.
@@ -51,7 +51,7 @@ function finishChoices(s,rng){if(s.choices.every(Boolean)){if(!core.next(s,rng))
 function finishPrepared(s,rng){if(s.prepared.every(Boolean)){if(!core.ready(s,rng))throw Error('Ready failed')}}
 export function startOnline(factions,{ranked=false,profiles=null,loadouts=null,aftonExpanded=false,universal=false}={},rng=Math.random,now=Date.now()){
  if(!Array.isArray(factions)||factions.length!==2||factions.some(f=>!(ranked?core.factions:core.ALL_FACTIONS).includes(f)))throw Error('Invalid faction');
- const rules={...core.standardRules(),aftonExpanded,universal};if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}if(Array.isArray(loadouts)){rules.deckAbilities=loadouts.map(d=>modeAbilities(d,'warfare'));rules.abilityAccess=rules.deckAbilities.map(ids=>[...ids]);}const s=core.start(factions,rules,rng);
+ const rules={...core.standardRules(),aftonExpanded,universal};if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}if(Array.isArray(loadouts)){rules.deckAbilities=loadouts.map((d,i)=>modeAbilities(entitledDeck(d,profiles?.[i]),'warfare'));rules.abilityAccess=rules.deckAbilities.map(ids=>[...ids]);rules.fullOffensive=true;}const s=core.start(factions,rules,rng);
  s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0],resolveProceed:true};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}
