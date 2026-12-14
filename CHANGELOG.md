@@ -4,11 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.52 — Unified Career duel battlefield (2026-12-13)
+## v1.1.52 — Development update (2026-12-13)
 
-- Two-player Tables now uses Career's actual table-layout, arena-side structure, shared HUD and layoutBattle renderer. A larger table switches to that layout when two combatants remain.
-- Restores the prominent combat clock, visible hand/deck/discard information, own discard inspection, and a STRATOS-branded turn tip. Keeps table comms, server targeting and ability actions.
-- Multi-seat battles and command/reaction screens retain their existing layout; no scoring or CP changes.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.51 — Development update (2026-12-13)
 
