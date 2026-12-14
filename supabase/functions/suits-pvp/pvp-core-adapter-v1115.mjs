@@ -47,9 +47,9 @@ function enterCommand(s){
 }
 function finishChoices(s,rng){if(s.choices.every(Boolean)){if(!core.next(s,rng))throw Error('Draw failed');s.prepared=[false,false];normalize(s)}}
 function finishPrepared(s,rng){if(s.prepared.every(Boolean)){if(!core.ready(s,rng))throw Error('Ready failed')}}
-export function startOnline(factions,{ranked=false,profiles=null}={},rng=Math.random,now=Date.now()){
+export function startOnline(factions,{ranked=false,profiles=null,aftonExpanded=false}={},rng=Math.random,now=Date.now()){
  if(!Array.isArray(factions)||factions.length!==2||factions.some(f=>!(ranked?core.factions:core.ALL_FACTIONS).includes(f)))throw Error('Invalid faction');
- const rules=core.standardRules();if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}const s=core.start(factions,rules,rng);
+ const rules={...core.standardRules(),aftonExpanded};if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}const s=core.start(factions,rules,rng);
  s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0],resolveProceed:true};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}
