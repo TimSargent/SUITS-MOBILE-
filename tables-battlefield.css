@@ -225,3 +225,8 @@ body.tables-in-match>#app{padding:0;max-width:none;min-height:0;margin:0}
 .table-battle .duel-layout .v11-intel-rail{height:24px;min-height:24px;max-height:24px}
 .table-battle .duel-layout .economy{min-height:18px}
 .table-battle .duel-layout .zone-head small{font-size:10px}
+
+.table-battle[data-unified="true"] .table-stages .phase-step span{border:0;padding:0;font-size:10px;letter-spacing:normal;color:inherit}
+.table-battle[data-unified="true"] .duel-layout .arena .card .pip strong{font-size:clamp(15px,6.5vw,32px)}
+.table-battle[data-unified="true"] .duel-layout .hand .card .pip strong{font-size:clamp(15px,5vw,26px)}
+.table-battle[data-unified="true"] .duel-layout .card .pip i{font-size:clamp(12px,4vw,19px)}
