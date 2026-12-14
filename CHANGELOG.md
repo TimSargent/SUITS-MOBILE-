@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.51 — Tables specialized arsenal (2026-12-13)
+
+- Adds targeted Reckoning, Infiltration, Assassin, Symbiosis, Mutation, Advanced Recon with optional Systems Sabotage, Surveillance, Data Analysis, Synaptic Network, Tactical Retreat and Veteran Recall for new Tables matches.
+- Server-controlled private reaction choices and timeout fallback. Tables targets the selected combat opponent; Synaptic Network costs 4 CP in this playtest. Remaining specialized abilities and XP unlock parity are not included.
+
 ## v1.1.50 — Development update (2026-12-13)
 
 - A versioned development update was recorded. Detailed player-facing notes were not archived.
