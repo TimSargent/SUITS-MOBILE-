@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.53 — Command Center spacing (2026-12-14)
+
+- Shared CP button geometry across Career, Warfare and Tables: consistent borders and padding, 10px gaps, inset selection and focus rings, readable disabled choices, no overlapping glow.
+- Remove the decorative drag handle and footer shadow from the command screen; provide scroll clearance. No CP rules or availability changes.
+
 ## v1.1.52 — Development update (2026-12-13)
 
 - A versioned development update was recorded. Detailed player-facing notes were not archived.
