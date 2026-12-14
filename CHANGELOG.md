@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.54 — Afton Down expanded straights (2026-12-14)
+
+- Three consecutive ranks retain +7. Four-card straight costs 5 CP, adds one deployment and awards +9. Five-card straight costs 10 CP, adds two deployments, awards +11 with a minimum score of 45.
+- Afton can activate before deploying when eligible, without an XP gate during testing. Other factions retain existing Full Offensive rules. Only the longest completed straight scores; disruption can reduce or cancel the bonus.
+- Career and Warfare offer preparation-phase choices; new Tables matches offer the abilities in Command Phase. Existing matches retain their original rule flags.
+
 ## v1.1.53 — Development update (2026-12-14)
 
 - A versioned development update was recorded. Detailed player-facing notes were not archived.
