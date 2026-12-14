@@ -6,7 +6,7 @@ const faction={
  Diamonds:[['retreat','Tactical Retreat',2],['shield','Fortification',3],['recall','Veteran Recall',4],['elite','Elite Forces',7],['iron','Iron Fortress',11]],
  Verd:[['mutation','Mutation',2],['growth','Rapid Growth',3],['overgrowth','Overgrowth',4],['predatory','Predatory Instinct',8],['apex','Apex Evolution',12],['symbiosis','Symbiosis',5,'solo-tables'],['parasitic-roots','Parasitic Roots',4,'solo'],['mass-extinction','Mass Extinction',15,'solo'],['undying-roots','Undying Roots',10,'solo']],
  'Afton Down':[['regen','Regeneration',2],['countermeasure','Countermeasure',3,'duel'],['harmony','Collective Harmony',4],['restore','Restoration',8],['assassin','Assassin',11],['infiltration','Infiltration',7],['reckoning','Reckoning',6,'solo-tables'],['afton-straight-4','Four-card straight',5],['afton-straight-5','Five-card straight',10]],
- Boffin:[['surveil','Surveillance',1],['analysis','Data Analysis',3],['overclock','Overclock',4],['advanced','Advanced Recon',7],['singularity','Singularity',12]],
+ Boffin:[['surveil','Surveillance',1],['analysis','Data Analysis',3],['overclock','Overclock',4],['advanced','Advanced Recon',7],['systems-sabotage','Systems Sabotage (Recon add-on)',2],['singularity','Singularity',12]],
  'Alien Collective':[['swarm-ascendancy','Swarm Ascendancy',4],['synaptic-network','Synaptic Network',4,'tables']],
  Crystalline:[]
 };
