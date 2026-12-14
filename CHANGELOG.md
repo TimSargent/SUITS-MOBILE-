@@ -4,10 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.55 — Universal Arsenal playtest (2026-12-14)
+## v1.1.55 — Development update (2026-12-14)
 
-- Zombify (1 CP), Illegal Upgrade (2), Boomerang (3), Warp World (6), Shield Breaker (6), Annex (7). Separate universal command options, available without XP unlocks on active CP factions.
-- Match-local card identities preserve card modifications and ownership; existing matches retain their previous rule flags. Crystalline does not earn CP. Initial playtest, not final balance.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.54 — Development update (2026-12-14)
 

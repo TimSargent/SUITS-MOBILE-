@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 327**
+**Development commits: 328**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.55 | 2026-12-14 | Release Universal Arsenal playtest v1.1.55 | [5994f1ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/5994f1eff59c7637d8b8ef72860333b5058c00d0) |
 | 1.1.54 | 2026-12-14 | Release Afton Down expanded straights v1.1.54 | [ae39b3c3](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae39b3c3afc72000651ed1835a27ccded986aa8f) |
 | 1.1.53 | 2026-12-14 | Release consistent Command Center button spacing v1.1.53 | [3bca31de](https://github.com/TimSargent/SUITS-MOBILE-/commit/3bca31def423c2ec4067d9ac22dd0bd3a5bce2c2) |
 | 1.1.52 | 2026-12-13 | Release unified Career duel battlefield v1.1.52 | [b5c832e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/b5c832e7e83caefcccf52af883e0dddcf2c58750) |
@@ -152,6 +153,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [5994f1ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/5994f1eff59c7637d8b8ef72860333b5058c00d0) — Release Universal Arsenal playtest v1.1.55
 - [ae39b3c3](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae39b3c3afc72000651ed1835a27ccded986aa8f) — Release Afton Down expanded straights v1.1.54
 - [3bca31de](https://github.com/TimSargent/SUITS-MOBILE-/commit/3bca31def423c2ec4067d9ac22dd0bd3a5bce2c2) — Release consistent Command Center button spacing v1.1.53
 
