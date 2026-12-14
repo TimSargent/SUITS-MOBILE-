@@ -27,8 +27,8 @@ export function resolveTableRound(players, score, required=()=>3, context){
  }
  // Individual attack lines show raw margins; apply protection once to total incoming damage.
  const attacks=active.map(p=>{const dealt=Math.max(0,totals.get(p.id)-totals.get(p.attackTarget));rawDamage.set(p.attackTarget,rawDamage.get(p.attackTarget)+dealt);return {from:p.id,to:p.attackTarget,damage:dealt}});
- const damage=new Map(active.map(p=>[p.id,cap===null?rawDamage.get(p.id):Math.min(cap,rawDamage.get(p.id),Math.max(0,p.life-1))]));
- const fogAbsorbed=Object.fromEntries(active.map(p=>[p.id,rawDamage.get(p.id)-damage.get(p.id)]));
+ const damage=new Map(active.map(p=>[p.id,Math.max(0,(cap===null?rawDamage.get(p.id):Math.min(cap,rawDamage.get(p.id),Math.max(0,p.life-1)))-(p.shield||0))]));
+ const fogAbsorbed=Object.fromEntries(active.map(p=>[p.id,cap===null?0:rawDamage.get(p.id)-Math.min(cap,rawDamage.get(p.id),Math.max(0,p.life-1))]));
  const next=players.map(p=>{if(!alive.has(p.id))return {...p};const life=Math.max(0,p.life-damage.get(p.id));const reason=life===0?'hp':p.cardsLeft<required({...p,played:[]})?'cards':null;return {...p,life,eliminated:!!reason,eliminationReason:reason}});
  const survivors=next.filter(p=>!p.eliminated&&p.life>0);
  const candidates=survivors.length===0?next.filter(p=>alive.has(p.id)&&p.life>0):survivors;
