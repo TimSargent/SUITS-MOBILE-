@@ -79,9 +79,11 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    txt(handTitle,'Your hand · '+m.ownHand.length+' cards');
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
    hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length));
-   const advice=a.meta.querySelector('#table-duel-advice');if(advice)txt(advice,m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':name(m.turn)+' is deploying.');
-   layoutBattle(duel);
+   const advice=a.meta.querySelector('#table-duel-advice');if(advice)txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':name(m.turn)+' is deploying.');
+   layoutBattle(duel);for(const seat of [a,b])seat.field.style.setProperty('--v11-count',seat.slots.length);
+   if(timer.parentElement!==duelClock)duelClock.append(timer);duelClock.hidden=false;
   }else{
+   if(timer.parentElement!==phasebar)phasebar.append(timer);duelClock.hidden=true;
    for(const [id,seat] of players){if(id===s.me){seat.node.append(seat.field,seat.meta)}else seat.node.append(seat.meta,seat.field)}
    if(hand.parentElement!==board)board.insertBefore(hand,duel);
    if(debrief.parentElement!==arena)arena.append(debrief);
@@ -92,7 +94,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
     seat.economy.dataset.key=key;seat.economy.replaceChildren();
     const add=(label,num)=>{const span=el('span','',label+' ');span.append(el('b','',String(num)));seat.economy.append(span)};
     if(Number.isInteger(handCount)&&Number.isInteger(deckCount)){add('HAND',handCount);add('DECK',deckCount)}else add('REMAINING',p.cardsLeft);
-    if(Number.isInteger(discardCount)){const btn=makeButton('DISCARD '+discardCount,()=>{if(isMe)showDiscard(m.ownDiscard||[],p.faction)},'pile-btn');btn.disabled=!isMe;seat.economy.append(btn)}
+    if(Number.isInteger(discardCount)){const btn=makeButton('DISCARD '+discardCount,()=>{if(isMe)showDiscard(current.match.ownDiscard||[],p.faction)},'pile-btn');btn.disabled=!isMe;seat.economy.append(btn)}
    }
    const ability=(m.ownAbilities||[]).find(x=>x.id===p.ability)?.name??p.ability?.replaceAll('-',' ')??'';
    txt(seat.abilities,ability);seat.note.hidden=useDuel;
