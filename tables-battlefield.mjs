@@ -2,6 +2,7 @@ import {humanCard,factionColor,factionSymbol} from './battle-ui-v1029.mjs';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
+export const TABLES_UI_BUILD='1.1.49';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -22,7 +23,7 @@ function flight(card,slot){
 export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  const effects=installCardEffects({storage:localStorage});
  const board=el('section','table-battle');
- const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES'),title=el('strong','table-title');
+ const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES · '+TABLES_UI_BUILD),title=el('strong','table-title');
  label.append(brand,title);
  const drawer=document.createElement('dialog');drawer.className='table-drawer';
  const drawerBody=el('div','table-drawer-body'),close=makeButton('Return to battle',()=>drawer.close(),'primary');
@@ -77,7 +78,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   if(old?.round!==m.round){selection=null;}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
-  txt(title,s.room.name);txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
+  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ENGAGEMENT '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
   stageNodes.forEach((n,i)=>n.classList.toggle('active',i===({command:0,targeting:1,combat:2,reveal:3,finished:3}[m.phase])));
   board.dataset.phase=m.phase;board.dataset.duel=String(m.players.filter(p=>!p.eliminated).length===2);stageNodes[1].hidden=!!m.careerFlow&&m.players.filter(p=>!p.eliminated).length===2;if(m.phase!=='reveal'&&m.phase!=='finished')debrief.hidden=true;board.classList.toggle('motion-off',!motion());
   fog.hidden=!m.fog.active||m.phase==='finished';txt(fog,'◈ DENSE FOG · '+(m.fog.cap??0)+' HP MAX DAMAGE');
