@@ -1,7 +1,7 @@
-import {UNIVERSAL,isUniversal,universalCatalog,discardChoices,chooseDiscard,printed,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive} from './universal-abilities-v1155.mjs';
+import {UNIVERSAL,isUniversal,universalCatalog,discardChoices,chooseDiscard,printed,mapPrinted,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive} from './universal-abilities-v1155.mjs';
 import {cpPrice,pricedAbility,pricedCatalog,fogOfWarFor} from './cp-economy-v1122.mjs';
 import {aftonStraightPoints,aftonHarmonyPoints,straightBotRank,straightRuns,expandedStraightLegal} from './afton-straight-v1118.mjs';
-import {MIMICS,CRYSTALLINE,MIMIC_DECK,CRYSTAL_DECK,isNewRace,specialValue,resetGrowth,grow,openingLegal,fieldValue,applyMimic,M4,M8,M12} from './new-races-v1109.mjs';
+import {MIMICS,CRYSTALLINE,MIMIC_DECK,CRYSTAL_DECK,isNewRace,specialValue,resetGrowth as resetGrowthBase,grow as growBase,openingLegal,fieldValue,applyMimic,M4,M8,M12} from './new-races-v1109.mjs';
 import {abilityAllowed,availableItems} from './adaptive-arsenal-v1105.mjs';
 import {SYSTEMS_SABOTAGE} from './systems-sabotage-v1102.mjs';
 import {trace} from './match-replay-v1075.mjs';
@@ -28,13 +28,14 @@ export function alienBonuses(cards,tier='scout',biomass=0){cards=cards.map(print
  const synergy=Math.min(tier==='extinction'?3:2,swarm+predatory+hive);
  return {swarm,predatory,hive,synergy,evolution,total:synergy+evolution};
 }
+const resetGrowth=r=>mapPrinted(r,resetGrowthBase),grow=r=>mapPrinted(r,growBase);
 const alienDeck=[...Array(7).fill(DRONE),...Array(5).fill(DEMON),QUEEN];
 const isAlien=p=>p.faction===ALIEN;
 // usesCP remains the human-mechanics predicate; alien CP is deliberately separate.
 export const usesCP=p=>!isAlien(p)&&!isPredator(p)&&!isNewRace(p);
 export const earnsCP=p=>!isPredator(p)&&!isNewRace(p);
 export const SWARM='swarm-ascendancy';
-export const canDeployRank=(p,r)=>!(p.universalBlocked??[]).includes(r)&&openingLegal({...p,hand:p.hand.map(printed)},printed(r))&&expandedStraightLegal({...p,played:p.played.map(printed),hand:p.hand.map(printed)},printed(r))&&canPlayAllInCard(p,r)&&!(p.ability===SWARM&&printed(r)===DEMON);
+export const canDeployRank=(p,r)=>!(p.universalBlocked??[]).includes(r)&&openingLegal({...p,hand:(p.hand??[]).map(printed)},printed(r))&&expandedStraightLegal({...p,played:(p.played??[]).map(printed),hand:p.hand.map(printed)},printed(r))&&canPlayAllInCard(p,r)&&!(p.ability===SWARM&&printed(r)===DEMON);
 export const deployedValue=(p,r,slot)=>{const v=slot!=null&&p.fieldValues?.[slot]!=null?p.fieldValues[slot]:value(r)+(p.ability===SWARM&&printed(r)===DRONE?1:0);return slot!=null&&p.universalHalf?.includes(slot)?Math.floor(v/2):v};
 const asymmetricMatch=s=>s.players.some(p=>!usesCP(p));
 const roundRandom=new WeakMap();
@@ -51,7 +52,7 @@ export const FULL_OFFENSIVE={id:'full-offensive',name:'Full Offensive',cost:10,d
 export function isStraight(hand){return hand.length===5&&hand.every(r=>Number.isInteger(r)&&r>=2&&r<=14)&&[...hand].sort((a,b)=>a-b).every((r,i,a)=>!i||r===a[i-1]+1)}
 export function offensiveOptions(s,i){
  const p=s?.players?.[i];if(!p||!s.cfg.fullOffensive||!(s.cfg.phasedRounds?s.phase==='prepare':s.phase==='play'&&s.turn===i)||!usesCP(p)||p.played.length||p.ability)return [];
- if(s.cfg.aftonExpanded&&p.faction==='Afton Down')return [{length:5,cost:10,name:'Five-card straight'},{length:4,cost:5,name:'Four-card straight'}].filter(o=>p.cp>=o.cost&&straightRuns([],p.hand,o.length).length);
+ if(s.cfg.aftonExpanded&&p.faction==='Afton Down')return [{length:5,cost:10,name:'Five-card straight'},{length:4,cost:5,name:'Four-card straight'}].filter(o=>p.cp>=o.cost&&straightRuns([],p.hand.map(printed),o.length).length);
  const cost=cpPrice(s.cfg,FULL_OFFENSIVE.id,FULL_OFFENSIVE.cost);
  return abilityAllowed(s,i,FULL_OFFENSIVE.id)&&s.round>=3&&p.cp>=cost&&isStraight(p.hand)?[{length:5,cost,name:'Full Offensive'}]:[];
 }
@@ -104,7 +105,7 @@ export function universalChoices(s,i){const p=s.players[i],q=s.players[1-i];if(!
 }
 function retriggerUniversal(s,i,r,slot){const p=s.players[i],rank=printed(r),rng=roundRandom.get(s)||Math.random;
  if(rank===QUEEN&&!trackedCounter(s,i,'queen',rank)){draw(p,1,rng);p.universalMinimum=Math.max(p.universalMinimum??0,p.played.length+1)}
- if(rank===DRONE&&p.played.map(printed).filter(x=>x===DRONE).length>=3&&!p.universalDrone&&!trackedCounter(s,i,'drone',rank)){p.universalDrone=true;p.universalMinimum=Math.max(p.universalMinimum??0,p.played.length+1)}
+ if(rank===DRONE&&p.played.map(printed).filter(x=>x===DRONE).length===3&&!p.universalDrone&&!trackedCounter(s,i,'drone',rank)){p.universalDrone=true;p.universalMinimum=Math.max(p.universalMinimum??0,p.played.length+1)}
 }
 export function chooseUniversal(s,i,slot,other){const opt=universalChoices(s,i);if(s.phase!=='play'||s.universalPending?.side!==i||!opt||!opt.enemySlots.some(x=>x.slot===other))return false;
  const p=s.players[i],q=s.players[1-i],r=q.played[other];
