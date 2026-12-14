@@ -63,7 +63,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
  }
  function placeBattle(s,showOpp){
   const m=s.match,me=ownPlayer(),op=showOpp[0],useDuel=!me.eliminated&&showOpp.length===1&&m.phase!=='finished'&&m.phase!=='command'&&m.phase!=='reaction';
-  board.dataset.unified=String(useDuel);duel.hidden=!useDuel;arena.hidden=useDuel;own.hidden=useDuel;status.hidden=useDuel;
+  board.dataset.unified=String(useDuel);hand.classList.toggle('cards',useDuel);duel.hidden=!useDuel;arena.hidden=useDuel;own.hidden=useDuel;status.hidden=useDuel;
   if(useDuel){
    const a=players.get(s.me),b=players.get(op.id);
    // Preserve mounted field nodes, so in-flight animations and card listeners survive layout changes.
