@@ -1,4 +1,5 @@
 import {factions, value, bonus, shuffle, ALIEN, DRONE, DEMON, QUEEN, alienBonuses} from './suits-core.mjs';
+import {CRYSTALLINE,CRYSTAL_DECK,grow} from './new-races-v1109.mjs';
 import {resolveTableRound, lockTableTarget, denseFogCap, DENSE_FOG_DEFAULT} from './tables-rules.mjs';
 
 export const TABLE_ENGINE_VERSION='tables-1';
@@ -19,7 +20,7 @@ const limit=p=>isAlien(p)?3+Number(p.played.includes(QUEEN))+Number(p.played.fil
 const canDeploy=p=>!p.eliminated&&p.played.length<limit(p)&&p.hand.some(r=>allowedRank(p,r));
 const commandOptions=p=>(TABLE_ARSENAL[p.faction]||[]).map(a=>({...a,available:(p.cp??0)>=a.cost&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>r!==DEMON).length>=3)}));
 function beginCommand(s,now){
- s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};s.deadline=now+TABLE_TIMERS.command;
+ s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
 }
 function chooseCommand(s,id,ability,rank,now){
  check(s.phase==='command'&&s.active.includes(id)&&!Object.hasOwn(s.commands,id),'Command already locked or unavailable');
@@ -61,9 +62,9 @@ function beginTargeting(s,now){
 export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false}={}){
  clock(now);check(typeof rng==='function','Server RNG required');denseFogCap(1,startingHp,fog);
  check(Array.isArray(seats)&&seats.length>=2&&seats.length<=5,'2–5 players required');
- check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&p.faction===ALIEN)),'Invalid seat or unsupported faction');
+ check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&[ALIEN,CRYSTALLINE].includes(p.faction))),'Invalid seat or unsupported faction');
  check(new Set(seats.map(p=>p.id)).size===seats.length,'Duplicate seat');
- const players=seats.map(({id,faction})=>{const p={id,faction,life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
+ const players=seats.map(({id,faction})=>{const p={id,faction,life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
  const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
  beginTargeting(s,now);return s;
 }
@@ -72,7 +73,7 @@ function resolveEngagement(s,now){
  const players=s.players.map(p=>({...p,attackTarget:s.targets[p.id],cardsLeft:cardsLeft(p),shield:p.ability==='shield'?3:p.ability==='iron'?10:0}));
  const out=resolveTableRound(players,score,p=>p.played.length?Math.min(limit(p),Math.max(3,p.played.length)):3,{round:s.round,startingHp:s.startingHp,fog:s.fog});
  // Only copy safe settlement fields back; targets and private deck state never enter public results.
- s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated)p.cp+=5});
+ s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated&&p.faction!==CRYSTALLINE)p.cp+=5});
  const result={round:s.round,attacks:out.attacks,scores:out.scores,rawDamage:out.rawDamage,damage:out.damage,fog:out.fog,players:s.players.map(p=>({id:p.id,life:p.life,eliminated:p.eliminated,eliminationReason:p.eliminationReason,cards:[...p.played],cardsLeft:cardsLeft(p)})),finished:out.finished,winner:out.winner,draw:out.draw};
  s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+TABLE_TIMERS.reveal;
  s.winner=out.winner;s.draw=out.draw;
@@ -125,7 +126,7 @@ export function advanceTableClock(state,now,rng){
   else {
    const next=nextSeat(s,seatIndex(s,s.leader),p=>!p.eliminated);
    s.leader=next.id;s.round++;
-   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank}if(!p.eliminated)refill(p)}
+   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);refill(p)}}
    if(s.arsenal)beginCommand(s,now);else beginTargeting(s,now);
   }
  }else throw Error('Invalid phase');
