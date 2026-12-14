@@ -4,11 +4,9 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## v1.1.49 — Consistent release navigation (2026-12-13)
+## v1.1.49 — Development update (2026-12-13)
 
-- Correct the stale direct Tables link, version all navigation entry points consistently, and reload on explicit refresh even when Home already matches the published Home page.
-- Display the Tables UI build inside combat and flag a legacy match. Reject mismatched Tables module versions.
-- Clarify that Home version checking does not verify every gameplay screen.
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
 
 ## v1.1.48 — Development update (2026-12-13)
 

@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 321**
+**Development commits: 322**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.49 | 2026-12-13 | Fix inconsistent release navigation and explicit refresh v1.1.49 | [b3eb5c8d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b3eb5c8d3b2e826e59c59d832c73f08926c97253) |
 | 1.1.48 | 2026-12-13 | Release Tables Career flow and synchronization v1.1.48 | [09b6bc8e](https://github.com/TimSargent/SUITS-MOBILE-/commit/09b6bc8e7fbe630404b96a49274ecb0448ea5167) |
 | 1.1.47 | 2026-12-13 | Release Tables CP arsenal and alien factions v1.1.47 | [fafa69a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/fafa69a44fe93a17e1eed95da70b9e8b0cf999cc) |
 | 1.1.46 | 2026-12-13 | Release Reckoning confirmation and feedback fix v1.1.46 | [88255418](https://github.com/TimSargent/SUITS-MOBILE-/commit/88255418ef81ff9f74aee871e1d750b818a47a2c) |
@@ -146,6 +147,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-13
 
+- [b3eb5c8d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b3eb5c8d3b2e826e59c59d832c73f08926c97253) — Fix inconsistent release navigation and explicit refresh v1.1.49
 - [09b6bc8e](https://github.com/TimSargent/SUITS-MOBILE-/commit/09b6bc8e7fbe630404b96a49274ecb0448ea5167) — Release Tables Career flow and synchronization v1.1.48
 - [fafa69a4](https://github.com/TimSargent/SUITS-MOBILE-/commit/fafa69a44fe93a17e1eed95da70b9e8b0cf999cc) — Release Tables CP arsenal and alien factions v1.1.47
 - [88255418](https://github.com/TimSargent/SUITS-MOBILE-/commit/88255418ef81ff9f74aee871e1d750b818a47a2c) — Release Reckoning confirmation and feedback fix v1.1.46
