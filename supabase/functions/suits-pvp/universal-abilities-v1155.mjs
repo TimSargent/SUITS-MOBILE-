@@ -13,6 +13,7 @@ const factions=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crys
 export const tagged=r=>Number.isSafeInteger(r)&&r<=-BASE;
 const data=r=>{const n=-r-BASE,rest=n%STRIDE;return {serial:Math.floor(n/STRIDE),rank:Math.floor(rest/32),origin:Math.floor(rest%32/4),flags:rest%4}};
 export const printed=r=>tagged(r)?data(r).rank:r;
+export function mapPrinted(r,fn){if(!tagged(r))return fn(r);const old=data(r),rank=fn(old.rank);return -(BASE+old.serial*STRIDE+rank*32+old.origin*4+old.flags)}
 export const upgraded=r=>tagged(r)&&!!(data(r).flags&1);
 export const zombie=r=>tagged(r)&&!!(data(r).flags&2);
 export const modifier=r=>2*Number(upgraded(r))-2*Number(zombie(r));
@@ -39,6 +40,6 @@ export function chooseDiscard(s,p,pile,id,slots){
 export function highestSlot(cards,value){let best=-1;for(let i=0;i<cards.length;i++)if(supported(cards[i])&&(best<0||value(cards[i],i)>value(cards[best],best)))best=i;return best}
 export function scoreMargin(own,enemy,warp=false){return warp?enemy-own:own-enemy}
 export const warpActive=players=>players.some(p=>!p.eliminated&&p.ability==='warp-world');
-export const canUseUniversal=p=>p.faction!=='Crystalline'&&p.faction!=='Mimics'&&p.faction!=='Vanguard'&&p.faction!=='Predator';
+export const canUseUniversal=p=>['Diamonds','Verd','Afton Down','Boffin','Alien Collective'].includes(p.faction);
 export const universalCatalog=(p,pile)=>canUseUniversal(p)?UNIVERSAL.map(a=>({...a,available:p.cp>=a.cost&&(!['zombify','illegal-upgrade'].includes(a.id)||discardChoices(p,a.id,pile).length>=(a.id==='zombify'?1:2))})): [];
 export function cardNote(r){return [upgraded(r)?'+2 UPGRADE':'',zombie(r)?'−2 ZOMBIE · EXILE':''].filter(Boolean).join(' · ')}
