@@ -5,7 +5,7 @@ import {installCardEffects} from './card-sfx-v1111.mjs';
 import {hudHead} from './suits-live-v1115.mjs?v=1134';
 import {healthMeter,updateHealthMeter,teamClass} from './match-hud-v1016.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
-import {collectiveBadge} from './faction-emblems-v1113.mjs';
+import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {raceCard} from './race-card-v1112.mjs';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value} from './suits-core.mjs';
@@ -16,7 +16,7 @@ const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{
 const motion=()=>pref('motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rankLabel=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
 const makeButton=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
-function card(rank,faction,extra=''){const t=document.createElement('template');const alien={106:'drone',108:'demon',103:'queen'}[rank];if(alien){t.innerHTML='<button class="card alien-card table-rank '+extra+'" disabled aria-label="'+alien+'"><img class="alien-face" src="./assets/alien-'+alien+'-v1055.webp" alt="'+alien+'" draggable="false">'+collectiveBadge()+'</button>'}else if(faction==='Crystalline'&&rank>=400)t.innerHTML=raceCard(rank,'','table-rank '+extra);else t.innerHTML=humanCard(rank,faction,'','table-rank '+extra);return t.content.firstElementChild}
+function card(rank,faction,extra=''){const t=document.createElement('template');t.innerHTML=alienCard(rank,'','table-rank '+extra)||(faction==='Crystalline'&&rank>=400?raceCard(rank,'','table-rank '+extra):humanCard(rank,faction,'','table-rank '+extra));return t.content.firstElementChild}
 function flight(card,slot){
  if(!motion()||!card?.animate||!slot)return null;
  const a=card.getBoundingClientRect(),b=slot.getBoundingClientRect();
@@ -105,7 +105,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
    const hpText=hp=>String(hp);if(seat.lastHp!==p.life){const before=seat.lastHp;seat.lastHp=p.life;updateHealthMeter(seat.fill,p.life,m.startingHp);if(before!=null&&before>p.life&&motion()){const start=performance.now(),target=p.life;const tick=now=>{if(dead||seat.lastHp!==target)return;const q=Math.min(1,(now-start)/520);txt(seat.hp,hpText(Math.round(before+(target-before)*q)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}else txt(seat.hp,hpText(p.life))}else if(!old||old.players.find(x=>x.id===p.id)?.cp!==p.cp)txt(seat.hp,hpText(p.life));
    const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
    for(let i=0;i<slotCount;i++){const slot=seat.slots[i],rank=ranks[i]??null;if(seat.ranks[i]!==rank||(!slot.firstElementChild&&rank!==null)){
-     slot.replaceChildren();if(rank===null)slot.textContent='—';else{const c=card(rank,p.faction);slot.append(c);
+     slot.replaceChildren();if(rank===null)slot.textContent='—';else{const c=card(rank,p.faction,p.ability==='swarm-ascendancy'&&rank===106?'swarm-boost':'');slot.append(c);
       const ownPending=p.id===s.me&&pending&&pending.round===m.round&&pending.slot===i&&pending.rank===rank;
       if(old&&old.round===m.round&&!ownPending){effects.deployed(p.faction,rank);if(motion())c.animate([{transform:'translateY(-10px)',opacity:.6},{transform:'translateY(0)',opacity:1}],{duration:250})}
      }seat.ranks[i]=rank;
@@ -121,8 +121,8 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules}){
   const desired=m.phase==='finished'||me.eliminated?[]:m.ownHand;
   const occurrences={},keys=desired.map(rank=>rank+':'+(occurrences[rank]=(occurrences[rank]||0)+1));
   for(const [key,n] of handCards){if(!keys.includes(key)){n.remove();handCards.delete(key)}}
-  for(let i=0;i<desired.length;i++){const rank=desired[i],key=keys[i];let n=handCards.get(key);if(!n){n=card(rank,me.faction);n.type='button';n.onclick=()=>deploy(rank,n);handCards.set(key,n);hand.append(n)}
-   n.disabled=locked||m.phase!=='combat'||m.turn!==s.me||!!(m.ownLegal&&!m.ownLegal.includes(rank));n.classList.toggle('pending-card',pending?.node===n);
+  for(let i=0;i<desired.length;i++){const rank=desired[i],key=keys[i];let n=handCards.get(key);if(!n){n=card(rank,me.faction,me.ability==='swarm-ascendancy'?(rank===106?'swarm-boost':rank===108?'swarm-blocked':''):'');n.type='button';n.onclick=()=>deploy(rank,n);handCards.set(key,n);hand.append(n)}
+   n.classList.toggle('swarm-blocked',me.ability==='swarm-ascendancy'&&rank===108);n.disabled=locked||m.phase!=='combat'||m.turn!==s.me||!!(m.ownLegal&&!m.ownLegal.includes(rank));n.classList.toggle('pending-card',pending?.node===n);
   }
   const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET CLASSIFIED · STANDBY':'SELECT YOUR TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
   txt(status,text);status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
