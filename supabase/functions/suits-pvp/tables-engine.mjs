@@ -28,7 +28,7 @@ const baseCardValue=r=>r>=20000?r-20000:value(r);
 const cardValue=(p,r,slot)=>{const v=modifiedValue(r,baseCardValue)+(p.ability==='swarm-ascendancy'&&printed(r)===DRONE?1:0);return slot!=null&&p.universalHalf?.includes(slot)?Math.floor(v/2):v};
 const limit=p=>Math.max(p.universalMinimum??0,(isAlien(p)?3+Number((p.originalPlayed??p.played).map(printed).includes(QUEEN))+Number((p.originalPlayed??p.played).map(printed).filter(x=>x===DRONE).length>=3):(p.offensiveLength??3))+(p.universalExtra??0));
 const canDeploy=p=>!p.eliminated&&p.played.length+Number(p.reserve!=null)<limit(p)&&(p.hand.some(r=>allowedRank(p,r))||p.ability==='symbiosis'&&!p.fused&&new Set(p.spent).size>=2);
-const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand,a.length).length>0)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>r!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.includes(2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)})).concat(s.universal?universalCatalog(p,p.spent):[]);
+const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand.map(printed),a.length).length>0)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>printed(r)!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.some(r=>printed(r)===2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)})).concat(s.universal?universalCatalog(p,p.spent):[]);
 const event=(s,e)=>(s.abilityEvents??=[]).push({round:s.round,...e});
 const queue=(s,e)=>(s.reactions??=[]).push(e);
 function discardHand(p,r){const i=p.hand.indexOf(r);check(i>=0,'Card unavailable');p.hand.splice(i,1);p.spent.push(r)}
@@ -82,7 +82,7 @@ function startSpecial(s,now){
   if(p.ability==='reckoning'){
    if(q.hand.some(r=>[3,4,5].includes(printed(r))))queue(s,{kind:'reckoning',actor:p.id,chooser:q.id});
    else event(s,{kind:'reckoning',actor:p.id,target:q.id,hit:false,damage:0});
-  }else if(p.ability==='assassin'&&q.hand.length){const rank=[...q.hand].sort((a,b)=>value(b)-value(a)||b-a)[0];discardHand(q,rank);event(s,{kind:'assassin',actor:p.id,target:q.id,rank})}
+  }else if(p.ability==='assassin'&&q.hand.length){const rank=[...q.hand].sort((a,b)=>modifiedValue(b,baseCardValue)-modifiedValue(a,baseCardValue)||b-a)[0];discardHand(q,rank);event(s,{kind:'assassin',actor:p.id,target:q.id,rank})}
   else if(p.ability==='advanced')queue(s,{kind:'advanced',actor:p.id,chooser:p.id,target:q.id});
   else if(['surveil','analysis'].includes(p.ability)){const count=p.ability==='surveil'?1:3;p.intel={target:q.id,ranks:q.hand.slice(0,count)}}
  }
@@ -96,7 +96,7 @@ function react(s,id,a,now){
  }else if(q.kind==='advanced'){
   const target=player(s,q.target);if(!p.eliminated&&!target.eliminated&&p.hand.length&&target.hand.length){
    check(p.hand.includes(a.rank)&&target.hand.includes(a.other),'Choose one card from each hand');
-   if(a.sabotage){check(a.rank===2&&p.cp>=2,'Sabotage requires discarding a 2 and 2 CP');p.cp-=2;p.sabotage=true}
+   if(a.sabotage){check(printed(a.rank)===2&&p.cp>=2,'Sabotage requires discarding a 2 and 2 CP');p.cp-=2;p.sabotage=true}
    discardHand(p,a.rank);discardHand(target,a.other);event(s,{kind:'advanced',actor:id,target:target.id,rank:a.other,sabotage:!!a.sabotage});
   }
  }else if(q.kind==='symbiosis'||q.kind==='sabotage'){
@@ -108,7 +108,7 @@ function reactionView(s,viewer){
  const q=s.reactions?.[0];if(s.phase!=='reaction'||!q||q.chooser!==viewer)return null;const p=player(s,viewer);
  if(['boomerang','annex'].includes(q.kind))return universalOptions(s,p)??{kind:q.kind,slots:[],enemySlots:[]};
  if(q.kind==='reckoning')return {kind:q.kind,ranks:p.hand.filter(r=>[3,4,5].includes(printed(r)))};
- if(q.kind==='advanced'){const target=player(s,q.target);return {kind:q.kind,ranks:[...p.hand],enemyRanks:[...target.hand],sabotage:p.cp>=2&&p.hand.includes(2)}}
+ if(q.kind==='advanced'){const target=player(s,q.target);return {kind:q.kind,ranks:[...p.hand],enemyRanks:[...target.hand],sabotage:p.cp>=2&&p.hand.some(r=>printed(r)===2)}}
  return {kind:q.kind,slots:p.played.map((rank,slot)=>({rank,slot})).filter(x=>q.kind!=='symbiosis'||x.rank<20000)};
 }
 function finishDeployment(s,now){
@@ -128,8 +128,8 @@ function putCard(s,p,r,owner=p.id){p.played.push(r);(p.owners??=[]).push(owner);
 function releaseReserved(s,id){for(const p of activePlayers(s))if(p.id!==id&&p.reserve!=null){const rank=p.reserve;delete p.reserve;putCard(s,p,rank);event(s,{kind:'synaptic-network',actor:p.id,rank})}}
 function specialDeploy(s,id,a,now){
  const p=player(s,id);check(s.phase==='combat'&&s.turn===id&&canDeploy(p),'Not your deployment turn');
- if(a.type==='fuse'){check(p.ability==='symbiosis'&&!p.fused&&a.rank!==a.other&&p.spent.includes(a.rank)&&p.spent.includes(a.other),'Choose two distinct discarded cards');p.spent.splice(p.spent.indexOf(a.rank),1);p.spent.splice(p.spent.indexOf(a.other),1);(p.removed??=[]).push(a.rank,a.other);p.fused=true;putCard(s,p,20000+value(a.rank)+value(a.other));event(s,{kind:'fusion',actor:id,rank:a.rank,other:a.other});releaseReserved(s,id);afterDeployment(s,id,now)}
- else if(a.type==='infiltrate'){const q=player(s,s.targets[id]),last=s.lastDeployment;check(p.ability==='infiltration'&&!p.infiltrated&&p.hand.includes(2)&&last?.id===q?.id&&q.played[last.slot]<20000,'Infiltration unavailable');const rank=q.played[last.slot],owner=q.owners?.[last.slot]??q.id;p.hand.splice(p.hand.indexOf(2),1);q.played[last.slot]=2;(q.owners??=q.played.map(()=>q.id))[last.slot]=id;p.infiltrated=true;putCard(s,p,rank,owner);event(s,{kind:'infiltration',actor:id,target:q.id,rank});releaseReserved(s,id);afterDeployment(s,id,now)}
+ if(a.type==='fuse'){check(p.ability==='symbiosis'&&!p.fused&&a.rank!==a.other&&p.spent.includes(a.rank)&&p.spent.includes(a.other),'Choose two distinct discarded cards');p.spent.splice(p.spent.indexOf(a.rank),1);p.spent.splice(p.spent.indexOf(a.other),1);(p.removed??=[]).push(a.rank,a.other);p.fused=true;putCard(s,p,20000+modifiedValue(a.rank,baseCardValue)+modifiedValue(a.other,baseCardValue));event(s,{kind:'fusion',actor:id,rank:a.rank,other:a.other});releaseReserved(s,id);afterDeployment(s,id,now)}
+ else if(a.type==='infiltrate'){const q=player(s,s.targets[id]),last=s.lastDeployment;check(p.ability==='infiltration'&&!p.infiltrated&&p.hand.some(r=>printed(r)===2)&&last?.id===q?.id&&q.played[last.slot]<20000,'Infiltration unavailable');const rank=q.played[last.slot],owner=q.owners?.[last.slot]??q.id;const ownTwo=p.hand.find(r=>printed(r)===2);p.hand.splice(p.hand.indexOf(ownTwo),1);q.played[last.slot]=ownTwo;(q.owners??=q.played.map(()=>q.id))[last.slot]=id;p.infiltrated=true;putCard(s,p,rank,owner);event(s,{kind:'infiltration',actor:id,target:q.id,rank});releaseReserved(s,id);afterDeployment(s,id,now)}
  else if(a.type==='reserve'){check(p.ability==='synaptic-network'&&!p.reserved&&p.hand.includes(a.rank)&&activePlayers(s).some(q=>q.id!==id&&canDeploy(q)),'Reserve unavailable');p.reserved=true;p.hand.splice(p.hand.indexOf(a.rank),1);p.reserve=a.rank;afterDeployment(s,id,now)}
 }
 
@@ -261,7 +261,7 @@ export function advanceTableClock(state,now,rng){
    const next=nextSeat(s,seatIndex(s,s.leader),p=>!p.eliminated);
    s.leader=next.id;s.round++;
    if(s.specialized){for(const p of s.players)for(const [i,r] of p.played.entries())if(r<20000){const owner=player(s,p.owners?.[i]??p.id);if(zombie(r)||p.universalHalf?.includes(i))(owner.removed??=[]).push(r);else owner.spent.push(r)}for(const p of s.players){p.played=[];p.owners=[];p.originalPlayed=[];delete p.fused;delete p.infiltrated;delete p.reserved;delete p.sabotage;delete p.intel;delete p.universalUsed;delete p.universalBlocked;delete p.universalMinimum;delete p.universalExtra;delete p.universalDrone;delete p.universalHalf;if(p.reserve!=null){p.hand.push(p.reserve);delete p.reserve}}s.lastDeployment=null;s.abilityEvents=[]}
-   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(grow);refill(p)}}
+   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(r=>tagged(r)?r:grow(r));refill(p)}}
    if(s.arsenal)beginCommand(s,now);else beginTargeting(s,now);
   }
  }else throw Error('Invalid phase');
@@ -276,7 +276,7 @@ export function tableMatchView(s,viewer){
  fog:{active:s.round===1,cap:denseFogCap(s.round,s.startingHp,s.fog)},
  players:s.players.map(p=>({id:p.id,faction:p.faction,life:p.life,cardsLeft:cardsLeft(p),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.spent.length,played:[...p.played],cardValues:p.played.map((r,i)=>cardValue(p,r,i)),eliminated:p.eliminated,eliminationReason:p.eliminationReason,targetLocked:Object.hasOwn(s.targets,p.id),...(s.arsenal?{cp:p.cp,commandLocked:Object.hasOwn(s.commands??{},p.id),ability:p.ability,limit:limit(p)}:{})})),
  ...(s.arsenal?{arsenal:true,ownAbilities:s.phase==='command'&&!own.eliminated&&!Object.hasOwn(s.commands,viewer)?commandOptions(own,s):[],ownLegal:mappedLegal(own)}:{}),
- ...(s.specialized?{specialized:true,ownDiscard:[...own.spent],ownReaction:reactionView(s,viewer),ownIntel:own.intel??null,abilityEvents:(s.abilityEvents??[]).filter(e=>revealed||e.actor===viewer||e.target===viewer),ownSpecial:s.phase==='combat'&&s.turn===viewer?{fuse:own.ability==='symbiosis'&&!own.fused?[...new Set(own.spent)]:[],infiltrate:own.ability==='infiltration'&&!own.infiltrated&&own.hand.includes(2)&&s.lastDeployment?.id===s.targets[viewer]&&player(s,s.targets[viewer])?.played[s.lastDeployment?.slot]<20000,reserve:own.ability==='synaptic-network'&&!own.reserved&&activePlayers(s).some(q=>q.id!==viewer&&canDeploy(q))}:null}:{}),
+ ...(s.specialized?{specialized:true,ownDiscard:[...own.spent],ownReaction:reactionView(s,viewer),ownIntel:own.intel??null,abilityEvents:(s.abilityEvents??[]).filter(e=>revealed||e.actor===viewer||e.target===viewer),ownSpecial:s.phase==='combat'&&s.turn===viewer?{fuse:own.ability==='symbiosis'&&!own.fused?[...new Set(own.spent)]:[],infiltrate:own.ability==='infiltration'&&!own.infiltrated&&own.hand.some(r=>printed(r)===2)&&s.lastDeployment?.id===s.targets[viewer]&&player(s,s.targets[viewer])?.played[s.lastDeployment?.slot]<20000,reserve:own.ability==='synaptic-network'&&!own.reserved&&activePlayers(s).some(q=>q.id!==viewer&&canDeploy(q))}:null}:{}),
  ownHand:own.eliminated?[]:[...own.hand],ownTarget:s.targets[viewer]??null,
  ...(revealed?{targets:{...s.targets},result:copy(s.result)}:{}),
  history:copy(s.history),winner:s.winner,draw:s.draw};
