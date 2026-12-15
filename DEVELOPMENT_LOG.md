@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 345**
+**Development commits: 346**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.64 | 2026-12-15 | v1.1.64: show concise CP ability summaries in deck builder | [d55c7fa9](https://github.com/TimSargent/SUITS-MOBILE-/commit/d55c7fa9849cca5facc984e6683ef29a1fec9136) |
 | 1.1.63 | 2026-12-15 | v1.1.63: Dev Room Today dashboard and privacy-conscious visit analytics | [42dc5b4e](https://github.com/TimSargent/SUITS-MOBILE-/commit/42dc5b4e99048a810e3c4b9fc2a5006cea5564a3) |
 | 1.1.62 | 2026-12-14 | v1.1.62: prominent combat ability alerts and replacement prompts | [1d0678d4](https://github.com/TimSargent/SUITS-MOBILE-/commit/1d0678d425efd229f071903c396816bf67b258fb) |
 | 1.1.61 | 2026-12-14 | v1.1.61: display ranked skill beside player callsigns | [64a33806](https://github.com/TimSargent/SUITS-MOBILE-/commit/64a33806b158660eb7b6efabb20ca964cce2587f) |
@@ -163,6 +164,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-15
 
+- [d55c7fa9](https://github.com/TimSargent/SUITS-MOBILE-/commit/d55c7fa9849cca5facc984e6683ef29a1fec9136) — v1.1.64: show concise CP ability summaries in deck builder
 - [42dc5b4e](https://github.com/TimSargent/SUITS-MOBILE-/commit/42dc5b4e99048a810e3c4b9fc2a5006cea5564a3) — v1.1.63: Dev Room Today dashboard and privacy-conscious visit analytics
 - [bfc64471](https://github.com/TimSargent/SUITS-MOBILE-/commit/bfc64471be859e58a75a17f89ba042eb0311faa5) — Add private Today analytics and visit session SQL
 
