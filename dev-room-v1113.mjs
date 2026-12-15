@@ -1,10 +1,11 @@
+import {installToday} from './dev-room-today-v1163.mjs';
 import {installEngagement} from './dev-room-engagement-v1082.mjs';
 import {installPlayerSnapshots} from './dev-room-player-snapshots-v1113.mjs';
 import {installReplayRoom} from './dev-room-replay-v1113.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
-import {accounts} from './accounts-v070.mjs?v=1039';
+import {accounts} from './accounts-v070.mjs?v=1163';
 const $=id=>document.getElementById(id);
-let api=accounts(localStorage,()=>{});
+let api=accounts(localStorage,()=>{});const today=installToday({getApi:()=>api,isOpen:()=>!$('room').hidden});
 const fmt=new Intl.NumberFormat();
 let generation=0,snapshotBusy=false,asking=false,history=[],queueReady=false,queueBusy=false,ticketBusy=false,requestId=null,requestKey='';
 const n=x=>fmt.format(Number(x)||0);
@@ -22,7 +23,7 @@ function clear(){
   add('Ask SUITS','Ask me about the playtest numbers or the rules currently in the game.');
 }
 function gate(title,detail,{signin=false,retry=false}={}){
-  replayRoom.reset();playerSnapshots.reset();engagement.reset();
+  replayRoom.reset();playerSnapshots.reset();engagement.reset();today.reset();
   generation++;snapshotBusy=false;asking=false;history=[];queueReady=false;queueBusy=false;ticketBusy=false;requestId=null;requestKey='';
   $('room').hidden=true;$('gate').hidden=false;$('gate-title').textContent=title;$('gate-text').textContent=detail;
   $('signin').hidden=!signin;$('retry').hidden=!retry;
@@ -56,7 +57,7 @@ async function refresh(){
     const {stats,mode:m}=await api.devRoom({action:'snapshot'});if(rev!==generation)return;
     paint(stats,m);
     const entering=$('room').hidden;if(entering)clear();
-    $('room').hidden=false;if(entering)void replayRoom.refresh();void playerSnapshots.load(0);void engagement.load();$('gate').hidden=true;$('dash-error').hidden=true;if(!queueReady)void refreshQueue();
+    $('room').hidden=false;void today.load();if(entering)void replayRoom.refresh();void playerSnapshots.load(0);void engagement.load();$('gate').hidden=true;$('dash-error').hidden=true;if(!queueReady)void refreshQueue();
   }catch(e){
     if(rev!==generation||accessError(e))return;
     if($('room').hidden)gate('Could not load the Dev Room','Check your connection, then try again.',{retry:true});

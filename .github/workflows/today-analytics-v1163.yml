@@ -1,0 +1,12 @@
+name: Today analytics
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test today-analytics-v1163.test.mjs
+      - run: node --check dev-room-v1113.mjs && node --check accounts-v070.mjs && node --check site-visit-v1163.mjs && node --check dev-room-today-v1163.mjs
