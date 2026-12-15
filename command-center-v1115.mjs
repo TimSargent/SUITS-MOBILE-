@@ -13,7 +13,7 @@ const tips=[
 ];
 export function commandItems(profile,now=new Date()){
  const d=dailyProgress(profile,now),last=[...(profile?.history||[])].reverse().find(m=>m.mode==='career'||m.mode==='competitive'),tip=tips[Math.floor(Date.parse(d.day+'T00:00:00Z')/86400000)%tips.length];
- return [{id:'daily',tag:'DAILY CHALLENGE',title:d.faction?'Operation: '+displayFaction(d.faction):'Daily operation',desc:d.title+(d.faction?' as '+displayFaction(d.faction):'')+'. Standard matches only.',foot:d.earned?'Completed · +'+d.reward+' XP earned':d.progress+'/'+d.goal+' complete · +'+d.reward+' XP',d},
+ return [{id:'daily',tag:'DAILY CHALLENGE',title:d.faction?'Operation: '+displayFaction(d.faction):'Daily operation',desc:d.title+(d.faction?' as '+displayFaction(d.faction):'')+'. Standard matches only.',foot:d.earned?'Completed · +'+d.reward+' XP earned':d.progress>=d.goal?'Complete · syncing '+d.reward+' XP':d.progress+'/'+d.goal+' complete · +'+d.reward+' XP',d},
  {id:'news',tag:"WHAT’S NEW",title:latestPatch.title,desc:latestPatch.changes[0],foot:'Explore v'+latestPatch.version},
  {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?displayFaction(last.faction)+' · '+({overpowered:'STRATOS',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
  {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip},

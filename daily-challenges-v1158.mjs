@@ -16,7 +16,7 @@ export function dailyChallenge(now=new Date()){
  return {day,id:'daily-'+day,key:o[0],title:o[1],faction,goal:o[2],reward:o[3],mode:o[0]==='pvp'?'online':['veteran','op'].includes(o[0])?'solo':'any'};
 }
 function matchRows(profile,task){
- return [...new Map([...(profile?.history??[]),...(profile?.onlineHistory??[])].filter(m=>m?.id&&m.date?.slice(0,10)===task.day&&['career','competitive','warfare','tables'].includes(m.mode)&&!['inactivity','forfeit','abandoned','timeout'].includes(m.endReason)&&m.xp>0).map(m=>[m.id,m])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+ return [...new Map([...(profile?.history??[]),...(profile?.dailyHistory??[]),...(profile?.onlineHistory??[])].filter(m=>m?.id&&m.date?.slice(0,10)===task.day&&['career','competitive','warfare','tables'].includes(m.mode)&&!['inactivity','forfeit','abandoned','timeout'].includes(m.endReason)&&m.xp>0).map(m=>[m.id,m])).values()].sort((a,b)=>a.date.localeCompare(b.date));
 }
 function cpCount(m){
  if(Number.isInteger(m.cpUses))return m.cpUses;
