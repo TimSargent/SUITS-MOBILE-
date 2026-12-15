@@ -1,27 +1,10 @@
-import {latestPatch,createPatchDialog} from './patch-notes-v1115.mjs';
+import {latestPatch,createPatchDialog} from './patch-notes-v1115.mjs?v=1158';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {brandText} from './stratos-brand-v1107.mjs';
-// UTC day boundary is shared by all players. Progress comes from completed, eligible Career results.
-const factions=['Diamonds','Verd','Afton Down','Boffin'];
+import {dailyChallenge,dailyProgress,awardDaily,awardOnlineDaily} from './daily-challenges-v1158.mjs';
+export {dailyChallenge,dailyProgress,awardDaily,awardOnlineDaily};
 export const dailyReward=250;
-export function dailyChallenge(now=new Date()){
- const day=now.toISOString().slice(0,10),n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);
- return {day,id:'daily-'+day,faction:factions[n%factions.length],goal:3,reward:dailyReward};
-}
-export function dailyProgress(profile,now=new Date()){
- const task=dailyChallenge(now),history=profile?.history||[],rows=history.filter(m=>m.date?.slice(0,10)===task.day);
- const unique=[...new Map(rows.filter(m=>m.id).map(m=>[m.id,m])).values()];
- const progress=unique.filter(m=>m.mode==='career'&&m.faction===task.faction&&m.endReason!=='inactivity').reduce((sum,m)=>sum+(m.roundLog||[]).filter(r=>r.scores?.[0]>r.scores?.[1]).length,0);
- return {...task,progress:Math.min(task.goal,progress),earned:unique.some(m=>m.dailyChallenge===task.id)||profile?.dailyRewardDay===task.day};
-}
-// Called only after settlement has appended a new eligible match. Same-profile duplicate calls cannot pay twice.
-export function awardDaily(profile,reward,record,now=new Date()){
- if(!reward?.eligible||!record||record!==profile.history.at(-1)||record.mode!=='career'||record.endReason==='inactivity')return false;
- const d=dailyProgress(profile,now);
- if(record.faction!==d.faction||record.date?.slice(0,10)!==d.day||d.earned||d.progress<d.goal)return false;
- record.dailyChallenge=d.id;profile.dailyRewardDay=d.day;
- profile.xp+=d.reward;profile.spendable+=d.reward;profile.factions[record.faction].xp+=d.reward;record.xp+=d.reward;reward.total+=d.reward;reward.after=profile.xp;reward.rows.push({name:'Daily Challenge · '+d.faction,xp:d.reward});return true;
-}
+const factions=['Diamonds','Verd','Afton Down','Boffin'];
 const tips=[
  {faction:'Diamonds',title:'Take the initiative',desc:'Open below your opponent’s first rank for a +3 faction bonus.'},
  {faction:'Verd',title:'Build momentum',desc:'Deploy in ascending order for up to +2 faction score.'},
@@ -30,7 +13,7 @@ const tips=[
 ];
 export function commandItems(profile,now=new Date()){
  const d=dailyProgress(profile,now),last=[...(profile?.history||[])].reverse().find(m=>m.mode==='career'||m.mode==='competitive'),tip=tips[Math.floor(Date.parse(d.day+'T00:00:00Z')/86400000)%tips.length];
- return [{id:'daily',tag:'DAILY CHALLENGE',title:'Operation: '+d.faction,desc:'Win 3 engagements as '+d.faction+' in Career.',foot:d.earned?'Completed · +250 XP earned':d.progress+'/3 complete · +250 XP',d},
+ return [{id:'daily',tag:'DAILY CHALLENGE',title:d.faction?'Operation: '+displayFaction(d.faction):'Daily operation',desc:d.title+(d.faction?' as '+displayFaction(d.faction):'')+'. Standard matches only.',foot:d.earned?'Completed · +'+d.reward+' XP earned':d.progress+'/'+d.goal+' complete · +'+d.reward+' XP',d},
  {id:'news',tag:"WHAT’S NEW",title:latestPatch.title,desc:latestPatch.changes[0],foot:'Explore v'+latestPatch.version},
  {id:'quick',tag:'QUICK DEPLOY',title:last?'Play '+(last.mode==='competitive'?'Competitive':'Career')+' again':'Start your Career',desc:last?displayFaction(last.faction)+' · '+({overpowered:'STRATOS',veteran:'Veteran',recruit:'Recruit',alien:'Alien'}[last.difficulty]||'Veteran'):'Choose your faction and difficulty.',foot:'Prepare for battle',last},
  {id:'tip',tag:"STRATOS’S TACTICAL BRIEF",title:tip.title,desc:tip.desc,foot:tip.faction+' faction spotlight',tip},
@@ -47,11 +30,11 @@ export function mountCommandCenter(parent,{getProfile=()=>({}),onAction=()=>{},m
  function go(next,animate=true){clearTimeout(transition);index=((next%items.length)+items.length)%items.length;if(animate&&motion()){content.style.opacity='0';transition=setTimeout(()=>{paint();content.style.opacity='1'},150)}else{paint();content.style.opacity='1'}schedule()}
  for(let i=0;i<items.length;i++){const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show '+['daily challenge','release notes','quick deploy','tactical brief','Share the Wealth'][i]);dot.onclick=()=>go(i);dots.append(dot)}
  pause.onclick=()=>{manualPause=!manualPause;pause.textContent=manualPause?'▶':'Ⅱ';pause.setAttribute('aria-label',manualPause?'Resume rotation':'Pause rotation');schedule()};
- button.onclick=()=>{if(ignoreClick){ignoreClick=false;return}const item=items[index];if(item.id==='news'){patch.open();schedule()}else onAction(item)};
+ button.onclick=()=>{if(ignoreClick){ignoreClick=false;return}items=commandItems(getProfile());const item=items[index];if(item.id==='news'){patch.open();schedule()}else onAction(item)};
  section.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});section.addEventListener('pointerleave',()=>{hover=false;schedule()});
  section.addEventListener('focusin',schedule);section.addEventListener('focusout',()=>setTimeout(schedule,0));
  button.addEventListener('touchstart',e=>{touch=e.changedTouches[0].clientX;clearTimeout(timer)},{passive:true});button.addEventListener('touchend',e=>{if(touch!==null){let delta=e.changedTouches[0].clientX-touch;if(Math.abs(delta)>35){ignoreClick=true;go(index+(delta<0?1:-1));setTimeout(()=>ignoreClick=false,350)}}touch=null;schedule()},{passive:true});button.addEventListener('touchcancel',()=>{touch=null;schedule()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint();schedule()});dialog.addEventListener('close',schedule);
  const observer=new MutationObserver(schedule);observer.observe(parent.closest('#home'),{attributes:true,attributeFilter:['hidden','inert','data-page','data-setup']});observer.observe(document.body,{attributes:true,attributeFilter:['class','data-screen']});
- paint();schedule();return {refresh(){paint();schedule()},show(){schedule()},openPatchNotes(){patch.open();schedule()}};
+ let shownDay=dailyChallenge().day;setInterval(()=>{const day=dailyChallenge().day;if(day!==shownDay){shownDay=day;paint();schedule()}},1000);paint();schedule();return {refresh(){paint();schedule()},show(){paint();schedule()},openPatchNotes(){patch.open();schedule()}};
 }

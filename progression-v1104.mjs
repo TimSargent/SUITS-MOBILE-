@@ -5,12 +5,12 @@ export const rank=x=>['Recruit','Operator','Tactician','Commander','War Chief','
 export function blank(){return {schema:1,id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),nickname:'Guest',xp:0,spendable:0,wins:0,losses:0,draws:0,streak:0,best:0,factions:{},history:[]}}
 export function load(storage){try{let p=JSON.parse(storage.getItem(KEY));if(p?.schema===1&&typeof p.id==='string'&&Number.isSafeInteger(p.xp)&&p.xp>=0&&Array.isArray(p.history))return p}catch{}return blank()}
 export function save(p,storage){try{storage.setItem(KEY,JSON.stringify(p));return true}catch{return false}}
-export const difficultyMultiplier=d=>({recruit:1,veteran:1.5,overpowered:2.5}[d]??1);
+export const difficultyMultiplier=d=>({recruit:1,veteran:1.5,overpowered:2.5,warfare:3,tables:3}[d]??1);
 export function reward(s,difficulty,p){let rows=[],add=(name,xp)=>{if(xp>0)rows.push({name,xp})};if(s.phase!=='end'||s.cfg.life!==15||s.cfg.rounds!==5)return {rows,total:0,eligible:false};if(s.endReason==='inactivity')return {rows:[],total:0,eligible:true};let win=s.winner===0,draw=s.winner===-1,a=s.players[0],b=s.players[1],run=0;
 add('Match completed',50);add(win?'Victory':'Draw',win?75:draw?25:0);
 for(const r of s.log){if(r.scores[0]>r.scores[1]){run++;add('Round '+r.round+' victory'+(run>1?' · '+run+' streak':''),10*run)}else if(r.scores[0]===r.scores[1])add('Round '+r.round+' tied',5);else run=0}
 if(win){if(b.life===0){add('Knockout',25);add('Round '+s.round+' knockout',({1:150,2:100,3:50})[s.round]||0)}if(a.life===1)add('Last Stand · 1 HP',100);else if(a.life<=3)add('Narrow Escape · 2–3 HP',50);if(a.life-b.life<=3)add('Photo Finish',40);if(s.log.every(r=>r.damage[0]===0))add('Untouchable',100);if(s.log.slice(0,-1).some(r=>r.life[0]<=3))add('Resurrection',75);if(s.log.slice(0,-1).some(r=>r.life[1]-r.life[0]>=8))add('Comeback King',75);if(s.log.every(r=>r.scores[0]>r.scores[1]))add('Clean Sweep',50);}
-const performance=rows.reduce((n,r)=>n+r.xp,0),factor=difficultyMultiplier(difficulty);add('Difficulty XP · '+factor+'×',Math.round(performance*factor)-performance);if(win)add('Difficulty victory · '+difficulty,({recruit:0,veteran:25,commander:50,legendary:75,overpowered:100})[difficulty]||0);
+const performance=rows.reduce((n,r)=>n+r.xp,0),factor=difficultyMultiplier(difficulty);add('Difficulty XP · '+factor+'×',Math.round(performance*factor)-performance);if(win)add('Difficulty victory · '+difficulty,({recruit:0,veteran:25,commander:50,legendary:75,overpowered:100,warfare:125,tables:125})[difficulty]||0);
 let base=rows.reduce((n,r)=>n+r.xp,0),mult=win?1+Math.min(5,p.streak)*.1:1;add('Match win streak · '+mult.toFixed(1)+'×',Math.round(base*mult)-base);
 if(win){let milestone={1:100,10:250,25:500,50:1000,100:2500,250:5000,1000:10000}[p.wins+1];if(milestone)add((p.wins+1)+' lifetime victories',milestone)}
 return {rows,total:rows.reduce((n,r)=>n+r.xp,0),eligible:true}}
