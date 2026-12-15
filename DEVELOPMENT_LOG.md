@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 330**
+**Development commits: 331**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.58 | 2026-12-14 | v1.1.58: rotating UTC daily operations, challenge routing and online XP rate | [d86e36ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/d86e36ef31ca7ad5ac0ec5e54767a2c9f9204496) |
 | 1.1.57 | 2026-12-14 | v1.1.57: consolidate custom decks in profile dropdown | [e680b160](https://github.com/TimSargent/SUITS-MOBILE-/commit/e680b16022812809cafc3837a6b2430a599bd325) |
 | 1.1.56 | 2026-12-14 | Release v1.1.56 account-wide Deck Loadouts and XP ability parity | [f78029bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/f78029bfec00072e3eb13b81e09f7b450f29a945) |
 | 1.1.55 | 2026-12-14 | Release Universal Arsenal playtest v1.1.55 | [5994f1ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/5994f1eff59c7637d8b8ef72860333b5058c00d0) |
@@ -155,6 +156,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [d86e36ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/d86e36ef31ca7ad5ac0ec5e54767a2c9f9204496) — v1.1.58: rotating UTC daily operations, challenge routing and online XP rate
 - [e680b160](https://github.com/TimSargent/SUITS-MOBILE-/commit/e680b16022812809cafc3837a6b2430a599bd325) — v1.1.57: consolidate custom decks in profile dropdown
 - [f78029bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/f78029bfec00072e3eb13b81e09f7b450f29a945) — Release v1.1.56 account-wide Deck Loadouts and XP ability parity
 - [5994f1ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/5994f1eff59c7637d8b8ef72860333b5058c00d0) — Release Universal Arsenal playtest v1.1.55
