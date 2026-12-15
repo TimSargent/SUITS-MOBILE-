@@ -10,8 +10,8 @@ const faction={
  'Alien Collective':[['swarm-ascendancy','Swarm Ascendancy',4],['synaptic-network','Synaptic Network',4,'tables']],
  Crystalline:[]
 };
-export function catalog(f){if(!DECK_FACTIONS.includes(f)||f==='Crystalline')return [];return [...faction[f].map(([id,name,cost,modes])=>({id,name,cost,modes:modes??'all',universal:false})),...universal.map(([id,name,cost])=>({id,name,cost,modes:'all',universal:true})),...(['Diamonds','Verd','Boffin'].includes(f)?[{id:'full-offensive',name:'Full Offensive',cost:8,modes:'all',universal:false}]:[])];}
-const starterIds={Diamonds:['retreat','shield','recall','zombify','shield-breaker'],Verd:['mutation','growth','overgrowth','illegal-upgrade','boomerang'],'Afton Down':['regen','harmony','infiltration','zombify','warp-world'],Boffin:['surveil','analysis','overclock','zombify','shield-breaker'],'Alien Collective':['swarm-ascendancy','zombify','illegal-upgrade','boomerang','shield-breaker'],Crystalline:[]};
+export function catalog(f){if(!DECK_FACTIONS.includes(f))return [];return [...faction[f].map(([id,name,cost,modes])=>({id,name,cost,modes:modes??'all',universal:false})),...universal.map(([id,name,cost])=>({id,name,cost,modes:'all',universal:true})),...(['Diamonds','Verd','Boffin'].includes(f)?[{id:'full-offensive',name:'Full Offensive',cost:8,modes:'all',universal:false}]:[])];}
+const starterIds={Diamonds:['retreat','shield','recall','zombify','shield-breaker'],Verd:['mutation','growth','overgrowth','illegal-upgrade','boomerang'],'Afton Down':['regen','harmony','infiltration','zombify','warp-world'],Boffin:['surveil','analysis','overclock','zombify','shield-breaker'],'Alien Collective':['swarm-ascendancy','zombify','illegal-upgrade','boomerang','shield-breaker'],Crystalline:['zombify','illegal-upgrade','boomerang','warp-world','shield-breaker']};
 // Existing XP price tiers and legacy unlock aliases are preserved. New beta abilities remain free.
 const paid={
  Diamonds:['retreat','shield','recall','elite','iron','full-offensive'],

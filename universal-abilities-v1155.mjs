@@ -40,6 +40,6 @@ export function chooseDiscard(s,p,pile,id,slots){
 export function highestSlot(cards,value){let best=-1;for(let i=0;i<cards.length;i++)if(supported(cards[i])&&(best<0||value(cards[i],i)>value(cards[best],best)))best=i;return best}
 export function scoreMargin(own,enemy,warp=false){return warp?enemy-own:own-enemy}
 export const warpActive=players=>players.some(p=>!p.eliminated&&p.ability==='warp-world');
-export const canUseUniversal=p=>['Diamonds','Verd','Afton Down','Boffin','Alien Collective'].includes(p.faction);
+export const canUseUniversal=p=>['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline'].includes(p.faction);
 export const universalCatalog=(p,pile)=>canUseUniversal(p)?UNIVERSAL.map(a=>({...a,available:p.cp>=a.cost&&(!['zombify','illegal-upgrade'].includes(a.id)||discardChoices(p,a.id,pile).length>=(a.id==='zombify'?1:2))})): [];
 export function cardNote(r){return [upgraded(r)?'+2 UPGRADE':'',zombie(r)?'−2 ZOMBIE · EXILE':''].filter(Boolean).join(' · ')}

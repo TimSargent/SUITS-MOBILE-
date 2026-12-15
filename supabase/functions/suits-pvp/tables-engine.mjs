@@ -1,7 +1,7 @@
 import {factions, value, bonus, shuffle, ALIEN, DRONE, DEMON, QUEEN, alienBonuses} from './suits-core.mjs';
 import {universalCatalog,chooseDiscard,printed,mapPrinted,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive,scoreMargin,discardChoices} from './universal-abilities-v1155.mjs';
 import {straightRuns,expandedStraightLegal} from './afton-straight-v1118.mjs';
-import {CRYSTALLINE,CRYSTAL_DECK,grow} from './new-races-v1109.mjs';
+import {CRYSTALLINE,CRYSTAL_DECK,grow,resetGrowth} from './new-races-v1109.mjs';
 import {resolveTableRound, lockTableTarget, denseFogCap, DENSE_FOG_DEFAULT} from './tables-rules.mjs';
 
 export const TABLE_ENGINE_VERSION='tables-1';
@@ -28,7 +28,7 @@ const baseCardValue=r=>r>=20000?r-20000:value(r);
 const cardValue=(p,r,slot)=>{const v=modifiedValue(r,baseCardValue)+(p.ability==='swarm-ascendancy'&&printed(r)===DRONE?1:0);return slot!=null&&p.universalHalf?.includes(slot)?Math.floor(v/2):v};
 const limit=p=>Math.max(p.universalMinimum??0,(isAlien(p)?3+Number(!p.cancelledQueen&&(p.originalPlayed??p.played).map(printed).includes(QUEEN))+Number(!p.cancelledDrone&&(p.originalPlayed??p.played).map(printed).filter(x=>x===DRONE).length>=3):(p.offensiveLength??3))+(p.universalExtra??0));
 const canDeploy=p=>!p.eliminated&&p.played.length+Number(p.reserve!=null)<limit(p)&&(p.hand.some(r=>allowedRank(p,r))||p.ability==='symbiosis'&&!p.fused&&new Set(p.spent).size>=2);
-const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(Array.isArray(p.deckAbilities)&&['Diamonds','Verd','Boffin'].includes(p.faction)?[{id:'full-offensive',name:'Full Offensive',cost:8,desc:'Round 3 onward, deploy a five-card consecutive hand.',length:5}]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand.map(printed),a.length).length>0)&&(a.id!=='full-offensive'||s.round>=3&&p.hand.length===5)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>printed(r)!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.some(r=>printed(r)===2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)})).concat(s.universal?universalCatalog(p,p.spent):[]).filter(a=>!Array.isArray(p.deckAbilities)||p.deckAbilities.includes(a.id));
+const commandOptions=(p,s)=>[...(TABLE_ARSENAL[p.faction]||[]),...(s.specialized?SPECIAL[p.faction]||[]:[]),...(Array.isArray(p.deckAbilities)&&['Diamonds','Verd','Boffin'].includes(p.faction)?[{id:'full-offensive',name:'Full Offensive',cost:8,desc:'Round 3 onward, deploy a five-card consecutive hand.',length:5}]:[]),...(s.aftonExpanded&&p.faction==='Afton Down'?[{id:'afton-straight-4',name:'Four-card straight',cost:5,desc:'Deploy four consecutive ranks. +9 faction score.',length:4},{id:'afton-straight-5',name:'Five-card straight',cost:10,desc:'Deploy five consecutive ranks. Base +11, minimum 45 score.',length:5}]:[])].map(a=>({...a,available:(p.cp??0)>=a.cost&&(!a.length||straightRuns([],p.hand.map(printed),a.length).length>0)&&(a.id!=='full-offensive'||s.round>=3&&p.hand.length===5)&&(a.id!=='swarm-ascendancy'||p.hand.filter(r=>printed(r)!==DEMON).length>=3)&&(a.id!=='infiltration'||s.round>=3&&s.leader!==p.id&&p.hand.some(r=>printed(r)===2))&&(a.id!=='symbiosis'||new Set(p.spent).size>=2)&&(a.id!=='retreat'||p.deck.length>0)&&(a.id!=='recall'||p.spent.length>0)})) .concat(s.universal&&(p.faction!==CRYSTALLINE||s.crystalCP)?universalCatalog(p,p.spent):[]).filter(a=>!Array.isArray(p.deckAbilities)||p.deckAbilities.includes(a.id));
 const event=(s,e)=>(s.abilityEvents??=[]).push({round:s.round,...e});
 const queue=(s,e)=>(s.reactions??=[]).push(e);
 function tableCounter(s,p,effect,rank){
@@ -36,8 +36,8 @@ function tableCounter(s,p,effect,rank){
  if(!counter)return false;
  counter.counterUsed=true;event(s,{kind:'countermeasure',actor:counter.id,target:p.id,effect,rank});return true;
 }
-function discardHand(p,r){const i=p.hand.indexOf(r);check(i>=0,'Card unavailable');p.hand.splice(i,1);p.spent.push(r)}
-function removeSlot(s,p,i){const r=p.played[i],owner=player(s,p.owners?.[i]??p.id);p.played.splice(i,1);p.owners?.splice(i,1);if(r<20000){if(zombie(r))(owner.removed??=[]).push(r);else owner.spent.push(r)}return r}
+function discardHand(p,r){const i=p.hand.indexOf(r);check(i>=0,'Card unavailable');p.hand.splice(i,1);p.spent.push(mapPrinted(r,resetGrowth))}
+function removeSlot(s,p,i){const r=p.played[i],owner=player(s,p.owners?.[i]??p.id);p.played.splice(i,1);p.owners?.splice(i,1);if(r<20000){if(zombie(r))(owner.removed??=[]).push(r);else owner.spent.push(s.crystalCP?mapPrinted(r,resetGrowth):r)}return r}
 function universalOptions(s,p){
  const q=player(s,s.targets[p.id]);if(!q||q.eliminated)return null;
  const own=p.played.map((rank,slot)=>({rank,slot})).filter(x=>supported(x.rank)&&(p.owners?.[x.slot]??p.id)===p.id);
@@ -145,7 +145,7 @@ function specialDeploy(s,id,a,now){
 }
 
 function beginCommand(s,now){
- s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
+ s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE&&!s.crystalCP)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
 }
 function chooseCommand(s,id,ability,rank,now,other,slots){
  check(s.phase==='command'&&s.active.includes(id)&&!Object.hasOwn(s.commands,id),'Command already locked or unavailable');
@@ -194,7 +194,7 @@ export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,r
  check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&[ALIEN,CRYSTALLINE].includes(p.faction))),'Invalid seat or unsupported faction');
  check(new Set(seats.map(p=>p.id)).size===seats.length,'Duplicate seat');
  const players=seats.map(({id,faction,deckAbilities})=>{const p={id,faction,...(Array.isArray(deckAbilities)?{deckAbilities:[...deckAbilities]}:{}),life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
- const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
+ const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true,crystalCP:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
  beginTargeting(s,now);return s;
 }
 function enterCombat(s,now){if(s.specialized){startSpecial(s,now);return}s.turn=s.leader;s.deadline=now+TABLE_TIMERS.card}
@@ -208,7 +208,7 @@ function resolveEngagement(s,now){
  const players=s.players.map(p=>({...p,attackTarget:s.targets[p.id],cardsLeft:cardsLeft(p),shield:p.ability==='shield'?3:p.ability==='iron'?10:0}));
  const out=resolveTableRound(players,score,p=>s.specialized?p.played.length:p.played.length?Math.min(limit(p),Math.max(3,p.played.length)):3,{round:s.round,startingHp:s.startingHp,fog:s.fog,warp:s.universal&&warpActive(s.players),...(s.specialized?{minimumRemaining:3}:{})});
  // Only copy safe settlement fields back; targets and private deck state never enter public results.
- s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated&&p.faction!==CRYSTALLINE)p.cp+=5});
+ s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated&&(p.faction!==CRYSTALLINE||s.crystalCP))p.cp+=5});
  const result={round:s.round,warp:!!(s.universal&&warpActive(s.players)),attacks:out.attacks,scores:out.scores,rawDamage:out.rawDamage,damage:out.damage,fog:out.fog,players:s.players.map(p=>({id:p.id,life:p.life,eliminated:p.eliminated,eliminationReason:p.eliminationReason,cards:[...p.played],ability:p.ability??null,cardsLeft:cardsLeft(p)})),finished:out.finished,winner:out.winner,draw:out.draw};
  if(s.specialized)result.abilityEvents=copy(s.abilityEvents??[]);s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
  s.winner=out.winner;s.draw=out.draw;
@@ -272,8 +272,8 @@ export function advanceTableClock(state,now,rng){
   else {
    const next=nextSeat(s,seatIndex(s,s.leader),p=>!p.eliminated);
    s.leader=next.id;s.round++;
-   if(s.specialized){for(const p of s.players)for(const [i,r] of p.played.entries())if(r<20000){const owner=player(s,p.owners?.[i]??p.id);if(zombie(r)||p.universalHalf?.includes(i))(owner.removed??=[]).push(r);else owner.spent.push(r)}for(const p of s.players){p.played=[];p.owners=[];p.originalPlayed=[];delete p.fused;delete p.infiltrated;delete p.reserved;delete p.sabotage;delete p.intel;delete p.counterUsed;delete p.boostCancelled;delete p.singularityCancelled;delete p.cancelledQueen;delete p.cancelledDrone;delete p.universalUsed;delete p.universalBlocked;delete p.universalMinimum;delete p.universalExtra;delete p.universalDrone;delete p.universalHalf;if(p.reserve!=null){p.hand.push(p.reserve);delete p.reserve}}s.lastDeployment=null;s.abilityEvents=[]}
-   for(const p of s.players){p.spent.push(...p.played);p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(r=>mapPrinted(r,grow));refill(p)}}
+   if(s.specialized){for(const p of s.players)for(const [i,r] of p.played.entries())if(r<20000){const owner=player(s,p.owners?.[i]??p.id);if(zombie(r)||p.universalHalf?.includes(i))(owner.removed??=[]).push(r);else owner.spent.push(s.crystalCP?mapPrinted(r,resetGrowth):r)}for(const p of s.players){p.played=[];p.owners=[];p.originalPlayed=[];delete p.fused;delete p.infiltrated;delete p.reserved;delete p.sabotage;delete p.intel;delete p.counterUsed;delete p.boostCancelled;delete p.singularityCancelled;delete p.cancelledQueen;delete p.cancelledDrone;delete p.universalUsed;delete p.universalBlocked;delete p.universalMinimum;delete p.universalExtra;delete p.universalDrone;delete p.universalHalf;if(p.reserve!=null){p.hand.push(p.reserve);delete p.reserve}}s.lastDeployment=null;s.abilityEvents=[]}
+   for(const p of s.players){p.spent.push(...p.played.map(r=>s.crystalCP?mapPrinted(r,resetGrowth):r));p.played=[];if(s.arsenal){p.ability=null;delete p.boostRank;delete p.offensiveLength}if(!p.eliminated){if(p.faction===CRYSTALLINE)p.hand=p.hand.map(r=>mapPrinted(r,grow));refill(p)}}
    if(s.arsenal)beginCommand(s,now);else beginTargeting(s,now);
   }
  }else throw Error('Invalid phase');
