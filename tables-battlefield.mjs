@@ -8,9 +8,10 @@ import {displayFaction} from './faction-display-v1113.mjs';
 import {alienCard} from './battle-cards-v1150.mjs?v=1150';
 import {raceCard} from './race-card-v1112.mjs';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
-import {value} from './suits-core.mjs';
+import {value,label as cardLabel} from './suits-core.mjs';
+import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.1.61';
+export const TABLES_UI_BUILD='1.1.62';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -46,7 +47,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
  const commandBody=el('div','table-command-body career-command');commandBody.hidden=true;const summary=el('div','table-match-summary match-summary');summary.hidden=true;const fogDialog=document.createElement('dialog');fogDialog.className='table-fog-dialog';fogDialog.append(fogTemplate.content.cloneNode(true));
  const fogClose=makeButton('Engage',()=>fogDialog.close(),'primary');fogDialog.append(fogClose);
  arena.append(center,opponents,debrief);debrief.hidden=true;
- board.append(head,phasebar,stages,duelClock,fog,arena,own,status,hand,duel,actions,commandBody,summary,drawer,fogDialog);root.replaceChildren(board);
+ const abilityNotice=el('div','combat-ability-alerts');board.append(head,phasebar,stages,duelClock,fog,abilityNotice,arena,own,status,hand,duel,actions,commandBody,summary,drawer,fogDialog);root.replaceChildren(board);
  const players=new Map(),handCards=new Map();
  let current=null,pending=null,selection=null,seenFog=false,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',seenAbilities=new Set();
  const name=id=>rankName(current?.seats.find(x=>x.player===id)?.name||'Commander');
@@ -77,7 +78,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(handPanel.parentElement!==duel)duel.append(handPanel);
    if(debrief.parentElement!==duelArena)duelArena.append(debrief);
    txt(enemyHidden,Number.isInteger(op.handCount)?op.handCount+' cards hidden':op.cardsLeft+' cards remaining');
-   txt(handTitle,'Your hand · '+m.ownHand.length+' cards');
+   txt(handTitle,(alerts.some(x=>x.prompt?.startsWith('DEPLOY A DIFFERENT'))?'DEPLOY A DIFFERENT CARD':'Your hand')+' · '+m.ownHand.length+' cards');
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
    hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length));
    const advice=a.meta.querySelector('#table-duel-advice');if(advice)advice.closest('.v11-advice').hidden=!advisorEnabled();if(advice&&advisorEnabled())txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':name(m.turn)+' is deploying.');
@@ -125,7 +126,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   }
  }
  function update(s){
-  if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;
+  if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;const alerts=['combat','reaction','reveal'].includes(m.phase)?combatAlerts((m.abilityEvents||[]).filter(e=>e.round===m.round),s.me,{label:cardLabel,replace:m.phase==='combat'&&!me.eliminated&&me.played.length<(me.limit??3)&&m.ownHand.length>0,turn:m.turn===s.me}):[];if(m.phase==='reaction'&&['boomerang','annex'].includes(m.ownReaction?.kind))alerts.push(pendingAlert(m.ownReaction.kind,true));const markup=alertsMarkup(alerts);if(abilityNotice.dataset.markup!==markup){abilityNotice.dataset.markup=markup;abilityNotice.innerHTML=markup}abilityNotice.hidden=!markup;
   if(old?.round!==m.round){selection=null;shopChoice=null;boostRank=null;otherRank=null;commandKey='';}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
