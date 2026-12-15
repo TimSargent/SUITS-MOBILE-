@@ -4,7 +4,7 @@ import {printed,cardNote} from './universal-abilities-v1155.mjs';
 const human=['Diamonds','Verd','Afton Down','Boffin'];
 const short=(r)=>label(r)+(cardNote(r)?' ('+value(r)+' pts)':'');
 const shield=(p,d)=>({shield:3,iron:10,ascend:4}[p.ability]||0)+(d.signature?.shield??0);
-const publicEnemy=e=>({faction:e.faction,played:[...(e.played??[])],life:e.life,cp:e.cp,ability:e.ability??(e.swarmActive?'swarm-ascendancy':null),fieldValues:[...(e.fieldValues??[])],universalHalf:[...(e.universalHalf??[])],offensiveLength:e.offensiveLength,alienTier:e.alienTier,biomass:e.biomass,lossStreak:e.lossStreak,cancelledQueen:e.cancelledQueen,cancelledDrone:e.cancelledDrone,singularityCancelled:e.singularityCancelled,signatureRanks:e.signatureRanks?[...e.signatureRanks]:undefined,handCount:Number.isFinite(e.handCount)?e.handCount:null});
+const publicEnemy=e=>({faction:e.faction,played:[...(e.played??[])],life:e.life,cp:e.cp,ability:e.ability??(e.swarmActive?'swarm-ascendancy':null),fieldValues:{...(e.fieldValues??{})},universalHalf:[...(e.universalHalf??[])],offensiveLength:e.offensiveLength,alienTier:e.alienTier,biomass:e.biomass,lossStreak:e.lossStreak,counterUsed:e.counterUsed,cancelledQueen:e.cancelledQueen,cancelledDrone:e.cancelledDrone,singularityCancelled:e.singularityCancelled,signatureRanks:e.signatureRanks?[...e.signatureRanks]:undefined,handCount:Number.isFinite(e.handCount)?e.handCount:null});
 function advance(p,r,opp,cfg){
  const i=p.hand.indexOf(r),q={...p,hand:p.hand.filter((_,k)=>k!==i),played:[...p.played,r],signatureRanks:[...(p.signatureRanks??p.played.map(printed)),printed(r)]};
  if(p.allInCards)q.allInCards=[...p.allInCards,r];
@@ -39,7 +39,7 @@ function score(p,e,cfg,round,rounds,scenarios){
   gain+=conserve*p.hand.reduce((n,r)=>n+value(r)+(p.faction==='Crystalline'?Math.min(2,Math.max(0,6-2*((printed(r)-400)%10))):0),0);
   if(x.signature?.nextDraw&&!late)gain+=1.8;
   if(cfg.hiveInterference&&p.faction===ALIEN&&earnsCP(e)&&e.faction!==ALIEN&&p.played.filter(r=>printed(r)===DEMON).length>=2&&!late)gain+=1.2;
-  utility+=gain;damage+=dealt;loss+=taken;ownScore+=x.total;bonus+=x.faction+x.upgrade;signature=x.signature??signature;
+  utility+=gain;damage+=dealt;loss+=taken;ownScore+=x.total;bonus+=x.faction;signature=x.signature??signature;
  }
  const n=scenarios.length;
  return {utility:utility/n,damage:damage/n,loss:loss/n,score:ownScore/n,bonus:bonus/n,signature,knockouts,scenarioCount:n,complete:p.played.length>=deploymentLimit(p)};
@@ -81,9 +81,9 @@ export function tacticalAdvice(ctx){
  if(best.signature)return lead+best.signature.name+(best.signature.nextDraw?' can earn an extra draw next round.':' can block 3 incoming damage.');
  if(p.target===r&&['overclock','mutation'].includes(p.ability))return lead+'Trigger '+(p.ability==='overclock'?'Overclock for +4':'Mutation for +2')+' score.';
  if(p.faction==='Afton Down'&&best.bonus>=7)return lead+'Aim for '+best.sequence.map(short).join(' → ')+' to complete your straight.';
- if(p.faction==='Diamonds'&&!p.played.length&&e.played?.length&&best.bonus>=3&&printed(r)<printed(e.played[0]))return lead+'Open below their '+short(e.played[0])+' for the +3 faction bonus.';
- if(p.faction==='Verd'&&best.sequence.length>1&&best.bonus>0)return lead+'Sequence '+best.sequence.map(short).join(' → ')+' for ascending points.';
- if(p.faction==='Boffin'&&best.sequence.length>1&&best.bonus>0)return lead+'Sequence '+best.sequence.map(short).join(' → ')+' for descending points.';
+ if(p.faction==='Diamonds'&&!p.played.length&&e.played?.length&&breakdown({...p,played:[r]},publicEnemy(e),{...standardRules(),...ctx.cfg}).faction===3)return lead+'Open below their '+short(e.played[0])+' for the +3 faction bonus.';
+ if(p.faction==='Verd'&&best.sequence.length>1&&best.bonus>0&&best.sequence.some((r,i)=>i>0&&printed(r)>printed(best.sequence[i-1])))return lead+'Sequence '+best.sequence.map(short).join(' → ')+' for ascending points.';
+ if(p.faction==='Boffin'&&best.sequence.length>1&&best.bonus>0&&best.sequence.some((r,i)=>i>0&&printed(r)<printed(best.sequence[i-1])))return lead+'Sequence '+best.sequence.map(short).join(' → ')+' for descending points.';
  if(best.knockouts===best.scenarioCount&&best.complete)return lead+'Your planned sequence threatens a knockout if their score stays in the estimated range.';
  if(p.life<=3)return lead+'Prioritize survival with your strongest available line.';
  if(round<rounds&&best.retained.length){const saved=[...best.retained].sort((a,b)=>value(b)-value(a))[0];if(p.faction==='Crystalline')return lead+'Retain '+short(saved)+' for potential growth next round.';if(value(saved)>value(r)&&value(saved)>=9)return lead+'Keep '+short(saved)+' in reserve for a later engagement.'}

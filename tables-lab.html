@@ -30,7 +30,7 @@ import {createDeckController,deckSelect} from './deck-loadout-ui-v1156.mjs?v=115
 import {allDecks,selectedDeck} from './deck-loadouts-v1156.mjs';
 import {accounts} from './accounts-v070.mjs?v=1159';
 import {createAdvisorPreference} from './stratos-preference-v1159.mjs';
-import {mountTableBattlefield,TABLES_UI_BUILD} from './tables-battlefield.mjs?v=1159';
+import {mountTableBattlefield,TABLES_UI_BUILD} from './tables-battlefield.mjs?v=1159.1';
 const api=accounts(localStorage,()=>{}),app=document.querySelector('#app'),error=document.querySelector('#error');
 if(TABLES_UI_BUILD!=='1.1.58'){document.querySelector('#tables-build').textContent='Tables files out of sync — reload';throw Error('Tables UI version mismatch')}
 const rulesDialog=document.querySelector('#tables-rules'),rulesLive=document.querySelector('#tables-rules-live'),rulesButton=document.querySelector('#tables-rules-open');
@@ -40,7 +40,7 @@ for(const close of rulesDialog.querySelectorAll('[data-rules-close]'))close.addE
 const warComms=mountWarComms({api,mode:'tables'});
 const factions=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline'];
 const tableDecks=createDeckController(api,{onError:e=>error.textContent=e.message});
-let state=null,busy=false,polling=false,epoch=0,signature='',serverOffset=0,lastPresence=0,battle=null,battleId=null;const advisor=createAdvisorPreference(api,{onChange:()=>{if(state?.match&&battle)battle.update(state)}});void advisor.load();
+let state=null,busy=false,polling=false,epoch=0,signature='',serverOffset=0,lastPresence=0,battle=null,battleId=null;const advisor=createAdvisorPreference(api,{onChange:()=>{if(state?.match&&battle)battle.update(state)},onError:e=>{error.textContent='Advisor setting could not sync: '+e.message}});void advisor.load();
 const el=(tag,content,cls)=>{const x=document.createElement(tag);if(content!=null)x.textContent=content;if(cls)x.className=cls;return x};
 const add=(parent,...nodes)=>{parent.append(...nodes);return parent};
 const section=(title)=>add(el('section'),el('h2',title));
@@ -51,7 +51,7 @@ function render(s){
  renderCore(s);const players=Object.fromEntries((s.seats||[]).map(p=>[p.player,{color:factionColor(p.faction),faction:p.faction}]));warComms.set(s.room?.id||null,s.match?app.querySelector('.table-top'):app.querySelector('section'),{recaps:tablesRecaps(s.match,s.seats||[]),players});
 }
 function renderCore(s){
- if(s.match){document.body.classList.add('tables-in-match');document.body.dataset.screen=s.match.phase==='command'?'shop':s.match.phase==='finished'?'end':'combat';if(battleId!==s.match.id){battle?.destroy();battle=mountTableBattlefield(app,{send:act,reward:id=>api.onlineReward(id,'tables'),advisorEnabled:()=>advisor.ready&&advisor.enabled,clock:paintClock,fogTemplate:document.querySelector('#fog-template'),openRules});battleId=s.match.id;}battle.update(s);return;}
+ if(s.match){document.body.classList.add('tables-in-match');document.body.dataset.screen=s.match.phase==='command'?'shop':s.match.phase==='finished'?'end':'combat';if(battleId!==s.match.id){battle?.destroy();battle=mountTableBattlefield(app,{send:act,reward:id=>api.onlineReward(id,'tables'),advisorEnabled:()=>advisor.ready&&advisor.enabled,advisorPending:()=>advisor.pending,toggleAdvisor:()=>advisor.toggle(),clock:paintClock,fogTemplate:document.querySelector('#fog-template'),openRules});battleId=s.match.id;}battle.update(s);return;}
  if(battle){battle.destroy();battle=null;battleId=null;signature='';}document.body.classList.remove('tables-in-match');document.body.dataset.screen='lobby';
  const key=JSON.stringify(s,(k,v)=>k==='serverNow'?undefined:v);if(key===signature)return;signature=key;
  const focused=document.activeElement;if(focused&&['INPUT','SELECT'].includes(focused.tagName)){signature='';return}
