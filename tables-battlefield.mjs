@@ -10,7 +10,7 @@ import {raceCard} from './race-card-v1112.mjs';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value} from './suits-core.mjs';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.1.60';
+export const TABLES_UI_BUILD='1.1.61';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -28,7 +28,7 @@ function flight(card,slot){
  const animation=ghost.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+','+b.height/a.height+')'}],{duration:250,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
  return {ghost,animation,remove(){animation.cancel();ghost.remove()},settle(destination){const finish=()=>{destination?.classList.remove('arriving-card');ghost.remove();animation.cancel()};destination?.classList.add('arriving-card');animation.finished.then(finish,finish)},async rollback(){try{animation.reverse();await animation.finished}catch{}finally{ghost.remove();animation.cancel()}}};
 }
-export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules,reward=async()=>null,advisorEnabled=()=>true,advisorPending=()=>false,toggleAdvisor=null}){
+export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTemplate,openRules,reward=async()=>null,advisorEnabled=()=>true,advisorPending=()=>false,toggleAdvisor=null}){
  const effects=installCardEffects({storage:localStorage});
  const board=el('section','table-battle career-battle');
  const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES · '+TABLES_UI_BUILD),title=el('strong','table-title');
@@ -49,7 +49,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules,rew
  board.append(head,phasebar,stages,duelClock,fog,arena,own,status,hand,duel,actions,commandBody,summary,drawer,fogDialog);root.replaceChildren(board);
  const players=new Map(),handCards=new Map();
  let current=null,pending=null,selection=null,seenFog=false,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',seenAbilities=new Set();
- const name=id=>current?.seats.find(x=>x.player===id)?.name||'Commander';
+ const name=id=>rankName(current?.seats.find(x=>x.player===id)?.name||'Commander');
  const ownPlayer=()=>current.match.players.find(x=>x.id===current.me);
  function createSeat(p,isMe){
   const node=el('article','table-seat'+(isMe?' own-seat':'')),meta=el('div','panel stat v11-stat '+teamClass(!isMe)),who=el('div'),hp=el('span'),track=el('div'),field=el('div','table-field cards'),note=el('small','seat-note');
@@ -139,6 +139,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules,rew
   opponents.dataset.count=String(Math.max(1,showOpp.length));
   for(const p of m.players){
    const seat=players.get(p.id)||createSeat(p,p.id===s.me);
+   txt(seat.meta.querySelector('.v11-hud-name small:last-child'),name(p.id));
    seat.node.hidden=p.id!==s.me&&!showOpp.some(x=>x.id===p.id);
    seat.node.classList.toggle('turn',m.phase==='combat'&&m.turn===p.id);seat.node.classList.toggle('out',p.eliminated);
    seat.node.classList.toggle('target',m.ownTarget===p.id||(!me.targetLocked&&selection===p.id&&m.phase==='targeting'));
