@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 338**
+**Development commits: 339**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.60 | 2026-12-14 | v1.1.60: enable Crystalline universal CP loadouts across modes | [a1407c11](https://github.com/TimSargent/SUITS-MOBILE-/commit/a1407c11c30485eba5bdc627656cf6a5c909a9e1) |
 | 1.1.59 | 2026-12-14 | v1.1.59: extend advisor toggle to online matches and guided training | [c2123834](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2123834d9afdeebf5f257281382b0ac844a25e8) |
 | 1.1.59 | 2026-12-14 | v1.1.59: STRATOS legal-move tactical advisor and account preference | [6dcd9988](https://github.com/TimSargent/SUITS-MOBILE-/commit/6dcd9988e8aa30028534231999963b77fef65bd8) |
 | 1.1.58 | 2026-12-14 | Display confirmed online match XP and align v1.1.58 client versions | [ddd1aeb8](https://github.com/TimSargent/SUITS-MOBILE-/commit/ddd1aeb8615549fe247c6a38750a8aa642bdb255) |
@@ -159,6 +160,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [a1407c11](https://github.com/TimSargent/SUITS-MOBILE-/commit/a1407c11c30485eba5bdc627656cf6a5c909a9e1) — v1.1.60: enable Crystalline universal CP loadouts across modes
 - [c2123834](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2123834d9afdeebf5f257281382b0ac844a25e8) — v1.1.59: extend advisor toggle to online matches and guided training
 - [6dcd9988](https://github.com/TimSargent/SUITS-MOBILE-/commit/6dcd9988e8aa30028534231999963b77fef65bd8) — v1.1.59: STRATOS legal-move tactical advisor and account preference
 - [ddd1aeb8](https://github.com/TimSargent/SUITS-MOBILE-/commit/ddd1aeb8615549fe247c6a38750a8aa642bdb255) — Display confirmed online match XP and align v1.1.58 client versions
