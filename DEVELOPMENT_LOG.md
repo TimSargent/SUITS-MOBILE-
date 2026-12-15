@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 336**
+**Development commits: 337**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.59 | 2026-12-14 | v1.1.59: STRATOS legal-move tactical advisor and account preference | [6dcd9988](https://github.com/TimSargent/SUITS-MOBILE-/commit/6dcd9988e8aa30028534231999963b77fef65bd8) |
 | 1.1.58 | 2026-12-14 | Display confirmed online match XP and align v1.1.58 client versions | [ddd1aeb8](https://github.com/TimSargent/SUITS-MOBILE-/commit/ddd1aeb8615549fe247c6a38750a8aa642bdb255) |
 | 1.1.58 | 2026-12-14 | v1.1.58: rotating UTC daily operations, challenge routing and online XP rate | [d86e36ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/d86e36ef31ca7ad5ac0ec5e54767a2c9f9204496) |
 | 1.1.57 | 2026-12-14 | v1.1.57: consolidate custom decks in profile dropdown | [e680b160](https://github.com/TimSargent/SUITS-MOBILE-/commit/e680b16022812809cafc3837a6b2430a599bd325) |
@@ -157,6 +158,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [6dcd9988](https://github.com/TimSargent/SUITS-MOBILE-/commit/6dcd9988e8aa30028534231999963b77fef65bd8) — v1.1.59: STRATOS legal-move tactical advisor and account preference
 - [ddd1aeb8](https://github.com/TimSargent/SUITS-MOBILE-/commit/ddd1aeb8615549fe247c6a38750a8aa642bdb255) — Display confirmed online match XP and align v1.1.58 client versions
 - [09c765b8](https://github.com/TimSargent/SUITS-MOBILE-/commit/09c765b8f713fe2a23c427c68472489199a090e3) — Freeze online custom deck attribution for daily operations
 - [16d2af79](https://github.com/TimSargent/SUITS-MOBILE-/commit/16d2af79eef7059d07be12f6ca77c05083e3ef60) — Track verified daily operations database migration
