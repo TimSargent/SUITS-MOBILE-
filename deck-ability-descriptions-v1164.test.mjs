@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {catalog,DECK_FACTIONS} from './deck-loadouts-v1156.mjs';import {deckAbilityDescription} from './deck-ability-descriptions-v1164.mjs';
+test('all six faction catalogs have readable concise summaries',()=>{for(const f of DECK_FACTIONS)for(const a of catalog(f)){const d=deckAbilityDescription(a.id);assert.ok(d.length>5&&d.length<=150,f+' '+a.id);assert.ok(!d.includes('undefined'))}});
+test('essential restrictions included',()=>{assert.match(deckAbilityDescription('infiltration'),/Round 3.*enemy leads.*2/);assert.match(deckAbilityDescription('boomerang'),/block.*engagement/);assert.match(deckAbilityDescription('symbiosis'),/sacrifice/);assert.match(deckAbilityDescription('warp-world'),/Lowest/)});
