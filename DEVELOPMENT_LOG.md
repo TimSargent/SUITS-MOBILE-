@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 339**
+**Development commits: 341**
 
 ## Version index
 
@@ -160,6 +160,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [2d57b707](https://github.com/TimSargent/SUITS-MOBILE-/commit/2d57b70741a216c7b4cc3a28bfcb3794cf5d35af) — Test the actual shared PvP engine instead of the legacy adapter
+- [f951d918](https://github.com/TimSargent/SUITS-MOBILE-/commit/f951d918fd99ba39b4ae6e6d5d22d36cbea0d538) — Use shared rules fixture in Crystalline server test
 - [a1407c11](https://github.com/TimSargent/SUITS-MOBILE-/commit/a1407c11c30485eba5bdc627656cf6a5c909a9e1) — v1.1.60: enable Crystalline universal CP loadouts across modes
 - [c2123834](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2123834d9afdeebf5f257281382b0ac844a25e8) — v1.1.59: extend advisor toggle to online matches and guided training
 - [6dcd9988](https://github.com/TimSargent/SUITS-MOBILE-/commit/6dcd9988e8aa30028534231999963b77fef65bd8) — v1.1.59: STRATOS legal-move tactical advisor and account preference
