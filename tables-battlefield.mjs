@@ -28,7 +28,7 @@ function flight(card,slot){
  const animation=ghost.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+','+b.height/a.height+')'}],{duration:250,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
  return {ghost,animation,remove(){animation.cancel();ghost.remove()},settle(destination){const finish=()=>{destination?.classList.remove('arriving-card');ghost.remove();animation.cancel()};destination?.classList.add('arriving-card');animation.finished.then(finish,finish)},async rollback(){try{animation.reverse();await animation.finished}catch{}finally{ghost.remove();animation.cancel()}}};
 }
-export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules,reward=async()=>null}){
+export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules,reward=async()=>null,advisorEnabled=()=>true}){
  const effects=installCardEffects({storage:localStorage});
  const board=el('section','table-battle career-battle');
  const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES · '+TABLES_UI_BUILD),title=el('strong','table-title');
@@ -80,7 +80,7 @@ export function mountTableBattlefield(root,{send,clock,fogTemplate,openRules,rew
    txt(handTitle,'Your hand · '+m.ownHand.length+' cards');
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
    hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length));
-   const advice=a.meta.querySelector('#table-duel-advice');if(advice)txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':name(m.turn)+' is deploying.');
+   const advice=a.meta.querySelector('#table-duel-advice');if(advice)advice.closest('.v11-advice').hidden=!advisorEnabled();if(advice&&advisorEnabled())txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':name(m.turn)+' is deploying.');
    layoutBattle(duel);for(const seat of [a,b])seat.field.style.setProperty('--v11-count',seat.slots.length);
    if(timer.parentElement!==duelClock)duelClock.append(timer);duelClock.hidden=false;
   }else{
