@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 329**
+**Development commits: 330**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.57 | 2026-12-14 | v1.1.57: consolidate custom decks in profile dropdown | [e680b160](https://github.com/TimSargent/SUITS-MOBILE-/commit/e680b16022812809cafc3837a6b2430a599bd325) |
 | 1.1.56 | 2026-12-14 | Release v1.1.56 account-wide Deck Loadouts and XP ability parity | [f78029bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/f78029bfec00072e3eb13b81e09f7b450f29a945) |
 | 1.1.55 | 2026-12-14 | Release Universal Arsenal playtest v1.1.55 | [5994f1ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/5994f1eff59c7637d8b8ef72860333b5058c00d0) |
 | 1.1.54 | 2026-12-14 | Release Afton Down expanded straights v1.1.54 | [ae39b3c3](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae39b3c3afc72000651ed1835a27ccded986aa8f) |
@@ -154,6 +155,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [e680b160](https://github.com/TimSargent/SUITS-MOBILE-/commit/e680b16022812809cafc3837a6b2430a599bd325) — v1.1.57: consolidate custom decks in profile dropdown
 - [f78029bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/f78029bfec00072e3eb13b81e09f7b450f29a945) — Release v1.1.56 account-wide Deck Loadouts and XP ability parity
 - [5994f1ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/5994f1eff59c7637d8b8ef72860333b5058c00d0) — Release Universal Arsenal playtest v1.1.55
 - [ae39b3c3](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae39b3c3afc72000651ed1835a27ccded986aa8f) — Release Afton Down expanded straights v1.1.54
