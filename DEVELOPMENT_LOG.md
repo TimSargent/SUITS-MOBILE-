@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 332**
+**Development commits: 333**
 
 ## Version index
 
@@ -156,6 +156,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-14
 
+- [2257dbc1](https://github.com/TimSargent/SUITS-MOBILE-/commit/2257dbc1ec114ad70a6e72cb56f88d9221ece7f2) — Connect server daily and multiplayer XP ledgers to account progression
 - [71f49536](https://github.com/TimSargent/SUITS-MOBILE-/commit/71f495365719a476e91e4d5a6359fc99e6f7babc) — Add server-owned PvP and Tables XP settlement ledger
 - [d86e36ef](https://github.com/TimSargent/SUITS-MOBILE-/commit/d86e36ef31ca7ad5ac0ec5e54767a2c9f9204496) — v1.1.58: rotating UTC daily operations, challenge routing and online XP rate
 - [e680b160](https://github.com/TimSargent/SUITS-MOBILE-/commit/e680b16022812809cafc3837a6b2430a599bd325) — v1.1.57: consolidate custom decks in profile dropdown
