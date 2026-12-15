@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.56 — Account-wide Deck Loadouts (2026-12-14)
+
+- Save up to ten named decks, each with at most five equipped CP abilities. Select your active deck from Home or the match lobby; faction card compositions remain unchanged.
+- Existing XP purchases and legacy Afton Down unlocks are honored across Career, Competitive, Warfare and Tables. Account-owned cloud storage and match-start validation preserve loadouts and hide opponent selections.
+- Tables supports Countermeasure and Full Offensive; Assassin now permanently removes its target card, consistent with duel rules.
+- New universal beta abilities and previously free special abilities retain playtest access. Experimental abilities that lack full mode support are labeled in the builder.
+
 ## v1.1.55 — Development update (2026-12-14)
 
 - A versioned development update was recorded. Detailed player-facing notes were not archived.
