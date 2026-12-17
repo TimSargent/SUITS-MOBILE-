@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.65",
+    "title": "Diamonds collectible decks",
+    "date": "2026-12-17",
+    "changes": [
+      "Approved Diamonds card art for all thirteen ranks, including the ruby Ace and royal court.",
+      "Profile → Collection shows the assigned Edition 01 serial and each unique card ID. The serial is read from account ownership in Career, Warfare and Tables.",
+      "Combat mechanics, XP and saved deck loadouts are unchanged."
+    ]
+  },
+  {
     "version": "1.1.26",
     "title": "Multiplayer connection recovery",
     "date": "2026-12-10",
