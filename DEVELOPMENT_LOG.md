@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 346**
+**Development commits: 347**
 
 ## Version index
 
@@ -161,6 +161,10 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-16
+
+- [d82e2370](https://github.com/TimSargent/SUITS-MOBILE-/commit/d82e23702e98c2e7d8031adc68896a71db2b7715) — Add standalone Joshua selective foil interactive preview
 
 ### 2026-12-15
 
