@@ -6,9 +6,9 @@ Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
 ## v1.1.65 — Diamonds collectible decks (2026-12-17)
 
-- All 13 Diamonds cards use the approved new artwork, with a ruby Ace and the royal court.
-- The first 20 verified collectors can view their account-bound Edition 01 deck and unique card IDs from Profile → Collection. The assigned serial displays on their own cards in Career, Warfare and Tables.
-- Other players' artwork is not attributed to your serial. Existing combat rules, abilities and deck loadouts are unchanged.
+- Approved Diamonds card art for all thirteen ranks, including the ruby Ace and royal court.
+- Profile → Collection shows the assigned Edition 01 serial and each unique card ID. The serial is read from account ownership in Career, Warfare and Tables.
+- Combat mechanics, XP and saved deck loadouts are unchanged.
 
 ## v1.1.64 — Development update (2026-12-15)
 
