@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 351**
+**Development commits: 352**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.66 | 2026-12-17 | Release v1.1.66: fix collector serial separator scaling | [ae53c5ac](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae53c5ac2cb861e8570be95e9e67ad39a3622cf5) |
 | 1.1.65 | 2026-12-17 | Release v1.1.65: ship account-bound Diamonds collector decks | [36b09a64](https://github.com/TimSargent/SUITS-MOBILE-/commit/36b09a6471809ac37b00d6bfc1324bd25b6f5816) |
 | 1.1.64 | 2026-12-15 | v1.1.64: show concise CP ability summaries in deck builder | [d55c7fa9](https://github.com/TimSargent/SUITS-MOBILE-/commit/d55c7fa9849cca5facc984e6683ef29a1fec9136) |
 | 1.1.63 | 2026-12-15 | v1.1.63: Dev Room Today dashboard and privacy-conscious visit analytics | [42dc5b4e](https://github.com/TimSargent/SUITS-MOBILE-/commit/42dc5b4e99048a810e3c4b9fc2a5006cea5564a3) |
@@ -165,6 +166,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [ae53c5ac](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae53c5ac2cb861e8570be95e9e67ad39a3622cf5) — Release v1.1.66: fix collector serial separator scaling
 - [36b09a64](https://github.com/TimSargent/SUITS-MOBILE-/commit/36b09a6471809ac37b00d6bfc1324bd25b6f5816) — Release v1.1.65: ship account-bound Diamonds collector decks
 - [856c38e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/856c38e738fd64a7638b3a8e543ff3c5baa0df2f) — Center collector footer independently of faction crown
 - [2c4a3749](https://github.com/TimSargent/SUITS-MOBILE-/commit/2c4a3749f0cc911965877acefe8330ee67d46856) — Reserve diamond smoke texture for illustrated court cards

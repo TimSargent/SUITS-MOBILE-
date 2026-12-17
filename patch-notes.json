@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.1.66",
+    "title": "Diamonds serial typography",
+    "date": "2026-12-17",
+    "changes": [
+      "Corrected the oversized serial-number divider and improved identifier legibility during combat. Card artwork and ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.1.65",
     "title": "Diamonds collectible decks",
     "date": "2026-12-17",
