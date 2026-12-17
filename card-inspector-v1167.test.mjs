@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {verifiedIdentity,deploymentObservation,createDeploymentRecorder,inspectRows} from './card-inspector-v1167.mjs';
+import {verifiedIdentity,deploymentObservation,createDeploymentRecorder,inspectRows,createInspectorDismissal} from './card-inspector-v1167.mjs';
 import {accounts} from './accounts-v070.mjs';
 const uid='00000000-0000-4000-8000-000000000002',other='00000000-0000-4000-8000-000000000001';
 const deck={faction:'Diamonds',edition:1,serial:2,owner_user_id:uid,card_count:13,awarded_at:'2026-12-17T09:58:03Z'};
@@ -48,4 +48,26 @@ test('All live layouts attach inspector; combat action controls retain precedenc
  assert.ok(source('card-inspector-v1167.mjs').includes("!element.hasAttribute('data-action')"));
  assert.ok(source('card-inspector-v1167.css').includes('rotateY(180deg)'));
  assert.ok(source('card-inspector-v1167.css').includes('prefers-reduced-motion'));
+});
+
+test('Animated dismissal supports rapid reopen and immediately tears down on navigation or reduced motion',async()=>{
+ const classes=new Set();const el={classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)}};
+ let completed=0,motion=true;
+ const dismissal=createInspectorDismissal(el,()=>completed++,()=>motion,20);
+ dismissal.dismiss();assert.ok(classes.has('is-leaving'));assert.equal(completed,0);
+ dismissal.cancel();await new Promise(resolve=>setTimeout(resolve,35));assert.equal(completed,0);assert.ok(!classes.has('is-leaving'));
+ dismissal.dismiss();dismissal.dismiss();await new Promise(resolve=>setTimeout(resolve,35));assert.equal(completed,1);assert.ok(!classes.has('is-leaving'));
+ dismissal.dismiss();dismissal.dismiss(true);assert.equal(completed,2);await new Promise(resolve=>setTimeout(resolve,35));assert.equal(completed,2);
+ motion=false;dismissal.dismiss();assert.equal(completed,3);assert.ok(!classes.has('is-leaving'));
+});
+test('Inspector entrance surfaces animate separately; flip timing remains unchanged',()=>{
+ const css=readFileSync(new URL('./card-inspector-v1167.css',import.meta.url),'utf8');
+ assert.ok(css.includes('inspect-bubble-in 210ms'));
+ assert.ok(css.includes('inspect-preview-in 300ms'));
+ assert.ok(css.includes('inspect-backdrop-in 270ms'));
+ assert.ok(css.includes('inspect-preview-out 190ms'));
+ assert.ok(css.includes('transition:transform 480ms cubic-bezier(.25,.75,.22,1)'));
+ assert.ok(css.includes('dialog.card-inspector[open].no-motion::backdrop'));
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1168'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1168'),f);
 });

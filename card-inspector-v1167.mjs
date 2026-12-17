@@ -50,6 +50,19 @@ export function inspectRows(field,played,describe){
  const cards=[...field.querySelectorAll(':scope > .card:not(.slot)')];
  return played.flatMap((rank,slot)=>cards[slot]?[{...describe(rank,slot),element:cards[slot],collectorId:cards[slot].dataset.collectorId||null}]:[]);
 }
+// Dismiss with a brief visual tail, but allow a new selection or navigation to cancel it.
+export function createInspectorDismissal(element,finish,motion,duration){
+ let timer=null;
+ function cancel(){if(timer!==null)clearTimeout(timer);timer=null;element.classList.remove('is-leaving')}
+ function dismiss(immediate=false){
+  if(timer!==null&&!immediate)return;
+  cancel();
+  if(immediate||!motion()){finish();return}
+  element.classList.add('is-leaving');
+  timer=setTimeout(()=>{timer=null;finish();element.classList.remove('is-leaving')},duration);
+ }
+ return {cancel,dismiss};
+}
 export function mountCardInspector({root,api=null,motion=()=>true,collection=false}){
  const recorder=createDeploymentRecorder(api);
  const bubble=node('button','card-inspect-bubble','Inspect');bubble.type='button';bubble.hidden=true;document.body.append(bubble);
@@ -59,16 +72,20 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  flipper.append(front,back);stage.append(flipper);layout.append(stage,flip);
  const footer=node('p','card-inspect-footer',collection?'':'Match timer continues while inspecting.');dialog.append(header,layout,footer);document.body.append(dialog);
  let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null;
- function hideBubble(){selection=null;bubble.hidden=true}
+ const surfaceMotion=()=>motion()&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ const bubbleDismiss=createInspectorDismissal(bubble,()=>{bubble.hidden=true},surfaceMotion,145);
+ const dialogDismiss=createInspectorDismissal(dialog,()=>{if(dialog.open)dialog.close()},surfaceMotion,190);
+ function hideBubble(immediate=false){selection=null;if(!bubble.hidden)bubbleDismiss.dismiss(immediate)}
+ function setMotion(element){element.classList.toggle('no-motion',!surfaceMotion())}
  function position(){
   if(!selection)return;const row=entries.get(selection);if(!row?.element.isConnected){hideBubble();return}
   const rect=row.element.getBoundingClientRect(),v=window.visualViewport,w=v?.width||window.innerWidth,h=v?.height||window.innerHeight;
   if(rect.bottom<0||rect.top>h||rect.right<0||rect.left>w){hideBubble();return}
-  bubble.hidden=false;const bw=bubble.offsetWidth,bh=bubble.offsetHeight;
+  bubbleDismiss.cancel();setMotion(bubble);bubble.hidden=false;const bw=bubble.offsetWidth,bh=bubble.offsetHeight;
   bubble.style.left=Math.max(6,Math.min(w-bw-6,rect.left+rect.width/2-bw/2))+'px';
   bubble.style.top=Math.max(6,rect.top-bh-5>0?rect.top-bh-5:Math.min(h-bh-6,rect.bottom+5))+'px';
  }
- function closeDialog(){if(dialog.open)dialog.close()}
+ function closeDialog(immediate=false){if(dialog.open)dialogDismiss.dismiss(immediate)}
  function preview(original){
   const c=original.cloneNode(true);
   for(const a of [...c.attributes])if(a.name.startsWith('data-')||a.name==='id'||a.name==='aria-haspopup'||a.name==='aria-describedby')c.removeAttribute(a.name);
@@ -118,10 +135,10 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   front.replaceChildren(preview(source));const timeline=renderBack(row,id,ownedDeck,ctx?.ownerName);
   active={id,deck:ownedDeck,timeline,loaded:false};token++;
   title.textContent=row.name+' · '+row.faction;
-  toggleFlip(false);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
+  toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
  }
  function refresh(rows,nextContext={},nextDeck=null){
-  if(context?.matchId&&context.matchId!==nextContext.matchId){hideBubble();closeDialog()}
+  if(context?.matchId&&context.matchId!==nextContext.matchId){hideBubble(true);closeDialog(true)}
   context=nextContext;deck=nextDeck;const next=new Map();
   for(const raw of rows){
    const element=raw.element;if(!element?.isConnected)continue;
@@ -147,9 +164,10 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  function scroll(){if(!bubble.hidden)position()}
  root.addEventListener('click',clickField,true);document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',scroll);window.addEventListener('scroll',scroll,true);
  bubble.onclick=()=>{const row=entries.get(selection);if(row)open(row,context,deck);else hideBubble()};
- close.onclick=closeDialog;flip.onclick=()=>toggleFlip(!flipped);
- dialog.addEventListener('close',()=>{token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
+ close.onclick=()=>closeDialog();flip.onclick=()=>toggleFlip(!flipped);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
+ dialog.addEventListener('close',()=>{if(dialog.open)return;dialogDismiss.cancel();token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeDialog()}});
- function reset(clearHistory=false){hideBubble();closeDialog();entries.clear();context=null;deck=null;if(clearHistory)recorder.reset();}
+ function reset(clearHistory=false){hideBubble(true);closeDialog(true);entries.clear();context=null;deck=null;if(clearHistory)recorder.reset();}
  return {refresh,open,reset,destroy(){reset(true);root.removeEventListener('click',clickField,true);document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',scroll);window.removeEventListener('scroll',scroll,true);dialog.remove();bubble.remove()}};
 }

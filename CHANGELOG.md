@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.68 — Smoother card inspection (2026-12-17)
+
+- The battlefield Inspect button now fades and gently rises into view; the close-up card and dimmed background ease in and out.
+- The existing card-flip animation is unchanged. Reduced-motion settings are respected.
+
 ## v1.1.67 — Battlefield card inspector (2026-12-17)
 
 - Tap a deployed card, then Inspect to see its artwork up close. Flip to view its card details and history; match timers continue.

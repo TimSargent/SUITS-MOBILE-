@@ -40,3 +40,21 @@ dialog.card-inspector::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .card-inspect-footer:empty{display:none}
 @media(max-width:360px){dialog.card-inspector{padding:10px!important}.card-inspect-layout{grid-template-columns:minmax(0,1fr) 48px;gap:6px}.card-inspect-flip{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){.card-inspect-flipper{transition:none!important}}
+
+/* Separate lightweight surface motion from the existing 480ms card flip. */
+@keyframes inspect-bubble-in{from{opacity:0;transform:translateY(5px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes inspect-bubble-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(3px) scale(.98)}}
+@keyframes inspect-preview-in{from{opacity:0;transform:translateY(10px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes inspect-preview-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
+@keyframes inspect-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes inspect-backdrop-out{from{opacity:1}to{opacity:0}}
+.card-inspect-bubble:not([hidden]){animation:inspect-bubble-in 210ms cubic-bezier(.2,.75,.25,1) both}
+.card-inspect-bubble.is-leaving:not([hidden]){animation:inspect-bubble-out 145ms ease-in both;pointer-events:none!important}
+dialog.card-inspector[open]{animation:inspect-preview-in 300ms cubic-bezier(.2,.76,.24,1) both;transform-origin:center}
+dialog.card-inspector[open]::backdrop{animation:inspect-backdrop-in 270ms ease-out both}
+dialog.card-inspector[open].is-leaving{animation:inspect-preview-out 190ms ease-in both;pointer-events:none}
+dialog.card-inspector[open].is-leaving::backdrop{animation:inspect-backdrop-out 190ms ease-in both}
+.card-inspect-bubble.no-motion:not([hidden]),dialog.card-inspector[open].no-motion,dialog.card-inspector[open].no-motion::backdrop{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ .card-inspect-bubble:not([hidden]),dialog.card-inspector[open],dialog.card-inspector[open]::backdrop{animation:none!important}
+}
