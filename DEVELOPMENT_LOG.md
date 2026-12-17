@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 348**
+**Development commits: 349**
 
 ## Version index
 
@@ -164,6 +164,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [2c4a3749](https://github.com/TimSargent/SUITS-MOBILE-/commit/2c4a3749f0cc911965877acefe8330ee67d46856) — Reserve diamond smoke texture for illustrated court cards
 - [a31cb056](https://github.com/TimSargent/SUITS-MOBILE-/commit/a31cb0562535e2eb81800e1862277dc5e931bab7) — Add source-based Diamonds collector deck preview with shared serial and unique rank identifiers
 
 ### 2026-12-16
