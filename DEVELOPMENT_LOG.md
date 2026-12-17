@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 357**
+**Development commits: 358**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.72 | 2026-12-17 | Release v1.1.72: Combat and collector fixes; automatic verified deck serials | [26814612](https://github.com/TimSargent/SUITS-MOBILE-/commit/268146129d91d1d7a229250f02c26e3400f0c6f0) |
 | 1.1.71 | 2026-12-17 | Release v1.1.71: Browse and inspect full loadout decks | [df13edb1](https://github.com/TimSargent/SUITS-MOBILE-/commit/df13edb110668c84c03fb5c5f8f68115ae63f161) |
 | 1.1.70 | 2026-12-17 | Release v1.1.70: Verd exclusive collector court and Ark foil Ace | [561d687a](https://github.com/TimSargent/SUITS-MOBILE-/commit/561d687a063768c191539640f0f501e889600c6b) |
 | 1.1.69 | 2026-12-17 | Release v1.1.69: selective Diamonds foil finishes | [fc992421](https://github.com/TimSargent/SUITS-MOBILE-/commit/fc9924217dda7b50e61599e1e7a1ba727f56dff1) |
@@ -171,6 +172,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [26814612](https://github.com/TimSargent/SUITS-MOBILE-/commit/268146129d91d1d7a229250f02c26e3400f0c6f0) — Release v1.1.72: Combat and collector fixes; automatic verified deck serials
 - [df13edb1](https://github.com/TimSargent/SUITS-MOBILE-/commit/df13edb110668c84c03fb5c5f8f68115ae63f161) — Release v1.1.71: Browse and inspect full loadout decks
 - [561d687a](https://github.com/TimSargent/SUITS-MOBILE-/commit/561d687a063768c191539640f0f501e889600c6b) — Release v1.1.70: Verd exclusive collector court and Ark foil Ace
 - [fc992421](https://github.com/TimSargent/SUITS-MOBILE-/commit/fc9924217dda7b50e61599e1e7a1ba727f56dff1) — Release v1.1.69: selective Diamonds foil finishes
