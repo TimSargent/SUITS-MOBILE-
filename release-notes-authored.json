@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.71",
+    "title": "Inspect your decks",
+    "date": "2026-12-17",
+    "changes": [
+      "Open Profile → My Decks, select any starter or saved loadout, and tap Inspect deck to swipe through its complete card roster.",
+      "Inspect and flip any card to view its artwork, combat value and available collectible history. Owned foil finishes appear in the preview. Browsing never equips or changes a deck."
+    ]
+  },
+  {
     "version": "1.1.70",
     "title": "Verd collector court",
     "date": "2026-12-17",

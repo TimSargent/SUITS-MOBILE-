@@ -1,0 +1,37 @@
+/* Deck browsing uses the same printed combat cards, at collectible-preview scale. */
+.deck-manager .deck-browser{display:grid;gap:6px;margin:8px 0 14px;padding:10px;border:1px solid #41464b;border-radius:11px;background:#1b2024}
+.deck-browser label{font:600 12px/1.3 system-ui,sans-serif;color:#c4c9cf}
+.deck-browser-row{display:flex;gap:8px;align-items:stretch;min-width:0}
+.deck-browser-row select{flex:1;min-width:0;max-width:100%;min-height:44px;font:600 13px/1.25 system-ui,sans-serif;padding:8px}
+.deck-browser-row .deck-inspect-button,.deck-editor .deck-inspect-button{min-height:44px;color:#f0d5a9!important;border:1px solid #977a54!important;background:#29251f!important;font:650 13px/1.25 system-ui,sans-serif!important;white-space:nowrap;padding:8px 12px!important}
+.deck-editor .deck-inspect-button{width:100%}
+dialog.deck-viewer{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(calc(100vw - 18px),960px);max-width:calc(100vw - 18px);max-height:calc(100dvh - 18px);background:#15171a;color:#f4f0e8;border:1px solid #71614b;border-radius:18px;padding:14px 0!important;overflow:hidden;box-shadow:0 16px 70px #000b;--deck-card-width:min(68vw,290px,calc(57dvh * .7))}
+dialog.deck-viewer[open]{display:flex;flex-direction:column;animation:inspect-preview-in 300ms cubic-bezier(.2,.76,.24,1) both}
+dialog.deck-viewer::backdrop{background:#000c;backdrop-filter:blur(3px);animation:inspect-backdrop-in 270ms ease-out both}
+dialog.deck-viewer[open].is-leaving{animation:inspect-preview-out 190ms ease-in both;pointer-events:none}
+dialog.deck-viewer[open].is-leaving::backdrop{animation:inspect-backdrop-out 190ms ease-in both}
+.deck-viewer-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px 10px;flex:none}
+.deck-viewer-heading{min-width:0}
+.deck-viewer-heading h2{font:750 18px/1.2 system-ui,sans-serif!important;margin:0 0 5px!important;color:#f5f1e9;overflow-wrap:anywhere}
+.deck-viewer-meta{font:500 12px/1.3 system-ui,sans-serif!important;color:#bcb7ad;margin:0!important}
+.deck-viewer-close,.deck-viewer-arrow{display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;border:1px solid #6a5b4a!important;border-radius:10px!important;background:#292725!important;color:#f3dcb9!important;font:700 24px/1 system-ui,sans-serif!important;padding:5px!important}
+.deck-viewer-rail{position:relative;display:flex;align-items:start;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scroll-padding-inline:calc((100% - var(--deck-card-width))/2);padding:8px calc((100% - var(--deck-card-width))/2) 10px;scrollbar-width:thin;scrollbar-color:#826b50 #202226;min-height:0}
+.deck-viewer-item{flex:0 0 var(--deck-card-width);width:var(--deck-card-width);min-width:0;scroll-snap-align:center;display:grid;gap:8px;justify-items:center;container-type:inline-size}
+.deck-viewer-item>.card{display:grid!important;place-items:center!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:7/10!important;max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:6.4%/4.5%!important;box-shadow:0 5px 15px #0006;overflow:hidden;cursor:zoom-in;opacity:1!important;transform:none!important;touch-action:pan-x}
+.deck-viewer-item>.card:focus-visible{outline:3px solid #eed4a8!important;outline-offset:-3px}
+.deck-viewer-item>.card:not(.collector-diamond):not(.collector-verd) .corner{position:absolute;display:flex;flex-direction:column;align-items:center;top:5%!important;left:6%!important;font-size:14cqw!important;line-height:1!important}
+.deck-viewer-item>.card:not(.collector-diamond):not(.collector-verd) .corner.bottom{top:auto!important;left:auto!important;right:6%!important;bottom:5%!important;transform:rotate(180deg)!important}
+.deck-viewer-item>.card:not(.collector-diamond):not(.collector-verd) .corner i{font-size:9cqw!important}
+.deck-viewer-item>.card:not(.collector-diamond):not(.collector-verd) .pip strong{font-size:33cqw!important}
+.deck-viewer-item>.card:not(.collector-diamond):not(.collector-verd) .pip i{font-size:18cqw!important}
+.deck-viewer-item>.card .race-caption{font-size:6cqw!important}
+.deck-viewer-item>.card img.alien-face{width:100%!important;height:100%!important;object-fit:contain!important}
+.deck-viewer-caption{font:600 12px/1.3 system-ui,sans-serif!important;text-align:center;color:#d8c8af;white-space:normal}
+.deck-viewer-nav{display:flex;justify-content:center;align-items:center;gap:24px;margin:8px 14px 0;flex:none}
+.deck-viewer-arrow:disabled{opacity:.4!important}
+.deck-viewer-count{font:650 14px/1.2 system-ui,sans-serif!important;min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+.deck-viewer-hint{color:#beb8ad;font:400 12px/1.35 system-ui,sans-serif!important;text-align:center;margin:8px 14px 0!important}
+dialog.deck-viewer.no-motion,dialog.deck-viewer.no-motion::backdrop{animation:none!important}
+@media(prefers-reduced-motion:reduce){dialog.deck-viewer,dialog.deck-viewer::backdrop{animation:none!important}}
+@media(max-width:365px){.deck-browser-row{flex-wrap:wrap}.deck-browser-row .deck-inspect-button{flex:1}}
+@media(max-height:440px){dialog.deck-viewer{--deck-card-width:min(58vw,230px,calc(46dvh * .7));padding:8px 0!important}.deck-viewer-header{padding-bottom:4px}.deck-viewer-hint{display:none}.deck-viewer-nav{margin-top:4px}}

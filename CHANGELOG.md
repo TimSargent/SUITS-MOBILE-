@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.71 — Inspect your decks (2026-12-17)
+
+- Open Profile → My Decks, select any starter or saved loadout, and tap Inspect deck to swipe through its complete card roster.
+- Inspect and flip any card to view its artwork, combat value and available collectible history. Owned foil finishes appear in the preview. Browsing never equips or changes a deck.
+
 ## v1.1.70 — Verd collector court (2026-12-17)
 
 - Account-awarded Verd collector decks now support serialized cards, a personalized royal court and Ark of the Covenant Ace with selective foil finishes.
