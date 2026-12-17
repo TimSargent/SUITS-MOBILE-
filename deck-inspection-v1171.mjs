@@ -1,4 +1,4 @@
-import {start,standardRules,value,label,ALIEN,DRONE,DEMON,QUEEN} from './suits-core.mjs?v=1172';
+import {start,standardRules,value,label,ALIEN,DRONE,DEMON,QUEEN} from './suits-core.mjs';
 import {DECK_FACTIONS} from './deck-loadouts-v1156.mjs?v=1160';
 import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1172';
 import {collectibleFinish} from './diamonds-collector-v1165.mjs?v=1172';
