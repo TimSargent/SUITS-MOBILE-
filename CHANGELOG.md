@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.72 — Combat and collector fixes (2026-12-17)
+
+- Stabilized the hand on crowded combat screens; long ability messages stay readable without hiding card controls.
+- Shield Breaker shows the actual reduced attack value and explains exile. Illegal Upgrade card previews retain their artwork and collector IDs.
+- Verd numbered cards now use collector formatting, including the gold shofar, card number, serial and opposing corner. New verified accounts receive a permanent sequential Diamond deck serial.
+
 ## v1.1.71 — Inspect your decks (2026-12-17)
 
 - Open Profile → My Decks, select any starter or saved loadout, and tap Inspect deck to swipe through its complete card roster.

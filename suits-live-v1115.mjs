@@ -1,5 +1,5 @@
 import {aiMark} from './stratos-brand-v1107.mjs';
-import {mountCommandCenter} from './command-center-v1115.mjs?v=1171';
+import {mountCommandCenter} from './command-center-v1115.mjs?v=1172';
 import {difficultyMultiplier} from './progression-v1104.mjs?v=1158';
 import {intelAdvice,retainIntelToast} from './boffin-intel-v1115.mjs';
 import {factionColor} from './battle-ui-v1029.mjs';
@@ -69,6 +69,15 @@ export function hudHead({side,faction,factionKey=faction,name,base,adviceId,ai=f
 export function paintBattle(root,markup,{adviceId,tip,phaseChanged=false}={}){const template=document.createElement('template');template.innerHTML=markup;const old=adviceId&&root.querySelector('#'+adviceId),fresh=adviceId&&template.content.querySelector('#'+adviceId);if(old&&fresh)fresh.replaceWith(old);retainIntelToast(root,template);root.replaceChildren(template.content);layoutBattle(root);if(adviceId&&tip!=null){const el=root.querySelector('#'+adviceId);if(el)fadeUpdate(el,tip,(e,v)=>e.textContent=v,motionAllowed)}if(phaseChanged)fadeIn(root,motionAllowed)}
 
 export function layoutBattle(root){
+ const layout=root.querySelector(':scope > .table-layout');
+ const hand=layout?.querySelector(':scope > .hand');
+ root.classList.toggle('v1172-active-hand',!!hand);
+ if(hand){
+  // Long Round 5 ability alerts remain readable; the hand remains in a bottom dock.
+  const notices=Array.from(root.children).filter(e=>e.matches('.combat-ability-alert'));
+  if(notices.length){const stack=document.createElement('div');stack.className='v1172-alert-stack';notices[0].before(stack);stack.append(...notices);}
+ }
+
  for(const stat of root.querySelectorAll('.table-layout .stat,.stats .stat')){
   const head=stat.querySelector(':scope > .v11-hud-head'),row=stat.querySelector(':scope > .row'),bar=stat.querySelector(':scope > .bar');
   if(!head||!row||!bar)continue;

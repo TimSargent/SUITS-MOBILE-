@@ -142,3 +142,19 @@ body[data-screen=home].suits-v11 #home[data-v11] .match-menu>button{width:100%;b
 .stratos-brand{font-family:"Suits Stencil",Arial,sans-serif!important;font-weight:400!important;letter-spacing:.07em;white-space:nowrap;text-transform:uppercase;font-synthesis:none}.v11-choice .stratos-brand{font-size:clamp(11px,3.5vw,15px)}.v11-hud-name .stratos-brand{font-size:12px;line-height:1.2;color:inherit}.v11-advice .stratos-brand,.v11-recon-advice .stratos-brand{font-size:1.15em;letter-spacing:.05em}.v116-tag .stratos-brand{font-size:1.15em}#style{font-family:inherit}#style option[value=overpowered]{font-family:"Suits Stencil",Arial,sans-serif}
 
 .race-card{position:relative;overflow:hidden;border:1px solid #698997!important;background:#18272d!important;color:#b9f3f7!important;aspect-ratio:18/25}.race-card.mimic-card{background:linear-gradient(150deg,#30243e,#16151e)!important;border-color:#987cb9!important;color:#d5bcff!important}.race-card .pip{color:inherit}.race-card .corner{color:inherit}.race-card .race-caption{position:absolute;bottom:3px;left:0;right:0;color:inherit;text-align:center;font-size:clamp(6px,1.7vw,9px);font-weight:700;line-height:1}.race-effective{position:absolute;right:2px;top:2px;background:#151d26;color:#c7eaff;border:1px solid #7faccb;border-radius:3px;padding:2px;font-size:9px;font-weight:750;z-index:2}.race-card .pip i{font-size:25px!important}.crystal-card{box-shadow:inset 0 0 12px #8de2e822}.mimic-card{box-shadow:inset 0 0 12px #b59be922}
+
+
+/* v1.1.72: when notices or multi-card effects use extra vertical space, keep the
+   hand reachable in its own sticky bottom area. The arena can scroll independently. */
+body.suits-v11 :is(#game,#board).v1172-active-hand{min-height:0;overflow-y:auto;scroll-padding-bottom:110px}
+body.suits-v11 .v1172-active-hand>.table-layout{flex:1 0 auto;min-height:min-content}
+body.suits-v11 .v1172-active-hand>.table-layout>.hand{position:sticky;bottom:0;z-index:8;background:#101113;border-top:1px solid #3b4249;padding:4px 2px max(6px,env(safe-area-inset-bottom));box-shadow:0 -6px 12px #101113d9}
+body.suits-v11 .v1172-active-hand>.v1172-alert-stack{max-height:clamp(66px,17dvh,145px);overflow-y:auto;flex:none;overscroll-behavior:contain}
+body.suits-v11 .v1172-alert-stack>.combat-ability-alert{margin:3px 0}
+body.suits-v11 .universal-discard-cards>.card:not(.alien-card):not(.gladiator-card):not(.race-card){background:#fafafa!important;color:#171717!important;overflow:hidden}
+body.suits-v11 .universal-discard-cards>.card.red:not(.collector-diamond){color:#d22f45!important}
+body.suits-v11 .universal-discard-cards>.card.mark{outline-offset:-2px;box-shadow:0 0 0 2px var(--neon)!important}
+
+body.suits-v11[data-pvp="battle"] #battle:has(#board.v1172-active-hand){display:flex;flex-direction:column;overflow:hidden}
+body.suits-v11[data-pvp="battle"] #board.v1172-active-hand{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto}
+body.suits-v11 .table-battle>.combat-ability-alerts{max-height:clamp(66px,17dvh,145px);overflow-y:auto;overscroll-behavior:contain}

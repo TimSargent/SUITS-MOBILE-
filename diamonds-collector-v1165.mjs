@@ -36,7 +36,7 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
    return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false"></span></button>');
   }
   markup=markup.replace('class="card ','class="card collector-verd-numbered ');
-  return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span></button>');
+  return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span><span class="verd-shofar" aria-hidden="true"></span><span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
  }
  if(faction!=='Diamonds'||!DIAMOND_RANKS.includes(rank))return base;
  const id=diamondIdentity(rank,deck);

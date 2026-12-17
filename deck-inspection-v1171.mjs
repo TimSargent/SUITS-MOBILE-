@@ -1,7 +1,7 @@
-import {start,standardRules,value,label,ALIEN,DRONE,DEMON,QUEEN} from './suits-core.mjs';
+import {start,standardRules,value,label,ALIEN,DRONE,DEMON,QUEEN} from './suits-core.mjs?v=1172';
 import {DECK_FACTIONS} from './deck-loadouts-v1156.mjs?v=1160';
-import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1170';
-import {collectibleFinish} from './diamonds-collector-v1165.mjs?v=1170';
+import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1172';
+import {collectibleFinish} from './diamonds-collector-v1165.mjs?v=1172';
 
 // Read the actual unmodified opening deck from the rules engine, including duplicates.
 // This local, deterministic state is never persisted or played.

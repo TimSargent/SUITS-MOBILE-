@@ -49,3 +49,18 @@
 .card.collector-verd-numbered{container-type:inline-size;position:relative}
 .card.collector-verd-numbered > .verd-numbered-serial{position:absolute;top:4.1%;right:5%;font:700 4.1cqw/1 Arial,sans-serif!important;letter-spacing:.025em;color:#303035;text-shadow:none;white-space:nowrap}
 .card.collector-verd-numbered > .verd-numbered-serial b{color:#b7793e;font:inherit!important}
+
+/* Edition 01 Verd numbered faces. Match the collector court layout at every size. */
+.card.collector-verd-numbered{position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;background:#fafafa!important;color:#171717!important}
+.card.collector-verd-numbered > .corner,.card.collector-verd-numbered > .pip{visibility:visible!important;display:flex!important;flex-direction:column;align-items:center;position:absolute;line-height:1;gap:0}
+.card.collector-verd-numbered > .corner{top:4%;left:5%;font:800 13cqw/1 Arial,sans-serif!important}
+.card.collector-verd-numbered > .corner i{font:normal 11cqw/1 Arial,sans-serif!important}
+.card.collector-verd-numbered > .corner.bottom{top:auto;left:auto;right:5%;bottom:6%;transform:rotate(180deg)}
+.card.collector-verd-numbered > .pip{top:47%;left:50%;transform:translate(-50%,-50%)}
+.card.collector-verd-numbered > .pip strong{font-size:34cqw!important;line-height:1!important}
+.card.collector-verd-numbered > .pip i{font:normal 22cqw/1 Arial,sans-serif!important}
+.card.collector-verd-numbered > .verd-numbered-serial{z-index:2}
+.card.collector-verd-numbered > .verd-shofar{position:absolute;left:2.4%;bottom:5%;width:16%;aspect-ratio:2/1;background:url('./assets/verd-collector-v1170/11.webp') 2.9% 94.6%/620% auto no-repeat;pointer-events:none}
+.card.collector-verd-numbered > .verd-numbered-footer{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 3.8cqw/1 Arial,sans-serif!important;letter-spacing:.055em;color:#303035;pointer-events:none}
+.card.collector-verd-numbered > .verd-numbered-footer b{font:inherit!important;font-size:4.4cqw!important;letter-spacing:.1em}
+.card:is(.collector-diamond,.collector-verd,.collector-verd-numbered)>.universal-card-note{z-index:5;bottom:13%;font-size:clamp(6px,9cqw,10px);line-height:1.15;pointer-events:none}
