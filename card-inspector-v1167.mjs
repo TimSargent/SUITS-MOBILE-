@@ -1,19 +1,21 @@
-import {diamondIdentity,diamondFinish} from './diamonds-collector-v1165.mjs?v=1169';
+import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1170';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
 const dateText=t=>{if(!t)return 'Not recorded';const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'Not recorded'};
 const dateTime=t=>{const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Date unavailable'};
 export function verifiedIdentity(row,deck){
- const id=diamondIdentity(row?.rank,deck);
- return id&&row.faction==='Diamonds'&&row.collectorId===id.cardId?id:null;
+ deck=deckForFaction(deck,row?.faction);
+ const id=collectibleIdentity(row?.rank,deck);
+ return id&&row.faction===deck.faction&&row.collectorId===id.cardId?id:null;
 }
 export function deploymentObservation(row,deck,context){
+ deck=deckForFaction(deck,row?.faction);
  const id=verifiedIdentity(row,deck);
  if(!id||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
    typeof context.matchId!=='string'||!context.matchId||context.matchId.length>128||
    !Number.isInteger(context.round)||context.round<1||context.round>100)return null;
- return {faction:'Diamonds',edition:deck.edition,serial:deck.serial,card_position:Number(id.position),owner_user_id:deck.owner_user_id,mode:context.mode,match_id:context.matchId,round_no:context.round};
+ return {faction:deck.faction,edition:deck.edition,serial:deck.serial,card_position:Number(id.position),owner_user_id:deck.owner_user_id,mode:context.mode,match_id:context.matchId,round_no:context.round};
 }
 const eventKey=r=>[r.owner_user_id,r.faction,r.edition,r.serial,r.card_position,r.mode,r.match_id,r.round_no].join(':');
 
@@ -23,9 +25,10 @@ export function createDeploymentRecorder(api,now=()=>Date.now()){
  let pending=new Map(),seen=new Set(),owner=null,flight=null,nextTry=0,generation=0;
  function reset(nextOwner=null){generation++;pending=new Map();seen=new Set();owner=nextOwner;flight=null;nextTry=0;}
  function add(rows,deck,context){
-  if(owner!==deck?.owner_user_id)reset(deck?.owner_user_id??null);
+  const nextOwner=(Array.isArray(deck)?deck[0]:deck)?.owner_user_id??null;
+  if(owner!==nextOwner)reset(nextOwner);
   if(!api||!owner)return;
-  for(const row of rows){const e=deploymentObservation(row,deck,context);if(e&&!seen.has(eventKey(e))&&!pending.has(eventKey(e)))pending.set(eventKey(e),e)}
+  for(const row of rows){const e=deploymentObservation(row,deck,context);if(e&&e.owner_user_id===owner&&!seen.has(eventKey(e))&&!pending.has(eventKey(e)))pending.set(eventKey(e),e)}
   // Keep offline retry memory bounded. No gameplay operation depends on this queue.
   while(pending.size>500)pending.delete(pending.keys().next().value);
   void flush();
@@ -100,12 +103,12 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   const dl=node('dl','card-inspect-data');
   field(dl,'Rank / unit',row.name);field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);
   if(id){
-   field(dl,'Series','Diamonds collector');field(dl,'Finish',diamondFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
+   field(dl,'Series',ownedDeck.faction+' collector');if(ownedDeck.art_variant==='joshua-relic')field(dl,'Artwork',({14:'Ark of the Covenant',11:'Caleb',12:'Rahab',13:'Joshua · Limestone relic'}[row.rank]));field(dl,'Finish',collectibleFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
   }else field(dl,'Collectible ID','Not available');
   back.append(dl,node('h4','card-inspect-history-title','History'));
   const history=node('div','card-inspect-history');
   if(id&&ownedDeck.awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Edition 01 issued'),node('small','',dateTime(ownedDeck.awarded_at)));history.append(e)}
-  if(id&&diamondFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));history.append(e)}
+  if(id&&collectibleFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));history.append(e)}
   if(!id)history.append(node('p','','No account-bound collectible history is available for this card.'));
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
   return timeline;
@@ -132,6 +135,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  function open(row,ctx,ownedDeck){
   if(!row?.element)return;
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
+  ownedDeck=deckForFaction(ownedDeck,row.faction);
   const id=verifiedIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
   front.replaceChildren(preview(source));const timeline=renderBack(row,id,ownedDeck,ctx?.ownerName);
   active={id,deck:ownedDeck,timeline,loaded:false};token++;

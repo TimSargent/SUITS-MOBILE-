@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.70 — Verd collector court (2026-12-17)
+
+- Account-awarded Verd collector decks now support serialized cards, a personalized royal court and Ark of the Covenant Ace with selective foil finishes.
+- Collection and the battlefield inspector support multiple owned decks and their recorded history. The standard Verd cards and existing Diamonds ownership remain unchanged.
+
 ## v1.1.69 — Selective Diamonds foil finishes (2026-12-17)
 
 - Awarded Diamonds foil cards use animated iridescent smoke and selective metallic or ruby highlights. Printed artwork, serials and gameplay are unchanged.

@@ -1,6 +1,6 @@
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
-import {humanCard} from './diamonds-collector-v1165.mjs?v=1169';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1169';
+import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1170';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1170';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
@@ -13,7 +13,7 @@ import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.1.69';
+export const TABLES_UI_BUILD='1.1.70';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -32,7 +32,7 @@ function flight(card,slot){
  return {ghost,animation,remove(){animation.cancel();ghost.remove()},settle(destination){const finish=()=>{destination?.classList.remove('arriving-card');ghost.remove();animation.cancel()};destination?.classList.add('arriving-card');animation.finished.then(finish,finish)},async rollback(){try{animation.reverse();await animation.finished}catch{}finally{ghost.remove();animation.cancel()}}};
 }
 export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTemplate,openRules,reward=async()=>null,advisorEnabled=()=>true,advisorPending=()=>false,toggleAdvisor=null,diamondDeck=null,historyApi=null}){
- const card=(r,f,extra='',own=true)=>renderCard(r,f,extra,own?diamondDeck:null);
+ const card=(r,f,extra='',own=true)=>renderCard(r,f,extra,own?deckForFaction(diamondDeck,f):null);
  const effects=installCardEffects({storage:localStorage});
  const board=el('section','table-battle career-battle');const cardInspector=mountCardInspector({root:board,api:historyApi,motion});
  const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES · '+TABLES_UI_BUILD),title=el('strong','table-title');

@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.70",
+    "title": "Verd collector court",
+    "date": "2026-12-17",
+    "changes": [
+      "Account-awarded Verd collector decks now support serialized cards, a personalized royal court and Ark of the Covenant Ace with selective foil finishes.",
+      "Collection and the battlefield inspector support multiple owned decks and their recorded history. The standard Verd cards and existing Diamonds ownership remain unchanged."
+    ]
+  },
+  {
     "version": "1.1.69",
     "title": "Selective Diamonds foil finishes",
     "date": "2026-12-17",

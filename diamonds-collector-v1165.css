@@ -1,10 +1,10 @@
 /* Approved card art is cosmetic: preserve every combat card's dimensions, border and hit target. */
-.card.collector-diamond{position:relative;isolation:isolate}
-.card.collector-diamond > .collector-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1}
-.card.collector-diamond > .collector-face > img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;border-radius:inherit;pointer-events:none;user-select:none}
+.card:is(.collector-diamond,.collector-verd){position:relative;isolation:isolate}
+.card:is(.collector-diamond,.collector-verd) > .collector-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1}
+.card:is(.collector-diamond,.collector-verd) > .collector-face > img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;border-radius:inherit;pointer-events:none;user-select:none}
 .card.collector-diamond > .collector-face > .collector-serial{position:absolute;top:4.1%;right:5%;font:700 4.1cqw/1 Arial,sans-serif!important;letter-spacing:.035em;white-space:nowrap;color:#303035;text-shadow:none;transform:none}
 .card.collector-diamond .collector-serial b{color:#b7793e;font:inherit!important;letter-spacing:inherit;line-height:inherit}
-.card.collector-diamond > .universal-card-note,.card.collector-diamond > .race-effective{z-index:2}
+.card:is(.collector-diamond,.collector-verd) > .universal-card-note,.card:is(.collector-diamond,.collector-verd) > .race-effective{z-index:2}
 #collection-link{display:block;background:#2e2622;color:#f1d3ac;padding:11px 14px;border:1px solid #8e6a43;border-radius:10px;text-decoration:none;text-align:center;font-weight:700;margin:8px 0}
 #collection-link small{display:block;color:#c8b69e;font-weight:400;margin-top:3px}
 
@@ -38,3 +38,14 @@
 @media(prefers-reduced-motion:reduce){
  .card.collector-foil>.collector-face::before,.card.collector-foil>.collector-face::after{animation:none!important;background-position:50% 50%}
 }
+
+/* Verd collector court: exclusive artwork and selectively masked foil. */
+.collector-verd-foil-11{--foil-smoke:url('./assets/verd-collector-v1170/11-smoke.webp');--foil-shine:url('./assets/verd-collector-v1170/11-shine.webp');--foil-offset:-1.1s}
+.collector-verd-foil-12{--foil-smoke:url('./assets/verd-collector-v1170/12-smoke.webp');--foil-shine:url('./assets/verd-collector-v1170/12-shine.webp');--foil-offset:-2.4s}
+.collector-verd-foil-14{--foil-smoke:url('./assets/verd-collector-v1170/14-smoke.webp');--foil-shine:url('./assets/verd-collector-v1170/14-shine.webp');--foil-offset:-.4s}
+.collector-verd-foil-13-relic{--foil-shine:url('./assets/verd-collector-v1170/13-relic-shine.webp');--foil-offset:-3.7s}
+.card.collector-verd-foil-13-relic>.collector-face::before{display:none}
+.card.collector-verd-foil-13-relic>.collector-face::after{background-image:linear-gradient(115deg,transparent 23%,rgba(220,231,255,.14) 39%,rgba(255,237,182,.7) 50%,rgba(230,240,255,.2) 60%,transparent 73%)}
+.card.collector-verd-numbered{container-type:inline-size;position:relative}
+.card.collector-verd-numbered > .verd-numbered-serial{position:absolute;top:4.1%;right:5%;font:700 4.1cqw/1 Arial,sans-serif!important;letter-spacing:.025em;color:#303035;text-shadow:none;white-space:nowrap}
+.card.collector-verd-numbered > .verd-numbered-serial b{color:#b7793e;font:inherit!important}

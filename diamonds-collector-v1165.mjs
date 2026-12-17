@@ -5,25 +5,44 @@ const pad=(n,width)=>String(n).padStart(width,'0');
 const validSerial=n=>Number.isInteger(n)&&n>=1&&n<=99999;
 const rankLabel=r=>({14:'A',11:'J',12:'Q',13:'K'}[r]||String(r));
 
-export function diamondIdentity(rank,deck){
- if(!DIAMOND_RANKS.includes(rank)||deck?.faction!=='Diamonds'||deck.edition!==1||
+export function collectibleIdentity(rank,deck){
+ if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd'].includes(deck?.faction)||deck.edition!==1||
     deck.card_count!==13||!validSerial(deck.serial))return null;
  const edition=pad(deck.edition,2),serial=pad(deck.serial,5),position=pad(rank===14?1:rank,2);
- return Object.freeze({edition,serial,position,cardId:'DIA-'+edition+'-'+serial+'-'+position});
+ return Object.freeze({edition,serial,position,cardId:(deck.faction==='Verd'?'VERD':'DIA')+'-'+edition+'-'+serial+'-'+position});
 }
 
+export function diamondIdentity(rank,deck){return deck?.faction==='Diamonds'?collectibleIdentity(rank,deck):null}
+export function deckForFaction(decks,faction){return Array.isArray(decks)?decks.find(d=>d.faction===faction)||null:decks?.faction===faction?decks:null}
+
 // Cosmetic finishes come only from the authenticated server entitlement, not profile preferences.
-export function diamondFinish(rank,deck){
- const id=diamondIdentity(rank,deck);
+export function collectibleFinish(rank,deck){
+ const id=collectibleIdentity(rank,deck);
  return id&&deck.owner_user_id&&[11,12,13,14].includes(rank)&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
 }
+export function diamondFinish(rank,deck){return deck?.faction==='Diamonds'?collectibleFinish(rank,deck):'standard'}
 export function humanCard(rank,faction,action='',extra='',deck=null){
  const base=baseHumanCard(rank,faction,action,extra);
+ if(faction==='Verd'){
+  const id=deck?.faction==='Verd'&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
+  if(!id)return base;
+  const foil=collectibleFinish(rank,deck)==='foil';
+  const custom=deck.art_variant==='joshua-relic'&&deck.serial===1&&[11,12,13,14].includes(rank);
+  let markup=base.replace(' aria-label=', ' data-collector-faction="Verd" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
+   .replace('aria-label="'+rankLabel(rank)+' Verd"','aria-label="'+rankLabel(rank)+' Verd, collector '+id.cardId+(custom&&foil?', holographic foil':'')+'"');
+  if(custom){
+   const art=rank===13?'13-relic':String(rank);
+   markup=markup.replace('class="card ','class="card collector-verd '+(foil?'collector-foil collector-verd-foil-'+art+' ':''));
+   return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false"></span></button>');
+  }
+  markup=markup.replace('class="card ','class="card collector-verd-numbered ');
+  return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span></button>');
+ }
  if(faction!=='Diamonds'||!DIAMOND_RANKS.includes(rank))return base;
  const id=diamondIdentity(rank,deck);
  const foil=diamondFinish(rank,deck)==='foil';
  let markup=base.replace('class="card ','class="card collector-diamond '+(foil?'collector-foil collector-foil-'+rank+' ':''));
- if(id)markup=markup.replace(' aria-label=', ' data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
+ if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Diamonds" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
   .replace('aria-label="'+rankLabel(rank)+' Diamonds"','aria-label="'+rankLabel(rank)+' Diamonds, collector '+id.cardId+(foil?', holographic foil':'')+'"');
  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/diamonds-collector-v1165/'+rank+'.webp" alt="" draggable="false">'+serial+'</span></button>');
@@ -37,23 +56,28 @@ export function fieldCardOwner(s,side,slot){
 
 // Entitlements are fetched from RLS-protected server rows, never from local storage.
 export function createDiamondCollection(api){
- let deck=null,owner=null,generation=0,state='idle';
+ let decks=Object.freeze([]),owner=null,generation=0,state='idle';
  return {
-  get deck(){return deck},get state(){return state},
-  forOwner(uid){return uid&&uid===owner?deck:null},
-  reset(){generation++;deck=null;owner=null;state='idle'},
+  get deck(){return deckForFaction(decks,'Diamonds')},get decks(){return decks},get state(){return state},
+  forFaction(faction){return deckForFaction(decks,faction)},
+  forOwner(uid,faction='Diamonds'){return uid&&uid===owner?deckForFaction(decks,faction):null},
+  allForOwner(uid){return uid&&uid===owner?decks:[]},
+  reset(){generation++;decks=Object.freeze([]);owner=null;state='idle'},
   async load(expectedOwner=null){
-   const token=++generation;deck=null;owner=null;state='loading';
+   const token=++generation;decks=Object.freeze([]);owner=null;state='loading';
    try{
     const data=await api.collectibleDecks();
     if(token!==generation)return null;
     if(!data?.uid||expectedOwner&&data.uid!==expectedOwner){state='empty';return null}
     owner=data.uid;
-    const candidate=Array.isArray(data.decks)?data.decks.find(d=>d.owner_user_id===owner&&diamondIdentity(14,d)):null;
-    deck=candidate?Object.freeze({...candidate,foil_positions:Object.freeze(Array.isArray(candidate.foil_positions)?[...candidate.foil_positions]:[])}):null;
-    state=deck?'ready':'empty';
-    return deck;
-   }catch(e){if(token===generation){deck=null;owner=null;state='error'}return null}
+    const candidates=Array.isArray(data.decks)?data.decks.filter(d=>d.owner_user_id===owner&&collectibleIdentity(14,d)):[];
+    decks=Object.freeze(['Diamonds','Verd'].flatMap(faction=>{
+     const d=candidates.find(x=>x.faction===faction);
+     return d?[Object.freeze({...d,foil_positions:Object.freeze(Array.isArray(d.foil_positions)?[...d.foil_positions]:[])})]:[];
+    }));
+    state=decks.length?'ready':'empty';
+    return decks[0]||null;
+   }catch(e){if(token===generation){decks=Object.freeze([]);owner=null;state='error'}return null}
   }
  };
 }

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {DIAMOND_RANKS,diamondIdentity,diamondFinish,humanCard,createDiamondCollection,fieldCardOwner} from './diamonds-collector-v1165.mjs';
+import {DIAMOND_RANKS,diamondIdentity,diamondFinish,collectibleIdentity,collectibleFinish,humanCard,createDiamondCollection,fieldCardOwner} from './diamonds-collector-v1165.mjs';
 import {humanCard as original} from './battle-ui-v1029.mjs';
 import {accounts} from './accounts-v070.mjs';
 const uid='00000000-0000-4000-8000-000000000002',other='00000000-0000-4000-8000-000000000001';
@@ -41,7 +41,7 @@ test('all three live screens use the shared renderer and the Collection page is 
  assert.match(read('./tables-battlefield.mjs'),/diamondDeck/);
  assert.match(read('./accounts-v070.html'),/href="\.\/collection-v1165\.html"/);
  assert.match(read('./collection-v1165.html'),/createDiamondCollection\(api\)/);
- assert.match(read('./tables-lab.html'),/TABLES_UI_BUILD!=='1\.1\.69'/);
+ assert.match(read('./tables-lab.html'),/TABLES_UI_BUILD!=='1\.1\.70'/);
 });
 
 test('collector separator is plain text and is unaffected by the legacy .card span font rule',()=>{
@@ -88,5 +88,23 @@ test('Foil masks are animated without modifying the underlying card art or seria
  assert.ok(css.includes('collector-serial{z-index:3}'));
  const inspector=readFileSync(new URL('./card-inspector-v1167.mjs',import.meta.url),'utf8');
  assert.ok(inspector.includes('Holographic foil awarded'));
- assert.ok(inspector.includes('diamondFinish(row.rank,ownedDeck)'));
+ assert.ok(inspector.includes('collectibleFinish(row.rank,ownedDeck)'));
+});
+
+test('Verd relic deck uses exclusive art on its entitled Ace and court only',async()=>{
+ const verd={...deck(1),faction:'Verd',art_variant:'joshua-relic',foil_positions:[1,11,12,13]};
+ const collection=createDiamondCollection({collectibleDecks:async()=>({uid,decks:[deck(),{...verd,owner_user_id:other},verd]})});
+ await collection.load(uid);assert.equal(collection.decks.length,2);assert.equal(collection.forOwner(uid,'Verd').serial,1);assert.equal(collection.forOwner(other,'Verd'),null);
+ for(const rank of DIAMOND_RANKS){
+  const id=collectibleIdentity(rank,verd),html=humanCard(rank,'Verd','play:'+rank,'',verd);
+  const foil=[14,11,12,13].includes(rank);
+  assert.equal(id.cardId,'VERD-01-00001-'+String(rank===14?1:rank).padStart(2,'0'));
+  assert.equal(collectibleFinish(rank,verd),foil?'foil':'standard');
+  assert.ok(html.includes(id.cardId));assert.equal(html.includes('collector-verd-foil-'),foil);
+  assert.equal(humanCard(rank,'Verd','play:'+rank,'',null),original(rank,'Verd','play:'+rank,''));
+  assert.ok(!humanCard(rank,'Verd','','',{...verd,serial:2}).includes('13-relic'));
+  if(foil){const art=rank===13?'13-relic':String(rank);assert.ok(html.includes('/'+art+'.webp'));assert.ok(existsSync(new URL('./assets/verd-collector-v1170/'+art+'-shine.webp',import.meta.url)))}
+ }
+ assert.ok(existsSync(new URL('./assets/verd-collector-v1170/13-standard.webp',import.meta.url)));
+ assert.ok(!humanCard(13,'Verd','','',verd).includes('13-standard.webp'));
 });

@@ -68,6 +68,16 @@ test('Inspector entrance surfaces animate separately; flip timing remains unchan
  assert.ok(css.includes('inspect-preview-out 190ms'));
  assert.ok(css.includes('transition:transform 480ms cubic-bezier(.25,.75,.22,1)'));
  assert.ok(css.includes('dialog.card-inspector[open].no-motion::backdrop'));
- for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1169'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1170'),f);
  for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1168'),f);
+});
+
+test('Verd owner deployments have their own faction and card IDs even with two decks',async()=>{
+ const verd={...deck,faction:'Verd',serial:1,art_variant:'joshua-relic'};
+ const ace={rank:14,faction:'Verd',collectorId:'VERD-01-00001-01'};
+ assert.equal(verifiedIdentity(ace,[deck,verd]).cardId,ace.collectorId);
+ assert.equal(verifiedIdentity(ace,deck),null);
+ const calls=[];const recorder=createDeploymentRecorder({recordCollectibleEvents:async batch=>{calls.push(...batch);return true}});
+ recorder.add([row,ace],[deck,verd],ctx);await recorder.flush();
+ assert.equal(calls.length,2);assert.equal(calls[1].faction,'Verd');assert.equal(calls[1].card_position,1);
 });
