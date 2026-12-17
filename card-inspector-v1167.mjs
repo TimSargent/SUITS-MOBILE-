@@ -1,4 +1,4 @@
-import {diamondIdentity} from './diamonds-collector-v1165.mjs?v=1166';
+import {diamondIdentity,diamondFinish} from './diamonds-collector-v1165.mjs?v=1169';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
@@ -100,11 +100,12 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   const dl=node('dl','card-inspect-data');
   field(dl,'Rank / unit',row.name);field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);
   if(id){
-   field(dl,'Series','Diamonds collector');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
+   field(dl,'Series','Diamonds collector');field(dl,'Finish',diamondFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
   }else field(dl,'Collectible ID','Not available');
   back.append(dl,node('h4','card-inspect-history-title','History'));
   const history=node('div','card-inspect-history');
   if(id&&ownedDeck.awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Edition 01 issued'),node('small','',dateTime(ownedDeck.awarded_at)));history.append(e)}
+  if(id&&diamondFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));history.append(e)}
   if(!id)history.append(node('p','','No account-bound collectible history is available for this card.'));
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
   return timeline;

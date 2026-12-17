@@ -7,3 +7,34 @@
 .card.collector-diamond > .universal-card-note,.card.collector-diamond > .race-effective{z-index:2}
 #collection-link{display:block;background:#2e2622;color:#f1d3ac;padding:11px 14px;border:1px solid #8e6a43;border-radius:10px;text-decoration:none;text-align:center;font-weight:700;margin:8px 0}
 #collection-link small{display:block;color:#c8b69e;font-weight:400;margin-top:3px}
+
+/* Selective foil: the original printed art, typography, ID and card dimensions stay matte.
+   The two alpha masks keep the animated light on smoke and metallic/ruby artwork. */
+.collector-foil-11{--foil-smoke:url('./assets/diamonds-foil-v1169/11-smoke.webp');--foil-shine:url('./assets/diamonds-foil-v1169/11-shine.webp');--foil-offset:-1.1s}
+.collector-foil-12{--foil-smoke:url('./assets/diamonds-foil-v1169/12-smoke.webp');--foil-shine:url('./assets/diamonds-foil-v1169/12-shine.webp');--foil-offset:-2.4s}
+.collector-foil-13{--foil-smoke:url('./assets/diamonds-foil-v1169/13-smoke.webp');--foil-shine:url('./assets/diamonds-foil-v1169/13-shine.webp');--foil-offset:-3.7s}
+.collector-foil-14{--foil-smoke:url('./assets/diamonds-foil-v1169/14-smoke.webp');--foil-shine:url('./assets/diamonds-foil-v1169/14-shine.webp');--foil-offset:-.4s}
+.card.collector-foil>.collector-face{isolation:isolate}
+.card.collector-foil>.collector-face::before,.card.collector-foil>.collector-face::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+.card.collector-foil>.collector-face::before{
+ z-index:1;-webkit-mask-image:var(--foil-smoke);mask-image:var(--foil-smoke);
+ background:linear-gradient(125deg,#61cca8 0%,#789fe0 19%,#a485d1 35%,#e0a0b5 49%,#dcc483 62%,#76cca1 78%,#779cdd 93%,#61cca8 100%);
+ background-size:290% 290%;mix-blend-mode:color;opacity:.78;
+ animation:collector-foil-spectrum 7.2s ease-in-out infinite alternate;animation-delay:var(--foil-offset,0s);
+}
+.card.collector-foil>.collector-face::after{
+ z-index:2;-webkit-mask-image:var(--foil-shine);mask-image:var(--foil-shine);
+ background:linear-gradient(115deg,transparent 24%,rgba(255,142,77,.03) 36%,rgba(255,205,120,.27) 45%,rgba(255,247,218,.74) 50%,rgba(255,200,106,.20) 55%,transparent 69%);
+ background-size:265% 100%;mix-blend-mode:screen;opacity:.77;
+ animation:collector-foil-glint 5.3s ease-in-out infinite;animation-delay:var(--foil-offset,0s);
+}
+.card.collector-foil>.collector-face>.collector-serial{z-index:3}
+@keyframes collector-foil-spectrum{0%{background-position:0% 28%}100%{background-position:100% 72%}}
+@keyframes collector-foil-glint{0%,9%{background-position:125% 50%}86%,100%{background-position:-25% 50%}}
+.no-ui-motion .card.collector-foil>.collector-face::before,.no-ui-motion .card.collector-foil>.collector-face::after{animation:none!important;background-position:50% 50%}
+@media(prefers-reduced-motion:reduce){
+ .card.collector-foil>.collector-face::before,.card.collector-foil>.collector-face::after{animation:none!important;background-position:50% 50%}
+}

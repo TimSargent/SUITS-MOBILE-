@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.69 — Selective Diamonds foil finishes (2026-12-17)
+
+- Awarded Diamonds foil cards use animated iridescent smoke and selective metallic or ruby highlights. Printed artwork, serials and gameplay are unchanged.
+- Collection and the card inspector show the card finish and foil award date for entitled cards. Standard cards retain their matte artwork.
+
 ## v1.1.68 — Smoother card inspection (2026-12-17)
 
 - The battlefield Inspect button now fades and gently rises into view; the close-up card and dimmed background ease in and out.

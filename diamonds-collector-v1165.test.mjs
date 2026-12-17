@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {DIAMOND_RANKS,diamondIdentity,humanCard,createDiamondCollection,fieldCardOwner} from './diamonds-collector-v1165.mjs';
+import {DIAMOND_RANKS,diamondIdentity,diamondFinish,humanCard,createDiamondCollection,fieldCardOwner} from './diamonds-collector-v1165.mjs';
 import {humanCard as original} from './battle-ui-v1029.mjs';
 import {accounts} from './accounts-v070.mjs';
 const uid='00000000-0000-4000-8000-000000000002',other='00000000-0000-4000-8000-000000000001';
@@ -41,7 +41,7 @@ test('all three live screens use the shared renderer and the Collection page is 
  assert.match(read('./tables-battlefield.mjs'),/diamondDeck/);
  assert.match(read('./accounts-v070.html'),/href="\.\/collection-v1165\.html"/);
  assert.match(read('./collection-v1165.html'),/createDiamondCollection\(api\)/);
- assert.match(read('./tables-lab.html'),/TABLES_UI_BUILD!=='1\.1\.68'/);
+ assert.match(read('./tables-lab.html'),/TABLES_UI_BUILD!=='1\.1\.69'/);
 });
 
 test('collector separator is plain text and is unaffected by the legacy .card span font rule',()=>{
@@ -51,4 +51,42 @@ test('collector separator is plain text and is unaffected by the legacy .card sp
  const css=readFileSync(new URL('./diamonds-collector-v1165.css',import.meta.url),'utf8');
  assert.match(css,/\.collector-serial\{[^}]+font:700 4\.1cqw\/1 Arial,sans-serif!important/);
  assert.match(css,/\.collector-serial b\{[^}]+font:inherit!important/);
+});
+
+test('Awarded foil affects only the entitled Ace and court, not other owners or base IDs',()=>{
+ const special={...deck(),foil_positions:[1,11,12,13],foil_awarded_at:'2026-12-17T17:10:00Z'};
+ for(const rank of DIAMOND_RANKS){
+  const isFoil=[14,11,12,13].includes(rank);
+  const html=humanCard(rank,'Diamonds','play:'+rank,'mark',special);
+  assert.equal(diamondFinish(rank,special),isFoil?'foil':'standard');
+  assert.equal(html.includes('collector-foil-'+rank+' '),isFoil);
+  assert.ok(html.includes(diamondIdentity(rank,deck()).cardId));
+  assert.ok(html.includes('data-action="play:'+rank+'"'));
+  assert.equal(diamondFinish(rank,deck(3,other)),'standard');
+  assert.equal(diamondFinish(rank,null),'standard');
+  assert.ok(!humanCard(rank,'Diamonds','','',null).includes('collector-foil'));
+  if(isFoil)for(const mask of ['smoke','shine'])assert.ok(existsSync(new URL('./assets/diamonds-foil-v1169/'+rank+'-'+mask+'.webp',import.meta.url)));
+ }
+ assert.equal(diamondFinish(2,{...special,foil_positions:[2]}),'standard');
+ assert.equal(diamondFinish(11,{...special,owner_user_id:null}),'standard');
+ assert.equal(diamondFinish(11,{...special,foil_positions:['11']}),'standard');
+ assert.ok(!humanCard(11,'Verd','','',special).includes('collector-foil'));
+});
+test('The ownership loader retains only the authenticated deck foil entitlements',async()=>{
+ const special={...deck(),foil_positions:[1,11,12,13]};
+ const collection=createDiamondCollection({collectibleDecks:async()=>({uid,decks:[{...special,owner_user_id:other,serial:1},special]})});
+ await collection.load(uid);
+ assert.deepEqual(collection.forOwner(uid).foil_positions,[1,11,12,13]);
+ assert.equal(collection.forOwner(other),null);assert.ok(Object.isFrozen(collection.deck.foil_positions));
+});
+test('Foil masks are animated without modifying the underlying card art or serial',()=>{
+ const css=readFileSync(new URL('./diamonds-collector-v1165.css',import.meta.url),'utf8');
+ assert.ok(css.includes('collector-foil-spectrum 7.2s'));
+ assert.ok(css.includes('collector-foil-glint 5.3s'));
+ assert.ok(css.includes('mix-blend-mode:color'));
+ assert.ok(css.includes('prefers-reduced-motion'));
+ assert.ok(css.includes('collector-serial{z-index:3}'));
+ const inspector=readFileSync(new URL('./card-inspector-v1167.mjs',import.meta.url),'utf8');
+ assert.ok(inspector.includes('Holographic foil awarded'));
+ assert.ok(inspector.includes('diamondFinish(row.rank,ownedDeck)'));
 });
