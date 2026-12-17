@@ -1,0 +1,155 @@
+import {diamondIdentity} from './diamonds-collector-v1165.mjs?v=1166';
+
+const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
+const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
+const dateText=t=>{if(!t)return 'Not recorded';const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'Not recorded'};
+const dateTime=t=>{const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Date unavailable'};
+export function verifiedIdentity(row,deck){
+ const id=diamondIdentity(row?.rank,deck);
+ return id&&row.faction==='Diamonds'&&row.collectorId===id.cardId?id:null;
+}
+export function deploymentObservation(row,deck,context){
+ const id=verifiedIdentity(row,deck);
+ if(!id||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
+   typeof context.matchId!=='string'||!context.matchId||context.matchId.length>128||
+   !Number.isInteger(context.round)||context.round<1||context.round>100)return null;
+ return {faction:'Diamonds',edition:deck.edition,serial:deck.serial,card_position:Number(id.position),owner_user_id:deck.owner_user_id,mode:context.mode,match_id:context.matchId,round_no:context.round};
+}
+const eventKey=r=>[r.owner_user_id,r.faction,r.edition,r.serial,r.card_position,r.mode,r.match_id,r.round_no].join(':');
+
+// Collect only actually visible, serialized deployments, once per card per engagement.
+// This is a client observation, not a validated match result or a reward ledger.
+export function createDeploymentRecorder(api,now=()=>Date.now()){
+ let pending=new Map(),seen=new Set(),owner=null,flight=null,nextTry=0,generation=0;
+ function reset(nextOwner=null){generation++;pending=new Map();seen=new Set();owner=nextOwner;flight=null;nextTry=0;}
+ function add(rows,deck,context){
+  if(owner!==deck?.owner_user_id)reset(deck?.owner_user_id??null);
+  if(!api||!owner)return;
+  for(const row of rows){const e=deploymentObservation(row,deck,context);if(e&&!seen.has(eventKey(e))&&!pending.has(eventKey(e)))pending.set(eventKey(e),e)}
+  // Keep offline retry memory bounded. No gameplay operation depends on this queue.
+  while(pending.size>500)pending.delete(pending.keys().next().value);
+  void flush();
+ }
+ function flush(){
+  if(flight)return flight;
+  if(!api||!pending.size||now()<nextTry)return Promise.resolve(false);
+  const batch=[...pending.values()].slice(0,40),gen=generation;
+  flight=Promise.resolve().then(()=>api.recordCollectibleEvents(batch)).then(ok=>{
+   if(gen!==generation)return false;
+   if(ok!==true){nextTry=now()+5000;return false}
+   for(const e of batch){const k=eventKey(e);pending.delete(k);seen.add(k)}
+   while(seen.size>10000)seen.delete(seen.values().next().value);
+   return true;
+  }).catch(()=>{if(gen===generation)nextTry=now()+5000;return false}).finally(()=>{if(gen===generation){flight=null;if(pending.size&&now()>=nextTry)void flush()}});
+  return flight;
+ }
+ return {add,flush,reset};
+}
+export function inspectRows(field,played,describe){
+ if(!field||!Array.isArray(played))return [];
+ const cards=[...field.querySelectorAll(':scope > .card:not(.slot)')];
+ return played.flatMap((rank,slot)=>cards[slot]?[{...describe(rank,slot),element:cards[slot],collectorId:cards[slot].dataset.collectorId||null}]:[]);
+}
+export function mountCardInspector({root,api=null,motion=()=>true,collection=false}){
+ const recorder=createDeploymentRecorder(api);
+ const bubble=node('button','card-inspect-bubble','Inspect');bubble.type='button';bubble.hidden=true;document.body.append(bubble);
+ const dialog=node('dialog','card-inspector');dialog.setAttribute('aria-label','Inspect card');
+ const header=node('div','card-inspect-header'),title=node('h2','','Inspect card'),close=node('button','card-inspect-close','×');close.type='button';close.setAttribute('aria-label','Close card inspector');header.append(title,close);
+ const layout=node('div','card-inspect-layout'),stage=node('div','card-inspect-stage'),flipper=node('div','card-inspect-flipper'),front=node('div','card-inspect-front'),back=node('div','card-inspect-back'),flip=node('button','card-inspect-flip','↻ Flip');flip.type='button';flip.setAttribute('aria-pressed','false');
+ flipper.append(front,back);stage.append(flipper);layout.append(stage,flip);
+ const footer=node('p','card-inspect-footer',collection?'':'Match timer continues while inspecting.');dialog.append(header,layout,footer);document.body.append(dialog);
+ let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null;
+ function hideBubble(){selection=null;bubble.hidden=true}
+ function position(){
+  if(!selection)return;const row=entries.get(selection);if(!row?.element.isConnected){hideBubble();return}
+  const rect=row.element.getBoundingClientRect(),v=window.visualViewport,w=v?.width||window.innerWidth,h=v?.height||window.innerHeight;
+  if(rect.bottom<0||rect.top>h||rect.right<0||rect.left>w){hideBubble();return}
+  bubble.hidden=false;const bw=bubble.offsetWidth,bh=bubble.offsetHeight;
+  bubble.style.left=Math.max(6,Math.min(w-bw-6,rect.left+rect.width/2-bw/2))+'px';
+  bubble.style.top=Math.max(6,rect.top-bh-5>0?rect.top-bh-5:Math.min(h-bh-6,rect.bottom+5))+'px';
+ }
+ function closeDialog(){if(dialog.open)dialog.close()}
+ function preview(original){
+  const c=original.cloneNode(true);
+  for(const a of [...c.attributes])if(a.name.startsWith('data-')||a.name==='id'||a.name==='aria-haspopup'||a.name==='aria-describedby')c.removeAttribute(a.name);
+  c.classList.remove('field-effect','deployed','mark','pending-card','arriving-card','swap-ready','swap-target','sabotage-target','table-rank','collector-inspectable','swarm-boost','swarm-blocked','field-protected','overclock-card','mimic-pulse');
+  c.classList.add('inspect-preview-card');c.disabled=true;c.tabIndex=-1;c.removeAttribute('style');
+  c.querySelectorAll('.field-effect-orbit,.field-effect-number,.field-effect-tag,.race-effective,.universal-card-note').forEach(n=>n.remove());
+  return c;
+ }
+ function field(dl,label,value){if(value==null||value==='')return;dl.append(node('dt','',label),node('dd','',String(value)))}
+ function renderBack(row,id,ownedDeck,ownerName){
+  back.replaceChildren();const heading=node('h3','card-inspect-back-title',row.name||'Card');back.append(heading,node('p','card-inspect-back-faction',row.faction));
+  const dl=node('dl','card-inspect-data');
+  field(dl,'Rank / unit',row.name);field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);
+  if(id){
+   field(dl,'Series','Diamonds collector');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
+  }else field(dl,'Collectible ID','Not available');
+  back.append(dl,node('h4','card-inspect-history-title','History'));
+  const history=node('div','card-inspect-history');
+  if(id&&ownedDeck.awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Edition 01 issued'),node('small','',dateTime(ownedDeck.awarded_at)));history.append(e)}
+  if(!id)history.append(node('p','','No account-bound collectible history is available for this card.'));
+  const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
+  return timeline;
+ }
+ function toggleFlip(on){
+  flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
+  flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'↺ Front':'↻ Flip';
+  if(on&&active&&!active.loaded&&active.id)void loadHistory(active);
+ }
+ async function loadHistory(view){
+  view.loaded=true;const generation=++token;view.timeline.replaceChildren(node('p','','Loading recorded deployments…'));
+  try{
+   await recorder.flush();const rows=await api.collectibleCardHistory(view.deck,Number(view.id.position));
+   if(token!==generation||active!==view||!dialog.open)return;
+   view.timeline.replaceChildren();
+   if(!Array.isArray(rows))throw Error('History unavailable');
+   if(!rows.length)view.timeline.append(node('p','','No deployments recorded since card history launched.'));
+   else {view.timeline.append(node('small','card-inspect-history-caption','Recent recorded deployments · one per engagement'));
+    for(const r of rows){const e=node('div','card-inspect-history-event');e.append(node('b','',(modeNames[r.mode]||'Match')+' · Engagement '+r.round_no),node('small','',dateTime(r.recorded_at)));view.timeline.append(e)}
+   }
+   view.timeline.append(node('small','card-inspect-history-caption','Deployment history is recorded by the game client.'));
+  }catch{if(token===generation&&active===view&&dialog.open){view.loaded=false;view.timeline.replaceChildren(node('p','','History unavailable. Flip back and retry.'))}}
+ }
+ function open(row,ctx,ownedDeck){
+  if(!row?.element)return;
+  if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
+  const id=verifiedIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
+  front.replaceChildren(preview(source));const timeline=renderBack(row,id,ownedDeck,ctx?.ownerName);
+  active={id,deck:ownedDeck,timeline,loaded:false};token++;
+  title.textContent=row.name+' · '+row.faction;
+  toggleFlip(false);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
+ }
+ function refresh(rows,nextContext={},nextDeck=null){
+  if(context?.matchId&&context.matchId!==nextContext.matchId){hideBubble();closeDialog()}
+  context=nextContext;deck=nextDeck;const next=new Map();
+  for(const raw of rows){
+   const element=raw.element;if(!element?.isConnected)continue;
+   const row={...raw,collectorId:element.dataset.collectorId||raw.collectorId||null};
+   const key=String(context.matchId)+':'+String(context.round)+':'+String(row.key)+':'+String(row.rank);
+   // Never intercept a legal battle action or an opponent target-selection control.
+   if(context.inspect!==false&&!element.hasAttribute('data-action')&&element.tagName==='BUTTON'){
+    element.disabled=false;element.type='button';element.dataset.inspectKey=key;
+    element.classList.add('collector-inspectable');element.setAttribute('aria-haspopup','dialog');next.set(key,row);
+   }else if(element.dataset.inspectKey){delete element.dataset.inspectKey;element.classList.remove('collector-inspectable');element.removeAttribute('aria-haspopup');if(!element.hasAttribute('data-action'))element.disabled=true}
+  }
+  entries=next;if(selection)position();
+  recorder.add(rows.map(row=>({...row,collectorId:row.element?.dataset.collectorId||row.collectorId||null})),nextDeck,nextContext);
+ }
+ function clickField(e){
+  const c=e.target.closest?.('[data-inspect-key]');if(!c||!root.contains(c))return;
+  const key=c.dataset.inspectKey;if(!entries.has(key)||c.hasAttribute('data-action'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(selection===key&&!bubble.hidden){hideBubble();return}
+  selection=key;position();
+ }
+ function outside(e){if(!bubble.hidden&&!bubble.contains(e.target)&&!e.target.closest?.('[data-inspect-key]'))hideBubble()}
+ function scroll(){if(!bubble.hidden)position()}
+ root.addEventListener('click',clickField,true);document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',scroll);window.addEventListener('scroll',scroll,true);
+ bubble.onclick=()=>{const row=entries.get(selection);if(row)open(row,context,deck);else hideBubble()};
+ close.onclick=closeDialog;flip.onclick=()=>toggleFlip(!flipped);
+ dialog.addEventListener('close',()=>{token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeDialog()}});
+ function reset(clearHistory=false){hideBubble();closeDialog();entries.clear();context=null;deck=null;if(clearHistory)recorder.reset();}
+ return {refresh,open,reset,destroy(){reset(true);root.removeEventListener('click',clickField,true);document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',scroll);window.removeEventListener('scroll',scroll,true);dialog.remove();bubble.remove()}};
+}

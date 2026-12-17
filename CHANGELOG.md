@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.67 — Battlefield card inspector (2026-12-17)
+
+- Tap a deployed card, then Inspect to see its artwork up close. Flip to view its card details and history; match timers continue.
+- Numbered Diamonds cards show the registered owner, edition, deck serial, unique ID, issue date and recent client-recorded deployments. History starts with issuance and records new deployments going forward.
+- The inspector is also available in Collection. Combat actions, card ownership and progression remain unchanged.
+
 ## v1.1.66 — Diamonds serial typography (2026-12-17)
 
 - Corrected the oversized serial-number divider and improved identifier legibility during combat. Card artwork and ownership are unchanged.

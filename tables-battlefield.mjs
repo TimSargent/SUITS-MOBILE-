@@ -1,5 +1,6 @@
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard} from './diamonds-collector-v1165.mjs?v=1166';
+import {mountCardInspector} from './card-inspector-v1167.mjs';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
@@ -12,7 +13,7 @@ import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.1.66';
+export const TABLES_UI_BUILD='1.1.67';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -30,10 +31,10 @@ function flight(card,slot){
  const animation=ghost.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale('+b.width/a.width+','+b.height/a.height+')'}],{duration:250,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});
  return {ghost,animation,remove(){animation.cancel();ghost.remove()},settle(destination){const finish=()=>{destination?.classList.remove('arriving-card');ghost.remove();animation.cancel()};destination?.classList.add('arriving-card');animation.finished.then(finish,finish)},async rollback(){try{animation.reverse();await animation.finished}catch{}finally{ghost.remove();animation.cancel()}}};
 }
-export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTemplate,openRules,reward=async()=>null,advisorEnabled=()=>true,advisorPending=()=>false,toggleAdvisor=null,diamondDeck=null}){
+export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTemplate,openRules,reward=async()=>null,advisorEnabled=()=>true,advisorPending=()=>false,toggleAdvisor=null,diamondDeck=null,historyApi=null}){
  const card=(r,f,extra='',own=true)=>renderCard(r,f,extra,own?diamondDeck:null);
  const effects=installCardEffects({storage:localStorage});
- const board=el('section','table-battle career-battle');
+ const board=el('section','table-battle career-battle');const cardInspector=mountCardInspector({root:board,api:historyApi,motion});
  const head=el('header','table-top'),label=el('div','table-heading'),brand=el('small','','SUITS // TABLES · '+TABLES_UI_BUILD),title=el('strong','table-title');
  label.append(brand,title);
  const drawer=document.createElement('dialog');drawer.className='table-drawer';
@@ -183,6 +184,10 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   }
   if(m.ownIntel&&m.phase==='combat'){const key=JSON.stringify([m.round,m.ownIntel]);if(!seenAbilities.has(key)){seenAbilities.add(key);const intel=m.ownIntel,enemy=m.players.find(p=>p.id===intel.target);const n=el('div','table-ability-toast');n.append(el('strong','','INTEL · '+name(intel.target)));const row=el('div','cards');for(const r of intel.ranks)row.append(card(r,enemy?.faction||me.faction,'',false));n.append(row);board.append(n);setTimeout(()=>n.remove(),5500)}}
   if(m.result)showResult(m);for(const e of m.abilityEvents||[]){const key=JSON.stringify(e);if(seenAbilities.has(key))continue;seenAbilities.add(key);if(e.kind==='reckoning'){const msg=e.hit?'RECKONING · '+e.rank+' sacrificed · −'+e.damage+' HP':'RECKONING · MISPLAY · No 3, 4 or 5';const n=el('div','table-ability-toast',msg);board.append(n);setTimeout(()=>n.remove(),3500)}else if(['fusion','symbiosis','sabotage','infiltration','synaptic-network','assassin'].includes(e.kind)){const text=({fusion:'SYMBIOSIS · Fusion deployed',symbiosis:'SYMBIOSIS · Card sacrificed',sabotage:'SYSTEMS SABOTAGE · Battlefield card discarded',infiltration:'INFILTRATION · Cards swapped','synaptic-network':e.returned?'SYNAPTIC NETWORK · Unit returned':'SYNAPTIC NETWORK · Reserved unit deployed',assassin:'ASSASSIN · Highest card removed'}[e.kind]);const n=el('div','table-ability-toast',text);board.append(n);setTimeout(()=>n.remove(),2500)}}
+  const inspectionRows=m.players.flatMap(p=>p.played.flatMap((r,k)=>{
+   const element=players.get(p.id)?.slots[k]?.querySelector('.card');return element?[{element,key:p.id+':'+k,rank:printed(r),name:cardLabel(printed(r)),faction:tagged(r)?originFaction(r,p.faction):p.faction,basePoints:value(printed(r)),effectivePoints:p.cardValues?.[k]??modifiedValue(r,value)}]:[];
+  }));
+  cardInspector.refresh(inspectionRows,{matchId:m.id,round:m.round,mode:'tables',ownerName:s.seats.find(x=>x.player===s.me)?.name||'Your account',record:m.phase!=='finished',inspect:['combat','reveal'].includes(m.phase)},diamondDeck);
   if(drawer.open)drawMenu();
   clock();
  }
@@ -230,5 +235,5 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(!dead)update(current);
   }
  }
- return {update,destroy(){dead=true;pending?.flight?.remove();effects.end();board.remove()}};
+ return {update,destroy(){dead=true;cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
 }
