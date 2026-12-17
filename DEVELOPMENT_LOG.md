@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 349**
+**Development commits: 350**
 
 ## Version index
 
@@ -164,6 +164,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [856c38e7](https://github.com/TimSargent/SUITS-MOBILE-/commit/856c38e738fd64a7638b3a8e543ff3c5baa0df2f) — Center collector footer independently of faction crown
 - [2c4a3749](https://github.com/TimSargent/SUITS-MOBILE-/commit/2c4a3749f0cc911965877acefe8330ee67d46856) — Reserve diamond smoke texture for illustrated court cards
 - [a31cb056](https://github.com/TimSargent/SUITS-MOBILE-/commit/a31cb0562535e2eb81800e1862277dc5e931bab7) — Add source-based Diamonds collector deck preview with shared serial and unique rank identifiers
 
