@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.68",
+    "title": "Smoother card inspection",
+    "date": "2026-12-17",
+    "changes": [
+      "The battlefield Inspect button now fades and gently rises into view; the close-up card and dimmed background ease in and out.",
+      "The existing card-flip animation is unchanged. Reduced-motion settings are respected."
+    ]
+  },
+  {
     "version": "1.1.67",
     "title": "Battlefield card inspector",
     "date": "2026-12-17",
