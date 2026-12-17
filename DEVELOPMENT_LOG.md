@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 354**
+**Development commits: 355**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.69 | 2026-12-17 | Release v1.1.69: selective Diamonds foil finishes | [fc992421](https://github.com/TimSargent/SUITS-MOBILE-/commit/fc9924217dda7b50e61599e1e7a1ba727f56dff1) |
 | 1.1.68 | 2026-12-17 | Release v1.1.68: smooth card inspector transitions | [dc9cb89d](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc9cb89def81a7983e1b55e038747a3fa6d535a6) |
 | 1.1.67 | 2026-12-17 | Release v1.1.67: battlefield card inspector and collectible history | [39fd1946](https://github.com/TimSargent/SUITS-MOBILE-/commit/39fd19462bc48e7382332415945f3405195888c0) |
 | 1.1.66 | 2026-12-17 | Release v1.1.66: fix collector serial separator scaling | [ae53c5ac](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae53c5ac2cb861e8570be95e9e67ad39a3622cf5) |
@@ -168,6 +169,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [fc992421](https://github.com/TimSargent/SUITS-MOBILE-/commit/fc9924217dda7b50e61599e1e7a1ba727f56dff1) — Release v1.1.69: selective Diamonds foil finishes
 - [dc9cb89d](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc9cb89def81a7983e1b55e038747a3fa6d535a6) — Release v1.1.68: smooth card inspector transitions
 - [39fd1946](https://github.com/TimSargent/SUITS-MOBILE-/commit/39fd19462bc48e7382332415945f3405195888c0) — Release v1.1.67: battlefield card inspector and collectible history
 - [ae53c5ac](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae53c5ac2cb861e8570be95e9e67ad39a3622cf5) — Release v1.1.66: fix collector serial separator scaling
