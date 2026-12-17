@@ -19,7 +19,7 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
  let markup=base.replace('class="card ','class="card collector-diamond ');
  if(id)markup=markup.replace(' aria-label=', ' data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
   .replace('aria-label="'+rankLabel(rank)+' Diamonds"','aria-label="'+rankLabel(rank)+' Diamonds, collector '+id.cardId+'"');
- const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b><span> / </span>Nº '+id.serial+'</span>':'';
+ const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/diamonds-collector-v1165/'+rank+'.webp" alt="" draggable="false">'+serial+'</span></button>');
 }
 

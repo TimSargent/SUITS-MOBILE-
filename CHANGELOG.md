@@ -4,6 +4,10 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.66 — Diamonds serial typography (2026-12-17)
+
+- Corrected the oversized serial-number divider and improved identifier legibility during combat. Card artwork and ownership are unchanged.
+
 ## v1.1.65 — Diamonds collectible decks (2026-12-17)
 
 - Approved Diamonds card art for all thirteen ranks, including the ruby Ace and royal court.
