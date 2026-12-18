@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.73 — Afton Down First Edition (2026-12-17)
+
+- All 13 Hearts cards now use approved first-edition artwork and official SUITS typography across gameplay, Collection and deck inspection.
+- Verified accounts receive an Afton Down collector deck with the same permanent signup serial as their Diamond deck; individual card IDs are faction-specific.
+- Afton Down cards start with standard finishes. Combat rules and existing ownership are unchanged.
+
 ## v1.1.72 — Combat and collector fixes (2026-12-17)
 
 - Stabilized the hand on crowded combat screens; long ability messages stay readable without hiding card controls.

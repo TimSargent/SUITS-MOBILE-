@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 359**
+**Development commits: 360**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.73 | 2026-12-17 | feat: Afton Down first edition artwork and permanent account serials (v1.1.73) | [1e1c8719](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e1c87193614cd9661efdeb831bbbf2ce4ca3223) |
 | 1.1.72 | 2026-12-17 | fix: retain stable core import specifiers for v1.1.72 | [664a9d74](https://github.com/TimSargent/SUITS-MOBILE-/commit/664a9d7407049964510f518da7b69a406f70e10c) |
 | 1.1.72 | 2026-12-17 | Release v1.1.72: Combat and collector fixes; automatic verified deck serials | [26814612](https://github.com/TimSargent/SUITS-MOBILE-/commit/268146129d91d1d7a229250f02c26e3400f0c6f0) |
 | 1.1.71 | 2026-12-17 | Release v1.1.71: Browse and inspect full loadout decks | [df13edb1](https://github.com/TimSargent/SUITS-MOBILE-/commit/df13edb110668c84c03fb5c5f8f68115ae63f161) |
@@ -173,6 +174,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [1e1c8719](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e1c87193614cd9661efdeb831bbbf2ce4ca3223) — feat: Afton Down first edition artwork and permanent account serials (v1.1.73)
 - [664a9d74](https://github.com/TimSargent/SUITS-MOBILE-/commit/664a9d7407049964510f518da7b69a406f70e10c) — fix: retain stable core import specifiers for v1.1.72
 - [26814612](https://github.com/TimSargent/SUITS-MOBILE-/commit/268146129d91d1d7a229250f02c26e3400f0c6f0) — Release v1.1.72: Combat and collector fixes; automatic verified deck serials
 - [df13edb1](https://github.com/TimSargent/SUITS-MOBILE-/commit/df13edb110668c84c03fb5c5f8f68115ae63f161) — Release v1.1.71: Browse and inspect full loadout decks

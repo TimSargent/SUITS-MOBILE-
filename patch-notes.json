@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.73",
+    "title": "Afton Down First Edition",
+    "date": "2026-12-17",
+    "changes": [
+      "All 13 Hearts cards now use approved first-edition artwork and official SUITS typography across gameplay, Collection and deck inspection.",
+      "Verified accounts receive an Afton Down collector deck with the same permanent signup serial as their Diamond deck; individual card IDs are faction-specific.",
+      "Afton Down cards start with standard finishes. Combat rules and existing ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.1.72",
     "title": "Combat and collector fixes",
     "date": "2026-12-17",
