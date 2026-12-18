@@ -1,17 +1,17 @@
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1173';
+import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1175';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
 const dateText=t=>{if(!t)return 'Not recorded';const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'Not recorded'};
 const dateTime=t=>{const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Date unavailable'};
 export function verifiedIdentity(row,deck){
- deck=deckForFaction(deck,row?.faction);
+ deck=deckForFaction(deck,row?.faction,row?.rank,row?.collectorId);
  const id=collectibleIdentity(row?.rank,deck);
  return id&&row.faction===deck.faction&&row.collectorId===id.cardId?id:null;
 }
 export function deploymentObservation(row,deck,context){
- deck=deckForFaction(deck,row?.faction);
+ deck=deckForFaction(deck,row?.faction,row?.rank,row?.collectorId);
  const id=verifiedIdentity(row,deck);
  if(!id||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
    typeof context.matchId!=='string'||!context.matchId||context.matchId.length>128||
@@ -130,7 +130,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  function open(row,ctx,ownedDeck){
   if(!row?.element)return;
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
-  ownedDeck=deckForFaction(ownedDeck,row.faction);
+  ownedDeck=deckForFaction(ownedDeck,row.faction,row.rank,source.dataset.collectorId||row.collectorId);
   const id=verifiedIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
   front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,id,ownedDeck,ctx?.ownerName);
   active={id,deck:ownedDeck,timeline,legacy,loaded:false};token++;

@@ -20,6 +20,6 @@ test('Card Legacy RPC reads only the current authenticated collector ID',async()
  assert.equal(requests[0].options.headers.Authorization,'Bearer test-token');await assert.rejects(api.collectibleCardLegacy({...deck,owner_user_id:'another'},2));await assert.rejects(api.collectibleCardLegacy(deck,14));assert.equal(requests.length,1);
 });
 test('All inspector routes share the new card back and current cache version',()=>{
- for(const file of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html','deck-inspection-v1171.mjs'])assert.match(readFileSync(new URL(file,import.meta.url),'utf8'),/card-inspector-v1167\.mjs\?v=1174/);
+ for(const file of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html','deck-inspection-v1171.mjs'])assert.match(readFileSync(new URL(file,import.meta.url),'utf8'),/card-inspector-v1167\.mjs\?v=1175/);
  assert.match(readFileSync(new URL('card-inspector-v1167.mjs',import.meta.url),'utf8'),/collectibleCardLegacy\(view.deck,Number\(view.id.position\)\)/);
 });

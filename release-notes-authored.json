@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.75",
+    "title": "Individual Ownership",
+    "date": "2026-12-17",
+    "changes": [
+      "Every existing serialized collectible belongs to its owner individually. Original serials, foil finishes, and history stay intact.",
+      "Filter collection by faction, rank, edition and finish; sort by serial, rarity or issue date.",
+      "Customize each of the 13 eligible rank slots in Deck Builder. Saved card choices are validated against ownership and frozen at match start; CP abilities remain unchanged."
+    ]
+  },
+  {
     "version": "1.1.74",
     "title": "Card Legacy",
     "date": "2026-12-17",
