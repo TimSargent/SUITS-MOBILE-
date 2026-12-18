@@ -68,8 +68,8 @@ test('Inspector entrance surfaces animate separately; flip timing remains unchan
  assert.ok(css.includes('inspect-preview-out 190ms'));
  assert.ok(css.includes('transition:transform 480ms cubic-bezier(.25,.75,.22,1)'));
  assert.ok(css.includes('dialog.card-inspector[open].no-motion::backdrop'));
- for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1172'),f);
- for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1168'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1173'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1173'),f);
 });
 
 test('Verd owner deployments have their own faction and card IDs even with two decks',async()=>{

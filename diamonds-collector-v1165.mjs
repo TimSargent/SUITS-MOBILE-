@@ -6,10 +6,10 @@ const validSerial=n=>Number.isInteger(n)&&n>=1&&n<=99999;
 const rankLabel=r=>({14:'A',11:'J',12:'Q',13:'K'}[r]||String(r));
 
 export function collectibleIdentity(rank,deck){
- if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd'].includes(deck?.faction)||deck.edition!==1||
+ if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd','Afton Down'].includes(deck?.faction)||deck.edition!==1||
     deck.card_count!==13||!validSerial(deck.serial))return null;
  const edition=pad(deck.edition,2),serial=pad(deck.serial,5),position=pad(rank===14?1:rank,2);
- return Object.freeze({edition,serial,position,cardId:(deck.faction==='Verd'?'VERD':'DIA')+'-'+edition+'-'+serial+'-'+position});
+ return Object.freeze({edition,serial,position,cardId:({'Diamonds':'DIA','Verd':'VERD','Afton Down':'AFTON'}[deck.faction])+'-'+edition+'-'+serial+'-'+position});
 }
 
 export function diamondIdentity(rank,deck){return deck?.faction==='Diamonds'?collectibleIdentity(rank,deck):null}
@@ -18,11 +18,19 @@ export function deckForFaction(decks,faction){return Array.isArray(decks)?decks.
 // Cosmetic finishes come only from the authenticated server entitlement, not profile preferences.
 export function collectibleFinish(rank,deck){
  const id=collectibleIdentity(rank,deck);
- return id&&deck.owner_user_id&&[11,12,13,14].includes(rank)&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
+ return id&&deck.faction!=='Afton Down'&&deck.owner_user_id&&[11,12,13,14].includes(rank)&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
 }
 export function diamondFinish(rank,deck){return deck?.faction==='Diamonds'?collectibleFinish(rank,deck):'standard'}
 export function humanCard(rank,faction,action='',extra='',deck=null){
  const base=baseHumanCard(rank,faction,action,extra);
+ if(faction==='Afton Down'&&DIAMOND_RANKS.includes(rank)){
+  const id=deck?.faction===faction&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
+  let markup=base.replace('class="card ','class="card collector-afton ');
+  if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Afton Down" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
+   .replace('aria-label="'+rankLabel(rank)+' Afton Down"','aria-label="'+rankLabel(rank)+' Afton Down, collector '+id.cardId+'"');
+  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
+  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/afton-collector-v1173/'+rank+'.webp" alt="" draggable="false">'+serial+'</span></button>');
+ }
  if(faction==='Verd'){
   const id=deck?.faction==='Verd'&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
   if(!id)return base;
@@ -71,7 +79,7 @@ export function createDiamondCollection(api){
     if(!data?.uid||expectedOwner&&data.uid!==expectedOwner){state='empty';return null}
     owner=data.uid;
     const candidates=Array.isArray(data.decks)?data.decks.filter(d=>d.owner_user_id===owner&&collectibleIdentity(14,d)):[];
-    decks=Object.freeze(['Diamonds','Verd'].flatMap(faction=>{
+    decks=Object.freeze(['Diamonds','Verd','Afton Down'].flatMap(faction=>{
      const d=candidates.find(x=>x.faction===faction);
      return d?[Object.freeze({...d,foil_positions:Object.freeze(Array.isArray(d.foil_positions)?[...d.foil_positions]:[])})]:[];
     }));

@@ -1,4 +1,4 @@
-import {latestPatch,createPatchDialog} from './patch-notes-v1115.mjs?v=1172';
+import {latestPatch,createPatchDialog} from './patch-notes-v1115.mjs?v=1173';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {brandText} from './stratos-brand-v1107.mjs';
 import {dailyChallenge,dailyProgress,awardDaily,awardOnlineDaily} from './daily-challenges-v1158.mjs';

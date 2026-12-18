@@ -1,10 +1,10 @@
 /* Approved card art is cosmetic: preserve every combat card's dimensions, border and hit target. */
-.card:is(.collector-diamond,.collector-verd){position:relative;isolation:isolate}
-.card:is(.collector-diamond,.collector-verd) > .collector-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1}
-.card:is(.collector-diamond,.collector-verd) > .collector-face > img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;border-radius:inherit;pointer-events:none;user-select:none}
+.card:is(.collector-diamond,.collector-verd,.collector-afton){position:relative;isolation:isolate}
+.card:is(.collector-diamond,.collector-verd,.collector-afton) > .collector-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;container-type:inline-size;pointer-events:none;z-index:1}
+.card:is(.collector-diamond,.collector-verd,.collector-afton) > .collector-face > img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;border-radius:inherit;pointer-events:none;user-select:none}
 .card.collector-diamond > .collector-face > .collector-serial{position:absolute;top:4.1%;right:5%;font:700 4.1cqw/1 Arial,sans-serif!important;letter-spacing:.035em;white-space:nowrap;color:#303035;text-shadow:none;transform:none}
 .card.collector-diamond .collector-serial b{color:#b7793e;font:inherit!important;letter-spacing:inherit;line-height:inherit}
-.card:is(.collector-diamond,.collector-verd) > .universal-card-note,.card:is(.collector-diamond,.collector-verd) > .race-effective{z-index:2}
+.card:is(.collector-diamond,.collector-verd,.collector-afton) > .universal-card-note,.card:is(.collector-diamond,.collector-verd,.collector-afton) > .race-effective{z-index:2}
 #collection-link{display:block;background:#2e2622;color:#f1d3ac;padding:11px 14px;border:1px solid #8e6a43;border-radius:10px;text-decoration:none;text-align:center;font-weight:700;margin:8px 0}
 #collection-link small{display:block;color:#c8b69e;font-weight:400;margin-top:3px}
 
@@ -63,4 +63,9 @@
 .card.collector-verd-numbered > .verd-shofar{position:absolute;left:2.4%;bottom:5%;width:16%;aspect-ratio:2/1;background:url('./assets/verd-collector-v1170/11.webp') 2.9% 94.6%/620% auto no-repeat;pointer-events:none}
 .card.collector-verd-numbered > .verd-numbered-footer{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 3.8cqw/1 Arial,sans-serif!important;letter-spacing:.055em;color:#303035;pointer-events:none}
 .card.collector-verd-numbered > .verd-numbered-footer b{font:inherit!important;font-size:4.4cqw!important;letter-spacing:.1em}
-.card:is(.collector-diamond,.collector-verd,.collector-verd-numbered)>.universal-card-note{z-index:5;bottom:13%;font-size:clamp(6px,9cqw,10px);line-height:1.15;pointer-events:none}
+.card:is(.collector-diamond,.collector-verd,.collector-afton,.collector-verd-numbered)>.universal-card-note{z-index:5;bottom:13%;font-size:clamp(6px,9cqw,10px);line-height:1.15;pointer-events:none}
+
+/* Afton Down first edition: print-ready official-font assets, dynamic authenticated serial. */
+.card.collector-afton > .corner,.card.collector-afton > .pip{visibility:hidden!important}
+.card.collector-afton > .collector-face > .collector-serial{position:absolute;top:3.2%;right:3.8%;font:700 3.7cqw/1 Arial,sans-serif!important;letter-spacing:.025em;white-space:nowrap;color:#303035;text-shadow:none;transform:none;z-index:3}
+.card.collector-afton .collector-serial b{color:#a24f0b;font:inherit!important;letter-spacing:inherit;line-height:inherit}
