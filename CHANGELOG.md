@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.74 — Card Legacy (2026-12-17)
+
+- Flip an individually serialized card to view lifetime deployments, wins, losses, win rate, round finishers, final blows, special ability usage and its signature ability.
+- Server-recorded Warfare and Tables results remain separate from client-recorded solo history. Ownership and achievements are keyed to permanent card IDs, never to a mutable player counter.
+- Completed match history is credited when evidence is available. Tournament awards and individual card trading are not implemented yet. Combat rules, foil finishes and serials are unchanged.
+
 ## v1.1.73 — Afton Down First Edition (2026-12-17)
 
 - All 13 Hearts cards now use approved first-edition artwork and official SUITS typography across gameplay, Collection and deck inspection.
