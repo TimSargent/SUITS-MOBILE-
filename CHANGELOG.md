@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.75 — Individual Ownership (2026-12-17)
+
+- Every existing serialized collectible belongs to its owner individually. Original serials, foil finishes, and history stay intact.
+- Filter collection by faction, rank, edition and finish; sort by serial, rarity or issue date.
+- Customize each of the 13 eligible rank slots in Deck Builder. Saved card choices are validated against ownership and frozen at match start; CP abilities remain unchanged.
+
 ## v1.1.74 — Card Legacy (2026-12-17)
 
 - Flip an individually serialized card to view lifetime deployments, wins, losses, win rate, round finishers, final blows, special ability usage and its signature ability.

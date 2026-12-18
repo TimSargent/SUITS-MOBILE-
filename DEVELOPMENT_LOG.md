@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 361**
+**Development commits: 362**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.75 | 2026-12-17 | SUITS v1.1.75: individual collectible ownership, collection filters and rank-slot loadouts | [8ef7f71c](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ef7f71c81c7e8649227e315b3e2c26eee42ab82) |
 | 1.1.74 | 2026-12-17 | v1.1.74: permanent individual card legacy and provenance | [e715d8ad](https://github.com/TimSargent/SUITS-MOBILE-/commit/e715d8ad6c0fb2b84cdac03f89ea71fadba4e668) |
 | 1.1.73 | 2026-12-17 | feat: Afton Down first edition artwork and permanent account serials (v1.1.73) | [1e1c8719](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e1c87193614cd9661efdeb831bbbf2ce4ca3223) |
 | 1.1.72 | 2026-12-17 | fix: retain stable core import specifiers for v1.1.72 | [664a9d74](https://github.com/TimSargent/SUITS-MOBILE-/commit/664a9d7407049964510f518da7b69a406f70e10c) |
@@ -175,6 +176,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [8ef7f71c](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ef7f71c81c7e8649227e315b3e2c26eee42ab82) — SUITS v1.1.75: individual collectible ownership, collection filters and rank-slot loadouts
 - [e715d8ad](https://github.com/TimSargent/SUITS-MOBILE-/commit/e715d8ad6c0fb2b84cdac03f89ea71fadba4e668) — v1.1.74: permanent individual card legacy and provenance
 - [1e1c8719](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e1c87193614cd9661efdeb831bbbf2ce4ca3223) — feat: Afton Down first edition artwork and permanent account serials (v1.1.73)
 - [664a9d74](https://github.com/TimSargent/SUITS-MOBILE-/commit/664a9d7407049964510f518da7b69a406f70e10c) — fix: retain stable core import specifiers for v1.1.72
