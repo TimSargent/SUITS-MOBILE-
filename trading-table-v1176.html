@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="suits-stencil">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SUITS · Trading Table</title>
+<link rel="icon" href="./suits-icon-v1035.svg">
+<link rel="stylesheet" href="./suits-stencil-v1033.css">
+<link rel="stylesheet" href="./diamonds-collector-v1165.css?v=1173">
+<link rel="stylesheet" href="./card-inspector-v1167.css?v=1174">
+<link rel="stylesheet" href="./trading-table-v1176.css">
+</head>
+<body>
+<main>
+<header class="trade-header">
+ <a class="back-link" href="./accounts-v070.html">‹ Main menu</a>
+ <a class="back-link" href="./collection-v1165.html">Collection ›</a>
+</header>
+<div class="trade-brand">S U I T S <span>♦ ♣ ♥ ♠</span></div>
+<h1>TRADING TABLE</h1>
+<div class="trade-account"><span id="account-name">Loading account…</span><button type="button" id="refresh">Refresh</button></div>
+<nav id="trade-tabs" aria-label="Trading Table sections"></nav>
+<p id="trade-status" role="status" aria-live="polite">Loading Trading Table…</p>
+<div id="trade-content"></div>
+</main>
+<dialog id="trade-inspect" aria-labelledby="inspect-title">
+ <div class="dialog-header"><h2 id="inspect-title">Card details</h2><button id="inspect-close" aria-label="Close card details">×</button></div>
+ <div id="inspect-card"></div><div id="inspect-legacy"></div><div id="inspect-history"></div>
+</dialog>
+<dialog id="trade-confirm" aria-labelledby="confirm-title">
+ <h2 id="confirm-title"></h2><p id="confirm-message"></p><div class="confirm-actions">
+ <button id="confirm-no">Cancel</button><button class="primary" id="confirm-yes">Confirm</button>
+ </div>
+</dialog>
+<script type="module" src="./trading-table-ui-v1176.mjs"></script>
+</body></html>
