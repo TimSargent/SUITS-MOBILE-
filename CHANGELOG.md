@@ -4,6 +4,10 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.77 — Trading Table placement (2026-12-18)
+
+- Trading Table now sits directly below Play Career in the Play menu, with consistent spacing and the same full-width styling as Training Academy.
+
 ## v1.1.76 — Trading Table (2026-12-18)
 
 - Trading Table is a dedicated main-menu destination; start a direct trade from the multiplayer lobby.

@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 364**
+**Development commits: 365**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.77 | 2026-12-18 | SUITS v1.1.77: place Trading Table below Play Career | [eb0632f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/eb0632f19e85d0a2af01ae62aa9d7f1938a7fb7d) |
 | 1.1.76 | 2026-12-18 | SUITS v1.1.76: Trading Table, consent-based swaps and gifts, permanent collector provenance | [58f7ce3e](https://github.com/TimSargent/SUITS-MOBILE-/commit/58f7ce3e1a2111347ad30c47d89a8ee9bb00f91b) |
 | 1.1.75 | 2026-12-17 | SUITS v1.1.75: individual collectible ownership, collection filters and rank-slot loadouts | [8ef7f71c](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ef7f71c81c7e8649227e315b3e2c26eee42ab82) |
 | 1.1.74 | 2026-12-17 | v1.1.74: permanent individual card legacy and provenance | [e715d8ad](https://github.com/TimSargent/SUITS-MOBILE-/commit/e715d8ad6c0fb2b84cdac03f89ea71fadba4e668) |
@@ -177,6 +178,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-18
 
+- [eb0632f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/eb0632f19e85d0a2af01ae62aa9d7f1938a7fb7d) — SUITS v1.1.77: place Trading Table below Play Career
 - [58f7ce3e](https://github.com/TimSargent/SUITS-MOBILE-/commit/58f7ce3e1a2111347ad30c47d89a8ee9bb00f91b) — SUITS v1.1.76: Trading Table, consent-based swaps and gifts, permanent collector provenance
 
 ### 2026-12-17
