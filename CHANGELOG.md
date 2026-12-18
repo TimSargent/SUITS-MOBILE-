@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.76 — Trading Table (2026-12-18)
+
+- Trading Table is a dedicated main-menu destination; start a direct trade from the multiplayer lobby.
+- Offer a one-card exchange or gift to another commander. Transfers require explicit acceptance, can be cancelled or declined while pending, and expire after seven days.
+- Exact card IDs, original artwork, foil and combat legacy transfer intact. Saved decks fall back safely; existing matches retain their equipped card IDs.
+- Inspect pending offers and completed transaction history. Marketplace purchases remain disabled until the currency economy is designed.
+
 ## v1.1.75 — Individual Ownership (2026-12-17)
 
 - Every existing serialized collectible belongs to its owner individually. Original serials, foil finishes, and history stay intact.

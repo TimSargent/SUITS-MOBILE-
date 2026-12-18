@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 363**
+**Development commits: 364**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.76 | 2026-12-18 | SUITS v1.1.76: Trading Table, consent-based swaps and gifts, permanent collector provenance | [58f7ce3e](https://github.com/TimSargent/SUITS-MOBILE-/commit/58f7ce3e1a2111347ad30c47d89a8ee9bb00f91b) |
 | 1.1.75 | 2026-12-17 | SUITS v1.1.75: individual collectible ownership, collection filters and rank-slot loadouts | [8ef7f71c](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ef7f71c81c7e8649227e315b3e2c26eee42ab82) |
 | 1.1.74 | 2026-12-17 | v1.1.74: permanent individual card legacy and provenance | [e715d8ad](https://github.com/TimSargent/SUITS-MOBILE-/commit/e715d8ad6c0fb2b84cdac03f89ea71fadba4e668) |
 | 1.1.73 | 2026-12-17 | feat: Afton Down first edition artwork and permanent account serials (v1.1.73) | [1e1c8719](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e1c87193614cd9661efdeb831bbbf2ce4ca3223) |
@@ -173,6 +174,10 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-18
+
+- [58f7ce3e](https://github.com/TimSargent/SUITS-MOBILE-/commit/58f7ce3e1a2111347ad30c47d89a8ee9bb00f91b) — SUITS v1.1.76: Trading Table, consent-based swaps and gifts, permanent collector provenance
 
 ### 2026-12-17
 

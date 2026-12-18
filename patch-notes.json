@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.1.76",
+    "title": "Trading Table",
+    "date": "2026-12-18",
+    "changes": [
+      "Trading Table is a dedicated main-menu destination; start a direct trade from the multiplayer lobby.",
+      "Offer a one-card exchange or gift to another commander. Transfers require explicit acceptance, can be cancelled or declined while pending, and expire after seven days.",
+      "Exact card IDs, original artwork, foil and combat legacy transfer intact. Saved decks fall back safely; existing matches retain their equipped card IDs.",
+      "Inspect pending offers and completed transaction history. Marketplace purchases remain disabled until the currency economy is designed."
+    ]
+  },
+  {
     "version": "1.1.75",
     "title": "Individual Ownership",
     "date": "2026-12-17",
