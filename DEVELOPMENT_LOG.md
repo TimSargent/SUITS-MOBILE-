@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 362**
+**Development commits: 363**
 
 ## Version index
 
@@ -176,6 +176,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-17
 
+- [7347cf55](https://github.com/TimSargent/SUITS-MOBILE-/commit/7347cf557fe4913e7fe13ea96e3da4bdb8284263) — Lock accepted Warfare collectible choices to actual selected loadout
 - [8ef7f71c](https://github.com/TimSargent/SUITS-MOBILE-/commit/8ef7f71c81c7e8649227e315b3e2c26eee42ab82) — SUITS v1.1.75: individual collectible ownership, collection filters and rank-slot loadouts
 - [e715d8ad](https://github.com/TimSargent/SUITS-MOBILE-/commit/e715d8ad6c0fb2b84cdac03f89ea71fadba4e668) — v1.1.74: permanent individual card legacy and provenance
 - [1e1c8719](https://github.com/TimSargent/SUITS-MOBILE-/commit/1e1c87193614cd9661efdeb831bbbf2ce4ca3223) — feat: Afton Down first edition artwork and permanent account serials (v1.1.73)
