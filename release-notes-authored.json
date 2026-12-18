@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.1.77",
+    "title": "Trading Table placement",
+    "date": "2026-12-18",
+    "changes": [
+      "Trading Table now sits directly below Play Career in the Play menu, with consistent spacing and the same full-width styling as Training Academy."
+    ]
+  },
+  {
     "version": "1.1.76",
     "title": "Trading Table",
     "date": "2026-12-18",
