@@ -1,3 +1,4 @@
+import {renderCardLegacy} from './card-legacy-v1174.mjs';
 import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1173';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
@@ -105,13 +106,13 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   if(id){
    field(dl,'Series',ownedDeck.faction+' collector');if(ownedDeck.art_variant==='joshua-relic')field(dl,'Artwork',({14:'Ark of the Covenant',11:'Caleb',12:'Rahab',13:'Joshua · Limestone relic'}[row.rank]));field(dl,'Finish',collectibleFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
   }else field(dl,'Collectible ID','Not available');
-  back.append(dl,node('h4','card-inspect-history-title','History'));
+  const legacy=node('div','card-legacy-slot');back.append(dl,legacy,node('h4','card-inspect-history-title','History'));
   const history=node('div','card-inspect-history');
   if(id&&ownedDeck.awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Edition 01 issued'),node('small','',dateTime(ownedDeck.awarded_at)));history.append(e)}
   if(id&&collectibleFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));history.append(e)}
   if(!id)history.append(node('p','','No account-bound collectible history is available for this card.'));
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
-  return timeline;
+  return {timeline,legacy};
  }
  function toggleFlip(on){
   flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
@@ -119,26 +120,20 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   if(on&&active&&!active.loaded&&active.id)void loadHistory(active);
  }
  async function loadHistory(view){
-  view.loaded=true;const generation=++token;view.timeline.replaceChildren(node('p','','Loading recorded deployments…'));
+  view.loaded=true;const generation=++token;view.legacy.replaceChildren(node('p','card-inspect-history-caption','Loading card legacy…'));view.timeline.replaceChildren();
   try{
-   await recorder.flush();const rows=await api.collectibleCardHistory(view.deck,Number(view.id.position));
+   await recorder.flush();const data=await api.collectibleCardLegacy(view.deck,Number(view.id.position));
    if(token!==generation||active!==view||!dialog.open)return;
-   view.timeline.replaceChildren();
-   if(!Array.isArray(rows))throw Error('History unavailable');
-   if(!rows.length)view.timeline.append(node('p','','No deployments recorded since card history launched.'));
-   else {view.timeline.append(node('small','card-inspect-history-caption','Recent recorded deployments · one per engagement'));
-    for(const r of rows){const e=node('div','card-inspect-history-event');e.append(node('b','',(modeNames[r.mode]||'Match')+' · Engagement '+r.round_no),node('small','',dateTime(r.recorded_at)));view.timeline.append(e)}
-   }
-   view.timeline.append(node('small','card-inspect-history-caption','Deployment history is recorded by the game client.'));
-  }catch{if(token===generation&&active===view&&dialog.open){view.loaded=false;view.timeline.replaceChildren(node('p','','History unavailable. Flip back and retry.'))}}
+   renderCardLegacy(view.legacy,view.timeline,data);
+  }catch{if(token===generation&&active===view&&dialog.open){view.loaded=false;view.legacy.replaceChildren(node('p','card-inspect-history-caption','Card legacy unavailable. Flip back and retry.'));view.timeline.replaceChildren()}}
  }
  function open(row,ctx,ownedDeck){
   if(!row?.element)return;
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
   ownedDeck=deckForFaction(ownedDeck,row.faction);
   const id=verifiedIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
-  front.replaceChildren(preview(source));const timeline=renderBack(row,id,ownedDeck,ctx?.ownerName);
-  active={id,deck:ownedDeck,timeline,loaded:false};token++;
+  front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,id,ownedDeck,ctx?.ownerName);
+  active={id,deck:ownedDeck,timeline,legacy,loaded:false};token++;
   title.textContent=row.name+' · '+row.faction;
   toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
  }

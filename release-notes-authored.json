@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.74",
+    "title": "Card Legacy",
+    "date": "2026-12-17",
+    "changes": [
+      "Flip an individually serialized card to view lifetime deployments, wins, losses, win rate, round finishers, final blows, special ability usage and its signature ability.",
+      "Server-recorded Warfare and Tables results remain separate from client-recorded solo history. Ownership and achievements are keyed to permanent card IDs, never to a mutable player counter.",
+      "Completed match history is credited when evidence is available. Tournament awards and individual card trading are not implemented yet. Combat rules, foil finishes and serials are unchanged."
+    ]
+  },
+  {
     "version": "1.1.73",
     "title": "Afton Down First Edition",
     "date": "2026-12-17",

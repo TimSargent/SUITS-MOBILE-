@@ -58,3 +58,24 @@ dialog.card-inspector[open].is-leaving::backdrop{animation:inspect-backdrop-out 
 @media(prefers-reduced-motion:reduce){
  .card-inspect-bubble:not([hidden]),dialog.card-inspector[open],dialog.card-inspector[open]::backdrop{animation:none!important}
 }
+/* Card Legacy: compact, independently scrollable collector record. */
+.card-legacy,.legacy-provenance{margin-top:4cqw;font:500 4cqw/1.3 system-ui,sans-serif}
+.legacy-title{font:400 4.9cqw/1.2 "Suits Stencil",Arial,sans-serif!important;margin:0 0 2.5cqw!important;color:#e0b477;letter-spacing:.045em}
+.legacy-total{display:flex;align-items:center;gap:3cqw;padding:2.5cqw 0}
+.legacy-total strong{font-size:7cqw;color:#f8eee2;line-height:1}
+.legacy-total span{color:#c4bcb3;font-size:3.8cqw}
+.legacy-tabs{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqw;margin:2cqw 0 1cqw}
+.legacy-tabs button{min-height:24px;padding:1.6cqw 1cqw;border:1px solid #675849;border-radius:2cqw;background:#272425;color:#c7bbb1;font:600 3.8cqw/1.2 system-ui,sans-serif!important}
+.legacy-tabs button[aria-pressed=true]{color:#fae0af;background:#3b3024;border-color:#c2985b}
+.legacy-source{margin:1.5cqw 0 2cqw;font-size:3.35cqw;line-height:1.3;color:#b5aca3}
+.legacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5cqw}
+.legacy-stat{border:1px solid #ffffff17;border-radius:1.9cqw;padding:2.1cqw;background:#ffffff04;display:grid;gap:.4cqw}
+.legacy-stat small{color:#c4bcb3;font-size:3.55cqw;line-height:1.15}
+.legacy-stat strong{font:700 5.5cqw/1.15 system-ui,sans-serif;color:#f4e5ce;font-variant-numeric:tabular-nums}
+.legacy-signature{display:grid;gap:1cqw;border:1px solid #9a7141;border-radius:2cqw;padding:2.5cqw;margin-top:2.5cqw;background:#a97b3615}
+.legacy-signature small,.legacy-signature span{font-size:3.5cqw;color:#c9b69b}
+.legacy-signature b{color:#f2c783;font-size:5cqw}
+.legacy-abilities{margin-top:2.5cqw;color:#d8c6ae;font:500 3.8cqw/1.3 system-ui,sans-serif}
+.legacy-abilities summary{cursor:pointer;color:#e0b477;font-weight:650;padding:1.5cqw 0}
+.legacy-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1cqw;border-bottom:1px solid #ffffff14;padding:1.8cqw 0}
+.legacy-line span{color:#c2b8af}.legacy-line b{text-align:right;overflow-wrap:anywhere;color:#f4e8d7}
