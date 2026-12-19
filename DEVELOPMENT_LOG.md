@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 366**
+**Development commits: 368**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.80 | 2026-12-18 | SUITS v1.1.80: premium main menu and collection navigation | [7ac2da24](https://github.com/TimSargent/SUITS-MOBILE-/commit/7ac2da24c353a2521f0acaf6a1cec2cfbd1c7822) |
+| 1.1.79 | 2026-12-18 | SUITS v1.1.79: tune deck inspection to gradual bounded swipe momentum | [4593f7b8](https://github.com/TimSargent/SUITS-MOBILE-/commit/4593f7b88b14f3525d05b898c11184692619c98a) |
 | 1.1.78 | 2026-12-18 | SUITS v1.1.78: tap inspected cards to flip and fling through deck previews | [620e0522](https://github.com/TimSargent/SUITS-MOBILE-/commit/620e0522c38c2852bdd477f6ed537dd76440e50d) |
 | 1.1.77 | 2026-12-18 | SUITS v1.1.77: place Trading Table below Play Career | [eb0632f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/eb0632f19e85d0a2af01ae62aa9d7f1938a7fb7d) |
 | 1.1.76 | 2026-12-18 | SUITS v1.1.76: Trading Table, consent-based swaps and gifts, permanent collector provenance | [58f7ce3e](https://github.com/TimSargent/SUITS-MOBILE-/commit/58f7ce3e1a2111347ad30c47d89a8ee9bb00f91b) |
@@ -179,6 +181,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-18
 
+- [7ac2da24](https://github.com/TimSargent/SUITS-MOBILE-/commit/7ac2da24c353a2521f0acaf6a1cec2cfbd1c7822) — SUITS v1.1.80: premium main menu and collection navigation
+- [4593f7b8](https://github.com/TimSargent/SUITS-MOBILE-/commit/4593f7b88b14f3525d05b898c11184692619c98a) — SUITS v1.1.79: tune deck inspection to gradual bounded swipe momentum
 - [620e0522](https://github.com/TimSargent/SUITS-MOBILE-/commit/620e0522c38c2852bdd477f6ed537dd76440e50d) — SUITS v1.1.78: tap inspected cards to flip and fling through deck previews
 - [eb0632f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/eb0632f19e85d0a2af01ae62aa9d7f1938a7fb7d) — SUITS v1.1.77: place Trading Table below Play Career
 - [58f7ce3e](https://github.com/TimSargent/SUITS-MOBILE-/commit/58f7ce3e1a2111347ad30c47d89a8ee9bb00f91b) — SUITS v1.1.76: Trading Table, consent-based swaps and gifts, permanent collector provenance

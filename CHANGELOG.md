@@ -4,6 +4,16 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.80 — Premium SUITS main menu (2026-12-18)
+
+- Updated the main menu with restrained graphite surfaces, champagne-gold actions, official SUITS typography and real faction card artwork.
+- Play, Collection, Arsenal and Profile are now primary tabs. Tables has a one-tap entry, and My Decks, owned cards and Trading Table live in Collection. Service records, settings, update controls and patch notes remain available in Profile.
+- Daily challenges are always visible; Command Center briefings, referrals and quick deploy remain available. Existing game rules, CP, XP, accounts, card ownership and saved decks are unchanged.
+
+## v1.1.79 — Smooth deck browsing (2026-12-18)
+
+- Deck swipes now glide gradually with bounded momentum based on release speed, instead of jumping to the first or last card. Tap-to-flip is unchanged.
+
 ## v1.1.78 — Tap to flip and fast deck browsing (2026-12-18)
 
 - Tap either side of an inspected card to flip it. The separate Flip button is removed; card history tabs and scrolling remain available.

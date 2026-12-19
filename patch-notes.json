@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.1.80",
+    "title": "Premium SUITS main menu",
+    "date": "2026-12-18",
+    "changes": [
+      "Updated the main menu with restrained graphite surfaces, champagne-gold actions, official SUITS typography and real faction card artwork.",
+      "Play, Collection, Arsenal and Profile are now primary tabs. Tables has a one-tap entry, and My Decks, owned cards and Trading Table live in Collection. Service records, settings, update controls and patch notes remain available in Profile.",
+      "Daily challenges are always visible; Command Center briefings, referrals and quick deploy remain available. Existing game rules, CP, XP, accounts, card ownership and saved decks are unchanged."
+    ]
+  },
+  {
+    "version": "1.1.79",
+    "title": "Smooth deck browsing",
+    "date": "2026-12-18",
+    "changes": [
+      "Deck swipes now glide gradually with bounded momentum based on release speed, instead of jumping to the first or last card. Tap-to-flip is unchanged."
+    ]
+  },
+  {
     "version": "1.1.78",
     "title": "Tap to flip and fast deck browsing",
     "date": "2026-12-18",
