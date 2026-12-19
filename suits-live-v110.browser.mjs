@@ -14,7 +14,7 @@ try{
  await page.route(base+'/accounts-v070.html',async route=>{
   let html=readFileSync('accounts-v070.html','utf8');
   const fixture=`<script type="module">
-  import {mountLiveMenu,paintLiveRecord} from './suits-live-v1180.mjs';
+  import {mountLiveMenu,paintLiveRecord,layoutBattle,hudHead} from './suits-live-v1180.mjs';
   const $=id=>document.getElementById(id);
   const profile={wins:42,losses:27,draws:0,preferredFaction:'Diamonds',history:[],xp:1024};
   let deck=null,active=null,menu;
@@ -27,6 +27,13 @@ try{
   menu=mountLiveMenu({open,close,canEnter:()=>true,getProfile:()=>profile,getActiveDeck:()=>deck,onCommand:item=>{window.commandId=item.id}});
   window.setDeck=(f,name)=>{deck={id:'starter:'+f,faction:f,name};menu.refreshDeck()};window.finishRestore=()=>{deck={id:'starter:Diamonds',name:'Diamonds',faction:'Diamonds'};menu.refreshDeck();$('home').dataset.accountView='ready'};
   paintLiveRecord(profile,{rating:1340,peak:1380,wins:12,losses:8});
+  window.fixtureStatus=()=>{const p=$('active-players');p.textContent='7 online';p.removeAttribute('data-stale')};
+  window.fixtureCombat=()=>{
+    document.body.dataset.screen='combat';$('home').hidden=true;$('home-back').hidden=false;$('game').hidden=false;
+    const card='<button class="card"><span class="corner">2</span><span class="pip"><strong>2</strong><i>♥</i></span></button>';
+    const stat=(id,own)=>'<div class="panel stat" id="'+id+'">'+hudHead({side:own?'YOU':'OPPONENT',faction:own?'Afton Down':'Alien Collective',name:own?'QA Commander [Skill 1 · Unranked]':'STRATOS',base:own?12:18,adviceId:own?'fixture-advice':null})+'<div class="row"><span class="hp">'+(own?10:11)+' <small>/ 15 HP</small></span><span class="cp-value">7 <small>CP</small></span></div><div class="bar"><i style="width:60%"></i></div><div class="economy"><span>HAND 3</span><span>DECK 2</span><span>DISCARD 8</span></div><div class="abilities">Infiltration · awaiting deployment</div></div>';
+    $('game').innerHTML='<div class="row"><small>CAREER · All abilities</small></div><div class="row"><b>ROUND 4 / 5</b><span>Your turn</span></div><div class="phase-tracker" style="height:24px">Command · Draw · Prepare · Combat</div><div class="row"><button>STRATOS · ON</button></div><div class="shared-phase-clock">COMBAT · 00:52</div><div class="combat-ability-alert">Ability active • Review the alert</div><div class="table-layout">'+stat('fixture-enemy',false)+'<div class="panel arena"><h2>Enemy deployment</h2><div class="cards">'+card.repeat(4)+'</div><div class="arena-divider">ENGAGEMENT</div><h2>Your deployment</h2><div class="cards">'+card.repeat(3)+'</div></div>'+stat('fixture-player',true)+'<div class="panel hand"><h2>Your hand · 5 cards</h2><button class="swap-action">Tap here or your 2 to swap for enemy Drone</button><small class="swap-note">Enemy swapped a 2 for 9.</small><div class="cards">'+card.repeat(5)+'</div></div></div>';layoutBattle($('game'));$('fixture-advice').textContent='Play the highlighted 2 to swap for enemy Drone.';
+  };
   window.suitsLaunchReady?.();window.fixtureReady=true;
   </script>`;
   html=html.replace(/<script type="module">[\s\S]*?<\/script>/,fixture);
@@ -36,6 +43,11 @@ try{
  assert.ok(!(await page.locator('#home').isVisible()));assert.ok(!(await page.locator('.v1180-art-front').isVisible()));assert.match(await page.locator('.v1180-hero-loadout').textContent(),/Loadout unavailable/);await page.evaluate(()=>window.finishRestore());const nav=page.locator('.v11-nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),['Play','Collection','Arsenal','Profile']);
  assert.equal(await nav.locator('[data-page=play]').getAttribute('aria-current'),'page');
+ assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.82');
+ assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'— online');
+ await page.evaluate(()=>window.fixtureStatus());assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'7 online');
+ assert.equal(await page.locator('#active-players').count(),1);assert.equal(await page.locator('#game-version').count(),1);
+ const logo=await page.locator('.v11-brand h1').boundingBox(),version=await page.locator('#game-version').boundingBox();assert.ok(logo&&version&&version.x>=logo.x+logo.width-1,'version next to logo');
  assert.equal(await page.locator('.v1180-profile-quick strong').innerText(),'QA Commander');
  assert.equal((await page.locator('.v1180-hero-loadout').textContent()).toUpperCase(),'DIAMONDS');
  await page.waitForFunction(()=>document.querySelector('.v1180-art-front').naturalWidth>0);
@@ -44,6 +56,9 @@ try{
  assert.equal(await page.locator('.v1180-briefings').getAttribute('open'),null);await page.locator('.v1180-briefings summary').click();assert.ok(await page.locator('.v116-banner').isVisible());await page.locator('.v1180-briefings summary').click();
  assert.ok(!(await page.locator('.version-tools').isVisible()));await page.evaluate(()=>window.scrollTo(0,0));
  await page.locator('#career').click();assert.equal(await page.locator('#home').getAttribute('data-setup'),'career');assert.ok(await page.locator('#setup').isVisible());assert.ok(!(await page.locator('.v1180-daily').isVisible()));
+ assert.equal(await page.locator('.v1182-faction-brief').getAttribute('open'),null);
+ const start=await page.locator('#new').boundingBox(),setupDock=await nav.boundingBox();assert.ok(start&&setupDock&&start.y+start.height<=setupDock.y+1,'Start Match fits above the bottom nav with default briefing collapsed');
+ await page.locator('.v1182-faction-brief summary').click();assert.ok(await page.locator('.v11-brief-frame').isVisible());await page.locator('.v1182-faction-brief summary').click();
  await page.locator('.v11-options [data-option="overpowered"]').click();assert.equal(await page.locator('#style').inputValue(),'overpowered');
  await page.locator('.v11-match-settings .release-toggle').click();await page.locator('#hp').fill('20');assert.equal(await page.locator('#hp').inputValue(),'20');
  await page.locator('.v11-setup-back').click();assert.ok(!(await page.locator('#career-drawer').isVisible()));assert.ok(await page.locator('#career').isVisible());const afterClose=await page.locator('#career').boundingBox();assert.ok(afterClose&&afterClose.height>0);
@@ -62,6 +77,8 @@ try{
  await nav.locator('[data-page=play]').click();await page.evaluate(()=>window.setDeck('Diamonds','Diamonds'));
  for(const width of [320,390,768]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width)}
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));const academy=await page.locator('#rules-nav').boundingBox(),dock=await nav.boundingBox();assert.ok(academy&&dock&&academy.y+academy.height<=dock.y+1,'Training Academy should fit above bottom navigation at 390×844');
+ await page.evaluate(()=>window.fixtureCombat());
+ for(const height of [844,740]){await page.setViewportSize({width:390,height});const geom=await page.evaluate(()=>{const r=sel=>document.querySelector(sel).getBoundingClientRect();const root=r('#game'),player=r('#fixture-player'),vitals=r('#fixture-player .v11-vitals'),hand=r('.table-layout>.hand');return {rootBottom:root.bottom,playerBottom:player.bottom,vitalsTop:vitals.top,vitalsBottom:vitals.bottom,handTop:hand.top,handBottom:hand.bottom,viewport:innerHeight}});assert.ok(geom.playerBottom<=geom.handTop+1,'player panel overlaps hand '+JSON.stringify(geom));assert.ok(geom.vitalsBottom<=geom.handTop&&geom.vitalsTop>=0,'HP/CP obscured '+JSON.stringify(geom));assert.ok(geom.handBottom<=Math.min(geom.viewport,geom.rootBottom)+2,'hand clipped '+JSON.stringify(geom))}
  assert.deepEqual(errors,[]);
  console.log('Browser: real current menu adapter, four tabs, card-art fallback, setup, collection, service record, settings, daily challenge, original links, and responsive geometry passed.');
 }finally{await browser.close();server.close()}
