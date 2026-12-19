@@ -67,7 +67,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  briefings.addEventListener('toggle',()=>command.show());
  const patchButton=document.createElement('button');patchButton.type='button';patchButton.className='v11-row-link patch-notes-link';patchButton.innerHTML=icon('layers')+'<span><b>Patch Notes</b><small>Version history and latest updates</small></span>'+icon('chev');patchButton.onclick=()=>command.openPatchNotes();panels.profile.insertBefore(patchButton,menus['sign-out']);
  const record=document.createElement('div');record.className='v11-live-record';record.id='v11-live-record';panels.service.insertBefore(record,menus['medal-nav']);
- const history=document.createElement('a');history.className='v11-row-link';history.href='./multiplayer-v100.html?v=1158#history';history.innerHTML=icon('users')+'<span><b>Multiplayer service record</b><small>Ranked skill and recent online matches</small></span>'+icon('chev');panels.service.append(history);
+ const history=document.createElement('a');history.className='v11-row-link';history.href='./multiplayer-v100.html?v=1181#history';history.innerHTML=icon('users')+'<span><b>Multiplayer service record</b><small>Ranked skill and recent online matches</small></span>'+icon('chev');panels.service.append(history);
  const profileService=document.createElement('div');profileService.innerHTML=disclosureMarkup({kind:'v11-profile-service',id:'v11-profile-service-panel',title:'Service record',body:'<div id="v11-profile-record"></div><button type="button" class="v11-row-link" id="v11-full-service">View combat medals and full service record ›</button>'});panels.profile.insertBefore(profileService.firstElementChild,menus['cloud-nav']);const ps=panels.profile.querySelector('.v11-profile-service');ps.querySelector('.release-title').innerHTML='<b>Service record</b><small>Ranks, medals and history</small>';ps.querySelector('.release-toggle').insertAdjacentHTML('afterbegin',icon('medal'));ps.querySelector('.release-toggle').append(ps.querySelector('.release-arrow'));ps.querySelector('.release-toggle').onclick=()=>setDisclosure(ps,!ps.classList.contains('expanded'));
  const prefs=document.createElement('div');for(const [key,label] of [['motion','Menu animations'],['haptics','Haptic feedback']]){const row=document.createElement('div');row.className='row v11-pref-row';const text=document.createElement('span');text.textContent=label;const b=document.createElement('button');b.type='button';const update=()=>{b.setAttribute('aria-pressed',String(pref(key)));b.textContent=pref(key)?'On':'Off'};update();b.onclick=()=>{try{localStorage.setItem('suits.ui.'+key,pref(key)?'off':'on')}catch{}document.body.classList.toggle('no-ui-motion',!pref('motion'));update()};row.append(text,b);prefs.append(row)}$('gameplay-settings').insertBefore(prefs,$('test-sound-effects'));
  function decorate(id,ico,title,sub=''){const b=$(id);b.innerHTML=icon(ico)+'<span class="v11-menu-copy"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="match-chevron" aria-hidden="true">›</span>'}
@@ -90,14 +90,14 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  };
  let lastArtFaction=null;
  function refreshDeck(){
-  const deck=getActiveDeck(),f=deck?.faction||getProfile()?.preferredFaction||'',career=$('career'),loadout=career.querySelector('.v1180-hero-loadout');
-  loadout.textContent=deck?.name?deck.name: f?displayFaction(f)+' loadout':'Select a loadout';
+  const deck=getActiveDeck(),f=deck?.faction||'',career=$('career'),loadout=career.querySelector('.v1180-hero-loadout');
+  loadout.textContent=deck?.name?deck.name: f?displayFaction(f)+' loadout':'Loadout unavailable';
   const summary=$('active-deck-summary');if(summary)summary.textContent=deck?.name?'Active deck · '+deck.name:'Manage saved loadouts';
   if(lastArtFaction===f)return;lastArtFaction=f;
   career.style.setProperty('--v1180-faction',f?factionColor(f):'#a3a6ad');
   career.querySelector('.v1180-hero-emblem').innerHTML=f?factionEmblem(f):icon('swords');
   const art=factionArt[f];for(const [i,selector] of ['.v1180-art-front','.v1180-art-back'].entries()){
-   const img=career.querySelector(selector);img.hidden=!art;if(art){img.onerror=()=>{img.hidden=true};img.src=art[i]}else img.removeAttribute('src');
+   const img=career.querySelector(selector);img.hidden=true;img.onload=null;img.onerror=null;if(art){const src=art[i];img.onload=()=>{if(lastArtFaction===f&&img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src;if(img.complete&&img.naturalWidth>0)img.hidden=false}else img.removeAttribute('src');
   }
  }
  decorate('multiplayer-nav','users','Multiplayer','Challenge a commander');decorate('competitive','target','Competitive','Test your strategy');decorate('rules-nav','training','Training Academy');decorate('profile-nav','shield','Commander snapshot','Your progression and faction record');
@@ -156,3 +156,4 @@ export function layoutBattle(root){
  }
  // Preserve full score review and all actions. No changes to scoring or server state.
 }
+
