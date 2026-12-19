@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 371**
+**Development commits: 372**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.84 | 2026-12-19 | v1.1.84 — All-faction responsive card faces | [03426e9d](https://github.com/TimSargent/SUITS-MOBILE-/commit/03426e9d8904223fd04261794c8a4edef2dba64e) |
 | 1.1.83 | 2026-12-19 | v1.1.83 — Fix battlefield card rank and suit overlap | [685c1720](https://github.com/TimSargent/SUITS-MOBILE-/commit/685c1720ad2d0f6fed45f6b7715195e1ca49048e) |
 | 1.1.82 | 2026-12-18 | SUITS v1.1.82: live menu details and match flow polish | [a8475dc2](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8475dc28371d264730d52e03fe74dd20acaf010) |
 | 1.1.81 | 2026-12-18 | SUITS v1.1.81: premium interface refinement | [1215b336](https://github.com/TimSargent/SUITS-MOBILE-/commit/1215b336268e18a49bac027c5acf5b008f7dfafb) |
@@ -184,6 +185,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-19
 
+- [03426e9d](https://github.com/TimSargent/SUITS-MOBILE-/commit/03426e9d8904223fd04261794c8a4edef2dba64e) — v1.1.84 — All-faction responsive card faces
 - [685c1720](https://github.com/TimSargent/SUITS-MOBILE-/commit/685c1720ad2d0f6fed45f6b7715195e1ca49048e) — v1.1.83 — Fix battlefield card rank and suit overlap
 
 ### 2026-12-18
