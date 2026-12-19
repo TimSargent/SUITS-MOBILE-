@@ -121,8 +121,10 @@ try{
   assert.equal(await page.locator('.shared-phase-clock>strong').innerText(),'00:52');
   const measure=()=>page.evaluate(()=>{const card=document.querySelector('.arena-side>.cards>.card'),arena=document.querySelector('.arena'),last=Array.from(document.querySelectorAll('.arena-side>.cards>.card')).at(-1),hand=document.querySelector('.hand'),hp=document.querySelector('#fixture-player .v11-vitals');const r=e=>e.getBoundingClientRect();return {width:r(card).width,height:r(card).height,arenaBottom:r(arena).bottom,lastBottom:r(last).bottom,handTop:r(hand).top,hpBottom:r(hp).bottom,handBottom:r(hand).bottom,viewport:innerHeight}});
   await page.locator('link[href*="suits-battle-showcase-v1185.css"]').evaluate(e=>e.disabled=true);
+  await page.waitForFunction(()=>!getComputedStyle(document.querySelector('.table-layout')).getPropertyValue('--showcase-card-cap').trim());
   const baseline=await measure();
   await page.locator('link[href*="suits-battle-showcase-v1185.css"]').evaluate(e=>e.disabled=false);
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.table-layout')).getPropertyValue('--showcase-card-cap').trim()==='108px');
   const improved=await measure();
   console.log('Showcase '+width+'×'+height+': '+JSON.stringify({baseline,improved}));
   assert.ok(improved.width>=baseline.width+10,'Battlefield cards should gain at least 10px at '+width+'×'+height);
