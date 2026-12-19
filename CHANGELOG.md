@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.86 — Battlefield card formatting and collectible visibility (2026-12-19)
+
+- Older Diamonds and Verd corner ranks use the official SUITS stencil font without changing the underlying art or foil finishes. Tables deployment slots share the standard battlefield card proportions.
+- Revealed collectible cards use their server-verified match identity and finish in Warfare and Tables; hidden cards and private inventory are not exposed. Ambiguous transferred cards retain a safe default face.
+
 ## v1.1.85 — Larger battlefield card showcase (2026-12-19)
 
 - Battlefield deployments prioritize card artwork with a larger responsive card-size cap, compact combat status strips and a combined STRATOS/phase-clock row in Career and Warfare.

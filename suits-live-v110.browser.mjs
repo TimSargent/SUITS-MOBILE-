@@ -54,7 +54,7 @@ try{
  assert.ok(!(await page.locator('#home').isVisible()));assert.ok(!(await page.locator('.v1180-art-front').isVisible()));assert.match(await page.locator('.v1180-hero-loadout').textContent(),/Loadout unavailable/);await page.evaluate(()=>window.finishRestore());const nav=page.locator('.v11-nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),['Play','Collection','Arsenal','Profile']);
  assert.equal(await nav.locator('[data-page=play]').getAttribute('aria-current'),'page');
- assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.85');
+ assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.86');
  assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'— online');
  await page.evaluate(()=>window.fixtureStatus());assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'7 online');
  assert.equal(await page.locator('#active-players').count(),1);assert.equal(await page.locator('#game-version').count(),1);
