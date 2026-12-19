@@ -1,0 +1,123 @@
+/* Combat is a card showcase. Reclaim vertical space from status furniture;
+   size deployments to the available card row, not to a fixed viewport width. */
+body.suits-v11 .table-layout:has(>.arena.v11-zoned):has(>.v11-stat){
+  --showcase-card-cap:108px;
+  --showcase-card-gap:6px;
+  gap:4px;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat{
+  grid-template-columns:max-content minmax(0,1fr);
+  grid-template-rows:auto auto auto;
+  column-gap:7px;row-gap:2px;padding:4px 7px;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.v11-hud-head{
+  grid-column:1/-1;grid-row:1;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:5px;align-items:center;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.v11-hud-head:has(.v11-advice:not([hidden])){
+  grid-template-columns:minmax(96px,.85fr) minmax(88px,1.25fr) auto;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-hud-name{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;min-width:0;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-hud-name>.v11-side{
+  flex:none;font-size:8px;letter-spacing:.04em;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-hud-name>b{
+  font-size:13px;line-height:1.1;min-width:0;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-hud-name>small:last-child{
+  flex-basis:100%;font-size:10px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-deployed{
+  display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-deployed>b{font-size:19px}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-advice{
+  min-height:0;padding:1px 4px;gap:1px;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-advice>small{font-size:8px;line-height:1.1}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-advice>p{
+  font-size:10px;line-height:1.15;height:auto;min-height:0;max-height:3.45em;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.v11-vitals{
+  grid-column:1/-1;grid-row:2;gap:6px;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-vitals .hp{
+  font-size:19px;line-height:1;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-vitals .hp small{font-size:10px}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .cp-value{font-size:14px}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.economy{
+  grid-column:1;grid-row:3;gap:3px 5px;flex-wrap:nowrap;min-width:0;
+  font-size:9px;line-height:1.15;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.economy b{font-size:10px}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .pile-btn{min-height:24px;padding:2px 3px}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.abilities{
+  grid-column:2;grid-row:3;min-width:0;min-height:0;margin:0;
+  font-size:10px;line-height:1.15;white-space:normal;
+  overflow-wrap:anywhere;overflow-y:auto;max-height:2.3em;text-align:right;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.abilities:empty{display:none!important}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.seat-note{grid-column:1/-1}
+body.suits-v11 :is(#game,#board).v1172-active-hand>.phase-tracker{margin:2px 0 3px}
+body.suits-v11 :is(#game,#board).v1172-active-hand>:is(.shared-phase-clock,.pvp-clock){
+  padding:3px 8px;margin:2px 0;min-height:30px;
+}
+body.suits-v11 :is(#game,#board).v1172-active-hand>:is(.shared-phase-clock,.pvp-clock)>strong{
+  font-size:19px;line-height:1.2;
+}
+body.suits-v11 .v1185-clock-controls>.v1185-advisor-control{
+  display:flex;align-items:center;justify-content:center;flex:1;min-width:0;
+}
+body.suits-v11 .v1185-clock-controls [data-advisor-toggle]{
+  min-height:23px;padding:3px 6px;font-size:10px;white-space:nowrap;
+}
+body.suits-v11 #board.v1172-active-hand>.pvp-forfeit{margin:0}
+body.suits-v11 #board.v1172-active-hand>.pvp-forfeit>button{min-height:26px;padding:3px 8px}
+/* The battlefield is first in the remaining-space budget. The hand stays
+   independent, and the arena may scroll on exceptionally short viewports. */
+body.suits-v11 :is(.v1172-active-hand>.table-layout,.table-battle[data-unified=true]>.duel-layout)>.arena.v11-zoned{
+  grid-template-rows:minmax(63px,1fr) auto minmax(63px,1fr);
+  padding:4px 6px;gap:3px;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.arena .zone-head>small{font-size:10px;line-height:1.1}
+body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.arena.v11-zoned .arena-side{gap:2px}
+body.suits-v11 :is(.v1172-active-hand>.table-layout,.table-battle[data-unified=true]>.duel-layout)>.arena .arena-side>.cards{
+  container-type:size;min-height:46px;gap:var(--showcase-card-gap);
+}
+body.suits-v11 :is(.v1172-active-hand>.table-layout,.table-battle[data-unified=true]>.duel-layout)>.arena .arena-side>.cards>:is(.card,.table-slot){
+  width:min(var(--showcase-card-cap),calc((100cqw - (var(--v11-count,3) - 1)*var(--showcase-card-gap))/var(--v11-count,3)),calc(100cqh*.72))!important;
+  max-width:none!important;height:auto!important;min-width:0;min-height:0!important;max-height:none!important;
+  aspect-ratio:18/25;flex:0 0 auto;
+}
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;
+}
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.hand{margin:0;min-height:0}
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout .arena .table-slot>.card{
+  width:100%!important;height:100%!important;max-height:none!important;
+}
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena .v11-intel-rail:not(:has(.boffin-intel)){
+  height:14px;min-height:14px;max-height:14px;
+}
+/* On resolve, the hand is absent: use the extra height to display the result art. */
+body.suits-v11 :is(#game,#board):not(.v1172-active-hand)>.table-layout:has(>.arena.v11-zoned)>.arena.v11-zoned{
+  min-height:0;grid-template-rows:minmax(63px,1fr) auto minmax(63px,1fr);overflow-y:auto;
+}
+body.suits-v11 :is(#game,#board):not(.v1172-active-hand)>.table-layout>.arena.v11-zoned .arena-side>.cards{container-type:size;min-height:46px;gap:var(--showcase-card-gap,6px)}
+body.suits-v11 :is(#game,#board):not(.v1172-active-hand)>.table-layout>.arena.v11-zoned .arena-side>.cards>.card{
+  width:min(var(--showcase-card-cap,108px),calc((100cqw - (var(--v11-count,3) - 1)*var(--showcase-card-gap,6px))/var(--v11-count,3)),calc(100cqh*.72))!important;
+  height:auto!important;aspect-ratio:18/25;
+}
+@media(max-width:350px){
+  body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.v11-hud-head:has(.v11-advice:not([hidden])){grid-template-columns:minmax(75px,.8fr) minmax(80px,1.2fr) auto}
+  body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-hud-name>b{font-size:12px}
+  body.suits-v11 .table-layout:has(>.arena.v11-zoned)>.v11-stat>.economy{gap:3px}
+}
+@media(max-height:650px){
+  body.suits-v11 :is(.v1172-active-hand>.table-layout,.table-battle[data-unified=true]>.duel-layout)>.arena.v11-zoned{grid-template-rows:minmax(51px,1fr) auto minmax(51px,1fr)}
+  body.suits-v11 :is(.v1172-active-hand>.table-layout,.table-battle[data-unified=true]>.duel-layout)>.arena .arena-side>.cards{min-height:34px}
+}

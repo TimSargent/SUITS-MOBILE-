@@ -72,6 +72,14 @@ export function layoutBattle(root){
  const layout=root.querySelector(':scope > .table-layout');
  const hand=layout?.querySelector(':scope > .hand');
  root.classList.toggle('v1172-active-hand',!!hand);
+ // Keep the existing STRATOS toggle and phase timer on one row during combat.
+ // The original nodes, event delegation and clock update IDs stay intact.
+ if(hand){
+  const control=Array.from(root.children).find(e=>e.querySelector(':scope > [data-advisor-toggle]'));
+  const clock=root.querySelector(':scope > :is(.shared-phase-clock,.pvp-clock)');
+  if(control&&clock&&control!==clock){clock.classList.add('v1185-clock-controls');control.classList.add('v1185-advisor-control');clock.insertBefore(control,clock.querySelector(':scope > strong'));}
+ }
+
  if(hand){
   // Long Round 5 ability alerts remain readable; the hand remains in a bottom dock.
   const notices=Array.from(root.children).filter(e=>e.matches('.combat-ability-alert'));

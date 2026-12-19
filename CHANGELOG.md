@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.85 — Larger battlefield card showcase (2026-12-19)
+
+- Battlefield deployments prioritize card artwork with a larger responsive card-size cap, compact combat status strips and a combined STRATOS/phase-clock row in Career and Warfare.
+- The two-player Tables layout uses the same available-space card sizing. Hand actions, full card inspection, HP, CP, scoring, ability notices and collector finishes are preserved. On very short viewports the arena may still scroll.
+
 ## v1.1.84 — All-faction compact card layout (2026-12-19)
 
 - Crystalline, Mimics, Vanguards, standard human and other text-rendered combat cards now share card-relative rank and emblem sizing. Growth captions, ability badges and alien unit overlays use compact face-relative spacing.
