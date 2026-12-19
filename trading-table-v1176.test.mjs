@@ -36,17 +36,15 @@ test('Standalone Trading Table and marketplace disabled, production menu and lob
  assert.match(ui,/COMING LATER/);assert.doesNotMatch(ui,/tradingTable\(['"](?:purchase|buy|sale|listing)/);
  assert.match(ui,/confirmAction\(/);assert.match(ui,/renderCardLegacy/);assert.match(ui,/api.collectibleCards\(\)/);
 });
-test('Trading Table is directly below Career in the Play grid with shared navigation styling',()=>{
+test('Trading Table lives in the Collection tab with saved decks and owned cards',()=>{
  const home=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8');
- const menu=readFileSync(new URL('./suits-live-v1115.mjs',import.meta.url),'utf8');
- const css=readFileSync(new URL('./suits-live-v110.css',import.meta.url),'utf8');
- assert.match(menu,/play:\['home-profile','career','trading-nav','multiplayer-nav','competitive','rules-nav'\]/);
- assert.ok(home.indexOf('id="career"')<home.indexOf('id="trading-nav"')&&home.indexOf('id="trading-nav"')<home.indexOf('id="competitive"'));
+ const menu=readFileSync(new URL('./suits-live-v1180.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('./suits-home-v1180.css',import.meta.url),'utf8');
+ assert.match(menu,/collection:\['home-profile','trading-nav'\]/);
+ assert.match(menu,/panels.collection.insertBefore\(collectionRow,menus\['trading-nav'\]\)/);
  assert.equal((home.match(/id="trading-nav"/g)||[]).length,1);
  assert.match(menu,/append\(tradingSummary\)/);
- assert.match(css,/\.v11-page\{display:grid;gap:10px\}/);
- assert.match(css,/\.match-menu>button,#home\[data-v11\] \.match-menu>a\.home-nav\{display:flex;gap:11px;min-height:65px/);
- assert.match(css,/\.match-menu>a\.home-nav\{width:100%;box-sizing:border-box;min-width:0\}/);
- assert.match(home,/suits-live-v1115\.mjs\?v=1177/);
- assert.match(home,/suits-live-v110\.css\?v=1177/);
+ assert.match(css,/\[data-page=collection\]/);
+ assert.match(home,/suits-live-v1180\.mjs\?v=1180/);
+ assert.match(home,/suits-home-v1180\.css\?v=1180/);
 });
