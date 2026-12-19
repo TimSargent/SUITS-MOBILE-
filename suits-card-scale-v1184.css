@@ -42,7 +42,7 @@ body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.
 body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.mimic-effect-tag){--face-mimic:13cqw}
 body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>:is(.race-caption,.field-effect-tag,.universal-card-note,.mimic-effect-tag,.swarm-lock){
   position:absolute;display:block;box-sizing:border-box;
-  left:4%;right:4%;height:12cqw;min-height:0;
+  left:4%;right:4%;width:auto;min-width:0;max-width:none;height:12cqw;min-height:0;
   padding:1cqw 0;border:0;border-radius:2cqw;
   font:700 9cqw/10cqw system-ui,sans-serif!important;letter-spacing:0;
   white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis;

@@ -146,6 +146,7 @@ try{
   ...[alienCard(106,'','swarm-boost'),alienCard(108,'','swarm-blocked'),alienCard(103)]];
  // Use the real CSS of each production screen, not a parallel style mockup.
  for(const filename of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
+  console.log('Verifying all-faction face geometry in '+filename);
   const q=await browser.newPage({viewport:{width:412,height:800}});
   try{
    const doc=readFileSync(filename,'utf8');
