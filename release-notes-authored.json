@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.84",
+    "title": "All-faction compact card layout",
+    "date": "2026-12-19",
+    "changes": [
+      "Crystalline, Mimics, Vanguards, standard human and other text-rendered combat cards now share card-relative rank and emblem sizing. Growth captions, ability badges and alien unit overlays use compact face-relative spacing.",
+      "Ability alerts and the battlefield use less vertical space so both deployment rows have more room. Card artwork, serials, foil and gameplay mechanics are preserved."
+    ]
+  },
+  {
     "version": "1.1.83",
     "title": "Responsive battlefield card faces",
     "date": "2026-12-19",
