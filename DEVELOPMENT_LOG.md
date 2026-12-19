@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 369**
+**Development commits: 370**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.82 | 2026-12-18 | SUITS v1.1.82: live menu details and match flow polish | [a8475dc2](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8475dc28371d264730d52e03fe74dd20acaf010) |
 | 1.1.81 | 2026-12-18 | SUITS v1.1.81: premium interface refinement | [1215b336](https://github.com/TimSargent/SUITS-MOBILE-/commit/1215b336268e18a49bac027c5acf5b008f7dfafb) |
 | 1.1.80 | 2026-12-18 | SUITS v1.1.80: premium main menu and collection navigation | [7ac2da24](https://github.com/TimSargent/SUITS-MOBILE-/commit/7ac2da24c353a2521f0acaf6a1cec2cfbd1c7822) |
 | 1.1.79 | 2026-12-18 | SUITS v1.1.79: tune deck inspection to gradual bounded swipe momentum | [4593f7b8](https://github.com/TimSargent/SUITS-MOBILE-/commit/4593f7b88b14f3525d05b898c11184692619c98a) |
@@ -182,6 +183,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-18
 
+- [a8475dc2](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8475dc28371d264730d52e03fe74dd20acaf010) — SUITS v1.1.82: live menu details and match flow polish
 - [1215b336](https://github.com/TimSargent/SUITS-MOBILE-/commit/1215b336268e18a49bac027c5acf5b008f7dfafb) — SUITS v1.1.81: premium interface refinement
 - [7ac2da24](https://github.com/TimSargent/SUITS-MOBILE-/commit/7ac2da24c353a2521f0acaf6a1cec2cfbd1c7822) — SUITS v1.1.80: premium main menu and collection navigation
 - [4593f7b8](https://github.com/TimSargent/SUITS-MOBILE-/commit/4593f7b88b14f3525d05b898c11184692619c98a) — SUITS v1.1.79: tune deck inspection to gradual bounded swipe momentum
