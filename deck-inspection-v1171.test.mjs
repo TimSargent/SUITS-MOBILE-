@@ -61,12 +61,26 @@ test('Inspection reuses the card inspector in collection mode, without deploymen
  assert.match(css,/scroll-snap-type:x mandatory/);assert.match(css,/prefers-reduced-motion/);
 });
 
-test('Deck touch fling jumps to the correct endpoint while gentle swipes browse adjacent cards',()=>{
- assert.equal(deckSwipeTarget(4,13,-140,8,100,350),12);
- assert.equal(deckSwipeTarget(9,13,140,8,100,350),0);
- assert.equal(deckSwipeTarget(4,13,-48,2,260,350),5);
- assert.equal(deckSwipeTarget(4,13,48,2,260,350),3);
- assert.equal(deckSwipeTarget(4,13,-5,1,80,350),null);
- assert.equal(deckSwipeTarget(4,13,-35,90,150,350),null);
- assert.equal(deckSwipeTarget(12,13,-42,0,250,350),12);
+test('Swipe momentum is gradual, bounded and bidirectional',()=>{
+ const target=(i,dx,ms,releaseSpeed)=>deckSwipeTarget(i,13,dx,2,ms,250,releaseSpeed);
+ assert.equal(target(4,-48,260),5);
+ assert.equal(target(4,48,260),3);
+ assert.equal(target(4,-140,100),5);
+ assert.equal(target(9,140,100),8);
+ assert.equal(target(4,-240,100),6);
+ assert.equal(target(4,-320,65),8);
+ assert.equal(target(4,-320,65,0),5); // slow release after dragging
+ assert.equal(target(4,-20,260),4); // tiny drag stays centered
+ assert.equal(target(4,-5,80),null);
+ assert.equal(deckSwipeTarget(4,13,-35,90,150,250),null);
+ assert.equal(target(12,-320,65),12);
+ assert.equal(target(1,320,65),0);
+});
+test('Deck glide remains unsnapped while easing and honors reduced motion',()=>{
+ const s=readFileSync(new URL('./deck-inspection-v1171.mjs',import.meta.url),'utf8');
+ assert.ok(s.includes("ease=1-Math.pow(1-t,3)"));
+ assert.ok(s.includes("slideFrame=requestAnimationFrame(glide)"));
+ assert.ok(s.includes("if(!smooth||!shouldAnimate())"));
+ assert.ok(s.includes("rail.classList.add('is-dragging')"));
+ assert.ok(s.includes("cancelSlide(true)"));
 });
