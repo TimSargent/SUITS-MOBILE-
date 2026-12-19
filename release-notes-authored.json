@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.82",
+    "title": "Live menu details and match flow polish",
+    "date": "2026-12-18",
+    "changes": [
+      "The Play menu shows the live other-player count on Multiplayer and the current software version beside the SUITS logo.",
+      "Match setup uses a compact faction briefing, while Command Phase ability cards take less vertical space. Active battle hands no longer overlay the player HP/CP panel.",
+      "Match results prioritize the XP breakdown and move secondary controls out of the main action dock. No changes to scoring, timers, matchmaking, or account progression."
+    ]
+  },
+  {
     "version": "1.1.81",
     "title": "Interface refinement and smoother loading",
     "date": "2026-12-18",

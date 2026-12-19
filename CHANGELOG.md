@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.82 — Live menu details and match flow polish (2026-12-18)
+
+- The Play menu shows the live other-player count on Multiplayer and the current software version beside the SUITS logo.
+- Match setup uses a compact faction briefing, while Command Phase ability cards take less vertical space. Active battle hands no longer overlay the player HP/CP panel.
+- Match results prioritize the XP breakdown and move secondary controls out of the main action dock. No changes to scoring, timers, matchmaking, or account progression.
+
 ## v1.1.81 — Interface refinement and smoother loading (2026-12-18)
 
 - Account restoration no longer exposes a default deck or stale profile. The Play screen stays compact and commander details retain a stable layout.
