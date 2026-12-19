@@ -4,6 +4,12 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
 import {humanCard} from './diamonds-collector-v1165.mjs';
+import {raceCard} from './race-card-v1112.mjs';
+import {crystal,M4,M8,M10,M12} from './new-races-v1109.mjs';
+import {alienCard} from './battle-cards-v1150.mjs';
+import {factionEmblem} from './faction-emblems-v1112.mjs';
+import {mimicOverlay} from './mimic-feedback-v1124.mjs';
+import {decorateFieldCard} from './field-effects-v1077.mjs';
 const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.ttf':'font/ttf','.webp':'image/webp','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{let path=resolve('.','.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!path.startsWith(resolve('.')+'/')||!existsSync(path)||!statSync(path).isFile()){res.writeHead(404);res.end();return}res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');res.end(readFileSync(path))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -48,7 +54,7 @@ try{
  assert.ok(!(await page.locator('#home').isVisible()));assert.ok(!(await page.locator('.v1180-art-front').isVisible()));assert.match(await page.locator('.v1180-hero-loadout').textContent(),/Loadout unavailable/);await page.evaluate(()=>window.finishRestore());const nav=page.locator('.v11-nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),['Play','Collection','Arsenal','Profile']);
  assert.equal(await nav.locator('[data-page=play]').getAttribute('aria-current'),'page');
- assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.83');
+ assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.84');
  assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'— online');
  await page.evaluate(()=>window.fixtureStatus());assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'7 online');
  assert.equal(await page.locator('#active-players').count(),1);assert.equal(await page.locator('#game-version').count(),1);
@@ -87,9 +93,9 @@ try{
  // Test real generic human cards at constrained battlefield widths; verify both
  // corner indices and centered pip stay inside the card and never intersect.
  await page.evaluate(()=>document.fonts.ready);
- const verifyCards=async selector=>{
-  const failures=await page.locator(selector).evaluateAll(cards=>cards.flatMap(card=>{
-   const rect=card.getBoundingClientRect(), rects=[...card.querySelectorAll(':scope > .corner,:scope > .pip')].filter(e=>getComputedStyle(e).display!=='none').map(e=>({name:e.className,r:e.getBoundingClientRect()}));
+ const verifyCards=async (selector,target=page)=>{
+  const failures=await target.locator(selector).evaluateAll(cards=>cards.flatMap(card=>{
+   const rect=card.getBoundingClientRect(), rects=[...card.querySelectorAll(':scope > .corner,:scope > .pip,:scope > .race-caption,:scope > .mimic-effect-tag,:scope > .field-effect-tag,:scope > .field-effect-number,:scope > .race-effective,:scope > .universal-card-note,:scope > .swarm-points,:scope > .swarm-lock,:scope > .collective-badge')].filter(e=>getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden').map(e=>({name:e.className,r:e.getBoundingClientRect()}));
    const issues=[];
    for(const {name,r} of rects)if(r.x<rect.x-.5||r.y<rect.y-.5||r.right>rect.right+.5||r.bottom>rect.bottom+.5)issues.push(name+' out of bounds');
    for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i].r,b=rects[j].r;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5)issues.push(rects[i].name+' overlaps '+rects[j].name)}
@@ -109,6 +115,52 @@ try{
  for(const width of [28,36,48,64,82]){
   await page.locator('.arena-side:first-child .card').evaluateAll((cards,width)=>cards.forEach(c=>c.style.setProperty('width',width+'px','important')),width);
   await verifyCards('.arena-side:first-child .card');
+ }
+ // Reproduce Josh's Crystalline 9, 9, 10 deployment, with the real
+ // Boomerang alert. Both deployment rows must remain visible at this viewport.
+ await page.setViewportSize({width:412,height:800});
+ await page.evaluate(()=>window.fixtureCombat());
+ const crystalline=[crystal(7,1),crystal(7,1),crystal(10)].map(r=>raceCard(r)).join('');
+ await page.evaluate(markup=>{
+   const enemy=document.querySelector('.arena-side:first-child .cards');enemy.innerHTML=markup;
+   enemy.style.setProperty('--v11-count',3);
+   document.querySelector('.arena-divider').classList.add('v11-intel-rail');
+   document.querySelector('.combat-ability-alert').innerHTML='<strong>ENEMY BOOMERANG ACTIVATED</strong><span>Your 7 returned to your hand. It cannot be played again this engagement.</span>';
+   document.querySelector('.swap-action').remove();document.querySelector('.swap-note').remove();
+ },crystalline);
+ await verifyCards('.arena-side:first-child .card');
+ const arenaGeometry=await page.evaluate(()=>{const arena=document.querySelector('.arena.v11-zoned'),a=arena.getBoundingClientRect(),last=arena.querySelector('.arena-side:last-child .card').getBoundingClientRect();return {bottom:a.bottom,cardBottom:last.bottom}});
+ assert.ok(arenaGeometry.cardBottom<=arenaGeometry.bottom+1,'Own deployment clipped in Boomerang fixture '+JSON.stringify(arenaGeometry));
+ // Render the complete family of production text faces, including all crystal
+ // growth stages and their captions, and actual decorated Mimic effects.
+ const standardAll=['Boffin','Verd','Diamonds','Afton Down'].flatMap(f=>[2,10,14].map(r=>humanCard(r,f)));
+ const crystals=[7,8,10,12].flatMap(base=>[0,1,2,3].map(stage=>raceCard(crystal(base,stage))));
+ const mimics=[M4,M8,M10,M12].map(r=>raceCard(r));
+ const state={phase:'play',players:[{faction:'Mimics',played:[M4],fieldValues:[12]},{faction:'Boffin',played:[10]}],mimicEvents:[{type:'copy',side:0,slot:0,value:12}],fieldEffects:[[['+4']],[]]};
+ const decorated=decorateFieldCard(mimicOverlay(raceCard(M4),state,0,0),state,0,0);
+ const singleCorner=(label,face,emblem,caption='')=>'<button class="card '+face+'" aria-label="'+label+'"><span class="corner">'+label+'</span><span class="pip"><strong>'+label+'</strong><i>'+emblem+'</i>'+caption+'</span></button>';
+ const variants=[...standardAll, humanCard(10,'Verd','','',{faction:'Verd',edition:1,serial:1,card_count:13,owner_user_id:'fixture'}), ...crystals,...mimics,
+  decorated, singleCorner(16,'gladiator-card',factionEmblem('Predator')),
+  singleCorner(12,'predator-card',factionEmblem('Predator')),
+  singleCorner(14,'','✦','<small style="font:8px system-ui">FUSED</small>'),
+  ...[alienCard(106,'','swarm-boost'),alienCard(108,'','swarm-blocked'),alienCard(103)]];
+ // Use the real CSS of each production screen, not a parallel style mockup.
+ for(const filename of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
+  const q=await browser.newPage({viewport:{width:412,height:800}});
+  try{
+   const doc=readFileSync(filename,'utf8');
+   const styles=[...doc.matchAll(/<style[^>]*>[\s\S]*?<\/style>|<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(m=>m[0]).join('');
+   const cards=variants.join('');
+   const body=filename==='tables-lab.html'?'<div class="table-battle" data-unified="true"><div class="table-layout duel-layout"><div class="arena"><div class="cards" id="family">'+cards+'</div></div></div></div>':'<div class="table-layout"><div class="arena"><div class="cards" id="family">'+cards+'</div></div></div>';
+   await q.route(base+'/__card-test.html',route=>route.fulfill({contentType:'text/html',body:'<html class="suits-stencil"><head>'+styles+'</head><body class="suits-v11">'+body+'</body></html>'}));
+   await q.goto(base+'/__card-test.html');
+   await q.evaluate(()=>document.fonts.ready);
+   for(const width of [28,36,48,64,82]){
+    await q.locator('#family>.card').evaluateAll((cards,width)=>cards.forEach(c=>{c.style.setProperty('width',width+'px','important');c.style.setProperty('height',width*25/18+'px','important');c.style.setProperty('flex','0 0 auto','important')}),width);
+    await verifyCards('#family>.card:not(:has(>.collector-face))',q);
+    const artGeometry=await q.locator('#family>.card:has(>.collector-face)').evaluateAll(cards=>cards.every(c=>{const a=c.getBoundingClientRect(),b=c.querySelector('.collector-face').getBoundingClientRect();return b.left>=a.left-.5&&b.top>=a.top-.5&&b.right<=a.right+.5&&b.bottom<=a.bottom+.5}));assert.ok(artGeometry,'Collector artwork remains contained');
+   }
+  }finally{await q.close()}
  }
  assert.deepEqual(errors,[]);
  console.log('Browser: real current menu adapter, four tabs, card-art fallback, setup, collection, service record, settings, daily challenge, original links, and responsive geometry passed.');

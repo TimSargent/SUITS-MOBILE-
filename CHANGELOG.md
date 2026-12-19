@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.84 — All-faction compact card layout (2026-12-19)
+
+- Crystalline, Mimics, Vanguards, standard human and other text-rendered combat cards now share card-relative rank and emblem sizing. Growth captions, ability badges and alien unit overlays use compact face-relative spacing.
+- Ability alerts and the battlefield use less vertical space so both deployment rows have more room. Card artwork, serials, foil and gameplay mechanics are preserved.
+
 ## v1.1.83 — Responsive battlefield card faces (2026-12-19)
 
 - Standard human cards now scale their corner ranks, rank and suit symbols to the card itself, preventing compressed battlefield card faces from overlapping.

@@ -1,0 +1,98 @@
+/* All text-rendered combat faces use the card itself as their sizing container.
+   Art-backed faces retain their original images, serials and foil layers. */
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card)){
+  position:relative;
+  container-type:inline-size;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.corner{
+  top:4%;left:6%;gap:0;
+  font-family:var(--suits-lettering,"Suits Stencil",Arial,sans-serif);
+  font-weight:400;font-size:13cqw;line-height:1;letter-spacing:0;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.corner.bottom{
+  top:auto;left:auto;bottom:4%;right:6%;transform:rotate(180deg);
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.corner>i{
+  font:normal 10cqw/1 Arial,sans-serif;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip{
+  position:absolute;top:calc(50% - (var(--face-field,0px) + var(--face-note,0px) + var(--face-mimic,0px) + var(--face-caption,0px))/2);left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0;line-height:1;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip>strong{
+  font-family:var(--suits-lettering,"Suits Stencil",Arial,sans-serif);
+  font-size:34cqw;font-weight:400;line-height:1;letter-spacing:0;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip>i{
+  font:normal 22cqw/1 Arial,sans-serif!important;
+}
+
+/* All card badges use face-relative measurements. Independent footer slots
+   prevent captions, triggered effects and modification notes from colliding. */
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):is(.alien-card,.collector-diamond,.collector-verd,.collector-afton,.collector-verd-numbered,.table-rank:has(>strong)){
+  container-type:inline-size;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.race-caption){--face-caption:12cqw}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.field-effect-tag){--face-field:13cqw}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.universal-card-note){--face-note:13cqw}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.mimic-effect-tag){--face-mimic:13cqw}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>:is(.race-caption,.field-effect-tag,.universal-card-note,.mimic-effect-tag,.swarm-lock){
+  position:absolute;display:block;box-sizing:border-box;
+  left:4%;right:4%;height:12cqw;min-height:0;
+  padding:1cqw 0;border:0;border-radius:2cqw;
+  font:700 9cqw/10cqw system-ui,sans-serif!important;letter-spacing:0;
+  white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.race-caption{
+  bottom:calc(4% + var(--face-field,0px) + var(--face-note,0px) + var(--face-mimic,0px));
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.field-effect-tag{bottom:4%}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.universal-card-note{bottom:calc(4% + var(--face-field,0px))}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.mimic-effect-tag{bottom:calc(4% + var(--face-note,0px) + var(--face-field,0px))}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.mimic-effect-tag strong{font:inherit}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.swarm-lock{bottom:calc(4% + var(--face-note,0px) + var(--face-field,0px) + var(--face-mimic,0px))}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):is(.collector-diamond,.collector-verd,.collector-afton,.collector-verd-numbered)>.universal-card-note{bottom:calc(13% + var(--face-field,0px))}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>:is(.race-effective,.field-effect-number,.swarm-points){
+  top:4%;right:4%;bottom:auto;max-width:68%;box-sizing:border-box;
+  font:750 12cqw/1 system-ui,sans-serif;
+  padding:1cqw 2cqw;border-radius:2cqw;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.race-effective)>.field-effect-number{top:17%}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.swarm-points)>.field-effect-number{top:17%}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.collective-badge{
+  top:4%;right:4%;padding:1.6cqw;border-radius:2cqw;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.collective-badge>.faction-emblem{width:16cqw;height:16cqw}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]).swarm-boost>.collective-badge{top:auto;right:auto;bottom:calc(4% + var(--face-field,0px) + var(--face-note,0px) + var(--face-mimic,0px));left:4%}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.corner):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip>small{font:700 9cqw/1 system-ui,sans-serif!important}
+body.suits-v11 .table-battle .table-rank:has(>strong)>strong{font:400 34cqw/1 var(--suits-lettering,"Suits Stencil",Arial,sans-serif)}
+body.suits-v11 .table-battle .table-rank:has(>strong)>small{font:700 10cqw/1 system-ui,sans-serif}
+
+/* Preserve both combat deployments when a long ability alert consumes space.
+   Shrink incidental spacing before the two card rows; keep the alert scrollable
+   as a fallback on exceptionally short screens. */
+body.suits-v11 .v1172-active-hand>.table-layout>.arena.v11-zoned{
+  grid-template-rows:minmax(50px,1fr) auto minmax(50px,1fr);
+}
+body.suits-v11 .v1172-active-hand>.table-layout>.arena .arena-side>.cards{min-height:30px}
+body.suits-v11 .v1172-active-hand>.table-layout>.arena .v11-intel-rail:not(:has(.boffin-intel)){
+  height:14px;min-height:14px;max-height:14px
+}
+body.suits-v11 .v1172-active-hand:has(>.v1172-alert-stack)>.table-layout>.hand .cards>:is(.card,.draw-card-wrap){
+  max-width:60px!important;
+}
+body.suits-v11 .v1172-active-hand>.v1172-alert-stack>.combat-ability-alert{
+  margin:0;padding:5px 8px;gap:2px
+}
+body.suits-v11 .v1172-active-hand>.v1172-alert-stack>.combat-ability-alert strong{font-size:12px}
+body.suits-v11 .v1172-active-hand>.v1172-alert-stack>.combat-ability-alert span{font-size:11px;line-height:1.2}
+body.suits-v11 .v1172-active-hand>.table-layout>.v11-stat .v11-advice p{height:auto;min-height:0;max-height:3.75em}
+
+/* Temporary footer effects replace the duplicate bottom index, never the
+   primary rank or the original printed artwork. */
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.universal-card-note,>.mimic-effect-tag,>.field-effect-tag):not(:is(.collector-diamond,.collector-verd,.collector-afton,.collector-verd-numbered))>.corner.bottom{display:none}
