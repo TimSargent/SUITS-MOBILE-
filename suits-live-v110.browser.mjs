@@ -43,7 +43,7 @@ try{
     const own=[4,6,10].map(r=>humanCard(r,'Verd','sacrifice','mark',owned)).join('');
     const hand=[3,10,11,12,14].map(r=>humanCard(r,'Boffin','deploy')).join('');
     const stat=(id,own)=>'<div class="panel stat" id="'+id+'">'+hudHead({side:own?'YOU':'OPPONENT',faction:own?'Afton Down':'Alien Collective',name:own?'QA Commander [Skill 1 · Unranked]':'STRATOS',base:own?12:18,adviceId:own?'fixture-advice':null})+'<div class="row"><span class="hp">'+(own?10:11)+' <small>/ 15 HP</small></span><span class="cp-value">7 <small>CP</small></span></div><div class="bar"><i style="width:60%"></i></div><div class="economy"><span>HAND 3</span><span>DECK 2</span><span>DISCARD 8</span></div><div class="abilities">Infiltration · awaiting deployment</div></div>';
-    $('game').innerHTML='<div class="row"><small>CAREER · All abilities</small></div><div class="row"><b>ROUND 4 / 5</b><span>Your turn</span></div><div class="phase-tracker" style="height:24px">Command · Draw · Prepare · Combat</div><div class="row"><button>STRATOS · ON</button></div><div class="shared-phase-clock">COMBAT · 00:52</div><div class="combat-ability-alert">Ability active • Review the alert</div><div class="table-layout">'+stat('fixture-enemy',false)+'<div class="panel arena"><h2>Enemy deployment</h2><div class="cards">'+enemy+'</div><div class="arena-divider">ENGAGEMENT</div><h2>Your deployment</h2><div class="cards">'+own+'</div></div>'+stat('fixture-player',true)+'<div class="panel hand"><h2>Your hand · 5 cards</h2><button class="swap-action">Tap here or your 2 to swap for enemy Drone</button><small class="swap-note">Enemy swapped a 2 for 9.</small><div class="cards">'+hand+'</div></div></div>';layoutBattle($('game'));$('fixture-advice').textContent='Play the highlighted 2 to swap for enemy Drone.';
+    $('game').innerHTML='<div class="row"><small>CAREER · All abilities</small></div><div class="row"><b>ROUND 4 / 5</b><span>Your turn</span></div><div class="phase-tracker" style="height:24px">Command · Draw · Prepare · Combat</div><div class="row"><button data-advisor-toggle aria-pressed="true">STRATOS · ON</button></div><div class="shared-phase-clock"><span>COMBAT</span><strong>00:52</strong></div><div class="combat-ability-alert">Ability active • Review the alert</div><div class="table-layout">'+stat('fixture-enemy',false)+'<div class="panel arena"><h2>Enemy deployment</h2><div class="cards">'+enemy+'</div><div class="arena-divider">ENGAGEMENT</div><h2>Your deployment</h2><div class="cards">'+own+'</div></div>'+stat('fixture-player',true)+'<div class="panel hand"><h2>Your hand · 5 cards</h2><button class="swap-action">Tap here or your 2 to swap for enemy Drone</button><small class="swap-note">Enemy swapped a 2 for 9.</small><div class="cards">'+hand+'</div></div></div>';layoutBattle($('game'));$('fixture-advice').textContent='Play the highlighted 2 to swap for enemy Drone.';
   };
   window.suitsLaunchReady?.();window.fixtureReady=true;
   </script>`;
@@ -54,7 +54,7 @@ try{
  assert.ok(!(await page.locator('#home').isVisible()));assert.ok(!(await page.locator('.v1180-art-front').isVisible()));assert.match(await page.locator('.v1180-hero-loadout').textContent(),/Loadout unavailable/);await page.evaluate(()=>window.finishRestore());const nav=page.locator('.v11-nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),['Play','Collection','Arsenal','Profile']);
  assert.equal(await nav.locator('[data-page=play]').getAttribute('aria-current'),'page');
- assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.84');
+ assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.85');
  assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'— online');
  await page.evaluate(()=>window.fixtureStatus());assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'7 online');
  assert.equal(await page.locator('#active-players').count(),1);assert.equal(await page.locator('#game-version').count(),1);
@@ -108,6 +108,30 @@ try{
   await verifyCards('.arena-side:first-child .card');
   await verifyCards('.hand .card');
  }
+ // Production collector art should be noticeably larger at normal mobile sizes.
+ const showcaseMarkup=[11,12,13].map(r=>humanCard(r,'Diamonds')).join('');
+ for(const [width,height] of [[390,844],[412,800],[390,740]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>window.fixtureCombat());
+  await page.evaluate(markup=>{
+   document.querySelector('.v1172-alert-stack')?.remove();
+   document.querySelector('.swap-action')?.remove();document.querySelector('.swap-note')?.remove();
+   for(const row of document.querySelectorAll('.arena-side>.cards')){row.innerHTML=markup;row.style.setProperty('--v11-count',3)}
+  },showcaseMarkup);
+  assert.equal(await page.locator('.shared-phase-clock [data-advisor-toggle]').count(),1,'Advisor toggle colocated with timer');
+  assert.equal(await page.locator('.shared-phase-clock>strong').innerText(),'00:52');
+  const measure=()=>page.evaluate(()=>{const card=document.querySelector('.arena-side>.cards>.card'),arena=document.querySelector('.arena'),last=Array.from(document.querySelectorAll('.arena-side>.cards>.card')).at(-1),hand=document.querySelector('.hand'),hp=document.querySelector('#fixture-player .v11-vitals');const r=e=>e.getBoundingClientRect();return {width:r(card).width,height:r(card).height,arenaBottom:r(arena).bottom,lastBottom:r(last).bottom,handTop:r(hand).top,hpBottom:r(hp).bottom,handBottom:r(hand).bottom,viewport:innerHeight}});
+  await page.locator('link[href*="suits-battle-showcase-v1185.css"]').evaluate(e=>e.disabled=true);
+  const baseline=await measure();
+  await page.locator('link[href*="suits-battle-showcase-v1185.css"]').evaluate(e=>e.disabled=false);
+  const improved=await measure();
+  console.log('Showcase '+width+'×'+height+': '+JSON.stringify({baseline,improved}));
+  assert.ok(improved.width>=baseline.width+10,'Battlefield cards should gain at least 10px at '+width+'×'+height);
+  assert.ok(improved.width>=65,'Battlefield art should remain distinguishable at '+width+'×'+height);
+  assert.ok(improved.lastBottom<=improved.arenaBottom+1,'Own cards clipped in normal combat');
+  assert.ok(improved.hpBottom<=improved.handTop&&improved.handBottom<=improved.viewport+1,'HP or hand clips in showcase layout');
+ }
+ // Restore the compact mixed-faction fixture for all-rank geometry checks.
+ await page.evaluate(()=>window.fixtureCombat());
  // Exercise the same renderer at explicit sizes spanning multi-player field
  // miniatures and full-width combat cards; rank 10 must not be an exception.
  const standardRanks=[2,3,4,5,6,7,8,9,10,11,12,13,14].map(r=>humanCard(r,'Boffin')).join('');
@@ -156,7 +180,7 @@ try{
    await q.route(base+'/__card-test.html',route=>route.fulfill({contentType:'text/html',body:'<html class="suits-stencil"><head>'+styles+'</head><body class="suits-v11">'+body+'</body></html>'}));
    await q.goto(base+'/__card-test.html');
    await q.evaluate(()=>document.fonts.ready);
-   for(const width of [28,36,48,64,82]){
+   for(const width of [28,36,48,64,82,108]){
     await q.locator('#family>.card').evaluateAll((cards,width)=>cards.forEach(c=>{c.style.setProperty('width',width+'px','important');c.style.setProperty('height',width*25/18+'px','important');c.style.setProperty('flex','0 0 auto','important')}),width);
     await verifyCards('#family>.card:not(:has(>.collector-face))',q);
     const artGeometry=await q.locator('#family>.card:has(>.collector-face)').evaluateAll(cards=>cards.every(c=>{const a=c.getBoundingClientRect(),b=c.querySelector('.collector-face').getBoundingClientRect();return b.left>=a.left-.5&&b.top>=a.top-.5&&b.right<=a.right+.5&&b.bottom<=a.bottom+.5}));assert.ok(artGeometry,'Collector artwork remains contained');

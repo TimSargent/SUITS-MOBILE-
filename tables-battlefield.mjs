@@ -4,7 +4,7 @@ import {mountCardInspector} from './card-inspector-v1167.mjs?v=1178';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
-import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1174';
+import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1185';
 import {healthMeter,updateHealthMeter,teamClass} from './match-hud-v1016.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {alienCard} from './battle-cards-v1150.mjs?v=1150';
