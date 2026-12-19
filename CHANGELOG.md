@@ -641,4 +641,3 @@ Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
 - Early faction-specific ability playtest.
 
-
