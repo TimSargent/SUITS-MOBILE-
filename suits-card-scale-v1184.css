@@ -57,7 +57,7 @@ body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.
 body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>.swarm-lock{bottom:calc(4% + var(--face-note,0px) + var(--face-field,0px) + var(--face-mimic,0px))}
 body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):is(.collector-diamond,.collector-verd,.collector-afton,.collector-verd-numbered)>.universal-card-note{bottom:calc(13% + var(--face-field,0px))}
 body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true])>:is(.race-effective,.field-effect-number,.swarm-points){
-  top:4%;right:4%;bottom:auto;max-width:68%;box-sizing:border-box;
+  position:absolute;display:block;top:4%;right:4%;bottom:auto;max-width:68%;box-sizing:border-box;
   font:750 12cqw/1 system-ui,sans-serif;
   padding:1cqw 2cqw;border-radius:2cqw;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;
@@ -96,3 +96,12 @@ body.suits-v11 .v1172-active-hand>.table-layout>.v11-stat .v11-advice p{height:a
 /* Temporary footer effects replace the duplicate bottom index, never the
    primary rank or the original printed artwork. */
 body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]):has(>.universal-card-note,>.mimic-effect-tag,>.field-effect-tag):not(:is(.collector-diamond,.collector-verd,.collector-afton,.collector-verd-numbered))>.corner.bottom{display:none}
+
+/* Keep the numbered Verd card's established proportional indices in Tables,
+   where older duel-specific pixel offsets otherwise override the collector CSS. */
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]).collector-verd-numbered>.corner{
+  top:4%;left:5%;
+}
+body.suits-v11 :is(.table-layout .card,.prepare .card,.table-battle .card,.card.flying-card,.card.table-flight,body>.card[aria-hidden=true]).collector-verd-numbered>.corner.bottom{
+  top:auto;left:auto;bottom:6%;right:5%;
+}
