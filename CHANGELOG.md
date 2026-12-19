@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.83 — Responsive battlefield card faces (2026-12-19)
+
+- Standard human cards now scale their corner ranks, rank and suit symbols to the card itself, preventing compressed battlefield card faces from overlapping.
+- The shared correction covers Career, Competitive, Warfare and Tables. Collector artwork, foil and card identifiers are preserved; game rules are unchanged.
+
 ## v1.1.82 — Live menu details and match flow polish (2026-12-18)
 
 - The Play menu shows the live other-player count on Multiplayer and the current software version beside the SUITS logo.
