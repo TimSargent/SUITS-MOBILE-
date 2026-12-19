@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.81 — Interface refinement and smoother loading (2026-12-18)
+
+- Account restoration no longer exposes a default deck or stale profile. The Play screen stays compact and commander details retain a stable layout.
+- Career and Competitive setup close without leaving a collapsing drawer behind. Multiplayer and Tables share the graphite and gold menu style, with clearer connection and deck-loading feedback and retries.
+- Existing match rules, server APIs, XP, CP, deck ownership and combat layouts are unchanged.
+
 ## v1.1.80 — Premium SUITS main menu (2026-12-18)
 
 - Updated the main menu with restrained graphite surfaces, champagne-gold actions, official SUITS typography and real faction card artwork.
@@ -634,4 +640,5 @@ Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 ## v0.3.1 — Faction playtest (2026-12-01)
 
 - Early faction-specific ability playtest.
+
 

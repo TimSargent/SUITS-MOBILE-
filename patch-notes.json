@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.81",
+    "title": "Interface refinement and smoother loading",
+    "date": "2026-12-18",
+    "changes": [
+      "Account restoration no longer exposes a default deck or stale profile. The Play screen stays compact and commander details retain a stable layout.",
+      "Career and Competitive setup close without leaving a collapsing drawer behind. Multiplayer and Tables share the graphite and gold menu style, with clearer connection and deck-loading feedback and retries.",
+      "Existing match rules, server APIs, XP, CP, deck ownership and combat layouts are unchanged."
+    ]
+  },
+  {
     "version": "1.1.80",
     "title": "Premium SUITS main menu",
     "date": "2026-12-18",
