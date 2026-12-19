@@ -4,6 +4,10 @@ export const DIAMOND_RANKS=Object.freeze([14,2,3,4,5,6,7,8,9,10,11,12,13]);
 const pad=(n,width)=>String(n).padStart(width,'0');
 const validSerial=n=>Number.isInteger(n)&&n>=1&&n<=99999;
 const rankLabel=r=>({14:'A',11:'J',12:'Q',13:'K'}[r]||String(r));
+// Older print-ready faces contain conventional corner glyphs baked into the art.
+// Cover only those glyphs with the official font; preserve artwork, pips and IDs.
+const brandCorners=(rank,kind)=>rank===14?'':'<span class="collector-print-rank collector-print-rank-top '+kind+'">'+rankLabel(rank)+'</span><span class="collector-print-rank collector-print-rank-bottom '+kind+'">'+rankLabel(rank)+'</span>';
+
 
 export function collectibleIdentity(rank,deck){
  if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd','Afton Down'].includes(deck?.faction)||deck.edition!==1||
@@ -52,7 +56,7 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
   if(custom){
    const art=rank===13?'13-relic':String(rank);
    markup=markup.replace('class="card ','class="card collector-verd '+(foil?'collector-foil collector-verd-foil-'+art+' ':''));
-   return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false"></span></button>');
+   return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false">'+brandCorners(rank,rank===13?'verd-relic-print':'verd-court-print')+'</span></button>');
   }
   markup=markup.replace('class="card ','class="card collector-verd-numbered ');
   return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span><span class="verd-shofar" aria-hidden="true"></span><span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
@@ -64,7 +68,7 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
  if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Diamonds" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
   .replace('aria-label="'+rankLabel(rank)+' Diamonds"','aria-label="'+rankLabel(rank)+' Diamonds, collector '+id.cardId+(foil?', holographic foil':'')+'"');
  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
- return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/diamonds-collector-v1165/'+rank+'.webp" alt="" draggable="false">'+serial+'</span></button>');
+ return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/diamonds-collector-v1165/'+rank+'.webp" alt="" draggable="false">'+serial+brandCorners(rank,rank===10?'diamond-number-print diamond-ten-print':rank<10?'diamond-number-print':'diamond-court-print')+'</span></button>');
 }
 
 // Only attach the authenticated user's serial to cards that belong to their deck.

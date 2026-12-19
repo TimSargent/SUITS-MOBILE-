@@ -69,3 +69,36 @@
 .card.collector-afton > .corner,.card.collector-afton > .pip{visibility:hidden!important}
 .card.collector-afton > .collector-face > .collector-serial{position:absolute;top:3.2%;right:3.8%;font:700 3.7cqw/1 Arial,sans-serif!important;letter-spacing:.025em;white-space:nowrap;color:#303035;text-shadow:none;transform:none;z-index:3}
 .card.collector-afton .collector-serial b{color:#a24f0b;font:inherit!important;letter-spacing:inherit;line-height:inherit}
+
+
+/* Official stencil corner indexes on older collector artwork. The tiny backing
+   regions cover the original glyph only, without modifying any art/foil assets. */
+.card .collector-print-rank{
+ position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;
+ pointer-events:none;box-sizing:border-box;white-space:nowrap;
+ font:400 13cqw/1 "Suits Stencil",Arial,sans-serif!important;letter-spacing:0;
+ width:18%;height:10.2%;color:#151515;
+}
+.card .collector-print-rank-top{top:2%;left:2%}
+.card .collector-print-rank-bottom{bottom:3%;right:2%;transform:rotate(180deg)}
+.card .collector-print-rank.diamond-number-print{background:#f8f8f8;color:#c92e46;width:18.5%;height:9.3%}
+.card .collector-print-rank-top.diamond-number-print{top:3%;left:2.8%}
+.card .collector-print-rank-bottom.diamond-number-print{bottom:3.1%;right:2.8%}
+.card .collector-print-rank.diamond-court-print{background:#fafafa;color:#cc132d;height:10.4%}
+.card .collector-print-rank-top.diamond-court-print{top:1.5%;left:1.5%}
+.card .collector-print-rank-bottom.diamond-court-print{bottom:2.7%;right:1.5%}
+.card .collector-print-rank.verd-court-print{background:#fafafa;height:10.1%;width:16%}
+.card .collector-print-rank-top.verd-court-print{top:1.7%;left:2%}
+.card .collector-print-rank-bottom.verd-court-print{bottom:3.7%;right:2%}
+.card .collector-print-rank.verd-relic-print{
+ width:16%;height:10%;color:#17130e;background:#ba9160;
+ background-image:url('./assets/verd-collector-v1170/13-relic.webp');
+ background-size:625% 1000%;background-position:25% 1.5%;background-repeat:no-repeat;
+}
+.card .collector-print-rank-top.verd-relic-print{top:2.5%;left:3.5%}
+.card .collector-print-rank-bottom.verd-relic-print{bottom:3.2%;right:3.5%}
+.card.collector-verd-numbered>.corner{font:400 13cqw/1 "Suits Stencil",Arial,sans-serif!important}
+.card.collector-verd-numbered>.verd-numbered-footer b{font-family:"Suits Stencil",Arial,sans-serif!important;font-weight:400!important}
+.card .collector-print-rank-top.diamond-number-print:not(.diamond-ten-print){width:14%;left:3%}
+.card .collector-print-rank-bottom.diamond-number-print:not(.diamond-ten-print){width:16%;right:4%}
+.card .collector-print-rank.verd-relic-print{width:17.5%;background-size:571.43% 1000%}
