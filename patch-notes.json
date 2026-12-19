@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.78",
+    "title": "Tap to flip and fast deck browsing",
+    "date": "2026-12-18",
+    "changes": [
+      "Tap either side of an inspected card to flip it. The separate Flip button is removed; card history tabs and scrolling remain available.",
+      "Swipe gently to browse cards or flick firmly to jump to the beginning or end of a deck."
+    ]
+  },
+  {
     "version": "1.1.77",
     "title": "Trading Table placement",
     "date": "2026-12-18",

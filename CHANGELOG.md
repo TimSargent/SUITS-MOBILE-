@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.78 — Tap to flip and fast deck browsing (2026-12-18)
+
+- Tap either side of an inspected card to flip it. The separate Flip button is removed; card history tabs and scrolling remain available.
+- Swipe gently to browse cards or flick firmly to jump to the beginning or end of a deck.
+
 ## v1.1.77 — Trading Table placement (2026-12-18)
 
 - Trading Table now sits directly below Play Career in the Play menu, with consistent spacing and the same full-width styling as Training Academy.
