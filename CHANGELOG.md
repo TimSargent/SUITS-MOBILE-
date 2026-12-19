@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.87 — Clearer account registration and verification (2026-12-19)
+
+- Show or hide both password fields and see whether they match before registering; failed attempts preserve typed passwords while masking them again.
+- Registration requires a valid email address, prevents accidental anonymous registration requests, and provides clearer verification and resend feedback with a one-minute cooldown. Email verification remains required.
+
 ## v1.1.86 — Battlefield card formatting and collectible visibility (2026-12-19)
 
 - Older Diamonds and Verd corner ranks use the official SUITS stencil font without changing the underlying art or foil finishes. Tables deployment slots share the standard battlefield card proportions.
