@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
+import {humanCard} from './diamonds-collector-v1165.mjs';
 const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.ttf':'font/ttf','.webp':'image/webp','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{let path=resolve('.','.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!path.startsWith(resolve('.')+'/')||!existsSync(path)||!statSync(path).isFile()){res.writeHead(404);res.end();return}res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');res.end(readFileSync(path))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -15,6 +16,7 @@ try{
   let html=readFileSync('accounts-v070.html','utf8');
   const fixture=`<script type="module">
   import {mountLiveMenu,paintLiveRecord,layoutBattle,hudHead} from './suits-live-v1180.mjs';
+  import {humanCard} from './diamonds-collector-v1165.mjs';
   const $=id=>document.getElementById(id);
   const profile={wins:42,losses:27,draws:0,preferredFaction:'Diamonds',history:[],xp:1024};
   let deck=null,active=null,menu;
@@ -30,9 +32,12 @@ try{
   window.fixtureStatus=()=>{const p=$('active-players');p.textContent='7 online';p.removeAttribute('data-stale')};
   window.fixtureCombat=()=>{
     document.body.dataset.screen='combat';$('home').hidden=true;$('home-back').hidden=false;$('game').hidden=false;
-    const card='<button class="card"><span class="corner">2</span><span class="pip"><strong>2</strong><i>♥</i></span></button>';
+    const enemy=[7,6,4,10].map(r=>humanCard(r,'Boffin')).join('');
+    const owned={faction:'Verd',edition:1,serial:1,card_count:13,owner_user_id:'fixture'};
+    const own=[4,6,10].map(r=>humanCard(r,'Verd','sacrifice','mark',owned)).join('');
+    const hand=[3,10,11,12,14].map(r=>humanCard(r,'Boffin','deploy')).join('');
     const stat=(id,own)=>'<div class="panel stat" id="'+id+'">'+hudHead({side:own?'YOU':'OPPONENT',faction:own?'Afton Down':'Alien Collective',name:own?'QA Commander [Skill 1 · Unranked]':'STRATOS',base:own?12:18,adviceId:own?'fixture-advice':null})+'<div class="row"><span class="hp">'+(own?10:11)+' <small>/ 15 HP</small></span><span class="cp-value">7 <small>CP</small></span></div><div class="bar"><i style="width:60%"></i></div><div class="economy"><span>HAND 3</span><span>DECK 2</span><span>DISCARD 8</span></div><div class="abilities">Infiltration · awaiting deployment</div></div>';
-    $('game').innerHTML='<div class="row"><small>CAREER · All abilities</small></div><div class="row"><b>ROUND 4 / 5</b><span>Your turn</span></div><div class="phase-tracker" style="height:24px">Command · Draw · Prepare · Combat</div><div class="row"><button>STRATOS · ON</button></div><div class="shared-phase-clock">COMBAT · 00:52</div><div class="combat-ability-alert">Ability active • Review the alert</div><div class="table-layout">'+stat('fixture-enemy',false)+'<div class="panel arena"><h2>Enemy deployment</h2><div class="cards">'+card.repeat(4)+'</div><div class="arena-divider">ENGAGEMENT</div><h2>Your deployment</h2><div class="cards">'+card.repeat(3)+'</div></div>'+stat('fixture-player',true)+'<div class="panel hand"><h2>Your hand · 5 cards</h2><button class="swap-action">Tap here or your 2 to swap for enemy Drone</button><small class="swap-note">Enemy swapped a 2 for 9.</small><div class="cards">'+card.repeat(5)+'</div></div></div>';layoutBattle($('game'));$('fixture-advice').textContent='Play the highlighted 2 to swap for enemy Drone.';
+    $('game').innerHTML='<div class="row"><small>CAREER · All abilities</small></div><div class="row"><b>ROUND 4 / 5</b><span>Your turn</span></div><div class="phase-tracker" style="height:24px">Command · Draw · Prepare · Combat</div><div class="row"><button>STRATOS · ON</button></div><div class="shared-phase-clock">COMBAT · 00:52</div><div class="combat-ability-alert">Ability active • Review the alert</div><div class="table-layout">'+stat('fixture-enemy',false)+'<div class="panel arena"><h2>Enemy deployment</h2><div class="cards">'+enemy+'</div><div class="arena-divider">ENGAGEMENT</div><h2>Your deployment</h2><div class="cards">'+own+'</div></div>'+stat('fixture-player',true)+'<div class="panel hand"><h2>Your hand · 5 cards</h2><button class="swap-action">Tap here or your 2 to swap for enemy Drone</button><small class="swap-note">Enemy swapped a 2 for 9.</small><div class="cards">'+hand+'</div></div></div>';layoutBattle($('game'));$('fixture-advice').textContent='Play the highlighted 2 to swap for enemy Drone.';
   };
   window.suitsLaunchReady?.();window.fixtureReady=true;
   </script>`;
@@ -43,7 +48,7 @@ try{
  assert.ok(!(await page.locator('#home').isVisible()));assert.ok(!(await page.locator('.v1180-art-front').isVisible()));assert.match(await page.locator('.v1180-hero-loadout').textContent(),/Loadout unavailable/);await page.evaluate(()=>window.finishRestore());const nav=page.locator('.v11-nav');
  assert.deepEqual(await nav.locator('button').allTextContents(),['Play','Collection','Arsenal','Profile']);
  assert.equal(await nav.locator('[data-page=play]').getAttribute('aria-current'),'page');
- assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.82');
+ assert.equal(await page.locator('.v11-brand #game-version').innerText(),'v1.1.83');
  assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'— online');
  await page.evaluate(()=>window.fixtureStatus());assert.equal(await page.locator('#multiplayer-nav #active-players').innerText(),'7 online');
  assert.equal(await page.locator('#active-players').count(),1);assert.equal(await page.locator('#game-version').count(),1);
@@ -79,6 +84,32 @@ try{
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));const academy=await page.locator('#rules-nav').boundingBox(),dock=await nav.boundingBox();assert.ok(academy&&dock&&academy.y+academy.height<=dock.y+1,'Training Academy should fit above bottom navigation at 390×844');
  await page.evaluate(()=>window.fixtureCombat());
  for(const height of [844,740]){await page.setViewportSize({width:390,height});const geom=await page.evaluate(()=>{const r=sel=>document.querySelector(sel).getBoundingClientRect();const root=r('#game'),player=r('#fixture-player'),vitals=r('#fixture-player .v11-vitals'),hand=r('.table-layout>.hand');return {rootBottom:root.bottom,playerBottom:player.bottom,vitalsTop:vitals.top,vitalsBottom:vitals.bottom,handTop:hand.top,handBottom:hand.bottom,viewport:innerHeight}});assert.ok(geom.playerBottom<=geom.handTop+1,'player panel overlaps hand '+JSON.stringify(geom));assert.ok(geom.vitalsBottom<=geom.handTop&&geom.vitalsTop>=0,'HP/CP obscured '+JSON.stringify(geom));assert.ok(geom.handBottom<=Math.min(geom.viewport,geom.rootBottom)+2,'hand clipped '+JSON.stringify(geom))}
+ // Test real generic human cards at constrained battlefield widths; verify both
+ // corner indices and centered pip stay inside the card and never intersect.
+ await page.evaluate(()=>document.fonts.ready);
+ const verifyCards=async selector=>{
+  const failures=await page.locator(selector).evaluateAll(cards=>cards.flatMap(card=>{
+   const rect=card.getBoundingClientRect(), rects=[...card.querySelectorAll(':scope > .corner,:scope > .pip')].filter(e=>getComputedStyle(e).display!=='none').map(e=>({name:e.className,r:e.getBoundingClientRect()}));
+   const issues=[];
+   for(const {name,r} of rects)if(r.x<rect.x-.5||r.y<rect.y-.5||r.right>rect.right+.5||r.bottom>rect.bottom+.5)issues.push(name+' out of bounds');
+   for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i].r,b=rects[j].r;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5)issues.push(rects[i].name+' overlaps '+rects[j].name)}
+   return issues.map(issue=>card.getAttribute('aria-label')+' ('+rect.width.toFixed(1)+'×'+rect.height.toFixed(1)+'): '+issue);
+  }));
+  assert.deepEqual(failures,[],'Card typography geometry');
+ };
+ for(const [width,height] of [[320,660],[360,740],[390,844],[412,800],[768,1024]]){
+  await page.setViewportSize({width,height});
+  await verifyCards('.arena-side:first-child .card');
+  await verifyCards('.hand .card');
+ }
+ // Exercise the same renderer at explicit sizes spanning multi-player field
+ // miniatures and full-width combat cards; rank 10 must not be an exception.
+ const standardRanks=[2,3,4,5,6,7,8,9,10,11,12,13,14].map(r=>humanCard(r,'Boffin')).join('');
+ await page.evaluate(markup=>{const row=document.querySelector('.arena-side:first-child .cards');row.innerHTML=markup;row.style.flexWrap='wrap';},standardRanks);
+ for(const width of [28,36,48,64,82]){
+  await page.locator('.arena-side:first-child .card').evaluateAll((cards,width)=>cards.forEach(c=>c.style.setProperty('width',width+'px','important')),width);
+  await verifyCards('.arena-side:first-child .card');
+ }
  assert.deepEqual(errors,[]);
  console.log('Browser: real current menu adapter, four tabs, card-art fallback, setup, collection, service record, settings, daily challenge, original links, and responsive geometry passed.');
 }finally{await browser.close();server.close()}

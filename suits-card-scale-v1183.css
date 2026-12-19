@@ -1,0 +1,35 @@
+/* A shared plain human card must measure against its own face, not the
+   viewport or battlefield row. Collector artwork and special units retain
+   their own rendering, including foil, serial numbers and ability overlays. */
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card)){
+  position:relative;
+  container-type:inline-size;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.corner{
+  top:4%;left:6%;gap:0;
+  font-family:var(--suits-lettering,"Suits Stencil",Arial,sans-serif);
+  font-weight:400;font-size:13cqw;line-height:1;letter-spacing:0;
+}
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.corner.bottom{
+  top:auto;left:auto;bottom:4%;right:6%;transform:rotate(180deg);
+}
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.corner>i{
+  font:normal 10cqw/1 Arial,sans-serif;
+}
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0;line-height:1;
+}
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip>strong{
+  font-family:var(--suits-lettering,"Suits Stencil",Arial,sans-serif);
+  font-size:34cqw;font-weight:400;line-height:1;letter-spacing:0;
+}
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip>i{
+  font:normal 22cqw/1 Arial,sans-serif;
+}
+/* Ability tags occupy the bottom edge; keep the centered face above them. */
+body.suits-v11 :is(.table-layout,.prepare,.table-battle) .card.field-effect:has(>.corner.bottom):has(>.pip):not(:is(.collector-diamond,.collector-verd,.collector-verd-numbered,.collector-afton,.v114-intel-card))>.pip{
+  top:43%;
+}

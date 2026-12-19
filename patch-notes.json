@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.83",
+    "title": "Responsive battlefield card faces",
+    "date": "2026-12-19",
+    "changes": [
+      "Standard human cards now scale their corner ranks, rank and suit symbols to the card itself, preventing compressed battlefield card faces from overlapping.",
+      "The shared correction covers Career, Competitive, Warfare and Tables. Collector artwork, foil and card identifiers are preserved; game rules are unchanged."
+    ]
+  },
+  {
     "version": "1.1.82",
     "title": "Live menu details and match flow polish",
     "date": "2026-12-18",
