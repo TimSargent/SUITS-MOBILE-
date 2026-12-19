@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {deckInspectionRanks} from './deck-inspection-v1171.mjs';
+import {deckInspectionRanks,deckSwipeTarget} from './deck-inspection-v1171.mjs';
 import {DECK_FACTIONS,normalizeDecks,selectedDeck} from './deck-loadouts-v1156.mjs';
 import {start,standardRules,value,DRONE,DEMON,QUEEN} from './suits-core.mjs';
 import {mountDeckManager} from './deck-loadout-ui-v1156.mjs';
@@ -59,4 +59,14 @@ test('Inspection reuses the card inspector in collection mode, without deploymen
  assert.match(home,/ownedDeckFor:\(f,r,d\)=>resolveCardSelection\(diamondCollection\.allForOwner\(profile\.accountUid\),f,r,d\)/);
  assert.match(home,/deckViewer\.reset\(\);decks\.reset\(\)/);
  assert.match(css,/scroll-snap-type:x mandatory/);assert.match(css,/prefers-reduced-motion/);
+});
+
+test('Deck touch fling jumps to the correct endpoint while gentle swipes browse adjacent cards',()=>{
+ assert.equal(deckSwipeTarget(4,13,-140,8,100,350),12);
+ assert.equal(deckSwipeTarget(9,13,140,8,100,350),0);
+ assert.equal(deckSwipeTarget(4,13,-48,2,260,350),5);
+ assert.equal(deckSwipeTarget(4,13,48,2,260,350),3);
+ assert.equal(deckSwipeTarget(4,13,-5,1,80,350),null);
+ assert.equal(deckSwipeTarget(4,13,-35,90,150,350),null);
+ assert.equal(deckSwipeTarget(12,13,-42,0,250,350),12);
 });

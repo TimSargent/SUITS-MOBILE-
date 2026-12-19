@@ -6,10 +6,12 @@ dialog.card-inspector{box-sizing:border-box;position:fixed;inset:0;margin:auto;w
 dialog.card-inspector::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .card-inspect-header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 12px}
 .card-inspect-header h2{font:700 15px/1.2 system-ui,sans-serif!important;letter-spacing:.02em!important;margin:0!important;color:#eee}
-.card-inspect-close,.card-inspect-flip{flex-shrink:0;min-width:36px;min-height:40px;display:grid;place-items:center;background:#2c292b!important;color:#f4e0c4!important;border:1px solid #6b5040!important;border-radius:10px!important;font:700 13px/1.15 system-ui,sans-serif!important;padding:7px!important;touch-action:manipulation}
+.card-inspect-close{flex-shrink:0;min-width:36px;min-height:40px;display:grid;place-items:center;background:#2c292b!important;color:#f4e0c4!important;border:1px solid #6b5040!important;border-radius:10px!important;font:700 13px/1.15 system-ui,sans-serif!important;padding:7px!important;touch-action:manipulation}
 .card-inspect-close{font-size:24px!important}
-.card-inspect-layout{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:9px;align-items:center;justify-content:center}
-.card-inspect-stage{perspective:1100px;width:100%;aspect-ratio:7/10;max-height:68dvh;max-width:calc(68dvh * .7);justify-self:center;container-type:inline-size}
+.card-inspect-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:center;justify-content:center}
+.card-inspect-stage{position:relative;cursor:pointer;touch-action:pan-y pinch-zoom;perspective:1100px;width:100%;aspect-ratio:7/10;max-height:68dvh;max-width:calc(68dvh * .7);justify-self:center;container-type:inline-size}
+.card-inspect-toggle{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;clip-path:inset(50%);overflow:hidden;padding:0!important;border:0!important;white-space:nowrap;pointer-events:none}
+.card-inspect-stage:has(.card-inspect-toggle:focus-visible){outline:2px solid #f2c494;outline-offset:4px;border-radius:12px}
 .card-inspect-flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 480ms cubic-bezier(.25,.75,.22,1);transform:rotateY(0)}
 .card-inspect-flipper.is-flipped{transform:rotateY(180deg)}
 .card-inspect-flipper.no-motion{transition:none}
@@ -38,7 +40,7 @@ dialog.card-inspector::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .card-inspect-history-caption{margin:2cqw 0}
 .card-inspect-footer{font:400 11px/1.3 system-ui,sans-serif!important;color:#b8b2b1!important;text-align:center;margin:10px 0 0!important}
 .card-inspect-footer:empty{display:none}
-@media(max-width:360px){dialog.card-inspector{padding:10px!important}.card-inspect-layout{grid-template-columns:minmax(0,1fr) 48px;gap:6px}.card-inspect-flip{font-size:11px!important}}
+@media(max-width:360px){dialog.card-inspector{padding:10px!important}}
 @media(prefers-reduced-motion:reduce){.card-inspect-flipper{transition:none!important}}
 
 /* Separate lightweight surface motion from the existing 480ms card flip. */

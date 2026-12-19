@@ -68,8 +68,8 @@ test('Inspector entrance surfaces animate separately; flip timing remains unchan
  assert.ok(css.includes('inspect-preview-out 190ms'));
  assert.ok(css.includes('transition:transform 480ms cubic-bezier(.25,.75,.22,1)'));
  assert.ok(css.includes('dialog.card-inspector[open].no-motion::backdrop'));
- for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1175'),f);
- for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1174'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1178'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1178'),f);
 });
 
 test('Verd owner deployments have their own faction and card IDs even with two decks',async()=>{
@@ -80,4 +80,17 @@ test('Verd owner deployments have their own faction and card IDs even with two d
  const calls=[];const recorder=createDeploymentRecorder({recordCollectibleEvents:async batch=>{calls.push(...batch);return true}});
  recorder.add([row,ace],[deck,verd],ctx);await recorder.flush();
  assert.equal(calls.length,2);assert.equal(calls[1].faction,'Verd');assert.equal(calls[1].card_position,1);
+});
+
+
+test('Card itself is the visible flip surface; history controls retain their clicks',()=>{
+ const s=readFileSync(new URL('./card-inspector-v1167.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('./card-inspector-v1167.css',import.meta.url),'utf8');
+ assert.match(s,/stage\.append\(flip,flipper\);layout\.append\(stage\)/);
+ assert.match(s,/stage\.addEventListener\('click'/);
+ assert.match(s,/if\(dragged\|\|e\.target\.closest/);
+ assert.match(s,/front\.inert=on;back\.inert=!on/);
+ assert.doesNotMatch(s,/node\('button','card-inspect-flip'/);
+ assert.match(css,/\.card-inspect-toggle\{[^}]*clip-path:inset\(50%\)/);
+ assert.match(css,/\.card-inspect-layout\{[^}]*grid-template-columns:minmax\(0,1fr\);/);
 });

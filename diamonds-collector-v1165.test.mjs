@@ -41,7 +41,7 @@ test('all three live screens use the shared renderer and the Collection page is 
  assert.match(read('./tables-battlefield.mjs'),/diamondDeck/);
  assert.match(read('./accounts-v070.html'),/href="\.\/collection-v1165\.html"/);
  assert.match(read('./collection-v1165.html'),/createDiamondCollection\(api\)/);
- assert.match(read('./tables-lab.html'),/TABLES_UI_BUILD!=='1\.1\.77'/);
+ assert.match(read('./tables-lab.html'),/TABLES_UI_BUILD!=='1\.1\.78'/);
 });
 
 test('collector separator is plain text and is unaffected by the legacy .card span font rule',()=>{

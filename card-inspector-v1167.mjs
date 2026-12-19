@@ -72,9 +72,9 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  const bubble=node('button','card-inspect-bubble','Inspect');bubble.type='button';bubble.hidden=true;document.body.append(bubble);
  const dialog=node('dialog','card-inspector');dialog.setAttribute('aria-label','Inspect card');
  const header=node('div','card-inspect-header'),title=node('h2','','Inspect card'),close=node('button','card-inspect-close','×');close.type='button';close.setAttribute('aria-label','Close card inspector');header.append(title,close);
- const layout=node('div','card-inspect-layout'),stage=node('div','card-inspect-stage'),flipper=node('div','card-inspect-flipper'),front=node('div','card-inspect-front'),back=node('div','card-inspect-back'),flip=node('button','card-inspect-flip','↻ Flip');flip.type='button';flip.setAttribute('aria-pressed','false');
- flipper.append(front,back);stage.append(flipper);layout.append(stage,flip);
- const footer=node('p','card-inspect-footer',collection?'':'Match timer continues while inspecting.');dialog.append(header,layout,footer);document.body.append(dialog);
+ const layout=node('div','card-inspect-layout'),stage=node('div','card-inspect-stage'),flipper=node('div','card-inspect-flipper'),front=node('div','card-inspect-front'),back=node('div','card-inspect-back'),flip=node('button','card-inspect-toggle','Flip card');flip.type='button';flip.setAttribute('aria-pressed','false');stage.setAttribute('role','group');stage.setAttribute('aria-label','Card preview');
+ flipper.append(front,back);stage.append(flip,flipper);layout.append(stage);
+ const footer=node('p','card-inspect-footer',collection?'Tap card to flip':'Tap card to flip · Match timer continues while inspecting.');dialog.append(header,layout,footer);document.body.append(dialog);
  let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null;
  const surfaceMotion=()=>motion()&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const bubbleDismiss=createInspectorDismissal(bubble,()=>{bubble.hidden=true},surfaceMotion,145);
@@ -116,7 +116,8 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  }
  function toggleFlip(on){
   flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
-  flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'↺ Front':'↻ Flip';
+  front.inert=on;back.inert=!on;flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'Show card front':'Show card back';
+  footer.textContent=(on?'Tap card to return · Scroll for card history':'Tap card to flip')+(collection?'':' · Match timer continues while inspecting.');
   if(on&&active&&!active.loaded&&active.id)void loadHistory(active);
  }
  async function loadHistory(view){
@@ -164,7 +165,21 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  function scroll(){if(!bubble.hidden)position()}
  root.addEventListener('click',clickField,true);document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',scroll);window.addEventListener('scroll',scroll,true);
  bubble.onclick=()=>{const row=entries.get(selection);if(row)open(row,context,deck);else hideBubble()};
- close.onclick=()=>closeDialog();flip.onclick=()=>toggleFlip(!flipped);
+ close.onclick=()=>closeDialog();
+ // The card surface is the visible flip control. The hidden native button is its
+ // keyboard/screen-reader equivalent; the history tabs remain independent controls.
+ let tapStart=null,dragged=false;
+ stage.addEventListener('pointerdown',e=>{tapStart={x:e.clientX,y:e.clientY};dragged=false},{passive:true});
+ stage.addEventListener('pointermove',e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>10)dragged=true},{passive:true});
+ stage.addEventListener('pointerup',()=>{tapStart=null},{passive:true});
+ stage.addEventListener('pointercancel',()=>{tapStart=null;dragged=true},{passive:true});
+ stage.addEventListener('click',e=>{
+  if(e.target===flip){toggleFlip(!flipped);return}
+  if(dragged||e.target.closest?.('button,a,input,select,textarea,summary,label,[role="button"],[contenteditable="true"]'))return;
+  if(globalThis.getSelection?.()?.toString())return;
+  if(flipped&&back.contains(document.activeElement))flip.focus({preventScroll:true});
+  toggleFlip(!flipped);
+ });
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
  dialog.addEventListener('close',()=>{if(dialog.open)return;dialogDismiss.cancel();token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeDialog()}});
