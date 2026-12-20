@@ -348,3 +348,21 @@ body.suits-premium-tables:not(.tables-in-match) #seatlist .seat{user-select:none
 .table-battle[data-focus="true"] .table-opponents .table-opponent-hud .v11-side{font-size:10px}
 .table-battle[data-focus="true"] .table-opponents .table-opponent-hud .v11-hud-name b{font-size:9px}
 .table-battle[data-focus="true"] .table-focus-zone .table-opponent-hud .v11-side,.table-battle .duel-layout .table-opponent-hud .v11-side{font-size:15px}
+
+/* Targeting never needs empty deployment slots. Give the seats this space back,
+   especially in a full five-player table on compact phones. */
+.table-battle[data-phase="targeting"]:not([data-focus="true"]):not([data-unified="true"]) .table-own .table-field{display:none}
+.table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .table-seat>.v11-stat{flex:0 0 auto}
+.table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .table-target-button{flex:0 0 auto;position:relative;z-index:2}
+@media(orientation:portrait) and (max-height:720px){
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .table-seat{gap:3px;padding:2px}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .table-seat>.v11-stat{padding:4px 5px;gap:2px}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .seat-note{display:none}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .v11-hud-name .v11-side{font-size:11px}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .v11-hud-name b{font-size:10px}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .v11-deployed small{font-size:8px}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .v11-deployed b{font-size:16px}
+ .table-battle[data-phase="targeting"]:not([data-focus="true"]) .table-opponents .v11-vitals .cp-value{font-size:10px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .table-seat>.v11-stat{padding:4px 7px;gap:2px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-vitals .hp{font-size:18px}
+}

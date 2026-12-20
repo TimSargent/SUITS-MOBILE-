@@ -81,7 +81,7 @@ try{
  // Real engine, three different table sizes and phone/tablet dimensions.
  for(const [count,width,height] of [[3,390,844],[4,375,812],[5,320,568],[5,768,1024],[4,844,390]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
-  const faults=[];p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  p.setDefaultTimeout(7000);const faults=[];p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await p.goto(origin+'/fixture.html');await p.waitForFunction(()=>typeof window.draw==='function');
   const seats=Array.from({length:count},(_,i)=>({id:'p'+i,player:'p'+i,name:['The Avador','Josh','NoelenMun','Law and order','Logan'][i],faction:['Crystalline','Afton Down','Boffin','Diamonds','Verd'][i],active:true,ready:true}));
   let state=startTableMatch(seats,{now:1000,rng:()=>.1,arsenal:true,careerFlow:true,specialized:true,universal:true});
@@ -96,6 +96,8 @@ try{
   assert.equal(await p.locator('.table-target-prompt strong').innerText(),'CHOOSE YOUR TARGET');
   const fit=async(sel)=>{const boxes=await p.locator(sel).evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:r.width,h:r.height}}));assert.ok(boxes.length,sel);for(const b of boxes){assert.ok(b.w>0&&b.h>0&&b.top>=-1&&b.bottom<=height+1&&b.left>=-1&&b.right<=width+1,JSON.stringify({sel,width,height,b}))}};
   await fit('.table-target-button:visible');
+  const blocked=await p.locator('.table-target-button:visible').evaluateAll(ns=>ns.filter(n=>{const r=n.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !n.contains(h)}).map(n=>n.getAttribute('aria-label')));
+  assert.deepEqual(blocked,[],'All targets must be tappable at '+width+'×'+height);
   const target=p.getByRole('button',{name:'Target Josh',exact:true});
   await target.click();
   assert.equal(await p.getByRole('button',{name:'Selected target: Josh',exact:true}).getAttribute('aria-pressed'),'true');
