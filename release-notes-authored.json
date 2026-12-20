@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.89",
+    "title": "Warfare targeting and collectible inspection",
+    "date": "2026-12-19",
+    "changes": [
+      "Choose Boomerang, Annex and Systems Sabotage targets directly on the highlighted battlefield cards. The ability confirmation remains visible and Inspect yields to targeting.",
+      "Keep six-card Rapid Growth preparation hands on one row, separate preparation actions, and preserve larger battlefield cards on the final result screen.",
+      "Unchanged cards no longer display ALTERED. Revealed opponent collectibles show their verified ID, artwork and finish; private legacy remains owner-only."
+    ]
+  },
+  {
     "version": "1.1.88",
     "title": "Warfare battlefield and STRATOS corrections",
     "date": "2026-12-19",

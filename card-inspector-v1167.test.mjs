@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {verifiedIdentity,deploymentObservation,createDeploymentRecorder,inspectRows,createInspectorDismissal} from './card-inspector-v1167.mjs';
+import {inspectionIdentity,verifiedIdentity,deploymentObservation,createDeploymentRecorder,inspectRows,createInspectorDismissal} from './card-inspector-v1167.mjs';
 import {accounts} from './accounts-v070.mjs';
 const uid='00000000-0000-4000-8000-000000000002',other='00000000-0000-4000-8000-000000000001';
 const deck={faction:'Diamonds',edition:1,serial:2,owner_user_id:uid,card_count:13,awarded_at:'2026-12-17T09:58:03Z'};
@@ -68,7 +68,7 @@ test('Inspector entrance surfaces animate separately; flip timing remains unchan
  assert.ok(css.includes('inspect-preview-out 190ms'));
  assert.ok(css.includes('transition:transform 480ms cubic-bezier(.25,.75,.22,1)'));
  assert.ok(css.includes('dialog.card-inspector[open].no-motion::backdrop'));
- for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1189'),f);
+ for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.mjs?v=1190'),f);
  for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.ok(readFileSync(new URL(f,import.meta.url),'utf8').includes('card-inspector-v1167.css?v=1178'),f);
 });
 
@@ -93,4 +93,14 @@ test('Card itself is the visible flip surface; history controls retain their cli
  assert.doesNotMatch(s,/node\('button','card-inspect-flip'/);
  assert.match(css,/\.card-inspect-toggle\{[^}]*clip-path:inset\(50%\)/);
  assert.match(css,/\.card-inspect-layout\{[^}]*grid-template-columns:minmax\(0,1fr\);/);
+});
+
+test('public opponent identity is display-only, exact slot/ID-bound, and never treated as inventory',()=>{
+ const opponent={faction:'Verd',edition:1,serial:1,owner_user_id:other,card_count:13,card_position:13,card_id:'VERD-01-00001-13',art_variant:'joshua-relic',foil_positions:[13]};
+ const r={rank:13,faction:'Verd',collectorId:opponent.card_id,publicAppearance:opponent};
+ const view=inspectionIdentity(r,[deck]);
+ assert.equal(view.id.cardId,opponent.card_id);assert.equal(view.publicOnly,true);
+ assert.equal(deploymentObservation(r,[deck],ctx),null);
+ for(const bad of [{...r,collectorId:'VERD-01-00002-13'},{...r,rank:12},{...r,faction:'Diamonds'},{...r,publicAppearance:{...opponent,card_id:'VERD-01-00002-13'}}])assert.equal(inspectionIdentity(bad,[deck]).id,null);
+ assert.equal(inspectionIdentity(r,[opponent]).publicOnly,false);
 });

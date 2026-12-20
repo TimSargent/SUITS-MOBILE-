@@ -10,6 +10,16 @@ export function verifiedIdentity(row,deck){
  const id=collectibleIdentity(row?.rank,deck);
  return id&&row.faction===deck.faction&&row.collectorId===id.cardId?id:null;
 }
+// Public match appearance is an already-revealed server slot, not inventory.
+export function inspectionIdentity(row,privateDecks){
+ const own=deckForFaction(privateDecks,row?.faction,row?.rank,row?.collectorId);
+ const publicDeck=row?.publicAppearance;
+ const publicId=publicDeck?.owner_user_id&&publicDeck.card_id===row.collectorId?verifiedIdentity(row,publicDeck):null;
+ const privateId=verifiedIdentity(row,own);
+ if(privateId&&(!publicId||publicDeck.owner_user_id===own.owner_user_id))return {id:privateId,deck:own,publicOnly:false};
+ if(publicId)return {id:publicId,deck:publicDeck,publicOnly:true};
+ return {id:null,deck:null,publicOnly:false};
+}
 export function deploymentObservation(row,deck,context){
  deck=deckForFaction(deck,row?.faction,row?.rank,row?.collectorId);
  const id=verifiedIdentity(row,deck);
@@ -93,24 +103,24 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  function preview(original){
   const c=original.cloneNode(true);
   for(const a of [...c.attributes])if(a.name.startsWith('data-')||a.name==='id'||a.name==='aria-haspopup'||a.name==='aria-describedby')c.removeAttribute(a.name);
-  c.classList.remove('field-effect','deployed','mark','pending-card','arriving-card','swap-ready','swap-target','sabotage-target','table-rank','collector-inspectable','swarm-boost','swarm-blocked','field-protected','overclock-card','mimic-pulse');
+  c.classList.remove('field-effect','deployed','mark','pending-card','arriving-card','swap-ready','swap-target','sabotage-target','table-rank','collector-inspectable','swarm-boost','swarm-blocked','field-protected','overclock-card','mimic-pulse','mimic-effect','mimic-changed','mimic-copy','mimic-exchange','mimic-pending');
   c.classList.add('inspect-preview-card');c.disabled=true;c.tabIndex=-1;c.removeAttribute('style');
-  c.querySelectorAll('.field-effect-orbit,.field-effect-number,.field-effect-tag,.race-effective,.universal-card-note').forEach(n=>n.remove());
+  c.querySelectorAll('.field-effect-orbit,.field-effect-number,.field-effect-tag,.race-effective,.universal-card-note,.mimic-effect-tag').forEach(n=>n.remove());
   return c;
  }
  function field(dl,label,value){if(value==null||value==='')return;dl.append(node('dt','',label),node('dd','',String(value)))}
- function renderBack(row,id,ownedDeck,ownerName){
+ function renderBack(row,id,ownedDeck,ownerName,publicOnly=false){
   back.replaceChildren();const heading=node('h3','card-inspect-back-title',row.name||'Card');back.append(heading,node('p','card-inspect-back-faction',row.faction));
   const dl=node('dl','card-inspect-data');
   field(dl,'Rank / unit',row.name);field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);
   if(id){
-   field(dl,'Series',ownedDeck.faction+' collector');if(ownedDeck.art_variant==='joshua-relic')field(dl,'Artwork',({14:'Ark of the Covenant',11:'Caleb',12:'Rahab',13:'Joshua · Limestone relic'}[row.rank]));field(dl,'Finish',collectibleFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));
+   field(dl,'Series',ownedDeck.faction+' collector');if(ownedDeck.art_variant==='joshua-relic')field(dl,'Artwork',({14:'Ark of the Covenant',11:'Caleb',12:'Rahab',13:'Joshua · Limestone relic'}[row.rank]));field(dl,'Finish',collectibleFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');field(dl,'Unique ID',id.cardId);if(!publicOnly){field(dl,'Registered owner',ownerName||'Your account');field(dl,'Issued',dateText(ownedDeck.awarded_at));}
   }else field(dl,'Collectible ID','Not available');
   const legacy=node('div','card-legacy-slot');back.append(dl,legacy,node('h4','card-inspect-history-title','History'));
   const history=node('div','card-inspect-history');
-  if(id&&ownedDeck.awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Edition 01 issued'),node('small','',dateTime(ownedDeck.awarded_at)));history.append(e)}
-  if(id&&collectibleFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));history.append(e)}
-  if(!id)history.append(node('p','','No account-bound collectible history is available for this card.'));
+  if(!publicOnly&&id&&ownedDeck.awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Edition 01 issued'),node('small','',dateTime(ownedDeck.awarded_at)));history.append(e)}
+  if(!publicOnly&&id&&collectibleFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const e=node('div','card-inspect-history-event');e.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));history.append(e)}
+  if(publicOnly)history.append(node('p','','Verified revealed collectible. Private card legacy is available to its owner.'));else if(!id)history.append(node('p','','No account-bound collectible history is available for this card.'));
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
   return {timeline,legacy};
  }
@@ -118,7 +128,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
   front.inert=on;back.inert=!on;flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'Show card front':'Show card back';
   footer.textContent=(on?'Tap card to return · Scroll for card history':'Tap card to flip')+(collection?'':' · Match timer continues while inspecting.');
-  if(on&&active&&!active.loaded&&active.id)void loadHistory(active);
+  if(on&&active&&!active.loaded&&active.id&&!active.publicOnly)void loadHistory(active);
  }
  async function loadHistory(view){
   view.loaded=true;const generation=++token;view.legacy.replaceChildren(node('p','card-inspect-history-caption','Loading card legacy…'));view.timeline.replaceChildren();
@@ -131,15 +141,15 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  function open(row,ctx,ownedDeck){
   if(!row?.element)return;
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
-  ownedDeck=deckForFaction(ownedDeck,row.faction,row.rank,source.dataset.collectorId||row.collectorId);
-  const id=verifiedIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
-  front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,id,ownedDeck,ctx?.ownerName);
-  active={id,deck:ownedDeck,timeline,legacy,loaded:false};token++;
+  const identity=inspectionIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
+  front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,identity.id,identity.deck,ctx?.ownerName,identity.publicOnly);
+  active={...identity,timeline,legacy,loaded:false};token++;
   title.textContent=row.name+' · '+row.faction;
   toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
  }
  function refresh(rows,nextContext={},nextDeck=null){
   if(context?.matchId&&context.matchId!==nextContext.matchId){hideBubble(true);closeDialog(true)}
+  if(nextContext.inspect===false){hideBubble(true);closeDialog(true)}
   context=nextContext;deck=nextDeck;const next=new Map();
   for(const raw of rows){
    const element=raw.element;if(!element?.isConnected)continue;

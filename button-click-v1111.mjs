@@ -4,7 +4,7 @@ const controlSelector='button, input[type="button"], input[type="submit"], input
 const ownSound='.card, .swap-action, [data-own-sfx]';
 export function buttonForClick(event) {
   if (!event.isTrusted || event.button!==0) return null;
-  const button=event.composedPath().find(node=>node?.matches?.(controlSelector));
+  const button=event.composedPath().find(node=>typeof node?.matches==='function'&&node.matches(controlSelector));
   if (!button || button.matches(':disabled,[aria-disabled="true"],'+ownSound) || button.closest('[inert]')) return null;
   return button;
 }

@@ -1,6 +1,6 @@
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1189';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1189';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1190';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
@@ -185,7 +185,8 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   if(m.ownIntel&&m.phase==='combat'){const key=JSON.stringify([m.round,m.ownIntel]);if(!seenAbilities.has(key)){seenAbilities.add(key);const intel=m.ownIntel,enemy=m.players.find(p=>p.id===intel.target);const n=el('div','table-ability-toast');n.append(el('strong','','INTEL · '+name(intel.target)));const row=el('div','cards');for(const r of intel.ranks)row.append(card(r,enemy?.faction||me.faction,'',false));n.append(row);board.append(n);setTimeout(()=>n.remove(),5500)}}
   if(m.result)showResult(m);for(const e of m.abilityEvents||[]){const key=JSON.stringify(e);if(seenAbilities.has(key))continue;seenAbilities.add(key);if(e.kind==='reckoning'){const msg=e.hit?'RECKONING · '+e.rank+' sacrificed · −'+e.damage+' HP':'RECKONING · MISPLAY · No 3, 4 or 5';const n=el('div','table-ability-toast',msg);board.append(n);setTimeout(()=>n.remove(),3500)}else if(['fusion','symbiosis','sabotage','infiltration','synaptic-network','assassin'].includes(e.kind)){const text=({fusion:'SYMBIOSIS · Fusion deployed',symbiosis:'SYMBIOSIS · Card sacrificed',sabotage:'SYSTEMS SABOTAGE · Battlefield card discarded',infiltration:'INFILTRATION · Cards swapped','synaptic-network':e.returned?'SYNAPTIC NETWORK · Unit returned':'SYNAPTIC NETWORK · Reserved unit deployed',assassin:'ASSASSIN · Highest card removed'}[e.kind]);const n=el('div','table-ability-toast',text);board.append(n);setTimeout(()=>n.remove(),2500)}}
   const inspectionRows=m.players.flatMap(p=>p.played.flatMap((r,k)=>{
-   const element=players.get(p.id)?.slots[k]?.querySelector('.card');return element?[{element,key:p.id+':'+k,rank:printed(r),name:cardLabel(printed(r)),faction:element.dataset.collectorFaction||(tagged(r)?originFaction(r,p.faction):p.faction),basePoints:value(printed(r)),effectivePoints:p.cardValues?.[k]??modifiedValue(r,value)}]:[];
+   const element=players.get(p.id)?.slots[k]?.querySelector('.card');const swapped=(m.abilityEvents||[]).some(e=>e.kind==='infiltration'&&e.round===m.round&&(e.actor===p.id||e.target===p.id));
+   return element?[{element,publicAppearance:publicAppearance?.get({...m,strict:swapped},p.id,k,r),key:p.id+':'+k,rank:printed(r),name:cardLabel(printed(r)),faction:element.dataset.collectorFaction||(tagged(r)?originFaction(r,p.faction):p.faction),basePoints:value(printed(r)),effectivePoints:p.cardValues?.[k]??modifiedValue(r,value)}]:[];
   }));
   cardInspector.refresh(inspectionRows,{matchId:m.id,round:m.round,mode:'tables',ownerName:s.seats.find(x=>x.player===s.me)?.name||'Your account',record:m.phase!=='finished',inspect:['combat','reveal'].includes(m.phase)},diamondDeck);
   if(drawer.open)drawMenu();

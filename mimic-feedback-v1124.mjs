@@ -1,3 +1,4 @@
+import {value,DRONE,SWARM} from './suits-core.mjs';
 // Presentation only: render existing public combat events, never alter scoring.
 export function mimicEventsFor(s){return s?.mimicEvents??(s?.result?.round===s?.round?s.result?.mimicEvents:[])??[];}
 export function mimicCardEffect(s,side,slot){
@@ -9,7 +10,10 @@ export function mimicCardEffect(s,side,slot){
  if(source)return {label:source.type==='copy'?'COPIED':'EXCHANGED',value:v,kind:source.type};
  const target=[...ev].reverse().find(x=>x.type==='exchange'&&x.side===1-side&&x.enemySlot===slot&&v===8);
  if(target)return {label:'EXCHANGED',value:v,kind:'exchange'};
- return {label:'ALTERED',value:v,kind:'changed'};
+ // Online views include an effective value for every deployed card, even
+ // when no effect occurred. Never label a normal face (or natural growth) altered.
+ const expected=value(rank)+Number((p.swarmActive||p.ability===SWARM)&&rank===DRONE);
+ return v===expected?null:{label:'ALTERED',value:v,kind:'changed'};
 }
 export function mimicOverlay(markup,s,side,slot){
  const fx=mimicCardEffect(s,side,slot);if(!fx)return markup;
