@@ -474,3 +474,8 @@ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layou
  body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.v11-stat:not(.table-locked-hud){grid-column:3;grid-row:2;align-self:start}
  body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.hand{grid-column:3;grid-row:3}
 }
+/* The shared arena side also sets justify-content:flex-start. Its implicit
+   column must stretch to the available arena width rather than the heading. */
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.arena .arena-side{
+ grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;align-content:stretch
+}

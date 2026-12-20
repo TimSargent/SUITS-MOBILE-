@@ -78,7 +78,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
  }
  function placeBattle(s,showOpp,alerts){
   const m=s.match,me=ownPlayer(),nextFocus=tableFocusTarget(m,me,showOpp);
-  const op=nextFocus?showOpp.find(p=>p.id===nextFocus):showOpp[0],useDuel=!me.eliminated&&(showOpp.length===1||!!nextFocus)&&m.phase!=='finished'&&m.phase!=='command'&&m.phase!=='reaction';
+  const op=nextFocus?showOpp.find(p=>p.id===nextFocus):showOpp[0],useDuel=!me.eliminated&&(showOpp.length===1||!!nextFocus)&&m.phase!=='finished'&&m.phase!=='command'&&(m.phase!=='reaction'||!m.ownReaction);
   const changed=focusedId!==nextFocus;
   const moving=changed?players.get(nextFocus??focusedId)?.node:null,from=moving?.getBoundingClientRect();
   board.dataset.focus=nextFocus?'true':'false';
@@ -114,7 +114,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
    hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length));
    const advice=a.meta.querySelector('#table-duel-advice');if(advice)advice.closest('.v11-advice').hidden=!advisorEnabled();if(advice&&advisorEnabled())txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':(m.engagementReady?'Your deployments are complete.':m.turn?name(m.turn)+' is deploying.':'Waiting for target locks.'));
-   layoutBattle(duel);for(const seat of [a,b])seat.field.style.setProperty('--v11-count',seat.slots.length);
+   layoutBattle(duel);for(const seat of [a,b])seat.field.style.setProperty('--v11-count',nextFocus?Math.max(a.slots.length,b.slots.length):seat.slots.length);
    if(timer.parentElement!==duelClock)duelClock.append(timer);duelClock.hidden=false;
   }else{
    if(timer.parentElement!==phasebar)phasebar.append(timer);duelClock.hidden=true;
