@@ -153,3 +153,30 @@ body.suits-v11[data-pvp="battle"] #board.warfare-finished .arena.v11-zoned .aren
  width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)))!important;
  height:auto!important;aspect-ratio:18/25;
 }
+
+/* On the smallest phones, reclaim the repetitive header rows while targeting.
+   Keep the clock, connection, ability prompt, both players' vitals and actual
+   cards visible. The dock never overlaps the scrollable battlefield. */
+@media(max-height:650px){
+ body.suits-v11[data-pvp="battle"]:has(#board.warfare-targeting) #notice:not([data-error]):not([data-working]){display:none}
+ body.suits-v11[data-pvp="battle"] #battle:has(#board.warfare-targeting)>.row{flex-wrap:nowrap;gap:4px}
+ body.suits-v11[data-pvp="battle"] #battle:has(#board.warfare-targeting)>.row>#title{flex:1;min-width:0;font-size:11px;line-height:1.15}
+ body.suits-v11[data-pvp="battle"] #battle:has(#board.warfare-targeting)>.row>button{font-size:12px;padding-inline:6px!important;min-height:44px;margin:0}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.phase-tracker,
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.row:has([data-advisor-toggle]){display:none}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.pvp-clock{margin:2px 0;padding:3px 8px;min-height:32px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting .combat-ability-alert{margin:2px 0;padding:4px 7px;gap:1px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting .combat-ability-alert strong{font-size:12px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting .combat-ability-alert span{font-size:11px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:4px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.arena.v11-zoned{grid-column:1/-1;order:1;padding:4px 6px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat{order:0;grid-template-rows:auto auto;gap:2px;padding:3px 5px;min-width:0}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat .v11-hud-name>small:last-child,
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat>.economy,
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat>.abilities{display:none}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat .v11-hud-name>b{font-size:11px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat .v11-deployed>small{font-size:8px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat .v11-deployed>b{font-size:14px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat .v11-vitals .hp{font-size:14px}
+ body.suits-v11[data-pvp="battle"] #board.warfare-targeting>.table-layout>.v11-stat .cp-value{font-size:12px}
+}

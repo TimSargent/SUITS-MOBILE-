@@ -177,6 +177,7 @@ try{
    await page.locator('#pvp-field-1 [data-action="universal-enemy:1"]').click();
    assert.equal(await page.locator('#pvp-field-1 [data-action="universal-enemy:1"]').getAttribute('aria-pressed'),'true');
    assert.equal(await confirm.isEnabled(),true);assert.ok(await confirm.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+   assert.ok(await page.locator('#pvp-field-1 [data-action="universal-enemy:1"]').evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.table-layout').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.bottom<=innerHeight}), 'Selected card must remain visible above the confirmation dock');
    assert.equal(await page.locator('.card-inspect-bubble').isVisible(),false);
   });
  }
