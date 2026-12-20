@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 387**
+**Development commits: 389**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.90 | 2026-12-19 | test: update release version check for Boffin v1.1.90 | [69448979](https://github.com/TimSargent/SUITS-MOBILE-/commit/69448979236a46e0f9ceb3bf63b1942cee146b94) |
+| 1.1.90 | 2026-12-19 | feat: Boffin First Edition and serialized ownership (v1.1.90) | [5aa03adf](https://github.com/TimSargent/SUITS-MOBILE-/commit/5aa03adf06fb3ed646dc3688389048b636bc62db) |
 | 1.1.89 | 2026-12-19 | Release SUITS v1.1.89 — playtest targeting, card inspection and layout fixes | [d77d26f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d77d26f11649cd6e08b847ad5f2c4c0c8913b330) |
 | 1.1.89 | 2026-12-19 | fix: Warfare target controls, result cards and verified public inspection (v1.1.89) | [17817a3d](https://github.com/TimSargent/SUITS-MOBILE-/commit/17817a3d23f7ea3b60951b6e1fe6d4baa806191c) |
 | 1.1.88 | 2026-12-19 | fix(warfare): v1.1.88 battlefield corrections and automated visual regression | [903ebea2](https://github.com/TimSargent/SUITS-MOBILE-/commit/903ebea27ef86f8a8aac4db05b1036f8e59ad241) |
@@ -191,6 +193,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-19
 
+- [69448979](https://github.com/TimSargent/SUITS-MOBILE-/commit/69448979236a46e0f9ceb3bf63b1942cee146b94) — test: update release version check for Boffin v1.1.90
+- [5aa03adf](https://github.com/TimSargent/SUITS-MOBILE-/commit/5aa03adf06fb3ed646dc3688389048b636bc62db) — feat: Boffin First Edition and serialized ownership (v1.1.90)
 - [d77d26f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d77d26f11649cd6e08b847ad5f2c4c0c8913b330) — Release SUITS v1.1.89 — playtest targeting, card inspection and layout fixes
 - [461e502f](https://github.com/TimSargent/SUITS-MOBILE-/commit/461e502fa88606a0158202a5ce80121a02bf4c48) — fix: preserve visible targets on short phones
 - [a7db0caa](https://github.com/TimSargent/SUITS-MOBILE-/commit/a7db0caac43e20c5751e3c7fdf17bb06719f2384) — test: exercise acknowledged Annex target submission
