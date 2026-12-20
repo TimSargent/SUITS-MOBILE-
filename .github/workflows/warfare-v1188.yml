@@ -11,6 +11,8 @@ on:
       - 'diamonds-collector-*.css'
       - 'match-appearance-*.mjs'
       - 'warfare-v1188.browser.mjs'
+      - 'warfare-target-*.mjs'
+      - 'mimic-feedback-*.mjs'
       - 'collection-*.html'
       - 'collection-*.mjs'
       - 'collection-*.css'

@@ -27,7 +27,7 @@ function fixture(stage='combat',extra={},mExtra={}){
 }
 function cosmetics(m){
  // Fake verified opponent slot, not a real account or inventory record.
- return m.state.players[1].faction==='Verd'&&m.state.players[1].played.includes(13)?[{seat:m.p2,slot:m.state.players[1].played.indexOf(13),rank:13,appearance:{faction:'Verd',edition:1,serial:1,card_count:13,card_position:13,owner_user_id:m.p2,foil_positions:[13],art_variant:'joshua-relic'}}]:[];
+ return m.state.players[1].faction==='Verd'&&m.state.players[1].played.includes(13)?[{seat:m.p2,slot:m.state.players[1].played.indexOf(13),rank:13,appearance:{faction:'Verd',edition:1,serial:1,card_count:13,card_position:13,owner_user_id:m.p2,foil_positions:[13],art_variant:'joshua-relic',card_id:'VERD-01-00001-13'}}]:[];
 }
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',deviceScaleFactor:1});
@@ -46,7 +46,7 @@ try{
     auth:async()=>({user:{id:'visual-own'}}),user:async()=>({id:'visual-own'}),
     loadDecks:async()=>({decks:[]}),collectibleDecks:async()=>({uid:'visual-own',decks:[]}),
     matchCollectibles:async()=>[],revealedMatchCollectibles:async()=>window.__visualAppearance,
-    recordCollectibleEvents:async()=>{},rankLabels:async()=>[],onlineReward:async()=>0,
+    recordCollectibleEvents:async()=>true,collectibleCardLegacy:async()=>{window.__legacyReads=(window.__legacyReads||0)+1;throw Error('Private legacy must not be queried for public slots')},rankLabels:async()=>[],onlineReward:async()=>0,
     comms:async()=>({messages:[],blocked:[],blocks:[],uid:'visual-own'})
    });`);
   // Stop all background polling and hide no production HUD elements.
@@ -132,6 +132,69 @@ try{
   assert.match(await page.locator('#pvp-phase-clock').innerText(),/ABILITY TARGET/);
   assert.equal(await page.locator('#v11-pvp-advice').count(),0);
  });
+ await capture('ordinary-values-clean',async()=>{
+  await render(fixture('combat',{players:[{...own,fieldValues:[7,10]},{...enemy,fieldValues:[4,9,10]}]}));
+  assert.equal(await page.locator('#board .mimic-effect-tag').count(),0);
+  assert.equal(await page.locator('#pvp-field-1 [data-collector-id="VERD-01-00001-13"]').count(),1);
+ });
+ await capture('opponent-collector-inspector',async()=>{
+  await page.locator('#pvp-field-1 [data-collector-id="VERD-01-00001-13"]').click();
+  await page.locator('.card-inspect-bubble').click();
+  await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+  await page.locator('.card-inspect-stage').click();
+  const back=await page.locator('.card-inspect-back').innerText();
+  assert.match(back,/VERD-01-00001-13/);assert.match(back,/Holographic foil/);
+  assert.match(back,/Private card legacy is available to its owner/);
+  assert.doesNotMatch(back,/Registered owner|Not available/);
+  assert.equal(await page.evaluate(()=>window.__legacyReads||0),0);
+ });
+ await page.locator('.card-inspect-close').click();
+ await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
+ for(const [width,height] of [[390,844],[320,568]]){
+  await page.setViewportSize({width,height});
+  await capture('boomerang-target-'+width+'x'+height,async()=>{
+   await render(fixture('universal',{universalReaction:{side:0,kind:'boomerang',enemySlots:[{slot:1,rank:9},{slot:2,rank:13}]}}));
+   const confirm=page.locator('[data-action="universal-choice"]');
+   assert.equal(await page.locator('#board [data-inspect-key]').count(),0);
+   assert.equal(await page.locator('#pvp-field-1 .warfare-card-target').count(),2);
+   assert.equal(await page.locator('#pvp-field-0 .warfare-card-target').count(),0);
+   assert.equal(await confirm.isEnabled(),false);
+   assert.ok(await confirm.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+   await page.locator('#pvp-field-1 [data-action="universal-enemy:1"]').click();
+   assert.equal(await page.locator('#pvp-field-1 [data-action="universal-enemy:1"]').getAttribute('aria-pressed'),'true');
+   assert.equal(await confirm.isEnabled(),true);assert.ok(await confirm.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+   assert.equal(await page.locator('.card-inspect-bubble').isVisible(),false);
+  });
+ }
+ await page.setViewportSize({width:390,height:844});
+ await capture('annex-target-two-sides',async()=>{
+  await render(fixture('universal',{universalReaction:{side:0,kind:'annex',slots:[{slot:0,rank:7}],enemySlots:[{slot:2,rank:13}]}}));
+  const confirm=page.locator('[data-action="universal-choice"]');
+  await page.locator('[data-action="universal-own:0"]').click();
+  assert.equal(await confirm.isEnabled(),false);
+  await page.locator('[data-action="universal-enemy:2"]').click();assert.equal(await confirm.isEnabled(),true);
+  assert.equal(await page.locator('.target-selected').count(),2);
+ });
+ await capture('sabotage-target',async()=>{
+  await render(fixture('sabotage',{sacrifice:{slots:[1]}}));
+  assert.equal(await page.locator('#pvp-field-0 [data-action="sabotage-discard:1"]').count(),1);
+  assert.equal(await page.locator('#board [data-inspect-key]').count(),0);
+  assert.match(await page.locator('.warfare-target-controls').innerText(),/Tap a highlighted card/);
+ });
+ await capture('rapid-growth-six-card-prepare',async()=>{
+  const p={...own,ability:'growth',remaining:0,hand:[2,3,4,5,6,7],handCount:6,played:[]};
+  await render(fixture('prepare',{phase:'prepare',players:[p,enemy]}));
+  const rect=await page.locator('#board>.prepare>.cards.hand>.card').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
+  assert.equal(rect.length,6);assert.ok(rect.every(r=>Math.abs(r.top-rect[0].top)<2&&Math.abs(r.width/r.height-.72)<.04));
+  assert.ok(rect.every((r,i)=>i===0||r.left>=rect[i-1].right-1));assert.ok(rect.at(-1).right<=390);
+ });
+ await capture('recall-preparation-separated-actions',async()=>{
+  const p={...own,ability:'recall',remaining:1,hand:[2,3,4,5,6],handCount:5,discard:[7,8],played:[]};
+  await render(fixture('prepare',{phase:'prepare',players:[p,enemy]}));
+  await page.locator('[data-action="choose-prep:2"]').click();await page.locator('[data-action="choose-recall:8"]').click();
+  const gap=await page.evaluate(()=>document.querySelector('[data-action="ready"]').getBoundingClientRect().top-document.querySelector('.pvp-actions').getBoundingClientRect().bottom);
+  assert.ok(gap>=8,`Preparation action gap: ${gap}`);
+ });
  await capture('command-final-round',async()=>{
   const p={...own,life:9,cp:20,shop:[{id:'regen',name:'Regeneration',cost:2,owned:true,desc:'Restore 2 HP.'},{id:'restore',name:'Restore',cost:10,owned:false,desc:'Restore HP.'}]};
   await render(fixture('command',{round:5,phase:'shop',players:[p,enemy]}));
@@ -144,6 +207,7 @@ try{
    await render(fixture('end',{round:5,phase:'end',winner,players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished'}));
    await page.locator('.pvp-end button[data-action="return-lobby"]').scrollIntoViewIfNeeded();
    assert.equal(await page.locator('.pvp-end h2').innerText(),outcome.toUpperCase());
+   const sizes=await rectMetrics();assert.ok(sizes.rows.every(Boolean)&&!sizes.rowCardsOverlap);assert.ok(Math.min(...sizes.cardWidths)>=85,JSON.stringify(sizes));
    assert.ok(await page.locator('.pvp-end button[data-action="return-lobby"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
   });
  }

@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.89 — Warfare targeting and collectible inspection (2026-12-19)
+
+- Choose Boomerang, Annex and Systems Sabotage targets directly on the highlighted battlefield cards. The ability confirmation remains visible and Inspect yields to targeting.
+- Keep six-card Rapid Growth preparation hands on one row, separate preparation actions, and preserve larger battlefield cards on the final result screen.
+- Unchanged cards no longer display ALTERED. Revealed opponent collectibles show their verified ID, artwork and finish; private legacy remains owner-only.
+
 ## v1.1.88 — Warfare battlefield and STRATOS corrections (2026-12-19)
 
 - Warfare deployment rows reclaim space from nested layout padding; both card rows retain their proportions, and short screens can scroll to the complete hand and results.
