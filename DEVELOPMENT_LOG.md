@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 398**
+**Development commits: 399**
 
 ## Version index
 
@@ -202,6 +202,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [bdb9f3f9](https://github.com/TimSargent/SUITS-MOBILE-/commit/bdb9f3f9d60440ccf191c00899ef6c9878804ccc) — Serialize Collective and Crystalline First Edition cards
 - [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) — v1.1.96 — Tables concurrent engagements and proportional battlefield
 - [455a727b](https://github.com/TimSargent/SUITS-MOBILE-/commit/455a727b56c72fc9764ef4c7b53e368371c8f5bf) — v1.1.95 — Tables target lock, focused combat and named seats
 - [85ebb978](https://github.com/TimSargent/SUITS-MOBILE-/commit/85ebb9782d8c5e77a60555043f8b2fe782a1ad21) — v1.1.94 — Tables stability and Crystalline stop-motion growth
