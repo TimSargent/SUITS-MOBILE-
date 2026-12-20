@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.90 — Boffin First Edition (2026-12-19)
+
+- Boffin First Edition replaces the base spade deck with the new copper, cobalt and silver artwork and official SUITS lettering for all 13 ranks.
+- Verified players receive individual Boffin cards with their original signup serial. Collection, saved loadouts, card inspection, trading and history support Boffin.
+- Ace, Jack, Queen and King have entitlement-controlled foil finishes, animated in card inspection. No combat or existing ownership changes.
+- Restored Tables collectible outcome attribution for win, loss and draw.
+
 ## v1.1.89 — Warfare targeting and collectible inspection (2026-12-19)
 
 - Choose Boomerang, Annex and Systems Sabotage targets directly on the highlighted battlefield cards. The ability confirmation remains visible and Inspect yields to targeting.

@@ -10,10 +10,10 @@ const brandCorners=(rank,kind)=>rank===14?'':'<span class="collector-print-rank 
 
 
 export function collectibleIdentity(rank,deck){
- if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd','Afton Down'].includes(deck?.faction)||deck.edition!==1||
+ if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd','Afton Down','Boffin'].includes(deck?.faction)||deck.edition!==1||
     deck.card_count!==13||!validSerial(deck.serial)||(deck.card_position!=null&&deck.card_position!==(rank===14?1:rank)))return null;
  const edition=pad(deck.edition,2),serial=pad(deck.serial,5),position=pad(rank===14?1:rank,2);
- return Object.freeze({edition,serial,position,cardId:({'Diamonds':'DIA','Verd':'VERD','Afton Down':'AFTON'}[deck.faction])+'-'+edition+'-'+serial+'-'+position});
+ return Object.freeze({edition,serial,position,cardId:({'Diamonds':'DIA','Verd':'VERD','Afton Down':'AFTON','Boffin':'BOFFIN'}[deck.faction])+'-'+edition+'-'+serial+'-'+position});
 }
 
 export function diamondIdentity(rank,deck){return deck?.faction==='Diamonds'?collectibleIdentity(rank,deck):null}
@@ -38,6 +38,15 @@ export function collectibleFinish(rank,deck){
 export function diamondFinish(rank,deck){return deck?.faction==='Diamonds'?collectibleFinish(rank,deck):'standard'}
 export function humanCard(rank,faction,action='',extra='',deck=null){
  const base=baseHumanCard(rank,faction,action,extra);
+ if(faction==='Boffin'&&DIAMOND_RANKS.includes(rank)){
+  const id=deck?.faction===faction&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
+  const foil=!!id&&collectibleFinish(rank,deck)==='foil';
+  let markup=base.replace('class="card ','class="card collector-boffin '+(foil?'collector-foil collector-boffin-foil-'+rank+' ':''));
+  if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Boffin" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
+   .replace('aria-label="'+rankLabel(rank)+' Boffin"','aria-label="'+rankLabel(rank)+' Boffin, collector '+id.cardId+(foil?', holographic foil':'')+'"');
+  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
+  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/boffin-collector-v1190/'+rank+(foil?'-foil':'')+'.webp" alt="" draggable="false">'+serial+'</span></button>');
+ }
  if(faction==='Afton Down'&&DIAMOND_RANKS.includes(rank)){
   const id=deck?.faction===faction&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
   let markup=base.replace('class="card ','class="card collector-afton ');
@@ -100,7 +109,7 @@ export function createDiamondCollection(api){
      decks=Object.freeze(candidates.map(d=>Object.freeze({...d,foil_positions:Object.freeze([...(d.foil_positions||[])])})));
      state=decks.length?'ready':'empty';return decks[0]||null;
     }
-    decks=Object.freeze(['Diamonds','Verd','Afton Down'].flatMap(faction=>{
+    decks=Object.freeze(['Diamonds','Verd','Afton Down','Boffin'].flatMap(faction=>{
      const d=candidates.find(x=>x.faction===faction);
      return d?[Object.freeze({...d,foil_positions:Object.freeze(Array.isArray(d.foil_positions)?[...d.foil_positions]:[])})]:[];
     }));

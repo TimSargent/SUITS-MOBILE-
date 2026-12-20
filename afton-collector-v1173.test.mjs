@@ -48,7 +48,7 @@ test('API retrieves Afton ownership and owner-scoped history, without client iss
  const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
  const requests=[];const api=accounts(storage,()=>{},async(url,opt)=>{requests.push([url,opt]);return {ok:true,json:async()=>[deck()]}});
  await api.collectibleDecks();await api.collectibleCardHistory(deck(),13);
- assert.match(requests[0][0],/faction=in\.\(Diamonds,Verd,Afton%20Down\)/);
+ assert.match(requests[0][0],/faction=in\.\(Diamonds,Verd,Afton%20Down,Boffin\)/);
  assert.match(requests[1][0],/faction=eq\.Afton%20Down/);
  assert.ok(requests.every(([u,o])=>u.includes(own)&&o.method==='GET'&&o.headers.Authorization==='Bearer mock'));
  await assert.rejects(api.collectibleCardHistory(deck(9,other),13));assert.equal(requests.length,2);

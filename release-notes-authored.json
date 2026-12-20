@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.1.90",
+    "title": "Boffin First Edition",
+    "date": "2026-12-19",
+    "changes": [
+      "Boffin First Edition replaces the base spade deck with the new copper, cobalt and silver artwork and official SUITS lettering for all 13 ranks.",
+      "Verified players receive individual Boffin cards with their original signup serial. Collection, saved loadouts, card inspection, trading and history support Boffin.",
+      "Ace, Jack, Queen and King have entitlement-controlled foil finishes, animated in card inspection. No combat or existing ownership changes.",
+      "Restored Tables collectible outcome attribution for win, loss and draw."
+    ]
+  },
+  {
     "version": "1.1.89",
     "title": "Warfare targeting and collectible inspection",
     "date": "2026-12-19",

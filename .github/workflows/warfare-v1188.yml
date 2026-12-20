@@ -61,3 +61,26 @@ jobs:
           path: visual-results/
           if-no-files-found: warn
           retention-days: 14
+  boffin-database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: boffin_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres -d boffin_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise Boffin issuance and legacy against disposable PostgreSQL
+        run: |
+          set -o pipefail
+          node scripts/boffin-database-fixture.mjs | docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d boffin_fixture

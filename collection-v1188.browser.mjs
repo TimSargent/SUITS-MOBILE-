@@ -43,10 +43,10 @@ try{
   const cards=page.locator('#gallery .card');assert.equal(await cards.count(),n);
   const metrics=await cards.evaluateAll(async els=>{
    await Promise.all(els.flatMap(e=>[...e.querySelectorAll('img')]).map(i=>i.decode().catch(()=>{})));
-   return els.map(e=>{const r=e.getBoundingClientRect(),p=e.querySelector('.pip'),c=e.querySelector('.corner');return {width:r.width,height:r.height,base:e.classList.contains('base-deck-card'),id:e.dataset.collectorId??null,images:[...e.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0),pip:p?getComputedStyle(p).visibility:null,corner:c?getComputedStyle(c).visibility:null,font:c?getComputedStyle(c).fontFamily:null}})
+   return els.map(e=>{const r=e.getBoundingClientRect(),p=e.querySelector('.pip'),c=e.querySelector('.corner');return {width:r.width,height:r.height,base:e.classList.contains('base-deck-card'),art:e.classList.contains('collector-boffin'),id:e.dataset.collectorId??null,images:[...e.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0),pip:p?getComputedStyle(p).visibility:null,corner:c?getComputedStyle(c).visibility:null,font:c?getComputedStyle(c).fontFamily:null}})
   });
   assert.ok(metrics.every(m=>m.width>0&&Math.abs(m.width/m.height-.7)<.04&&m.images.every(Boolean)),JSON.stringify(metrics));
-  if(baseCards)assert.ok(metrics.every(m=>m.base&&!m.id&&(m.pip===null||m.pip==='visible')&&(m.corner===null||m.corner==='visible'&&m.font.includes('Suits Stencil'))),JSON.stringify(metrics));
+  if(baseCards)assert.ok(metrics.every(m=>m.base&&!m.id&&(m.art?m.pip==='hidden'&&m.corner==='hidden':(m.pip===null||m.pip==='visible')&&(m.corner===null||m.corner==='visible'&&m.font.includes('Suits Stencil')))),JSON.stringify(metrics));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  }
  async function capture(name,fn){
@@ -100,6 +100,21 @@ try{
   assert.equal(await page.locator('#gallery .collector-verd').count(),4);
   assert.equal(await page.locator('#gallery .verd-shofar').count(),9);
   assert.equal(await page.locator('#gallery img[src$="13-relic.webp"]').count(),1);
+ });
+ const issued=sample();issued.cards.push(...Array.from({length:13},(_,i)=>({faction:'Boffin',edition:1,serial:2,card_count:13,card_position:i+1,owner_user_id:issued.uid,foil_positions:[1,11,12,13].includes(i+1)?[i+1]:[]})));
+ await open(issued);
+ await capture('boffin-owned-first-edition',async()=>{
+  await page.selectOption('#faction','Boffin');await checkCards(13);
+  assert.equal(await page.locator('#gallery .collector-boffin[data-collector-id]').count(),13);
+  assert.equal(await page.locator('#gallery .collector-boffin .collector-serial').count(),13);
+  assert.equal(await page.locator('#gallery .collector-boffin.collector-foil').count(),4);
+  await page.selectOption('#finish','foil');await checkCards(4);
+  await page.locator('#gallery .card').first().click();
+  await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+  const preview=page.locator('.card-inspect-front .collector-boffin');
+  assert.equal(await preview.count(),1);
+  assert.equal(await preview.locator('.collector-face').evaluate(el=>getComputedStyle(el,'::before').display),'none');
+  await page.locator('.card-inspect-close').click();
  });
  await open(sample(false,true));
  await capture('no-owned-cards',async()=>{
