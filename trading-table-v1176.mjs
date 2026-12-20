@@ -1,5 +1,5 @@
 // Trading Table beta shares immutable identifiers with the collection renderer.
-import {collectibleIdentity,collectibleFinish} from './diamonds-collector-v1165.mjs?v=1190';
+import {collectibleIdentity,collectibleFinish} from './diamonds-collector-v1165.mjs?v=1192';
 export const OFFER_TYPES=Object.freeze(['trade','gift']);
 export const TRADE_TABS=Object.freeze([
  ['trade','Direct Trades'],['gift','Gifting'],['offers','My Offers'],['history','Trade History'],['market','Marketplace']

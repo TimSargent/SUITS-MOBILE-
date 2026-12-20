@@ -9,6 +9,7 @@ const owner='fixture-ordinary',josh='fixture-original-owner';
 const sorted=xs=>[...xs].sort((a,b)=>a-b);
 const fixture=(faction,serial,position,owner_user_id=owner,variant='standard')=>({faction,edition:1,serial,card_position:position,card_count:13,owner_user_id,art_variant:variant,foil_positions:variant==='joshua-relic'?[position]:[],awarded_at:'2026-12-19T00:00:00Z'});
 const owned=[fixture('Diamonds',2,13),fixture('Verd',2,13),fixture('Afton Down',2,1)];
+const verdHero=['./assets/verd-collector-v1191/13.webp','./assets/verd-collector-v1191/12.webp'];
 const joshCards=[fixture('Verd',1,13,josh,'joshua-relic'),fixture('Verd',1,12,josh,'joshua-relic')];
 test('each placeholder deck exactly reproduces the actual current 13-card combat deck',()=>{
  for(const [faction,ranks] of Object.entries(BASE_DECKS)){
@@ -43,15 +44,15 @@ test('all six faction filters, finish, edition, rank, and ID search respect real
 test('standard Verd users cannot see the Joshua-relic card art or home hero art',()=>{
  const normal=collectionRows(owned).find(r=>r.faction==='Verd');
  assert.doesNotMatch(collectionCardMarkup(normal),/verd-collector-v1170\/13-relic|collector-verd-foil|verd-shofar/);
- assert.deepEqual(careerHeroArt({faction:'Verd'},owned,owner),[null,null]);
- assert.deepEqual(careerHeroArt({faction:'Verd'},joshCards,owner),[null,null]);
- assert.deepEqual(careerHeroArt({faction:'Verd'},joshCards,null),[null,null]);
+ assert.deepEqual(careerHeroArt({faction:'Verd'},owned,owner),verdHero);
+ assert.deepEqual(careerHeroArt({faction:'Verd'},joshCards,owner),verdHero);
+ assert.deepEqual(careerHeroArt({faction:'Verd'},joshCards,null),verdHero);
  const fake=joshCards.map(c=>({...c,serial:2,owner_user_id:owner}));
- assert.deepEqual(careerHeroArt({faction:'Verd'},fake,owner),[null,null]);
+ assert.deepEqual(careerHeroArt({faction:'Verd'},fake,owner),verdHero);
 });
 test('only entitled equipped original Verd artwork appears; placeholder and card swaps cannot masquerade as it',()=>{
  assert.deepEqual(careerHeroArt({faction:'Verd'},joshCards,josh),['./assets/verd-collector-v1170/13-relic.webp','./assets/verd-collector-v1170/12.webp']);
- assert.deepEqual(careerHeroArt({faction:'Verd',cardSelections:{13:null,12:null}},joshCards,josh),[null,null]);
+ assert.deepEqual(careerHeroArt({faction:'Verd',cardSelections:{13:null,12:null}},joshCards,josh),verdHero);
  assert.match(collectionCardMarkup(collectionRows(joshCards).find(r=>r.rank===13&&r.kind==='owned')),/13-relic\.webp/);
  const h=readFileSync('collection-v1165.html','utf8');
  assert.match(h,/inspector\.open\([\s\S]*?owned\)/);

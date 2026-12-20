@@ -55,21 +55,29 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
   const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
   return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/afton-collector-v1173/'+rank+'.webp" alt="" draggable="false">'+serial+'</span></button>');
  }
- if(faction==='Verd'){
+ if(faction==='Verd'&&DIAMOND_RANKS.includes(rank)){
   const id=deck?.faction==='Verd'&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
-  if(!id)return base;
-  const foil=collectibleFinish(rank,deck)==='foil';
-  const customDeck=deck.art_variant==='joshua-relic'&&deck.serial===1;
+  const foil=!!id&&collectibleFinish(rank,deck)==='foil';
+  // The original Joshua artwork belongs only to the server-assigned relic cards.
+  // It follows the verified card through a trade, not the viewer or signup number alone.
+  const customDeck=!!id&&deck.art_variant==='joshua-relic'&&deck.serial===1;
   const custom=customDeck&&[11,12,13,14].includes(rank);
-  let markup=base.replace(' aria-label=', ' data-collector-faction="Verd" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
-   .replace('aria-label="'+rankLabel(rank)+' Verd"','aria-label="'+rankLabel(rank)+' Verd, collector '+id.cardId+(custom&&foil?', holographic foil':'')+'"');
+  let markup=base;
+  if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Verd" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
+   .replace('aria-label="'+rankLabel(rank)+' Verd"','aria-label="'+rankLabel(rank)+' Verd, collector '+id.cardId+(foil?', holographic foil':'')+'"');
   if(custom){
    const art=rank===13?'13-relic':String(rank);
    markup=markup.replace('class="card ','class="card collector-verd '+(foil?'collector-foil collector-verd-foil-'+art+' ':''));
    return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false">'+brandCorners(rank,rank===13?'verd-relic-print':'verd-court-print')+'</span></button>');
   }
-  markup=markup.replace('class="card ','class="card collector-verd-numbered ');
-  return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>'+(customDeck?'<span class="verd-shofar" aria-hidden="true"></span>':'')+'<span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
+  if(customDeck){
+   markup=markup.replace('class="card ','class="card collector-verd-numbered ');
+   return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span><span class="verd-shofar" aria-hidden="true"></span><span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
+  }
+  // Standard Verd faces, including unowned/guest previews, contain no baked serial.
+  markup=markup.replace('class="card ','class="card collector-verd collector-verd-genesis '+(foil?'collector-foil collector-verd-genesis-foil-'+rank+' ':''));
+  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
+  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1191/'+rank+(foil?'-foil':'')+'.webp" alt="" draggable="false">'+serial+'</span></button>');
  }
  if(faction!=='Diamonds'||!DIAMOND_RANKS.includes(rank))return base;
  const id=diamondIdentity(rank,deck);

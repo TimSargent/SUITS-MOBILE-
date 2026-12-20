@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.92 — Verd First Edition (2026-12-20)
+
+- Verd First Edition introduces the living-armored King, Queen and Jack, the Genesis Seed Ace, and official SUITS numbered Clubs cards.
+- Standard Verd cards use the new graphics in Career, Warfare, Tables, Collection, loadouts and Trading; existing collector serials, ownership, history and foil entitlements are unchanged.
+- Foil Ace and court cards use surface-specific reflections with animation during inspection. Joshua’s exclusive relic deck retains its original artwork and finishes.
+
 ## v1.1.91 — Crystalline First Edition (2026-12-20)
 
 - Crystalline receives four illustrated base forms: Genesis Shard (7), Blade Entity (8), Warden (10), and Colossus (12).
