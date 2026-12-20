@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 375**
+**Development commits: 382**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.88 | 2026-12-19 | fix(warfare): v1.1.88 battlefield corrections and automated visual regression | [903ebea2](https://github.com/TimSargent/SUITS-MOBILE-/commit/903ebea27ef86f8a8aac4db05b1036f8e59ad241) |
 | 1.1.87 | 2026-12-19 | v1.1.87 — Clearer account registration and verification | [2bbd7c39](https://github.com/TimSargent/SUITS-MOBILE-/commit/2bbd7c392bab0bd57fe13dcdc8895dc1a7e5517d) |
 | 1.1.86 | 2026-12-19 | v1.1.86 — Battlefield card formatting and verified collectible visibility | [c83051ca](https://github.com/TimSargent/SUITS-MOBILE-/commit/c83051ca7466301e0fd9b21d8c947f97040f08a7) |
 | 1.1.85 | 2026-12-19 | v1.1.85 — Larger battlefield card showcase | [6bfda50f](https://github.com/TimSargent/SUITS-MOBILE-/commit/6bfda50f49355d5983cfc2a38d856dfc551e73db) |
@@ -188,6 +189,13 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-19
 
+- [7da03da3](https://github.com/TimSargent/SUITS-MOBILE-/commit/7da03da31d834a520b797b4bac5a1ed2129409d4) — fix(collection): keep filter text legible in WebKit
+- [354bfefe](https://github.com/TimSargent/SUITS-MOBILE-/commit/354bfefe785479d91f13f52ac45aa1a768590199) — fix(collection): show legacy deck previews and restrict Joshua Verd art
+- [898f1cfa](https://github.com/TimSargent/SUITS-MOBILE-/commit/898f1cfa8dbb93b82772075df1a09ec6e1011407) — test: freeze replay timing in manual lab parity test
+- [9b4f3575](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b4f35752c253f829a487782d96c7a15f64e8fdb) — fix: reconcile shared rules, cache revisions and full regression coverage
+- [2dd693b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/2dd693b337f1356d38124f6c72e54fbd5d616f5c) — Harden visual fixture lifecycle and verify connection HUD
+- [830533ba](https://github.com/TimSargent/SUITS-MOBILE-/commit/830533bac7191f1887dc858210f1b8acb2e5fdbd) — ci: pin supported Playwright runner OS and browser release
+- [903ebea2](https://github.com/TimSargent/SUITS-MOBILE-/commit/903ebea27ef86f8a8aac4db05b1036f8e59ad241) — fix(warfare): v1.1.88 battlefield corrections and automated visual regression
 - [2bbd7c39](https://github.com/TimSargent/SUITS-MOBILE-/commit/2bbd7c392bab0bd57fe13dcdc8895dc1a7e5517d) — v1.1.87 — Clearer account registration and verification
 - [c83051ca](https://github.com/TimSargent/SUITS-MOBILE-/commit/c83051ca7466301e0fd9b21d8c947f97040f08a7) — v1.1.86 — Battlefield card formatting and verified collectible visibility
 - [6bfda50f](https://github.com/TimSargent/SUITS-MOBILE-/commit/6bfda50f49355d5983cfc2a38d856dfc551e73db) — v1.1.85 — Larger battlefield card showcase
