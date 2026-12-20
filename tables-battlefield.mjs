@@ -135,7 +135,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
     if(Number.isInteger(discardCount)){const btn=makeButton('DISCARD '+discardCount,()=>{if(isMe)showDiscard(current.match.ownDiscard||[],p.faction)},'pile-btn');btn.disabled=!isMe;seat.economy.append(btn)}
    }
    const ability=(m.ownAbilities||[]).find(x=>x.id===p.ability)?.name??p.ability?.replaceAll('-',' ')??'';
-   txt(seat.abilities,ability);seat.note.hidden=useDuel;
+   txt(seat.abilities,ability);seat.note.hidden=useDuel;if(isMe&&!useDuel){const advice=seat.meta.querySelector('.v11-advice');if(advice)advice.hidden=true}
   }
  }
  function showDiscard(ranks,faction){const d=document.createElement('dialog');d.className='table-drawer';d.append(el('h2','','Your discard pile'));const row=el('div','cards');for(const r of ranks)row.append(card(r,faction));d.append(row,makeButton('Close',()=>d.close(),'primary'));board.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}

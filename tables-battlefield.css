@@ -366,3 +366,32 @@ body.suits-premium-tables:not(.tables-in-match) #seatlist .seat{user-select:none
  .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .table-seat>.v11-stat{padding:4px 7px;gap:2px}
  .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-vitals .hp{font-size:18px}
 }
+/* The shared HUD reserves an empty ability row; FFA already reports abilities
+   in its seat note, so this invisible space must not shrink the battlefield. */
+body.suits-v11 .table-battle:not([data-unified="true"]) .table-seat .abilities{display:none!important}
+@media(orientation:portrait) and (max-height:650px){
+ .table-battle[data-focus="true"] .table-opponents .seat-note{display:none}
+ .table-battle[data-focus="true"][data-phase="reveal"] .table-opponents .seat-note{display:block;font-size:8px}
+ .table-battle[data-focus="true"] .table-opponents .v11-stat{gap:1px;padding:3px 4px}
+ .table-battle[data-focus="true"] .table-opponents .v11-hud-name{gap:0}
+ .table-battle[data-focus="true"] .table-opponents .table-slot{width:min(19px,5.5vw);border-radius:3px}
+ .table-battle[data-focus="true"] .table-focus-title{padding:2px 1px;font-size:9px}
+ body.suits-v11 .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .table-seat>.v11-stat{
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:5px;row-gap:1px;padding:3px 6px
+ }
+ body.suits-v11 .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat>.v11-hud-head{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+ body.suits-v11 .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat>.v11-vitals{grid-column:2;grid-row:1;gap:4px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-hud-name{gap:0}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-hud-name b{font-size:10px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-side{font-size:10px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-deployed small{font-size:7px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-deployed b{font-size:17px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-vitals .hp{font-size:16px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-vitals .hp small{font-size:8px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .v11-vitals .cp-value{font-size:10px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .v11-stat .seat-note{grid-column:1/-1;grid-row:2;font-size:9px}
+ .table-battle[data-focus="true"] :is(.table-own,.table-focus-zone) .table-slot{width:min(40px,12.5vw,7dvh)}
+ .table-battle[data-focus="true"] .table-focus-zone .table-field{min-height:26px}
+ .table-battle[data-focus="true"][data-phase="targeting"] .table-own .table-field{display:none}
+ .table-battle[data-focus="true"][data-phase="targeting"]>.table-status{display:none}
+}

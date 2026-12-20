@@ -121,6 +121,7 @@ try{
   for(let i=1;i<count;i++)state=applyTableAction(state,'p'+i,{type:'target',target:'p0',version:state.version},++now);
   assert.equal(state.phase,'combat');await draw();
   assert.equal(await board.getAttribute('data-focus'),'true');
+  await fit('.table-focus-zone .table-field');await fit('.table-own .table-field');
   assert.equal(await p.locator('.table-hand-fixed .card:enabled').count(),5);
   // A real play via the UI lands in the original player field.
   const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},++now);
