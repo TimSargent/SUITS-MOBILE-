@@ -149,6 +149,12 @@ try{
   await render(fixture('combat',{players:[{...own,fieldValues:[7,10]},{...enemy,fieldValues:[4,9,10]}]}));
   assert.equal(await page.locator('#board .mimic-effect-tag').count(),0);
   assert.equal(await page.locator('#pvp-field-1 [data-collector-id="VERD-01-00001-13"]').count(),1);
+  // Revealed legacy/unowned opponent cards still use the approved base artwork.
+  const standard=page.locator('#pvp-field-1 .collector-verd-genesis');
+  assert.equal(await standard.count(),2);
+  assert.deepEqual(await standard.locator('img').evaluateAll(imgs=>imgs.map(img=>new URL(img.src).pathname.split('/').at(-1))),['4.webp','9.webp']);
+  assert.equal(await standard.locator('.collector-serial').count(),0);
+  assert.equal(await page.locator('#pvp-field-1 .collector-verd-foil-13-relic').count(),1);
  });
  await capture('opponent-collector-inspector',async()=>{
   await page.locator('#pvp-field-1 [data-collector-id="VERD-01-00001-13"]').click();

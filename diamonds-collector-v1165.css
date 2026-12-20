@@ -119,3 +119,17 @@
 @media(prefers-reduced-motion:no-preference){
  body:not(.no-ui-motion) .card-inspector[open]:not(.no-motion) .card.collector-boffin.collector-foil>.collector-face::before{display:block;background:var(--boffin-animation) center/100% 100% no-repeat;animation:none;mask:none;-webkit-mask:none;mix-blend-mode:normal;opacity:1;z-index:1}
 }
+
+/* Verd First Edition: official print faces, server-issued serial only. The
+   older collector-verd-foil and numbered Joshua styles remain untouched. */
+.card.collector-verd-genesis>.corner,.card.collector-verd-genesis>.pip{visibility:hidden!important}
+.card.collector-verd-genesis>.collector-face>.collector-serial{position:absolute;top:3%;right:4.2%;font:400 3.5cqw/1 "Suits Stencil",Arial,sans-serif!important;color:#303035;white-space:nowrap;letter-spacing:0;z-index:3}
+.card.collector-verd-genesis .collector-serial b{color:#a76a35;font:inherit!important}
+.card.collector-verd-genesis.collector-foil>.collector-face::before,.card.collector-verd-genesis.collector-foil>.collector-face::after{display:none}
+.collector-verd-genesis-foil-11{--verd-animation:url("./assets/verd-collector-v1191/11-animated.webp")}
+.collector-verd-genesis-foil-12{--verd-animation:url("./assets/verd-collector-v1191/12-animated.webp")}
+.collector-verd-genesis-foil-13{--verd-animation:url("./assets/verd-collector-v1191/13-animated.webp")}
+.collector-verd-genesis-foil-14{--verd-animation:url("./assets/verd-collector-v1191/14-animated.webp")}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.no-ui-motion) .card-inspector[open]:not(.no-motion) .card.collector-verd-genesis.collector-foil>.collector-face::before{display:block;background:var(--verd-animation) center/100% 100% no-repeat;animation:none;mask:none;-webkit-mask:none;mix-blend-mode:normal;opacity:1;z-index:1}
+}

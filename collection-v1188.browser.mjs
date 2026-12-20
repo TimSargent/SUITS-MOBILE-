@@ -107,10 +107,36 @@ try{
  await page.selectOption('#edition','');
  await capture('ordinary-verd',async()=>{
   await page.selectOption('#faction','Verd');await checkCards(13);
-  assert.equal(await page.locator('#gallery .collector-verd').count(),0);
+  assert.equal(await page.locator('#gallery .collector-verd-genesis').count(),13);
+  assert.equal(await page.locator('#gallery .collector-verd-genesis .collector-serial').count(),13);
+  assert.equal(await page.locator('#gallery img[src*="verd-collector-v1170"]').count(),0);
+  assert.equal(await page.locator('#gallery .collector-foil').count(),0);
   assert.equal(await page.locator('#gallery .verd-shofar').count(),0);
   assert.equal(await page.locator('#gallery [data-collector-id]').count(),13);
  });
+ const foilVerd=sample();for(const c of foilVerd.cards)if(c.faction==='Verd'&&[1,11,12,13].includes(c.card_position))c.foil_positions=[c.card_position];
+ await open(foilVerd);
+ await capture('verd-genesis-foil-reduced-motion',async()=>{
+  await page.selectOption('#faction','Verd');await page.selectOption('#finish','foil');await checkCards(4);
+  assert.equal(await page.locator('#gallery .collector-verd-genesis.collector-foil').count(),4);
+  assert.equal(await page.locator('#gallery img[src$="-foil.webp"]').count(),4);
+  await page.locator('#gallery .card').first().click();
+  await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+  const face=page.locator('.card-inspect-front .collector-verd-genesis .collector-face');
+  assert.equal(await face.evaluate(el=>getComputedStyle(el,'::before').display),'none');
+ });
+ await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await capture('verd-genesis-foil-animated-inspector',async()=>{
+  const loaded=page.waitForResponse(r=>r.url().includes('/verd-collector-v1191/14-animated.webp')&&r.ok());
+  await page.locator('#gallery .card').first().click();await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+  const face=page.locator('.card-inspect-front .collector-verd-genesis .collector-face');
+  assert.match(await face.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/14-animated\.webp/);
+  await loaded;
+ });
+ await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await open();
  await page.setViewportSize({width:768,height:1024});
  await capture('boffin-tablet',async()=>{await page.selectOption('#faction','Boffin');await checkCards(13,{baseCards:true})});
  await page.setViewportSize({width:390,height:844});
@@ -118,6 +144,7 @@ try{
  await capture('exclusive-verd',async()=>{
   await page.selectOption('#faction','Verd');await checkCards(13);
   assert.equal(await page.locator('#gallery .collector-verd').count(),4);
+  assert.equal(await page.locator('#gallery .collector-verd-genesis').count(),0);
   assert.equal(await page.locator('#gallery .verd-shofar').count(),9);
   assert.equal(await page.locator('#gallery img[src$="13-relic.webp"]').count(),1);
  });

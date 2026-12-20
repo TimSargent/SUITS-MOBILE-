@@ -18,12 +18,12 @@ dialog.card-inspector::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .card-inspect-front,.card-inspect-back{position:absolute;inset:0;border-radius:6.4%/4.5%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .card-inspect-front{transform:rotateY(0);background:#f8f8fa}
 .card-inspect-front>.card.inspect-preview-card{display:grid!important;position:relative!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:inherit!important;box-shadow:none!important;outline:none!important;opacity:1!important;filter:none!important;transform:none!important;transition:none!important;animation:none!important;pointer-events:none;aspect-ratio:auto!important}
-.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin) .corner{display:flex!important;top:5%!important;left:6%!important;font-size:14cqw!important;line-height:1!important}
-.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin) .corner.bottom{top:auto!important;left:auto!important;right:6%!important;bottom:5%!important;transform:rotate(180deg)!important}
-.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin) .corner i{font-size:9cqw!important}
-.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin) .pip{font-size:20cqw!important}
-.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin) .pip strong{font-size:33cqw!important}
-.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin) .pip i{font-size:18cqw!important}
+.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin):not(.collector-verd-genesis) .corner{display:flex!important;top:5%!important;left:6%!important;font-size:14cqw!important;line-height:1!important}
+.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin):not(.collector-verd-genesis) .corner.bottom{top:auto!important;left:auto!important;right:6%!important;bottom:5%!important;transform:rotate(180deg)!important}
+.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin):not(.collector-verd-genesis) .corner i{font-size:9cqw!important}
+.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin):not(.collector-verd-genesis) .pip{font-size:20cqw!important}
+.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin):not(.collector-verd-genesis) .pip strong{font-size:33cqw!important}
+.card-inspect-front>.card:not(.collector-diamond):not(.collector-afton):not(.collector-boffin):not(.collector-verd-genesis) .pip i{font-size:18cqw!important}
 .card-inspect-front img.alien-face{width:100%!important;height:100%!important;object-fit:contain!important}
 .card-inspect-back{background:linear-gradient(160deg,#242226,#141417 70%);border:1px solid #a78257;transform:rotateY(180deg);padding:5.5cqw;color:#f4f0e8;overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .card-inspect-back-title{font:800 6.5cqw/1.1 system-ui,sans-serif!important;margin:0 0 3px!important;letter-spacing:.04em!important}

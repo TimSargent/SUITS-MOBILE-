@@ -13,7 +13,7 @@ test('20 editions have precisely 260 distinct card IDs, ordered Ace through King
 test('approved assets and account-specific serials preserve the combat button contract',()=>{
  for(const r of DIAMOND_RANKS){const markup=humanCard(r,'Diamonds','play:'+r,'mark',deck());assert.match(markup,/data-action="play:/);assert.match(markup,/class="card collector-diamond red mark"/);assert.match(markup,/Nº 00002/);assert.doesNotMatch(markup,/00007/);assert.ok(existsSync(new URL('./assets/diamonds-collector-v1165/'+r+'.webp',import.meta.url)))}
  assert.doesNotMatch(humanCard(12,'Diamonds','','',null),/data-collector-id|Nº/);assert.match(humanCard(12,'Diamonds','','',null),/12\.webp/);
- assert.equal(humanCard(13,'Verd','play:13','mark',deck()),original(13,'Verd','play:13','mark'));
+ const verdPreview=humanCard(13,'Verd','play:13','mark',deck());assert.match(verdPreview,/collector-verd-genesis mark.*data-action="play:13"/);assert.doesNotMatch(verdPreview,/data-collector-id|Nº /);
  assert.equal(diamondIdentity(14,deck(0)),null);assert.equal(diamondIdentity(20,deck()),null);
 });
 test('swapped cards follow their original side rather than inheriting the current slot owner',()=>{
@@ -101,7 +101,7 @@ test('Verd relic deck uses exclusive art on its entitled Ace and court only',asy
   assert.equal(id.cardId,'VERD-01-00001-'+String(rank===14?1:rank).padStart(2,'0'));
   assert.equal(collectibleFinish(rank,verd),foil?'foil':'standard');
   assert.ok(html.includes(id.cardId));assert.equal(html.includes('collector-verd-foil-'),foil);
-  assert.equal(humanCard(rank,'Verd','play:'+rank,'',null),original(rank,'Verd','play:'+rank,''));
+  const preview=humanCard(rank,'Verd','play:'+rank,'',null);assert.match(preview,new RegExp('verd-collector-v1191/'+rank+'\\.webp'));assert.doesNotMatch(preview,/data-collector-id|collector-foil|Nº /);
   assert.ok(!humanCard(rank,'Verd','','',{...verd,serial:2}).includes('13-relic'));
   if(foil){const art=rank===13?'13-relic':String(rank);assert.ok(html.includes('/'+art+'.webp'));assert.ok(existsSync(new URL('./assets/verd-collector-v1170/'+art+'-shine.webp',import.meta.url)))}
  }
