@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buttonForClick,installButtonClicks} from './button-click-v1078.mjs';
 import {menuClickCue} from './menu-sfx-v1078.mjs';
-import {installCardEffects,standardDeploymentCue,playCue,deploymentCue,shuffleCue,debriefCue} from './card-sfx-v1078.mjs';
+import {installCardEffects,standardDeploymentCue,playCue,deploymentCue,shuffleCue,debriefCue} from './card-sfx-v1111.mjs';
 import {ALIEN, DRONE, DEMON, QUEEN} from './engine-v1051.mjs';
 const control=(opts={})=>({matches:s=>s.startsWith('button')||(s.startsWith(':disabled')&&!!opts.custom)||(s==='a[href]'&&!!opts.href),closest:()=>opts.inert,hasAttribute:()=>false,href:opts.href});
 const click=(node, opts={})=>({button:0,isTrusted:true,composedPath:()=>[{tagName:'SPAN'},node],preventDefault(){this.defaultPrevented=true;},...opts});
@@ -62,7 +62,7 @@ test('active game pages share the default and use the adjusted mix, preserving t
  for(const html of [home,pvp,file('academy-v080.html'),file('dev-room.html')]) {
   assert.match(html,/installButtonClicks\(/);
  }
- for(const html of [home,pvp,file('academy-v080.html')]) assert.match(html,/card-sfx-v1078\.mjs/);
+ for(const html of [home,pvp,file('academy-v080.html')]) assert.match(html,/card-sfx-v1111\.mjs/);
  assert.match(home,/id="new" data-own-sfx/);
  assert.match(home,/id="test-sound-effects" data-own-sfx/);
  assert.doesNotMatch(home,/menuSound\.play\(\)/);

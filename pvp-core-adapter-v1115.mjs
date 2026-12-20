@@ -1,10 +1,11 @@
+import {equipped,modeAbilities,entitledDeck} from './deck-loadouts-v1156.mjs';
 import {trace} from './match-replay-v1075.mjs';
 import {ownedCatalog} from './arsenal-ownership-v1116.mjs';
 // Server transport for the canonical SUITS core. Used by the private multiplayer canary.
 import * as core from './suits-core.mjs';
 import {activateAllIn,canActivateAllIn} from './all-in-v1044.mjs';
 export const ONLINE_CORE_VERSION=core.CORE_VERSION;
-const LIMITS={command:30,prepare:20,recon:40,reaction:20,combat:60,sabotage:20,resolve:12};
+const LIMITS={universal:20,command:30,prepare:20,recon:40,reaction:20,combat:60,sabotage:20,resolve:12};
 const sideOK=i=>i===0||i===1;
 const rankOK=r=>Number.isInteger(r);
 function normalize(s){
@@ -23,7 +24,7 @@ function stage(s){
  if(s.phase==='end')return 'end';
  if(s.phase==='shop')return 'command';
  if(s.phase==='prepare')return s.discardReaction?'reaction':core.nextRecon(s)!==null?'recon':'prepare';
- if(s.phase==='play')return s.sabotagePending?'sabotage':'combat';
+ if(s.phase==='play')return s.universalPending?'universal':s.sabotagePending?'sabotage':'combat';
  throw Error('Invalid core phase');
 }
 function actors(s,st=stage(s)){
@@ -31,13 +32,14 @@ function actors(s,st=stage(s)){
  if(st==='prepare')return [0,1].filter(i=>!s.prepared[i]);
  if(st==='recon')return [core.nextRecon(s)];
  if(st==='reaction')return [s.discardReaction.side];
+ if(st==='universal')return [s.universalPending.side];
  if(st==='sabotage')return [s.sabotagePending.target];
  if(st==='combat')return [s.turn];
  if(st==='resolve')return [0,1].filter(i=>!s.clock.proceeded?.[i]);
  return [];
 }
 function sync(s,now,force=false){
- const st=stage(s),key=st+':'+s.round+(st==='combat'?':'+s.turn+':'+s.players.map(p=>p.played.length).join(','):st==='recon'||st==='reaction'||st==='sabotage'?':'+actors(s,st)[0]:'');
+ const st=stage(s),key=st+':'+s.round+(st==='combat'?':'+s.turn+':'+s.players.map(p=>p.played.length).join(','):st==='recon'||st==='reaction'||st==='sabotage'||st==='universal'?':'+actors(s,st)[0]:'');
  if(force||key!==s.clock.key){s.clock.stage=st;s.clock.key=key;s.clock.deadline=LIMITS[st]?new Date(now+LIMITS[st]*1000).toISOString():null;if(st==='resolve')s.clock.proceeded=[false,false];else delete s.clock.proceeded;}
 }
 function enterCommand(s){
@@ -47,9 +49,9 @@ function enterCommand(s){
 }
 function finishChoices(s,rng){if(s.choices.every(Boolean)){if(!core.next(s,rng))throw Error('Draw failed');s.prepared=[false,false];normalize(s)}}
 function finishPrepared(s,rng){if(s.prepared.every(Boolean)){if(!core.ready(s,rng))throw Error('Ready failed')}}
-export function startOnline(factions,{ranked=false,profiles=null}={},rng=Math.random,now=Date.now()){
+export function startOnline(factions,{ranked=false,profiles=null,loadouts=null,aftonExpanded=false,universal=false}={},rng=Math.random,now=Date.now()){
  if(!Array.isArray(factions)||factions.length!==2||factions.some(f=>!(ranked?core.factions:core.ALL_FACTIONS).includes(f)))throw Error('Invalid faction');
- const rules=core.standardRules();if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}const s=core.start(factions,rules,rng);
+ const rules={...core.standardRules(),aftonExpanded,universal,crystalCP:universal};if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}if(Array.isArray(loadouts)){rules.deckAbilities=loadouts.map((d,i)=>modeAbilities(entitledDeck(d,profiles?.[i]),'warfare'));rules.abilityAccess=rules.deckAbilities.map(ids=>[...ids]);rules.fullOffensive=true;}const s=core.start(factions,rules,rng);
  s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0],resolveProceed:true};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}
@@ -59,15 +61,16 @@ export function applyOnlineAction(s,i,b,rng=Math.random,now=Date.now()){
  const st=stage(s);if(!actors(s,st).includes(i))return false;
  let ok=false;
  if(st==='resolve'&&b.action==='resolve-proceed'&&b.round===s.round){s.clock.proceeded[i]=true;trace(s,'resolve-proceed',i);ok=true;if(s.clock.proceeded.every(Boolean))enterCommand(s)}
- else if(st==='command'&&b.action==='shop'&&(b.ability===null||typeof b.ability==='string')){ok=b.ability===null||core.buy(s,i,b.ability);if(ok){if(b.ability===null)trace(s,'save-cp',i);s.choices[i]=true;finishChoices(s,rng)}}
+ else if(st==='command'&&b.action==='shop'&&(b.ability===null||typeof b.ability==='string')){ok=b.ability===null||core.buy(s,i,b.ability,b.slots);if(ok){if(b.ability===null)trace(s,'save-cp',i);s.choices[i]=true;finishChoices(s,rng)}}
  else if(st==='recon'&&b.action==='recon'&&rankOK(b.ownRank)&&rankOK(b.enemyRank)&&(b.sabotage===undefined||typeof b.sabotage==='boolean')){ok=core.applyRecon(s,i,b.ownRank,b.enemyRank,b.sabotage===true);if(ok)normalize(s)}
  else if(st==='reaction'&&b.action==='second-chance'&&typeof b.recover==='boolean'){ok=core.resolveSecondChance(s,i,b.recover);if(ok)normalize(s)}
  else if(st==='prepare'&&b.action==='prepare'&&rankOK(b.rank)){ok=core.prepare(s,i,b.rank,b.other,rng)}
- else if(st==='prepare'&&b.action==='full-offensive'){ok=core.activateFullOffensive(s,i)}
+ else if(st==='prepare'&&b.action==='full-offensive'){ok=core.activateFullOffensive(s,i,b.length)}
  else if(st==='prepare'&&b.action==='ready'){s.prepared[i]=true;trace(s,'ready',i);ok=true;finishPrepared(s,rng)}
  else if(st==='combat'&&b.action==='play'&&rankOK(b.rank)){ok=core.play(s,i,b.rank,rng)}
  else if(st==='combat'&&b.action==='swap2'){ok=core.useInfiltration(s,i)}
  else if(st==='combat'&&b.action==='all-in'){ok=activateAllIn(s,i)}
+ else if(st==='universal'&&b.action==='universal-choice'){ok=core.chooseUniversal(s,i,b.slot,b.other)}
  else if(st==='sabotage'&&b.action==='sabotage-discard'&&rankOK(b.slot)){ok=core.chooseSabotageDiscard(s,i,b.slot)}
  if(!ok)return false;
  s.clock.misses[i]=0;sync(s,now);return true;
@@ -84,6 +87,7 @@ export function advanceOnlineClock(s,now=Date.now(),rng=Math.random){
  else if(st==='recon'){if(!core.botRecon(s,pending[0]))throw Error('Automatic Recon failed');normalize(s)}
  else if(st==='reaction'){if(!core.resolveSecondChance(s,pending[0],false))throw Error('Automatic reaction failed');normalize(s)}
  else if(st==='prepare'){for(const i of pending)s.prepared[i]=true;finishPrepared(s,rng)}
+ else if(st==='universal'){if(!core.botUniversal(s))throw Error('Automatic universal choice failed')}
  else if(st==='sabotage'){const i=pending[0];if(!core.chooseSabotageDiscard(s,i,core.botSabotageSlot(s,i)))throw Error('Automatic sabotage failed')}
  else if(st==='combat'){
   // Auto-deploy only the timed-out player's card; never play for an active opponent.
@@ -98,6 +102,7 @@ export function onlineView(s,i){
  const p=s.players[i],o=s.players[1-i],st=stage(s),mine=actors(s,st).includes(i);
  const recon=st==='recon'&&mine?{enemyHand:[...o.hand],canSabotage:core.canArmSabotage(s,i,2)}:undefined;
  const reaction=st==='reaction'&&mine?{rank:s.discardReaction.rank}:undefined;
+ const universalReaction=st==='universal'&&mine?structuredClone(s.universalPending):undefined;
  const sacrifice=st==='sabotage'&&mine?{slots:core.sabotageSlots(s,i)}:undefined;
- return {engineVersion:s.engineVersion,round:s.round,turn:s.turn,phase:s.phase,clock:{stage:st,resolveProceed:true,deadline:s.clock.deadline,misses:[...s.clock.misses],proceeded:s.clock.proceeded?[...s.clock.proceeded]:undefined},cfg:{cpEconomy:s.cfg.cpEconomy,fogOfWar:!!s.cfg.fogOfWar,smallStraightBonus:s.cfg.smallStraightBonus,aftonStraight:s.cfg.aftonStraight,phasedRounds:true},aftonEvents:s.aftonEvents,mimicEvents:s.mimicEvents?.map(x=>({type:x.type,side:x.side,slot:x.slot,enemySlot:x.enemySlot,value:x.value})),infiltrationSwap:s.infiltrationSwap,ranked:s.ranked,winner:s.winner,endReason:s.endReason,choices:[...s.choices],prepared:[...s.prepared],actionRequired:mine,recon,reaction,sacrifice,canFullOffensive:st==='prepare'&&mine&&core.canFullOffensive(s,i),canAllIn:st==='combat'&&mine&&canActivateAllIn(s,i),result:s.result?structuredClone(s.result):null,players:s.players.map((q,j)=>({faction:q.faction,life:q.life,cp:q.cp,played:[...q.played],handCount:q.hand.length,deploymentLimit:core.deploymentLimit(q),fieldValues:q.fieldValues?[...q.fieldValues]:undefined,pendingCopies:q.pendingCopies?.filter(k=>Number.isInteger(k)&&k>=0&&k<q.played.length),lossStreak:q.lossStreak,alienTier:q.alienTier,extraPlayTriggers:q.extraPlayTriggers,swarmActive:s.phase==='play'&&q.ability===core.SWARM,...(j===i?{hand:[...p.hand],legalRanks:st==='combat'&&mine?p.hand.filter(r=>core.canDeployRank(p,r)):[],infiltrationRefunded:!!p.infiltrationRefunded,swarmRefunded:!!p.swarmRefunded,intelInitial:p.intelInitial,discard:[...p.discard],ability:p.ability,target:p.target,remaining:p.remaining,revealed:[...p.revealed],shop:st==='command'?[...core.shopFor(p.faction,s.cfg),...[core.infiltrationShop(s,i)].filter(Boolean)].map(x=>({...x,owned:!Array.isArray(s.cfg.abilityAccess?.[i])||s.cfg.abilityAccess[i].includes(x.id)})):[],infiltrationTarget:core.infiltrationTarget(s,i),sabotageArmed:!!p.sabotageArmed}: {})}))};
+ return {engineVersion:s.engineVersion,round:s.round,turn:s.turn,phase:s.phase,clock:{stage:st,resolveProceed:true,deadline:s.clock.deadline,misses:[...s.clock.misses],proceeded:s.clock.proceeded?[...s.clock.proceeded]:undefined},cfg:{cpEconomy:s.cfg.cpEconomy,fogOfWar:!!s.cfg.fogOfWar,smallStraightBonus:s.cfg.smallStraightBonus,aftonStraight:s.cfg.aftonStraight,phasedRounds:true},aftonEvents:s.aftonEvents,mimicEvents:s.mimicEvents?.map(x=>({type:x.type,side:x.side,slot:x.slot,enemySlot:x.enemySlot,value:x.value})),infiltrationSwap:s.infiltrationSwap,ranked:s.ranked,winner:s.winner,endReason:s.endReason,choices:[...s.choices],prepared:[...s.prepared],actionRequired:mine,recon,reaction,sacrifice,universalReaction,warp:s.cfg.universal===true&&s.phase!=='shop'&&(s.players.some(p=>p.ability==='warp-world')||s.phase==='resolve'&&s.result?.warp),canFullOffensive:st==='prepare'&&mine&&core.canFullOffensive(s,i),offensiveOptions:st==='prepare'&&mine?core.offensiveOptions(s,i):[],canAllIn:st==='combat'&&mine&&canActivateAllIn(s,i),result:s.result?structuredClone(s.result):null,players:s.players.map((q,j)=>({faction:q.faction,life:q.life,cp:q.cp,played:[...q.played],handCount:q.hand.length,deploymentLimit:core.deploymentLimit(q),fieldValues:s.cfg.universal?q.played.map((r,k)=>core.deployedValue(q,r,k)):q.fieldValues?[...q.fieldValues]:undefined,pendingCopies:q.pendingCopies?.filter(k=>Number.isInteger(k)&&k>=0&&k<q.played.length),lossStreak:q.lossStreak,alienTier:q.alienTier,extraPlayTriggers:q.extraPlayTriggers,swarmActive:s.phase==='play'&&q.ability===core.SWARM,...(j===i?{hand:[...p.hand],legalRanks:st==='combat'&&mine?p.hand.filter(r=>core.canDeployRank(p,r)):[],infiltrationRefunded:!!p.infiltrationRefunded,swarmRefunded:!!p.swarmRefunded,intelInitial:p.intelInitial,discard:[...p.discard],ability:p.ability,target:p.target,remaining:p.remaining,revealed:[...p.revealed],universalDiscard:st==='command'&&s.cfg.universal?core.universalDiscardPool(s,i):[],shop:st==='command'?[...core.shopFor(p.faction,s.cfg),...[core.infiltrationShop(s,i)].filter(Boolean),...core.universalShop(s,i)].filter(x=>equipped(s,i,x.id)).map(x=>({...x,owned:x.universal||!Array.isArray(s.cfg.abilityAccess?.[i])||s.cfg.abilityAccess[i].includes(x.id)})):[],infiltrationTarget:core.infiltrationTarget(s,i),sabotageArmed:!!p.sabotageArmed}: {})}))};
 }

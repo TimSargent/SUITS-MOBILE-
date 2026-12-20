@@ -27,11 +27,11 @@
 import {createMatchAppearance} from './match-appearance-v1186.mjs';
 import {mountWarComms,tablesRecaps} from './war-comms-v1.mjs?v=1161';
 import {factionColor} from './battle-ui-v1029.mjs';
-import {createDeckController,deckSelect} from './deck-loadout-ui-v1156.mjs?v=1175';
+import {createDeckController,deckSelect} from './deck-loadout-ui-v1156.mjs?v=1188';
 import {allDecks,selectedDeck} from './deck-loadouts-v1156.mjs?v=1175';
 import {accounts} from './accounts-v070.mjs?v=1186';
 import {createAdvisorPreference} from './stratos-preference-v1159.mjs';
-import {mountTableBattlefield,TABLES_UI_BUILD} from './tables-battlefield.mjs?v=1186';
+import {mountTableBattlefield,TABLES_UI_BUILD} from './tables-battlefield.mjs?v=1188';
 import {createRankBook} from './rank-nameplates-v1161.mjs';import {createDiamondCollection} from './diamonds-collector-v1165.mjs?v=1186';
 const api=accounts(localStorage,()=>{}),publicAppearance=createMatchAppearance(api,'tables'),diamondCollection=createDiamondCollection(api),rankBook=createRankBook(api),app=document.querySelector('#app'),error=document.querySelector('#error');
 if(TABLES_UI_BUILD!=='1.1.86'){document.querySelector('#tables-build').textContent='Tables files out of sync — reload';throw Error('Tables UI version mismatch')}

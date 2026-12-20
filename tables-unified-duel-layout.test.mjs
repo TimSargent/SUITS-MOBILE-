@@ -14,7 +14,7 @@ test('two-player Tables uses Career arena and shared layout renderer',()=>{
  assert.match(s,/showOpp\.length===1/);
  assert.match(s,/seat\.node\.append\(seat\.field,seat\.meta\)/);
  assert.match(s,/timer\.parentElement!==duelClock/);
- assert.match(read('./tables-lab.html'),/tables-battlefield\.mjs\?v=1152/);
+ assert.match(read('./tables-lab.html'),/tables-battlefield\.mjs\?v=\d+/);
  assert.match(read('./tables-battlefield.css'),/grid-template-areas:'head' 'phase' 'stages' 'duel-clock' 'fog' 'duel' 'actions'/);
 });
 test('public table HUD adds counts but not private ranks',()=>{

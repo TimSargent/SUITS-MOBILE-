@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ALIEN, DRONE, DEMON, QUEEN, start, breakdown, deploymentLimit, value} from './engine-v1051.mjs';
+import {ALIEN, DRONE, DEMON, QUEEN, start, breakdown, deploymentLimit, value, standardRules} from './suits-core.mjs';
 
 test('solo enables existing Swarm synergy for the player without raising enemy Scout',()=>{
   const html=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8');
-  const tier=html.match(/playerAlienTier:'(\w+)'/u)?.[1];
+  assert.match(html,/start\(\[playerFaction,opponent\],\{\.\.\.standardRules\(\)/);
+  const tier=standardRules().playerAlienTier;
   assert.equal(tier,'swarm');
   const s=start([ALIEN,ALIEN],{playerAlienTier:tier,alienTier:'scout'});
   const [player,enemy]=s.players;
