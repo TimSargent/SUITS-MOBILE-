@@ -23,7 +23,7 @@ const own={faction:'Afton Down',life:11,cp:10,played:[7,13],hand:[2,6,-1032392],
 const enemy={faction:'Verd',life:7,cp:5,played:[4,9,13],handCount:2,deploymentLimit:3};
 let version=0;
 function fixture(stage='combat',extra={},mExtra={}){
- return {id:'visual-fixture',me:0,p1:'visual-own',p2:'visual-enemy',version:++version,ranked:false,status:'active',opponent:'Opponent • test',state:{engineVersion:'shared',round:3,phase:'play',turn:0,actionRequired:true,clock:{stage,deadline:new Date(Date.now()+60000).toISOString()},players:[own,enemy],cfg:{phasedRounds:true},...extra},...mExtra};
+ return {id:'visual-fixture',me:0,p1:'visual-own',p2:'visual-enemy',version:(version+=2),ranked:false,status:'active',opponent:'Opponent • test',state:{engineVersion:'shared',round:3,phase:'play',turn:0,actionRequired:true,clock:{stage,deadline:new Date(Date.now()+60000).toISOString()},players:[own,enemy],cfg:{phasedRounds:true},...extra},...mExtra};
 }
 function cosmetics(m){
  // Fake verified opponent slot, not a real account or inventory record.
@@ -46,19 +46,32 @@ try{
     auth:async()=>({user:{id:'visual-own'}}),user:async()=>({id:'visual-own'}),
     loadDecks:async()=>({decks:[]}),collectibleDecks:async()=>({uid:'visual-own',decks:[]}),
     matchCollectibles:async()=>[],revealedMatchCollectibles:async()=>window.__visualAppearance,
-    multiplayer:async payload=>{window.__submittedActions??=[];window.__submittedActions.push(payload);return {}},recordCollectibleEvents:async()=>true,collectibleCardLegacy:async()=>{window.__legacyReads=(window.__legacyReads||0)+1;throw Error('Private legacy must not be queried for public slots')},rankLabels:async()=>[],onlineReward:async()=>0,
+    multiplayer:async payload=>{
+     window.__submittedActions??=[];window.__submittedActions.push(payload);
+     // A target accepted by the authoritative server returns a new match view.
+     if(payload.action==='universal-choice'){
+      const m=window.__visualMatch;
+      const updated={...m,version:m.version+1,state:{...m.state,universalReaction:null,clock:{...m.state.clock,stage:'combat'}}};
+      window.__visualMatch=updated;
+      window.__visualAppearance={...window.__visualAppearance,version:updated.version};
+      return {match:updated};
+     }
+     if(payload.action==='get')return {match:window.__visualMatch};
+     return {};
+    },recordCollectibleEvents:async()=>true,collectibleCardLegacy:async()=>{window.__legacyReads=(window.__legacyReads||0)+1;throw Error('Private legacy must not be queried for public slots')},rankLabels:async()=>[],onlineReward:async()=>0,
     comms:async()=>({messages:[],blocked:[],blocks:[],uid:'visual-own'})
    });`);
   // Stop all background polling and hide no production HUD elements.
   const anchor='if(!privateTest)void diamondCollection.load();queuePoll(0);setInterval(tickClock,200);setInterval(()=>{if(!document.hidden&&!needsSync&&!busy)checkIn()},5000);';
   assert.ok(h.includes(anchor),'Production match startup anchor changed');
   h=h.replace(anchor,`leavingPage=true;window.drawFixture=(m,slots)=>{
-    window.__visualAppearance={version:m.version,round:m.state.round,slots};
+    window.__visualMatch=m;window.__visualAppearance={version:m.version,round:m.state.round,slots};
     match=m;current=m.id;seenVersion=m.version;needsSync=false;failures=0;
     document.getElementById('lobby').hidden=true;document.getElementById('battle').hidden=false;
     connection('ready','Battlefield synchronized · live');notice('Connected');
     drawMatch(m,false);
-   };window.visualAdvisorReady=()=>advisor.ready;`);
+   };window.visualAdvisorReady=()=>advisor.ready;
+   window.visualAcknowledge=async()=>{leavingPage=false;try{await refresh(true)}finally{leavingPage=true}};`);
   // A late pageshow event in WebKit must not restart the real poller.
   const lifeCycle="window.addEventListener('pageshow',()=>{leavingPage=false;recover();});";
   assert.ok(h.includes(lifeCycle),'Production page lifecycle anchor changed');
@@ -175,8 +188,15 @@ try{
   assert.equal(await confirm.isEnabled(),false);
   await page.locator('[data-action="universal-enemy:2"]').click();assert.equal(await confirm.isEnabled(),true);
   assert.equal(await page.locator('.target-selected').count(),2);
+ });
+ await capture('annex-target-confirmed',async()=>{
+  const confirm=page.locator('[data-action="universal-choice"]');
   await confirm.click();await page.waitForFunction(()=>window.__submittedActions?.some(a=>a.action==='universal-choice'));
   const payload=await page.evaluate(()=>window.__submittedActions.find(a=>a.action==='universal-choice'));assert.equal(payload.slot,0);assert.equal(payload.other,2);
+  await confirm.waitFor({state:'detached'});
+  await page.evaluate(()=>window.visualAcknowledge());
+  assert.equal(await page.locator('#board .target-selected').count(),0);
+  assert.equal(await page.locator('#notice').innerText(),'Connected');
  });
  await capture('sabotage-target',async()=>{
   await render(fixture('sabotage',{sacrifice:{slots:[1]}}));
