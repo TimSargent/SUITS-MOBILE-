@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.88",
+    "title": "Warfare battlefield and STRATOS corrections",
+    "date": "2026-12-19",
+    "changes": [
+      "Warfare deployment rows reclaim space from nested layout padding; both card rows retain their proportions, and short screens can scroll to the complete hand and results.",
+      "STRATOS respects server-approved legal deployments, including Boomerang replacement restrictions; Social Warfare command phases show advice for affordable equipped CP abilities.",
+      "Ability-target timers have a readable phase label. Scoring, card ownership and combat rules are unchanged."
+    ]
+  },
+  {
     "version": "1.1.87",
     "title": "Clearer account registration and verification",
     "date": "2026-12-19",

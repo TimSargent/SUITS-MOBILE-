@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.88 — Warfare battlefield and STRATOS corrections (2026-12-19)
+
+- Warfare deployment rows reclaim space from nested layout padding; both card rows retain their proportions, and short screens can scroll to the complete hand and results.
+- STRATOS respects server-approved legal deployments, including Boomerang replacement restrictions; Social Warfare command phases show advice for affordable equipped CP abilities.
+- Ability-target timers have a readable phase label. Scoring, card ownership and combat rules are unchanged.
+
 ## v1.1.87 — Clearer account registration and verification (2026-12-19)
 
 - Show or hide both password fields and see whether they match before registering; failed attempts preserve typed passwords while masking them again.

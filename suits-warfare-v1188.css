@@ -1,0 +1,92 @@
+/* Warfare only: nested arena sections must not inherit the lobby section's
+   12px margins and 15px padding. The two deployment rows own their space. */
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned>.arena-side {
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  gap:3px;
+  min-height:0;
+}
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned>.arena-side>h2,
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned>.arena-side>.zone-head {
+  margin:0;
+  padding:2px 4px;
+  flex:none;
+}
+/* Keep the row labels and complete cards in the same grid track. Scroll the
+   arena rather than overlapping a neighboring track on constrained screens. */
+body.suits-v11[data-pvp="battle"] #board .table-layout>.arena.v11-zoned {
+  grid-template-rows:minmax(102px,1fr) auto minmax(102px,1fr);
+  min-height:0;
+  gap:3px;
+  overflow-y:auto;
+  align-content:start;
+}
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned .arena-side>.cards {
+  flex:1 0 0;
+  container-type:size;
+  min-height:70px;
+  margin:0;
+  padding:0;
+  align-items:center;
+  align-content:center;
+  flex-wrap:nowrap;
+}
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned .arena-side>.cards>.card {
+  width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)),calc(100cqh * .72))!important;
+  height:auto!important;
+  aspect-ratio:18/25;
+  flex:0 0 auto;
+}
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned>.v11-intel-rail:not(:has(.boffin-intel)) {
+  height:14px;min-height:14px;max-height:14px;
+}
+/* Finish and ability target selection must remain scrollable as ONE page;
+   their controls must not be forced into the combat-only four-row grid. */
+body.suits-v11[data-pvp="battle"] #board:not(.v1172-active-hand)>.table-layout {
+  display:flex;
+  flex-direction:column;
+  min-height:max-content;
+}
+body.suits-v11[data-pvp="battle"] #board:not(.v1172-active-hand)>.table-layout>.arena.v11-zoned {
+  min-height:240px;
+  flex:none;
+  grid-template-rows:minmax(102px,1fr) auto minmax(102px,1fr);
+}
+body.suits-v11[data-pvp="battle"] #board:not(.v1172-active-hand)>.table-layout>.pvp-end {
+  flex:none;
+  min-height:max-content;
+  overflow:visible;
+}
+/* Exceptionally short screens need a reachable whole board and hand; don't
+   trap the hand behind the clipped bottom of a forced-height grid. */
+@media(max-height:650px) {
+  body.suits-v11[data-pvp="battle"] #board.v1172-active-hand {overflow-y:auto}
+  body.suits-v11[data-pvp="battle"] #board.v1172-active-hand>.table-layout {
+    flex:1 0 auto;
+    grid-template-rows:auto minmax(240px,1fr) auto auto;
+  }
+}
+/* Reallocate redundant chrome to the arena on portrait devices. */
+body.suits-v11[data-pvp="battle"] main {
+  padding-top:max(6px,env(safe-area-inset-top));
+  padding-bottom:max(8px,env(safe-area-inset-bottom));
+}
+body.suits-v11[data-pvp="battle"] #connection-strip {
+  margin:3px 0 4px;
+  padding:4px 8px;
+}
+body.suits-v11[data-pvp="battle"] #battle>.row {
+  margin:2px 0 5px;
+}
+body.suits-v11[data-pvp="battle"] #board .table-layout>.arena.v11-zoned {
+  grid-template-rows:minmax(90px,1fr) auto minmax(90px,1fr);
+}
+body.suits-v11[data-pvp="battle"] #board .arena.v11-zoned .arena-side>.cards {
+  min-height:65px;
+}
+body.suits-v11[data-pvp="battle"] #board:not(.v1172-active-hand)>.table-layout>.arena.v11-zoned {
+  grid-template-rows:minmax(102px,1fr) auto minmax(102px,1fr);
+}

@@ -46,7 +46,11 @@ function score(p,e,cfg,round,rounds,scenarios){
 }
 export function recommend({own,enemy,turn=0,round=1,rounds=5,cfg={},ranked=false}){
  if(ranked||turn!==0||!own?.hand?.length)return null;
- const p={...own,hand:[...own.hand],played:[...(own.played??[])]},e=publicEnemy(enemy),rules={...standardRules(),...cfg};
+ // Online views intentionally omit private effect internals. The authoritative
+ // legalRanks list can exclude temporarily blocked tokens (e.g. Boomerang).
+ // Carry the exclusions into every simulated continuation; never reintroduce them.
+ const blocked=Array.isArray(own.legalRanks)?own.hand.filter(r=>!own.legalRanks.includes(r)):[];
+ const p={...own,hand:[...own.hand],played:[...(own.played??[])],universalBlocked:[...new Set([...(own.universalBlocked??[]),...blocked])]},e=publicEnemy(enemy),rules={...standardRules(),...cfg};
  if(p.played.length>=deploymentLimit(p))return null;
  const scenarios=enemyScenarios(p,e,rules),legal=[...new Set(p.hand.filter(r=>canDeployRank(p,r)))];
  if(!legal.length)return null;
@@ -80,7 +84,7 @@ export function tacticalAdvice(ctx){
  if(p.faction===ALIEN&&printed(r)===DRONE&&best.sequence.concat(p.played).filter(x=>printed(x)===DRONE).length>=3&&!p.cancelledDrone)return lead+'Three Drones can unlock an additional deployment.';
  if(best.signature)return lead+best.signature.name+(best.signature.nextDraw?' can earn an extra draw next round.':' can block 3 incoming damage.');
  if(p.target===r&&['overclock','mutation'].includes(p.ability))return lead+'Trigger '+(p.ability==='overclock'?'Overclock for +4':'Mutation for +2')+' score.';
- if(p.faction==='Afton Down'&&best.bonus>=7)return lead+'Aim for '+best.sequence.map(short).join(' → ')+' to complete your straight.';
+ if(p.faction==='Afton Down'&&best.bonus>=7)return lead+(best.sequence.length>1?'Then '+best.sequence.slice(1).map(short).join(' → ')+' to complete your straight.':'Complete your straight.');
  if(p.faction==='Diamonds'&&!p.played.length&&e.played?.length&&breakdown({...p,played:[r]},publicEnemy(e),{...standardRules(),...ctx.cfg}).faction===3)return lead+'Open below their '+short(e.played[0])+' for the +3 faction bonus.';
  if(p.faction==='Verd'&&best.sequence.length>1&&best.bonus>0&&best.sequence.some((r,i)=>i>0&&printed(r)>printed(best.sequence[i-1])))return lead+'Sequence '+best.sequence.map(short).join(' → ')+' for ascending points.';
  if(p.faction==='Boffin'&&best.sequence.length>1&&best.bonus>0&&best.sequence.some((r,i)=>i>0&&printed(r)<printed(best.sequence[i-1])))return lead+'Sequence '+best.sequence.map(short).join(' → ')+' for descending points.';
@@ -91,7 +95,7 @@ export function tacticalAdvice(ctx){
  return lead+(best.sequence.length>1?'Plan '+best.sequence.map(short).join(' → ')+'.':'Projected line: '+Math.round(best.score)+' score before unresolved effects.');
 }
 export function commandAdvice({own:p,enemy:e,options=[],round=1,rounds=5,life=15}){
- const legal=options.filter(x=>!x.reason&&x.cost<=p.cp);
+ const legal=options.filter(x=>x.owned!==false&&!x.reason&&Number.isFinite(x.cost)&&x.cost<=p.cp);
  const has=id=>legal.find(x=>x.id===id),missing=Math.max(0,life-p.life),weak=p.life<=5,late=round>=rounds;
  const pick=(id,why)=>{const a=has(id);return a?a.name+' · '+a.cost+' CP. '+why:null};
  if(!legal.length)return 'Save CP; no equipped ability is currently available.';
@@ -101,6 +105,6 @@ export function commandAdvice({own:p,enemy:e,options=[],round=1,rounds=5,life=15
  if(p.faction==='Verd'&&has('symbiosis')&&p.discard?.length>=2)return pick('symbiosis','Fuse two discarded cards; plan other deployments at ranks 2–10.');
  if(p.faction==='Alien Collective'&&has('swarm-ascendancy')&&p.hand.filter(r=>printed(r)===DRONE).length>=2)return pick('swarm-ascendancy','Boost Drones, but Demons cannot deploy.');
  if(has('zombify')&&p.discard?.some(r=>value(r)>=9))return pick('zombify','Recover a high-value discard at −2 attack; it is exiled after use.');
- if(late){const x=pick('singularity','Amplify your highest deployed card.')||pick('apex','Gain +9 score.')||pick('elite','Gain +5 score.')||pick('predatory','Gain +6 score.');if(x)return x;return legal[0].name+' is available. Spend CP only if it improves the final engagement.'}
+ if(late){const x=(missing>=2&&pick('regen','Recover HP for the final engagement.'))||pick('singularity','Amplify your highest deployed card.')||pick('apex','Gain +9 score.')||pick('elite','Gain +5 score.')||pick('predatory','Gain +6 score.');if(x)return x;return legal[0].name+' is available. Spend CP only if it improves the final engagement.'}
  return 'Save CP if your current hand can compete; keep options open for later engagements.';
 }

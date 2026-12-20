@@ -1,0 +1,53 @@
+name: Warfare visual regression
+on:
+  pull_request:
+    paths:
+      - 'multiplayer-v100.html'
+      - 'suits-warfare-v1188.css'
+      - 'suits-live-*.mjs'
+      - 'suits-live-*.css'
+      - 'stratos-advisor-v1159*.mjs'
+      - 'diamonds-collector-*.mjs'
+      - 'diamonds-collector-*.css'
+      - 'match-appearance-*.mjs'
+      - 'warfare-v1188.browser.mjs'
+      - 'assets/**'
+      - '.github/workflows/warfare-v1188.yml'
+  push:
+    branches: [warfare-v1188-fixes]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test stratos-advisor-v1159.test.mjs match-appearance-v1186.test.mjs combat-ability-alert-v1162.test.mjs pvp-clock-v1087.test.mjs pvp-proceed-v1094.test.mjs
+  visual:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node warfare-v1188.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warfare-visual-${{ matrix.engine }}
+          path: visual-results/
+          if-no-files-found: warn
+          retention-days: 14

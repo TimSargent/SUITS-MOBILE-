@@ -8,7 +8,7 @@ import {displayFaction} from './faction-display-v1113.mjs';
 import {fadeUpdate,fadeIn} from './suits-motion-v110-08.mjs';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {disclosureMarkup,setDisclosure} from './suits-drawer-v110-10.mjs';
-import {tacticalAdvice} from './stratos-advisor-v1159.mjs';
+import {tacticalAdvice} from './stratos-advisor-v1159.mjs?v=1188';
 const icons={trade:'<path d="M3 7h18m-4-4 4 4-4 4M21 17H3m4-4-4 4 4 4"/>',swords:'<path d="m14.5 17.5 3 3 3-3-3-3M3 3l6 2 8 8-4 4-8-8-2-6ZM14 9l5-5 2-1-1 3-5 5M9 14l-5 5-1 2 3-1 5-5"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/><path d="M17 3.2a4 4 0 0 1 0 7.6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',training:'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6c4 3 8 3 12 0v-6m4-2v7"/>',shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-5"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 3 3-1 3 1 4-3v-4l2-2-2-4-3-1-1-3H9Z"/>',layers:'<path d="m12 2 10 5-10 5L2 7l10-5Zm-10 10 10 5 10-5M2 17l10 5 10-5"/>',medal:'<circle cx="12" cy="15" r="6"/><path d="m7 10-4-7h6l3 6 3-6h6l-4 7m-7 5 2 2 2-2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>'};
 const icon=(n,cl='')=>'<svg class="'+cl+'" viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 

@@ -1,0 +1,141 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+
+// Run against actual production markup and renderer; replace only the network
+// boundary with deterministic, non-player fixture data. Never connect to live SUITS.
+const engine=process.env.VISUAL_ENGINE||'chromium';
+const captureDir=resolve(process.env.VISUAL_OUTPUT||'visual-results',engine);
+mkdirSync(captureDir,{recursive:true});
+const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const server=createServer((req,res)=>{
+ const path=resolve('.','.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ if(!path.startsWith(resolve('.')+'/')||!existsSync(path)||!statSync(path).isFile()){res.writeHead(404).end();return}
+ res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');res.end(readFileSync(path))
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port;
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
+const results=[],failures=[];
+const own={faction:'Afton Down',life:11,cp:10,played:[7,13],hand:[2,6,-1032392],legalRanks:[2,6],handCount:3,discard:[3,4,5],deploymentLimit:3};
+const enemy={faction:'Verd',life:7,cp:5,played:[4,9,13],handCount:2,deploymentLimit:3};
+let version=0;
+function fixture(stage='combat',extra={},mExtra={}){
+ return {id:'visual-fixture',me:0,p1:'visual-own',p2:'visual-enemy',version:++version,ranked:false,status:'active',opponent:'Opponent • test',state:{engineVersion:'shared',round:3,phase:'play',turn:0,actionRequired:true,clock:{stage,deadline:new Date(Date.now()+60000).toISOString()},players:[own,enemy],cfg:{phasedRounds:true},...extra},...mExtra};
+}
+function cosmetics(m){
+ // Fake verified opponent slot, not a real account or inventory record.
+ return m.state.players[1].faction==='Verd'&&m.state.players[1].played.includes(13)?[{seat:m.p2,slot:m.state.players[1].played.indexOf(13),rank:13,appearance:{faction:'Verd',edition:1,serial:1,card_count:13,card_position:13,owner_user_id:m.p2,foil_positions:[13],art_variant:'joshua-relic'}}]:[];
+}
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',deviceScaleFactor:1});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+  const url=route.request().url();
+  if(!url.startsWith(base))return route.abort(); // deny every live request
+  if(new URL(url).pathname!='/multiplayer-v100.html')return route.continue();
+  let h=readFileSync('multiplayer-v100.html','utf8');
+  // Preserve the original drawMatch, card(), layoutBattle(), aspect rules,
+  // appearance resolver, and STRATOS. Stub authenticated API responses only.
+  const apiAnchor="const realApi=accounts(localStorage,()=>{});";
+  assert.ok(h.includes(apiAnchor),'Production API anchor changed');
+  h=h.replace(apiAnchor,apiAnchor+`
+   Object.assign(realApi,{
+    auth:async()=>({user:{id:'visual-own'}}),user:async()=>({id:'visual-own'}),
+    loadDecks:async()=>({decks:[]}),collectibleDecks:async()=>({uid:'visual-own',decks:[]}),
+    matchCollectibles:async()=>[],revealedMatchCollectibles:async()=>window.__visualAppearance,
+    recordCollectibleEvents:async()=>{},rankLabels:async()=>[],onlineReward:async()=>0,
+    comms:async()=>({messages:[],blocked:[],blocks:[],uid:'visual-own'})
+   });`);
+  // Stop all background polling and hide no production HUD elements.
+  const anchor='if(!privateTest)void diamondCollection.load();queuePoll(0);setInterval(tickClock,200);setInterval(()=>{if(!document.hidden&&!needsSync&&!busy)checkIn()},5000);';
+  assert.ok(h.includes(anchor),'Production match startup anchor changed');
+  h=h.replace(anchor,`leavingPage=true;window.drawFixture=(m,slots)=>{
+    window.__visualAppearance={version:m.version,round:m.state.round,slots};
+    match=m;current=m.id;seenVersion=m.version;
+    document.getElementById('lobby').hidden=true;document.getElementById('battle').hidden=false;
+    connection('ready','Battlefield synchronized · live');notice('Connected');
+    drawMatch(m,false);
+   };window.visualAdvisorReady=()=>advisor.ready;`);
+  h=h.replace('<script type="module" src="./site-visit-v1163.mjs"></script>','');
+  return route.fulfill({contentType:'text/html',body:h});
+ });
+ await page.goto(base+'/multiplayer-v100.html');
+ await page.waitForFunction(()=>typeof window.drawFixture==='function'&&window.visualAdvisorReady());
+ const rectMetrics=()=>page.evaluate(()=>{
+  const rect=e=>e.getBoundingClientRect(),arena=document.querySelector('#board .arena'),ar=rect(arena),sides=[...arena.querySelectorAll('.arena-side')],hand=document.querySelector('.panel.hand');
+  const cards=[...arena.querySelectorAll('.cards>.card')];
+  return {arenaHeight:ar.height,arenaScroll:arena.scrollHeight-arena.clientHeight,cardWidths:cards.map(c=>rect(c).width),cardAspect:cards.map(c=>rect(c).width/rect(c).height),
+   rows:sides.map(s=>{const r=rect(s);return [...s.querySelectorAll('.cards>.card')].every(c=>{const x=rect(c);return x.top>=r.top-1&&x.bottom<=r.bottom+1&&x.left>=r.left-1&&x.right<=r.right+1})}),
+   rowCardsOverlap:sides.some(s=>{const cs=[...s.querySelectorAll('.cards>.card')].map(rect);return cs.some((c,i)=>i>0&&c.left<cs[i-1].right-1)}),
+   overlap:rect(sides[0]).bottom>rect(sides[1]).top,divider:rect(arena.querySelector('.arena-divider')).top,
+   hand:hand?rect(hand).bottom:null,viewport:innerHeight,bodyOverflow:document.documentElement.scrollWidth>innerWidth+1,
+   imageFailures:cards.flatMap(c=>[...c.querySelectorAll('img')]).filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src),
+   handActions:[...document.querySelectorAll('.panel.hand button[data-action]')].map(x=>x.dataset.action)};
+ });
+ async function render(m){
+  await page.evaluate(([m,slots])=>window.drawFixture(m,slots),[m,cosmetics(m)]);
+  // Wait for the async public appearance to cause the same production repaint.
+  if(cosmetics(m).length&&m.state.phase!=='shop'&&m.state.phase!=='prepare'&&m.state.clock.stage!=='resolve')await page.locator('#pvp-field-1 .collector-foil').first().waitFor({state:'attached',timeout:5000});
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#board .card img')].map(i=>i.decode().catch(()=>{})))});
+ }
+ async function capture(name,check){
+  let details;
+  try{details=await check();results.push({name,passed:true,details})}
+  catch(e){failures.push(name+': '+e.message);results.push({name,passed:false,error:e.message,details})}
+  finally{await page.screenshot({path:resolve(captureDir,name+'.png'),fullPage:true,animations:'disabled'}).catch(e=>failures.push(name+' screenshot: '+e.message))}
+ }
+ const testGeometry=async (height,{normal=true,replacement=false}={})=>{
+  const metrics=await rectMetrics();
+  console.log(JSON.stringify(metrics));
+  assert.ok(metrics.rows.every(Boolean),JSON.stringify(metrics));assert.ok(!metrics.overlap&&!metrics.rowCardsOverlap);
+  assert.ok(metrics.cardAspect.every(v=>Math.abs(v-.72)<.045),JSON.stringify(metrics));
+  assert.ok(Math.min(...metrics.cardWidths)>=45,JSON.stringify(metrics));
+  assert.equal(metrics.bodyOverflow,false);assert.deepEqual(metrics.imageFailures,[]);
+  assert.deepEqual(metrics.handActions,['play:2','play:6']);
+  assert.doesNotMatch(await page.locator('#v11-pvp-advice').innerText(),/Play Q/);
+  assert.match(await page.locator('#v11-pvp-advice').innerText(),/Play 6/);
+  // A short viewport may scroll; the rows themselves must not overlap and
+  // the primary hand action must be reachable, even when the alert needs room.
+  if(normal){assert.ok(metrics.arenaScroll<=2,JSON.stringify(metrics));assert.ok(metrics.hand<=height,JSON.stringify(metrics))}
+  else await page.locator('.panel.hand [data-action="play:6"]').scrollIntoViewIfNeeded();
+  return metrics;
+ };
+ for(const [width,height] of [[390,844],[360,780],[430,932],[768,1024],[320,568]]){
+  await page.setViewportSize({width,height});
+  await capture('combat-'+width+'x'+height,async()=>{await render(fixture());return testGeometry(height,{normal:height>=780})});
+ }
+ await page.setViewportSize({width:390,height:844});
+ await capture('boomerang-replacement',async()=>{
+  await render(fixture('combat',{universalEvents:[{kind:'boomerang',actor:1,target:0,rank:-1032392}]}));
+  assert.match(await page.locator('#board').innerText(),/BOOMERANG/i);return testGeometry(844,{normal:false,replacement:true});
+ });
+ await capture('ability-target',async()=>{
+  await render(fixture('universal',{actionRequired:false,turn:1}));
+  assert.match(await page.locator('#pvp-phase-clock').innerText(),/ABILITY TARGET/);
+  assert.equal(await page.locator('#v11-pvp-advice').count(),0);
+ });
+ await capture('command-final-round',async()=>{
+  const p={...own,life:9,cp:20,shop:[{id:'regen',name:'Regeneration',cost:2,owned:true,desc:'Restore 2 HP.'},{id:'restore',name:'Restore',cost:10,owned:false,desc:'Restore HP.'}]};
+  await render(fixture('command',{round:5,phase:'shop',players:[p,enemy]}));
+  assert.match(await page.locator('.v11-recon-advice').innerText(),/Regeneration/);
+  assert.doesNotMatch(await page.locator('.v11-recon-advice').innerText(),/Restore ·/);
+  await page.getByText('Save CP & continue',{exact:true}).scrollIntoViewIfNeeded();assert.ok(await page.getByText('Save CP & continue',{exact:true}).isVisible());
+ });
+ for(const [outcome,winner] of [['victory',0],['defeat',1]]){
+  await capture(outcome,async()=>{
+   await render(fixture('end',{round:5,phase:'end',winner,players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished'}));
+   await page.locator('.pvp-end button[data-action="return-lobby"]').scrollIntoViewIfNeeded();
+   assert.equal(await page.locator('.pvp-end h2').innerText(),outcome.toUpperCase());
+   assert.ok(await page.locator('.pvp-end button[data-action="return-lobby"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+  });
+ }
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(failures,[]);
+ console.log('Visual Warfare regression passed: '+results.length+' screenshots, '+engine);
+}finally{
+ writeFileSync(resolve(captureDir,'results.json'),JSON.stringify({engine,results,failures},null,2));
+ await browser.close();server.close();
+}
