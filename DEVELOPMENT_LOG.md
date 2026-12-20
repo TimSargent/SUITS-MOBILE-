@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 397**
+**Development commits: 398**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.96 | 2026-12-20 | v1.1.96 — Tables concurrent engagements and proportional battlefield | [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) |
 | 1.1.95 | 2026-12-20 | v1.1.95 — Tables target lock, focused combat and named seats | [455a727b](https://github.com/TimSargent/SUITS-MOBILE-/commit/455a727b56c72fc9764ef4c7b53e368371c8f5bf) |
 | 1.1.94 | 2026-12-20 | v1.1.94 — Tables stability and Crystalline stop-motion growth | [85ebb978](https://github.com/TimSargent/SUITS-MOBILE-/commit/85ebb9782d8c5e77a60555043f8b2fe782a1ad21) |
 | 1.1.93 | 2026-12-20 | v1.1.93 — Crystalline artwork evolution and morphing | [9b352259](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b352259b2e50407a885cc68187609697b21d6d8) |
@@ -201,6 +202,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) — v1.1.96 — Tables concurrent engagements and proportional battlefield
 - [455a727b](https://github.com/TimSargent/SUITS-MOBILE-/commit/455a727b56c72fc9764ef4c7b53e368371c8f5bf) — v1.1.95 — Tables target lock, focused combat and named seats
 - [85ebb978](https://github.com/TimSargent/SUITS-MOBILE-/commit/85ebb9782d8c5e77a60555043f8b2fe782a1ad21) — v1.1.94 — Tables stability and Crystalline stop-motion growth
 - [9b352259](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b352259b2e50407a885cc68187609697b21d6d8) — v1.1.93 — Crystalline artwork evolution and morphing
