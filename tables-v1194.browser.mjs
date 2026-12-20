@@ -1,6 +1,6 @@
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
-import {readFileSync,existsSync,statSync} from 'node:fs';
+import {readFileSync,existsSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
 import {startTableMatch,tableMatchView,applyTableAction,advanceTableClock} from './supabase/functions/suits-pvp/tables-engine.mjs';
@@ -13,12 +13,12 @@ const anchor='<script type="module">\nimport {createMatchAppearance}';
 assert.ok(html.includes(anchor),'Tables application anchor changed');
 // Actual styling and battlefield module; no live API, auth, or player data.
 const fixtureHTML=html.slice(0,html.indexOf(anchor))+`<script type="module">
-import {mountTableBattlefield} from './tables-battlefield.mjs?v=1195';
+import {mountTableBattlefield} from './tables-battlefield.mjs?v=1196';
 document.body.classList.add('tables-in-match');document.body.dataset.screen='combat';
 document.querySelector('#tables-loading').hidden=true;
 const app=document.querySelector('#app');
 const battle=mountTableBattlefield(app,{send:async body=>{window.actions.push(body);if(window.nextSnapshot)battle.update(window.nextSnapshot);return true},clock:()=>{},openRules:()=>{},advisorEnabled:()=>true,rankName:n=>n});
-window.actions=[];window.draw=s=>battle.update(s);
+window.actions=[];window.draw=s=>{battle.update(s);const clock=document.querySelector('#match-clock');if(clock){clock.textContent=s.match.deadline==null?'':clock.closest('.table-duel-clock')?'00:15':'15s'}};
 </script></body></html>`;
 const server=createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');
@@ -103,32 +103,35 @@ try{
   assert.equal(await p.getByRole('button',{name:'Selected target: Josh',exact:true}).getAttribute('aria-pressed'),'true');
   assert.equal(await board.getAttribute('data-focus'),'false','Preview is not a confirmed target');
   assert.equal(await p.evaluate(()=>window.actions.length),0);
-  await p.evaluate(()=>window.chosenSeat=document.querySelector('.table-seat.target'));
+  await p.evaluate(()=>window.chosenField=document.querySelector('.table-seat.target .table-field'));
   // Lock target only after receiving authoritative snapshot.
   state=applyTableAction(state,'p0',{type:'target',target:'p1',version:state.version},++now);
   assert.ok(!('targets' in view().match),'Other selections must stay private');
   await p.evaluate(s=>window.nextSnapshot=s,view());
   await p.getByRole('button',{name:'Lock target: Josh'}).click();
   await p.waitForFunction(()=>document.querySelector('.table-battle').dataset.focus==='true');
-  assert.equal(await p.locator('.table-focus-zone .table-seat').count(),1);
-  assert.equal(await p.evaluate(()=>document.querySelector('.table-focus-zone .table-seat')===window.chosenSeat),true,'Move, do not clone the real seat');
-  assert.equal(await p.locator('.table-opponents .table-seat:visible').count(),count-2);
+  assert.equal(await p.locator('.duel-layout .table-locked-hud').count(),1);
+  assert.equal(await p.evaluate(()=>document.querySelector('.duel-layout .arena-side .table-field')===window.chosenField),true,'Move, do not clone the real seat');
+  assert.equal(await p.locator('.table-background-seats .table-seat:visible').count(),count-2);
   assert.equal(await p.locator('.table-target-button:visible').count(),0);
   assert.equal(await p.evaluate(()=>window.actions.filter(a=>a.action==='target').length),1);
   await p.waitForTimeout(400);
-  await fit('.table-focus-zone .table-field');await fit('.table-opponents .table-seat:visible');
+  await fit('.duel-layout .arena-side:first-child .table-field');await fit('.table-background-seats .table-seat:visible');
   // Other commanders lock without revealing their targets. Combat remains focused.
   for(let i=1;i<count;i++)state=applyTableAction(state,'p'+i,{type:'target',target:'p0',version:state.version},++now);
   assert.equal(state.phase,'combat');await draw();
   assert.equal(await board.getAttribute('data-focus'),'true');
-  await fit('.table-focus-zone .table-field');await fit('.table-own .table-field');
+  await fit('.duel-layout .arena-side:first-child .table-field');await fit('.duel-layout .arena-side:nth-of-type(2) .table-field');
+  const proportions=await p.locator('.duel-layout .arena-side .table-slot').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return [r.width,r.height]}));for(const [w,h] of proportions)assert.ok(w>10&&Math.abs(w/h-18/25)<.025,JSON.stringify({width,height,w,h}));assert.ok(Math.abs(proportions[0][0]-proportions[3][0])<2,'Both sides must have equal card sizes');
+  if(height>width){const geom=await p.locator('.duel-layout').evaluate(n=>({width:n.getBoundingClientRect().width,board:n.parentElement.getBoundingClientRect().width,hud:n.querySelector('.table-locked-hud').getBoundingClientRect().height,arena:n.querySelector('.arena').getBoundingClientRect().height}));assert.ok(geom.width>geom.board*.85&&geom.hud<100&&geom.arena>geom.hud*1.4,JSON.stringify({width,height,geom}));if(height>=800&&proportions[0][0]<45){mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/diagnostic-'+count+'.png'});const debug=await p.locator('.duel-layout').evaluate(n=>[n,...n.querySelectorAll(':scope > *, .arena-side, .table-field, .table-slot')].filter(x=>x.getBoundingClientRect().height).map(x=>{const r=x.getBoundingClientRect(),cs=getComputedStyle(x);return {class:x.className,w:r.width,h:r.height,rows:cs.gridTemplateRows,cols:cs.gridTemplateColumns,display:cs.display,height:cs.height,maxHeight:cs.maxHeight,minHeight:cs.minHeight,flex:cs.flex,align:cs.alignItems,container:cs.containerType}}));console.log(JSON.stringify({width,height,geom,proportions,debug}));}if(height>=800)assert.ok(proportions[0][0]>=60,'Battlefield cards too small');}
   assert.equal(await p.locator('.table-hand-fixed .card:enabled').count(),5);
   // A real play via the UI lands in the original player field.
   const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},++now);
   await p.evaluate(s=>window.nextSnapshot=s,view());
   await p.locator('.table-hand-fixed .card:enabled').first().click();
   await p.waitForFunction(()=>window.actions.some(a=>a.action==='play'));
-  assert.equal(await p.locator('.table-own .table-slot .card').count(),1);
+  assert.equal(await p.locator('.duel-layout .arena-side:nth-of-type(2) .table-slot .card').count(),1);
+  if(count===4&&width===375){while(state.players[1].played.length<2){const actor=state.players.find(x=>x.id===state.turn);state=applyTableAction(state,actor.id,{type:'play',rank:actor.hand[0],version:state.version},++now)}await draw();await p.waitForTimeout(350);mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/SUITS-Tables-Refined-Combat.png'});}
   // Resolve using authoritative engine actions; opponents play their highest card.
   while(state.phase==='combat'){
    const actor=state.turn,player=state.players.find(x=>x.id===actor);
