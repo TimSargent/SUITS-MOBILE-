@@ -56,7 +56,7 @@ test('Inspection reuses the card inspector in collection mode, without deploymen
  const s=readFileSync(new URL('./deck-inspection-v1171.mjs',import.meta.url),'utf8'),home=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8'),css=readFileSync(new URL('./deck-inspection-v1171.css',import.meta.url),'utf8');
  assert.match(s,/mountCardInspector\(\{root:rail,api,motion,collection:true\}\)/);
  assert.match(s,/inspector\.open\(/);assert.doesNotMatch(s,/inspector\.refresh|recordCollectibleEvents|saveDecks/);
- assert.match(home,/ownedDeckFor:\(f,r,d\)=>resolveCardSelection\(diamondCollection\.allForOwner\(profile\.accountUid\),f,r,d\)/);
+ assert.match(home,/ownedDeckFor:\(f,r,d,position\)=>resolveCardSelection\(diamondCollection\.allForOwner\(profile\.accountUid\),f,r,d,position\)/);
  assert.match(home,/deckViewer\.reset\(\);decks\.reset\(\)/);
  assert.match(css,/scroll-snap-type:x mandatory/);assert.match(css,/prefers-reduced-motion/);
 });

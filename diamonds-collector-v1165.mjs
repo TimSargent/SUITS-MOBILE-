@@ -1,3 +1,4 @@
+import {CRYSTAL_DECK,resetGrowth} from './new-races-v1109.mjs';
 import {humanCard as baseHumanCard} from './battle-ui-v1029.mjs';
 
 export const DIAMOND_RANKS=Object.freeze([14,2,3,4,5,6,7,8,9,10,11,12,13]);
@@ -9,19 +10,36 @@ const rankLabel=r=>({14:'A',11:'J',12:'Q',13:'K'}[r]||String(r));
 const brandCorners=(rank,kind)=>rank===14?'':'<span class="collector-print-rank collector-print-rank-top '+kind+'">'+rankLabel(rank)+'</span><span class="collector-print-rank collector-print-rank-bottom '+kind+'">'+rankLabel(rank)+'</span>';
 
 
+export const ALIEN_COLLECTIBLE_RANKS=Object.freeze({
+ 'Alien Collective':Object.freeze([...Array(7).fill(106),...Array(5).fill(108),103]),
+ Crystalline:CRYSTAL_DECK,
+});
+const prefixes=Object.freeze({'Diamonds':'DIA','Verd':'VERD','Afton Down':'AFTON','Boffin':'BOFFIN','Alien Collective':'ALIENCOLLECTIVE',Crystalline:'CRYSTALLINE'});
+export const isAlienCollectible=f=>Object.hasOwn(ALIEN_COLLECTIBLE_RANKS,f);
+export function rankForCard(c){
+ if(isAlienCollectible(c?.faction))return ALIEN_COLLECTIBLE_RANKS[c.faction][c.card_position-1];
+ return c?.card_position===1||c?.card_position==null?14:c.card_position;
+}
 export function collectibleIdentity(rank,deck){
- if(!DIAMOND_RANKS.includes(rank)||!['Diamonds','Verd','Afton Down','Boffin'].includes(deck?.faction)||deck.edition!==1||
-    deck.card_count!==13||!validSerial(deck.serial)||(deck.card_position!=null&&deck.card_position!==(rank===14?1:rank)))return null;
- const edition=pad(deck.edition,2),serial=pad(deck.serial,5),position=pad(rank===14?1:rank,2);
- return Object.freeze({edition,serial,position,cardId:({'Diamonds':'DIA','Verd':'VERD','Afton Down':'AFTON','Boffin':'BOFFIN'}[deck.faction])+'-'+edition+'-'+serial+'-'+position});
+ if(!deck||!Object.hasOwn(prefixes,deck.faction)||deck.edition!==1||deck.card_count!==13||!validSerial(deck.serial))return null;
+ const alien=isAlienCollectible(deck.faction);
+ // Repeated alien ranks never resolve from a deck serial alone.
+ const slot=alien?deck.card_position:rank===14?1:rank;
+ if(alien?(!Number.isInteger(slot)||slot<1||slot>13||rankForCard(deck)!==(deck.faction==='Crystalline'?resetGrowth(rank):rank)):(!DIAMOND_RANKS.includes(rank)||deck.card_position!=null&&deck.card_position!==slot))return null;
+ const edition=pad(deck.edition,2),serial=pad(deck.serial,5),position=pad(slot,2);
+ const cardId=prefixes[deck.faction]+'-'+edition+'-'+serial+'-'+position;
+ if(deck.card_id!=null&&deck.card_id!==cardId)return null;
+ return Object.freeze({edition,serial,position,cardId});
 }
 
 export function diamondIdentity(rank,deck){return deck?.faction==='Diamonds'?collectibleIdentity(rank,deck):null}
 export function deckForFaction(decks,faction,rank=null,cardId=null){
  const list=Array.isArray(decks)?decks:decks?[decks]:[];
+ if(isAlienCollectible(faction)&&rank!=null&&!cardId)return null;
  return list.find(d=>d.faction===faction&&(rank==null||collectibleIdentity(rank,d))&&(!cardId||collectibleIdentity(rank,d)?.cardId===cardId))||null;
 }
-export function resolveCardSelection(cards,faction,rank,loadout){
+export function resolveCardSelection(cards,faction,rank,loadout,explicitPosition=null){
+ if(isAlienCollectible(faction))return Number.isInteger(explicitPosition)?(cards||[]).find(c=>c.faction===faction&&c.card_position===explicitPosition&&collectibleIdentity(rank,c))||null:null;
  const position=rank===14?1:rank,selected=loadout?.cardSelections?.[position];
  if(selected===null)return null;
  return deckForFaction(cards,faction,rank,selected);
@@ -33,7 +51,7 @@ export function equipmentForLoadout(cards,loadout){
 // Cosmetic finishes come only from the authenticated server entitlement, not profile preferences.
 export function collectibleFinish(rank,deck){
  const id=collectibleIdentity(rank,deck);
- return id&&deck.faction!=='Afton Down'&&deck.owner_user_id&&[11,12,13,14].includes(rank)&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
+ return id&&!isAlienCollectible(deck.faction)&&deck.faction!=='Afton Down'&&deck.owner_user_id&&[11,12,13,14].includes(rank)&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
 }
 export function diamondFinish(rank,deck){return deck?.faction==='Diamonds'?collectibleFinish(rank,deck):'standard'}
 export function humanCard(rank,faction,action='',extra='',deck=null){
@@ -112,7 +130,7 @@ export function createDiamondCollection(api){
     if(!data?.uid||expectedOwner&&data.uid!==expectedOwner){state='empty';return null}
     owner=data.uid;
     const source=individual?data.cards:data.decks;
-    const candidates=Array.isArray(source)?source.filter(d=>d.owner_user_id===owner&&collectibleIdentity(d.card_position===1||d.card_position==null?14:d.card_position,d)):[];
+    const candidates=Array.isArray(source)?source.filter(d=>d.owner_user_id===owner&&collectibleIdentity(rankForCard(d),d)):[];
     if(individual){
      decks=Object.freeze(candidates.map(d=>Object.freeze({...d,foil_positions:Object.freeze([...(d.foil_positions||[])])})));
      state=decks.length?'ready':'empty';return decks[0]||null;

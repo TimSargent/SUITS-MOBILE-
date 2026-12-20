@@ -59,7 +59,8 @@ test('all live modes load the updated renderer and do not display duplicate gene
  const version=(f,ext)=>read(f).match(new RegExp('diamonds-collector-v1165\\.'+ext+'\\?v=(\\d+)'))?.[1];
  const current=version(routes[0],'mjs');assert.ok(current&&Number(current)>=1175);
  for(const f of routes){assert.equal(version(f,'css'),current,f);if(f!=='trading-table-v1176.html')assert.equal(version(f,'mjs'),current,f)}
- for(const f of ['card-inspector-v1167.mjs','deck-inspection-v1171.mjs','deck-loadout-ui-v1156.mjs','tables-battlefield.mjs','trading-table-v1176.mjs','trading-table-ui-v1176.mjs'])assert.equal(version(f,'mjs'),current,f);
+ for(const f of ['card-inspector-v1167.mjs','deck-inspection-v1171.mjs','deck-loadout-ui-v1156.mjs','tables-battlefield.mjs','trading-table-v1176.mjs'])assert.equal(version(f,'mjs'),current,f);
+ assert.equal(read('trading-table-ui-v1176.mjs').match(/collection-base-decks-v1188\.mjs\?v=(\d+)/)?.[1],current);
  assert.ok(read('diamonds-collector-v1165.css').includes('.card.collector-afton > .corner,.card.collector-afton > .pip{visibility:hidden!important}'));
  assert.ok(read('collection-v1165.html').includes('collectionRows(collection.decks)'));
 });

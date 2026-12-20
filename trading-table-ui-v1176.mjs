@@ -1,7 +1,7 @@
-import {accounts} from './accounts-v070.mjs?v=1193';
-import {humanCard} from './diamonds-collector-v1165.mjs?v=1193';
+import {accounts} from './accounts-v070.mjs?v=1197';
+import {serializedCardMarkup} from './collection-base-decks-v1188.mjs?v=1197';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {TRADE_TABS,canonicalCard,printedRank,cardLabel,ownedOptions,prepareOffer,availableActions,statusLabel,actionLabel,countIncoming} from './trading-table-v1176.mjs?v=1193';
+import {TRADE_TABS,canonicalCard,printedRank,cardLabel,ownedOptions,prepareOffer,availableActions,statusLabel,actionLabel,countIncoming} from './trading-table-v1176.mjs?v=1197';
 const $=id=>document.getElementById(id),api=accounts(localStorage,()=>{});
 const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=='')n.textContent=txt;return n};
 const button=(label,click,cls='')=>{const b=el('button',cls,label);b.type='button';b.onclick=click;return b};
@@ -30,7 +30,7 @@ function tabs(){
 function art(c,{inspect=true}={}){
  const v=canonicalCard(c);const wrap=el('div');
  if(!v){wrap.append(el('div','trade-placeholder','Select a card'));return wrap}
- const box=el('div','trade-art');box.innerHTML=humanCard(printedRank(v),v.faction,'','',v);const card=box.querySelector('button');card.type='button';card.disabled=!inspect;card.removeAttribute('data-action');card.setAttribute('aria-label','Inspect '+cardLabel(v));if(inspect)card.onclick=()=>void inspectCard(v);
+ const box=el('div','trade-art');box.innerHTML=serializedCardMarkup(printedRank(v),v.faction,'','',v);const card=box.querySelector('button');card.type='button';card.disabled=!inspect;card.removeAttribute('data-action');card.setAttribute('aria-label','Inspect '+cardLabel(v));if(inspect)card.onclick=()=>void inspectCard(v);
  wrap.append(box,el('p','trade-card-caption',cardLabel(v)),el('div','trade-serial',v.card_id));return wrap;
 }
 function pair(left,right,leftLabel,rightLabel,gift=false,inspect=true){

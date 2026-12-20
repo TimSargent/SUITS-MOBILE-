@@ -133,3 +133,11 @@
 @media(prefers-reduced-motion:no-preference){
  body:not(.no-ui-motion) .card-inspector[open]:not(.no-motion) .card.collector-verd-genesis.collector-foil>.collector-face::before{display:block;background:var(--verd-animation) center/100% 100% no-repeat;animation:none;mask:none;-webkit-mask:none;mix-blend-mode:normal;opacity:1;z-index:1}
 }
+
+/* Permanent serial labels for individual alien cards; printed art stays unchanged. */
+.card[data-collector-faction="Alien Collective"],.card[data-collector-faction="Crystalline"],.card:has(>.alien-collector-serial){container-type:inline-size;position:relative;isolation:isolate}
+.card>.alien-collector-serial,.card>.alien-collector-position{position:absolute;z-index:4;pointer-events:none;font:400 3.8cqw/1 "Suits Stencil",Arial,sans-serif!important;color:#252932;white-space:nowrap}
+.card>.alien-collector-serial{top:3%;right:4%}
+.card>.alien-collector-position{bottom:3%;left:4%}
+.card.alien-card>.alien-collector-serial,.card.alien-card>.alien-collector-position{color:#fff;background:#101013d9;border-radius:1cqw;padding:1cqw}
+.card.base-deck-card.alien-card>.alien-face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit}
