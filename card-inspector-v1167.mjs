@@ -1,6 +1,6 @@
-import {crystallineArtwork} from './crystalline-cards-v1191.mjs';
+import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1193';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1192';
+import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1193';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};

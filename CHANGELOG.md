@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.93 — Crystalline artwork evolution (2026-12-20)
+
+- Crystalline artwork now evolves with its visible growth value: Genesis Shard (7), Blade Entity (8–9), Warden (10–11), and Colossus (12+).
+- Standard and foil inspection previews show the matching evolved form across Career, Warfare, Tables and Collection. Combat rules, base ranks and growth values are unchanged.
+- When a retained Crystalline card crosses an evolution tier, its previous form briefly dissolves into crystal facets on the card before revealing the new form. Reduced-motion settings skip this effect.
+
 ## v1.1.92 — Verd First Edition (2026-12-20)
 
 - Verd First Edition introduces the living-armored King, Queen and Jack, the Genesis Seed Ace, and official SUITS numbered Clubs cards.

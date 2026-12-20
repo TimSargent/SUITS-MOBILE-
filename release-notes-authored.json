@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.93",
+    "title": "Crystalline artwork evolution",
+    "date": "2026-12-20",
+    "changes": [
+      "Crystalline artwork now evolves with its visible growth value: Genesis Shard (7), Blade Entity (8–9), Warden (10–11), and Colossus (12+).",
+      "Standard and foil inspection previews show the matching evolved form across Career, Warfare, Tables and Collection. Combat rules, base ranks and growth values are unchanged.",
+      "When a retained Crystalline card crosses an evolution tier, its previous form briefly dissolves into crystal facets on the card before revealing the new form. Reduced-motion settings skip this effect."
+    ]
+  },
+  {
     "version": "1.1.92",
     "title": "Verd First Edition",
     "date": "2026-12-20",

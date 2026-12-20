@@ -1,6 +1,6 @@
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
-import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1192';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1192';
+import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1193';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1193';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
@@ -8,7 +8,7 @@ import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1185';
 import {healthMeter,updateHealthMeter,teamClass} from './match-hud-v1016.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {alienCard} from './battle-cards-v1150.mjs?v=1150';
-import {raceCard} from './crystalline-cards-v1191.mjs';
+import {raceCard,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs?v=1193';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs?v=1172';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1172';
@@ -189,6 +189,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    return element?[{element,publicAppearance:publicAppearance?.get({...m,strict:swapped},p.id,k,r),key:p.id+':'+k,rank:printed(r),name:cardLabel(printed(r)),faction:element.dataset.collectorFaction||(tagged(r)?originFaction(r,p.faction):p.faction),basePoints:value(printed(r)),effectivePoints:p.cardValues?.[k]??modifiedValue(r,value)}]:[];
   }));
   cardInspector.refresh(inspectionRows,{matchId:m.id,round:m.round,mode:'tables',ownerName:s.seats.find(x=>x.player===s.me)?.name||'Your account',record:m.phase!=='finished',inspect:['combat','reveal'].includes(m.phase)},diamondDeck);
+  if(['targeting','combat'].includes(m.phase))animateCrystallineGrowth(board,hand,{matchId:m.id,round:m.round,motion:motion()});
   if(drawer.open)drawMenu();
   clock();
  }
