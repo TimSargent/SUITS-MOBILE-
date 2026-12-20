@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 391**
+**Development commits: 393**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.92 | 2026-12-20 | v1.1.92 — Verd First Edition | [ae69420d](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae69420d7ba01aa99448d78ae1713eedcc1e1a1a) |
+| 1.1.92 | 2026-12-20 | v1.1.92 — Publish Verd First Edition artwork across all modes | [b6d2a1b0](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6d2a1b01b5df643b83578a26c17faae00326f69) |
 | 1.1.91 | 2026-12-20 | v1.1.91 — Crystalline First Edition | [73468f20](https://github.com/TimSargent/SUITS-MOBILE-/commit/73468f201e0ce25911bc6d9dffffbee966727f37) |
 | 1.1.91 | 2026-12-20 | v1.1.91 — Crystalline First Edition art and contour foil previews | [384a5b1a](https://github.com/TimSargent/SUITS-MOBILE-/commit/384a5b1ad63dba93e071953d69bd99c880b58be7) |
 | 1.1.90 | 2026-12-19 | test: update release version check for Boffin v1.1.90 | [69448979](https://github.com/TimSargent/SUITS-MOBILE-/commit/69448979236a46e0f9ceb3bf63b1942cee146b94) |
@@ -195,6 +197,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [ae69420d](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae69420d7ba01aa99448d78ae1713eedcc1e1a1a) — v1.1.92 — Verd First Edition
+- [b6d2a1b0](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6d2a1b01b5df643b83578a26c17faae00326f69) — v1.1.92 — Publish Verd First Edition artwork across all modes
 - [73468f20](https://github.com/TimSargent/SUITS-MOBILE-/commit/73468f201e0ce25911bc6d9dffffbee966727f37) — v1.1.91 — Crystalline First Edition
 - [384a5b1a](https://github.com/TimSargent/SUITS-MOBILE-/commit/384a5b1ad63dba93e071953d69bd99c880b58be7) — v1.1.91 — Crystalline First Edition art and contour foil previews
 
