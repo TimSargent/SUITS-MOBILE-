@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 393**
+**Development commits: 395**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.93 | 2026-12-20 | v1.1.93 — Crystalline artwork evolution and morphing | [9b352259](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b352259b2e50407a885cc68187609697b21d6d8) |
+| 1.1.93 | 2026-12-20 | v1.1.93 — Crystalline artwork evolution and on-card morphing | [681b2170](https://github.com/TimSargent/SUITS-MOBILE-/commit/681b21700b3e6d1c6f8e2679fd45c539f12adc46) |
 | 1.1.92 | 2026-12-20 | v1.1.92 — Verd First Edition | [ae69420d](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae69420d7ba01aa99448d78ae1713eedcc1e1a1a) |
 | 1.1.92 | 2026-12-20 | v1.1.92 — Publish Verd First Edition artwork across all modes | [b6d2a1b0](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6d2a1b01b5df643b83578a26c17faae00326f69) |
 | 1.1.91 | 2026-12-20 | v1.1.91 — Crystalline First Edition | [73468f20](https://github.com/TimSargent/SUITS-MOBILE-/commit/73468f201e0ce25911bc6d9dffffbee966727f37) |
@@ -197,6 +199,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [9b352259](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b352259b2e50407a885cc68187609697b21d6d8) — v1.1.93 — Crystalline artwork evolution and morphing
+- [681b2170](https://github.com/TimSargent/SUITS-MOBILE-/commit/681b21700b3e6d1c6f8e2679fd45c539f12adc46) — v1.1.93 — Crystalline artwork evolution and on-card morphing
 - [ae69420d](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae69420d7ba01aa99448d78ae1713eedcc1e1a1a) — v1.1.92 — Verd First Edition
 - [b6d2a1b0](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6d2a1b01b5df643b83578a26c17faae00326f69) — v1.1.92 — Publish Verd First Edition artwork across all modes
 - [73468f20](https://github.com/TimSargent/SUITS-MOBILE-/commit/73468f201e0ce25911bc6d9dffffbee966727f37) — v1.1.91 — Crystalline First Edition
