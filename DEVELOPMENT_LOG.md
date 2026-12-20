@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 395**
+**Development commits: 396**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.94 | 2026-12-20 | v1.1.94 — Tables stability and Crystalline stop-motion growth | [85ebb978](https://github.com/TimSargent/SUITS-MOBILE-/commit/85ebb9782d8c5e77a60555043f8b2fe782a1ad21) |
 | 1.1.93 | 2026-12-20 | v1.1.93 — Crystalline artwork evolution and morphing | [9b352259](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b352259b2e50407a885cc68187609697b21d6d8) |
 | 1.1.93 | 2026-12-20 | v1.1.93 — Crystalline artwork evolution and on-card morphing | [681b2170](https://github.com/TimSargent/SUITS-MOBILE-/commit/681b21700b3e6d1c6f8e2679fd45c539f12adc46) |
 | 1.1.92 | 2026-12-20 | v1.1.92 — Verd First Edition | [ae69420d](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae69420d7ba01aa99448d78ae1713eedcc1e1a1a) |
@@ -199,6 +200,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [85ebb978](https://github.com/TimSargent/SUITS-MOBILE-/commit/85ebb9782d8c5e77a60555043f8b2fe782a1ad21) — v1.1.94 — Tables stability and Crystalline stop-motion growth
 - [9b352259](https://github.com/TimSargent/SUITS-MOBILE-/commit/9b352259b2e50407a885cc68187609697b21d6d8) — v1.1.93 — Crystalline artwork evolution and morphing
 - [681b2170](https://github.com/TimSargent/SUITS-MOBILE-/commit/681b21700b3e6d1c6f8e2679fd45c539f12adc46) — v1.1.93 — Crystalline artwork evolution and on-card morphing
 - [ae69420d](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae69420d7ba01aa99448d78ae1713eedcc1e1a1a) — v1.1.92 — Verd First Edition
