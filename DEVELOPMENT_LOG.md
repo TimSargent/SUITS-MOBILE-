@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 389**
+**Development commits: 391**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.91 | 2026-12-20 | v1.1.91 — Crystalline First Edition | [73468f20](https://github.com/TimSargent/SUITS-MOBILE-/commit/73468f201e0ce25911bc6d9dffffbee966727f37) |
+| 1.1.91 | 2026-12-20 | v1.1.91 — Crystalline First Edition art and contour foil previews | [384a5b1a](https://github.com/TimSargent/SUITS-MOBILE-/commit/384a5b1ad63dba93e071953d69bd99c880b58be7) |
 | 1.1.90 | 2026-12-19 | test: update release version check for Boffin v1.1.90 | [69448979](https://github.com/TimSargent/SUITS-MOBILE-/commit/69448979236a46e0f9ceb3bf63b1942cee146b94) |
 | 1.1.90 | 2026-12-19 | feat: Boffin First Edition and serialized ownership (v1.1.90) | [5aa03adf](https://github.com/TimSargent/SUITS-MOBILE-/commit/5aa03adf06fb3ed646dc3688389048b636bc62db) |
 | 1.1.89 | 2026-12-19 | Release SUITS v1.1.89 — playtest targeting, card inspection and layout fixes | [d77d26f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d77d26f11649cd6e08b847ad5f2c4c0c8913b330) |
@@ -190,6 +192,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-20
+
+- [73468f20](https://github.com/TimSargent/SUITS-MOBILE-/commit/73468f201e0ce25911bc6d9dffffbee966727f37) — v1.1.91 — Crystalline First Edition
+- [384a5b1a](https://github.com/TimSargent/SUITS-MOBILE-/commit/384a5b1ad63dba93e071953d69bd99c880b58be7) — v1.1.91 — Crystalline First Edition art and contour foil previews
 
 ### 2026-12-19
 
