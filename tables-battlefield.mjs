@@ -1,6 +1,6 @@
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
-import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1186';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1188';
+import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1189';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1189';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 

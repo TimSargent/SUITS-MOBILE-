@@ -50,7 +50,8 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
   const id=deck?.faction==='Verd'&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
   if(!id)return base;
   const foil=collectibleFinish(rank,deck)==='foil';
-  const custom=deck.art_variant==='joshua-relic'&&deck.serial===1&&[11,12,13,14].includes(rank);
+  const customDeck=deck.art_variant==='joshua-relic'&&deck.serial===1;
+  const custom=customDeck&&[11,12,13,14].includes(rank);
   let markup=base.replace(' aria-label=', ' data-collector-faction="Verd" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
    .replace('aria-label="'+rankLabel(rank)+' Verd"','aria-label="'+rankLabel(rank)+' Verd, collector '+id.cardId+(custom&&foil?', holographic foil':'')+'"');
   if(custom){
@@ -59,7 +60,7 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
    return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false">'+brandCorners(rank,rank===13?'verd-relic-print':'verd-court-print')+'</span></button>');
   }
   markup=markup.replace('class="card ','class="card collector-verd-numbered ');
-  return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span><span class="verd-shofar" aria-hidden="true"></span><span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
+  return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>'+(customDeck?'<span class="verd-shofar" aria-hidden="true"></span>':'')+'<span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
  }
  if(faction!=='Diamonds'||!DIAMOND_RANKS.includes(rank))return base;
  const id=diamondIdentity(rank,deck);

@@ -9,6 +9,7 @@ import {fadeUpdate,fadeIn} from './suits-motion-v110-08.mjs';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {disclosureMarkup,setDisclosure} from './suits-drawer-v110-10.mjs';
 import {tacticalAdvice} from './stratos-advisor-v1159.mjs?v=1188';
+import {resolveCardSelection,collectibleIdentity} from './diamonds-collector-v1165.mjs?v=1189';
 const icons={table:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2h4v3h-4zM10 19h4v3h-4zM2 10h3v4H2zM19 10h3v4h-3z"/>',trade:'<path d="M3 7h18m-4-4 4 4-4 4M21 17H3m4-4-4 4 4 4"/>',swords:'<path d="m14.5 17.5 3 3 3-3-3-3M3 3l6 2 8 8-4 4-8-8-2-6ZM14 9l5-5 2-1-1 3-5 5M9 14l-5 5-1 2 3-1 5-5"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/><path d="M17 3.2a4 4 0 0 1 0 7.6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',training:'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6c4 3 8 3 12 0v-6m4-2v7"/>',shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-5"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 3 3-1 3 1 4-3v-4l2-2-2-4-3-1-1-3H9Z"/>',layers:'<path d="m12 2 10 5-10 5L2 7l10-5Zm-10 10 10 5 10-5M2 17l10 5 10-5"/>',medal:'<circle cx="12" cy="15" r="6"/><path d="m7 10-4-7h6l3 6 3-6h6l-4 7m-7 5 2 2 2-2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>'};
 const icon=(n,cl='')=>'<svg class="'+cl+'" viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 
@@ -32,7 +33,21 @@ export function optionTiles(select,{kind='faction',onChange=()=>{}}={}){
  if(grid.children[i]!==b)grid.insertBefore(b,grid.children[i]||null);b.disabled=o.disabled;b.setAttribute('aria-pressed',String(o.value===select.value))}onChange(select.value)}
  select.addEventListener('change',sync);sync();return sync;
 }
-export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>null,onCommand}){
+// Exclusive Verd art is sourced only from the current account's entitled,
+ // equipped collector cards. Base Verd uses the faction emblem instead.
+export function careerHeroArt(deck,ownedCards=[],ownerId=null){
+ const faction=deck?.faction;
+ if(faction==='Diamonds')return ['./assets/diamonds-collector-v1165/13.webp','./assets/diamonds-collector-v1165/12.webp'];
+ if(faction==='Afton Down')return ['./assets/afton-collector-v1173/13.webp','./assets/afton-collector-v1173/12.webp'];
+ if(faction!=='Verd'||!ownerId)return [null,null];
+ const cards=ownedCards.filter(c=>c.owner_user_id===ownerId);
+ return [13,12].map(rank=>{
+  const c=resolveCardSelection(cards,'Verd',rank,deck);
+  if(!collectibleIdentity(rank,c)||c.serial!==1||c.art_variant!=='joshua-relic')return null;
+  return './assets/verd-collector-v1170/'+(rank===13?'13-relic':rank)+'.webp';
+ });
+}
+export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>null,getOwnedCards=()=>[],onCommand}){
  const root=$('home');if(!root||root.dataset.v11)return null;
  const groups={play:['career','multiplayer-nav','competitive','rules-nav'],collection:['home-profile','trading-nav'],arsenal:['arsenal'],service:['medal-nav'],profile:['profile-nav','settings-nav','cloud-nav','customization-nav','dev-room-nav','sign-out']};
  const menus=Object.fromEntries(Object.values(groups).flat().map(id=>[id,$(id)?.closest('.match-menu')]));if(Object.values(menus).some(x=>!x))return null;
@@ -83,21 +98,17 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  ownedCards.querySelector('.v11-menu-copy').append(collectionSummary);collectionRow.append(ownedCards);panels.collection.insertBefore(collectionRow,menus['trading-nav']);
  const tradingSummary=$('trading-summary');decorate('trading-nav','trade','Trading Table');$('trading-nav').querySelector('.v11-menu-copy').append(tradingSummary);
  $('career').innerHTML='<span class="v1180-hero-art" aria-hidden="true"><span class="v1180-hero-emblem"></span><img class="v1180-art-back" alt="" hidden><img class="v1180-art-front" alt="" hidden></span><span class="v1180-hero-copy"><span class="v1180-hero-loadout"></span><b class="v1180-hero-title">CAREER</b><small>Veteran · Solo gameplay</small><span class="v1180-deploy">Deploy '+icon('arrow')+'</span></span>';
- const factionArt={
-  Diamonds:['./assets/diamonds-collector-v1165/13.webp','./assets/diamonds-collector-v1165/12.webp'],
-  Verd:['./assets/verd-collector-v1170/13-standard.webp','./assets/verd-collector-v1170/12.webp'],
-  'Afton Down':['./assets/afton-collector-v1173/13.webp','./assets/afton-collector-v1173/12.webp']
- };
- let lastArtFaction=null;
+ let lastArtKey=null;
  function refreshDeck(){
   const deck=getActiveDeck(),f=deck?.faction||'',career=$('career'),loadout=career.querySelector('.v1180-hero-loadout');
   loadout.textContent=deck?.name?deck.name: f?displayFaction(f)+' loadout':'Loadout unavailable';
   const summary=$('active-deck-summary');if(summary)summary.textContent=deck?.name?'Active deck · '+deck.name:'Manage saved loadouts';
-  if(lastArtFaction===f)return;lastArtFaction=f;
+  const art=careerHeroArt(deck,getOwnedCards(),getProfile()?.accountUid),artKey=JSON.stringify([f,...art]);
+  if(lastArtKey===artKey)return;lastArtKey=artKey;
   career.style.setProperty('--v1180-faction',f?factionColor(f):'#a3a6ad');
   career.querySelector('.v1180-hero-emblem').innerHTML=f?factionEmblem(f):icon('swords');
-  const art=factionArt[f];for(const [i,selector] of ['.v1180-art-front','.v1180-art-back'].entries()){
-   const img=career.querySelector(selector);img.hidden=true;img.onload=null;img.onerror=null;if(art){const src=art[i];img.onload=()=>{if(lastArtFaction===f&&img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src;if(img.complete&&img.naturalWidth>0)img.hidden=false}else img.removeAttribute('src');
+  for(const [i,selector] of ['.v1180-art-front','.v1180-art-back'].entries()){
+   const img=career.querySelector(selector);img.hidden=true;img.onload=null;img.onerror=null;if(art[i]){const src=art[i];img.onload=()=>{if(lastArtKey===artKey&&img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src;if(img.complete&&img.naturalWidth>0)img.hidden=false}else img.removeAttribute('src');
   }
  }
  decorate('multiplayer-nav','users','Multiplayer','');const presence=$('active-players');presence.classList.add('v1182-presence');$('multiplayer-nav').querySelector('.v11-menu-copy').append(presence);decorate('competitive','target','Competitive','Test your strategy');decorate('rules-nav','training','Training Academy');decorate('profile-nav','shield','Commander snapshot','Your progression and faction record');

@@ -1,0 +1,106 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+
+const engine=process.env.VISUAL_ENGINE||'chromium',dir=resolve(process.env.VISUAL_OUTPUT||'visual-results',engine,'collection');
+mkdirSync(dir,{recursive:true});
+const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.ttf':'font/ttf','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const server=createServer((req,res)=>{
+ const path=resolve('.','.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ if(!path.startsWith(resolve('.')+'/')||!existsSync(path)||!statSync(path).isFile())return res.writeHead(404).end();
+ res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');res.end(readFileSync(path));
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port;
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
+const results=[],failures=[],errors=[];
+const sample=(exclusive=false,empty=false)=>({uid:exclusive?'fixture-original-owner':'fixture-ordinary',cards:empty?[]:['Diamonds','Verd','Afton Down'].flatMap(faction=>Array.from({length:13},(_,i)=>({
+ faction,edition:1,serial:exclusive?1:2,card_count:13,card_position:i+1,owner_user_id:exclusive?'fixture-original-owner':'fixture-ordinary',art_variant:exclusive&&faction==='Verd'?'joshua-relic':'standard',
+ foil_positions:exclusive&&faction==='Verd'&&[1,11,12,13].includes(i+1)?[i+1]:[],awarded_at:'2026-12-19T00:00:00Z'
+})))});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',deviceScaleFactor:1});
+ page.on('pageerror',e=>errors.push(e.message));
+ let fixture=sample();
+ await page.route('**/*',async route=>{
+  const url=route.request().url();
+  if(!url.startsWith(base))return route.abort(); // no live accounts or backend mutations
+  if(new URL(url).pathname!='/collection-v1165.html')return route.continue();
+  let h=readFileSync('collection-v1165.html','utf8');
+  const anchor='api=accounts(localStorage,()=>{}),collection=createDiamondCollection(api)';
+  assert.ok(h.includes(anchor),'Collection API anchor changed');
+  h=h.replace(anchor,'api=Object.assign(accounts(localStorage,()=>{}),{auth:async()=>window.__collectionFixture.uid?{user:{id:window.__collectionFixture.uid}}:null,collectibleCards:async()=>window.__collectionFixture,collectibleCardLegacy:async()=>{window.__legacyCalls++;throw Error("No legacy reads expected")}}),collection=createDiamondCollection(api)');
+  h=h.replace('<script type="module">','<script>window.__collectionFixture='+JSON.stringify(fixture)+';window.__legacyCalls=0;</script><script type="module">');
+  return route.fulfill({contentType:'text/html',body:h});
+ });
+ async function open(next=sample()){
+  fixture=next;await page.goto(base+'/collection-v1165.html');await page.locator('#filters').waitFor({state:'visible'});
+  await page.evaluate(()=>document.fonts.ready);
+ }
+ async function checkCards(n,{baseCards=false}={}){
+  const cards=page.locator('#gallery .card');assert.equal(await cards.count(),n);
+  const metrics=await cards.evaluateAll(async els=>{
+   await Promise.all(els.flatMap(e=>[...e.querySelectorAll('img')]).map(i=>i.decode().catch(()=>{})));
+   return els.map(e=>{const r=e.getBoundingClientRect(),p=e.querySelector('.pip'),c=e.querySelector('.corner');return {width:r.width,height:r.height,base:e.classList.contains('base-deck-card'),id:e.dataset.collectorId??null,images:[...e.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0),pip:p?getComputedStyle(p).visibility:null,corner:c?getComputedStyle(c).visibility:null,font:c?getComputedStyle(c).fontFamily:null}})
+  });
+  assert.ok(metrics.every(m=>m.width>0&&Math.abs(m.width/m.height-.7)<.04&&m.images.every(Boolean)),JSON.stringify(metrics));
+  if(baseCards)assert.ok(metrics.every(m=>m.base&&!m.id&&(m.pip===null||m.pip==='visible')&&(m.corner===null||m.corner==='visible'&&m.font.includes('Suits Stencil'))),JSON.stringify(metrics));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ }
+ async function capture(name,fn){
+  try{await fn();await page.screenshot({path:resolve(dir,name+'.png'),animations:'disabled'});results.push({name,passed:true})}
+  catch(e){failures.push(name+': '+e.message);results.push({name,passed:false,error:e.message});await page.screenshot({path:resolve(dir,name+'-failure.png'),animations:'disabled'}).catch(()=>{})}
+ }
+ await open();
+ await capture('all-factions',async()=>{
+  assert.deepEqual(await page.locator('#faction option').evaluateAll(o=>o.map(x=>x.value)),['','Afton Down','Alien Collective','Boffin','Crystalline','Diamonds','Verd']);
+  assert.equal(await page.locator('#gallery .card').count(),78);
+  assert.match(await page.locator('#detail').innerText(),/39 \/ 39 owned cards.*39 \/ 39 base-deck previews/);
+ });
+ for(const f of ['Boffin','Alien Collective','Crystalline']){
+  await capture(f.toLowerCase().replaceAll(' ','-')+'-mobile',async()=>{
+   await page.selectOption('#faction',f);await checkCards(13,{baseCards:true});
+   assert.match(await page.locator('#gallery h2').innerText(),/Not serialized or tradable/);
+  });
+ }
+ await capture('alien-inspector',async()=>{
+  await page.selectOption('#faction','Alien Collective');await page.locator('#gallery .card').first().click();
+  await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+  await page.locator('.card-inspect-stage').click();assert.match(await page.locator('.card-inspect-back').innerText(),/Collectible ID[\s\S]*Not available/);
+  assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
+ });
+ await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
+ await capture('base-edition-filter',async()=>{
+  await page.selectOption('#faction','');await page.selectOption('#edition','base');
+  assert.equal(await page.locator('#gallery .card').count(),39);
+  assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);
+  await page.selectOption('#finish','foil');assert.equal(await page.locator('#gallery .card').count(),0);
+  await page.selectOption('#finish','');
+ });
+ await page.selectOption('#edition','');
+ await capture('ordinary-verd',async()=>{
+  await page.selectOption('#faction','Verd');await checkCards(13);
+  assert.equal(await page.locator('#gallery .collector-verd').count(),0);
+  assert.equal(await page.locator('#gallery .verd-shofar').count(),0);
+  assert.equal(await page.locator('#gallery [data-collector-id]').count(),13);
+ });
+ await page.setViewportSize({width:768,height:1024});
+ await capture('boffin-tablet',async()=>{await page.selectOption('#faction','Boffin');await checkCards(13,{baseCards:true})});
+ await page.setViewportSize({width:390,height:844});
+ await open(sample(true));
+ await capture('exclusive-verd',async()=>{
+  await page.selectOption('#faction','Verd');await checkCards(13);
+  assert.equal(await page.locator('#gallery .collector-verd').count(),4);
+  assert.equal(await page.locator('#gallery .verd-shofar').count(),9);
+  assert.equal(await page.locator('#gallery img[src$="13-relic.webp"]').count(),1);
+ });
+ await open(sample(false,true));
+ await capture('no-owned-cards',async()=>{
+  assert.equal(await page.locator('#gallery .card').count(),39);
+  assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);assert.match(await page.locator('#detail').innerText(),/0 \/ 0 owned cards/);
+ });
+ assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
+ console.log('Collection visual regression passed: '+results.length+' cases, '+engine);
+}finally{writeFileSync(resolve(dir,'results.json'),JSON.stringify({engine,results,failures,errors},null,2));await browser.close();server.close()}

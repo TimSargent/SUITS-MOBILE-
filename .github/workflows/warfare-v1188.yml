@@ -11,6 +11,11 @@ on:
       - 'diamonds-collector-*.css'
       - 'match-appearance-*.mjs'
       - 'warfare-v1188.browser.mjs'
+      - 'collection-*.html'
+      - 'collection-*.mjs'
+      - 'collection-*.css'
+      - 'card-inspector-*.mjs'
+      - 'accounts-v070.html'
       - 'assets/**'
       - '.github/workflows/warfare-v1188.yml'
   push:
@@ -42,6 +47,9 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node warfare-v1188.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+      - run: node collection-v1188.browser.mjs
         env:
           VISUAL_ENGINE: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4

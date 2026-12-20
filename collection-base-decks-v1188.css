@@ -1,0 +1,25 @@
+/* Preserve the original combat card faces in the Collection and inspector. */
+#gallery .card.base-deck-card,.card-inspect-front .card.base-deck-card{
+ container-type:inline-size;display:grid;place-items:center;position:relative;
+ background:#fafafa;color:#171717;opacity:1;isolation:isolate;
+}
+#gallery .card.base-deck-card .corner,.card-inspect-front .card.base-deck-card .corner{
+ visibility:visible;position:absolute;top:5%;left:6%;display:flex;flex-direction:column;
+ align-items:center;font:400 14cqw/1 var(--suits-lettering);color:inherit;
+}
+#gallery .card.base-deck-card .corner.bottom,.card-inspect-front .card.base-deck-card .corner.bottom{
+ top:auto;left:auto;bottom:5%;right:6%;transform:rotate(180deg);
+}
+#gallery .card.base-deck-card .pip,.card-inspect-front .card.base-deck-card .pip{
+ visibility:visible;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1;color:inherit;
+}
+.card.base-deck-card .corner i{font:normal 9cqw/1 Arial,sans-serif}
+.card.base-deck-card .pip strong{font:400 33cqw/1 var(--suits-lettering)}
+.card.base-deck-card .pip i{font:normal 18cqw/1 Arial,sans-serif}
+#gallery .card.base-deck-card.alien-card,.card-inspect-front .card.base-deck-card.alien-card{background:#020202;color:#eee}
+.card.base-deck-card .alien-face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;border-radius:inherit}
+#gallery .card.base-deck-card.crystal-card,.card-inspect-front .card.base-deck-card.crystal-card{background:#18272d;color:#b9f3f7;border:1px solid #698997}
+.card.base-deck-card .race-caption{position:absolute;bottom:5%;left:0;right:0;text-align:center;font:400 7cqw/1 var(--suits-lettering);color:inherit}
+#gallery .base-deck-label{color:#aeb6c2}
+#gallery .base-deck-item p{color:#aeb6c2}
+#gallery .base-deck-card:focus-visible{outline:2px solid #e8c89e;outline-offset:2px}
