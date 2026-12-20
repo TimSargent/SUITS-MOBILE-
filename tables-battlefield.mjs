@@ -13,12 +13,16 @@ import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs?v=1172';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1172';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.1.94';
+export const TABLES_UI_BUILD='1.1.95';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
 const motion=()=>pref('motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rankLabel=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
+export function tableFocusTarget(match,me,opponents){
+ if(me.eliminated||!['targeting','combat','reaction','reveal'].includes(match.phase)||!me.targetLocked||opponents.length<2)return null;
+ return opponents.some(p=>p.id===match.ownTarget)?match.ownTarget:null;
+}
 const makeButton=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
 function renderCard(rank,faction,extra='',deck=null){if(tagged(rank)){const c=renderCard(printed(rank),originFaction(rank,faction),extra,deck?.faction===originFaction(rank,faction)?deck:null);const note=cardNote(rank);if(note)c.append(el('small','universal-card-note',modifiedValue(rank,value)+' · '+note));return c}const t=document.createElement('template');if(rank>=20000){const c=el('button','card table-rank '+extra,'');c.disabled=true;c.style.background='#234632';c.style.color='#c8f4cf';c.append(el('strong','',String(rank-20000)),el('small','','FUSED'));return c}t.innerHTML=alienCard(rank,'','table-rank '+extra)||(faction==='Crystalline'&&rank>=400?raceCard(rank,'','table-rank '+extra):humanCard(rank,faction,'','table-rank '+extra,deck));return t.content.firstElementChild}
 function flight(card,slot){
@@ -45,28 +49,42 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
  const phasebar=el('div','table-phasebar'),round=el('small'),phase=el('strong'),timer=el('strong','table-clock');timer.id='match-clock';phasebar.append(round,phase);const duelClock=el('div','shared-phase-clock table-duel-clock'),clockLabel=el('span','','COMBAT');duelClock.append(clockLabel,timer);
  const stages=el('div','table-stages career-stages');
  const fog=el('div','table-fog-inline'),arena=el('div','table-arena'),opponents=el('div','table-opponents'),center=el('div','table-center','SUITS'),own=el('div','table-own');
+ const targetPrompt=el('div','table-target-prompt'),targetHeading=el('strong'),targetHint=el('small'),focusZone=el('div','table-focus-zone'),focusTitle=el('div','table-focus-title');
+ targetPrompt.append(targetHeading,targetHint);targetPrompt.setAttribute('aria-live','polite');targetPrompt.hidden=true;focusZone.append(focusTitle);focusZone.hidden=true;
  const status=el('div','table-status'),debrief=el('div','table-round-debrief'),hand=el('div','table-hand-fixed'),actions=el('div','table-actions');
  const duel=el('div','table-layout duel-layout'),duelArena=el('div','panel arena v11-zoned'),enemyZone=el('section','arena-side'),enemyHeader=el('div','zone-head'),enemyHidden=el('small'),ownZone=el('section','arena-side'),divider=el('div','arena-divider v11-intel-rail'),handPanel=el('div','panel hand'),handTitle=el('h2');enemyHeader.append(el('h2','','Enemy deployment'),enemyHidden);enemyZone.append(enemyHeader);ownZone.append(el('h2','','Your deployment'));divider.append(el('span','','ENGAGEMENT'));duelArena.append(enemyZone,divider,ownZone);handPanel.append(handTitle);duel.hidden=true;
  const commandBody=el('div','table-command-body career-command');commandBody.hidden=true;const summary=el('div','table-match-summary match-summary');summary.hidden=true;fog.setAttribute('role','status');fog.setAttribute('aria-live','polite');
- arena.append(center,opponents,debrief);debrief.hidden=true;
+ arena.append(center,targetPrompt,opponents,focusZone,debrief);debrief.hidden=true;
  const abilityNotice=el('div','combat-ability-alerts');board.append(head,phasebar,stages,duelClock,fog,abilityNotice,arena,own,status,hand,duel,actions,commandBody,summary,drawer);root.replaceChildren(board);
  const players=new Map(),handCards=new Map();
- let current=null,pending=null,selection=null,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',seenAbilities=new Set();
- const name=id=>rankName(current?.seats.find(x=>x.player===id)?.name||'Commander');
+ let current=null,pending=null,selection=null,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',focusedId=null,seenAbilities=new Set();
+ const screenName=id=>current?.seats.find(x=>x.player===id)?.name||'Commander';
+ const name=id=>rankName(screenName(id));
+ const rankText=id=>{const display=name(id),raw=screenName(id);return display.startsWith(raw)?display.slice(raw.length).trim():display};
  const ownPlayer=()=>current.match.players.find(x=>x.id===current.me);
  function createSeat(p,isMe){
   const node=el('article','table-seat'+(isMe?' own-seat':'')),meta=el('div','panel stat v11-stat '+teamClass(!isMe)),who=el('div'),hp=el('span'),track=el('div'),field=el('div','table-field cards'),note=el('small','seat-note');
   node.style.setProperty('--team',factionColor(p.faction));meta.style.cssText=factionStyle(p.faction);
-  meta.innerHTML=hudHead({side:isMe?'YOU':'OPPONENT',faction:displayFaction(p.faction),factionKey:p.faction,name:name(p.id),base:0,adviceId:isMe?'table-duel-advice':null});
+  meta.innerHTML=hudHead({side:isMe?'YOU':screenName(p.id),faction:displayFaction(p.faction),factionKey:p.faction,name:isMe?name(p.id):rankText(p.id),base:0,adviceId:isMe?'table-duel-advice':null});
   const row=el('div','row v11-vitals'),life=el('span','hp'),cp=el('span','cp-value');life.append(hp,el('small','',' / '+current.match.startingHp+' HP'));track.innerHTML=healthMeter(p.life,current.match.startingHp);const bar=track.firstElementChild,fill=bar.firstElementChild;row.append(life,bar,cp);const economy=el('div','economy'),abilities=el('div','abilities');meta.append(row,economy,abilities,note);
   const slots=Array.from({length:3},()=>{const e=el('div','table-slot slot','—');field.append(e);return e});
-  if(isMe)node.append(field,meta);else node.append(meta,field);
-  node.onclick=()=>{const m=current.match,me=ownPlayer();if(!isMe&&m.phase==='targeting'&&!me.eliminated&&!me.targetLocked&&!m.players.find(x=>x.id===p.id)?.eliminated&&!locked){selection=p.id;update(current)}};
+  const choose=()=>{const m=current.match,me=ownPlayer();if(!isMe&&m.phase==='targeting'&&!me.eliminated&&!me.targetLocked&&!m.players.find(x=>x.id===p.id)?.eliminated&&!locked){selection=p.id;selectionHaptic(pref('haptics'));update(current)}};
+  const targetButton=makeButton('',e=>{e.stopPropagation();choose()},'table-target-button'),reticle=el('span','table-target-reticle'),targetLabel=el('span','','TARGET');reticle.setAttribute('aria-hidden','true');targetButton.append(reticle,targetLabel);targetButton.hidden=true;
+  if(isMe)node.append(field,meta);else node.append(meta,field,targetButton);
+  node.onclick=choose;
   (isMe?own:opponents).append(node);
-  const item={node,meta,who,hp,cp,fill,field,slots,note,economy,abilities,lastHp:null,ranks:[null,null,null]};players.set(p.id,item);return item;
+  if(!isMe)meta.classList.add('table-opponent-hud');
+  const item={node,meta,who,hp,cp,fill,field,slots,note,economy,abilities,targetButton,targetLabel,lastHp:null,ranks:[null,null,null]};players.set(p.id,item);return item;
  }
  function placeBattle(s,showOpp,alerts){
   const m=s.match,me=ownPlayer(),op=showOpp[0],useDuel=!me.eliminated&&showOpp.length===1&&m.phase!=='finished'&&m.phase!=='command'&&m.phase!=='reaction';
+  const nextFocus=useDuel?null:tableFocusTarget(m,me,showOpp),changed=focusedId!==nextFocus;
+  const moving=changed?players.get(nextFocus??focusedId)?.node:null,from=moving?.getBoundingClientRect();
+  board.dataset.focus=nextFocus?'true':'false';
+  focusZone.hidden=!nextFocus;
+  targetPrompt.hidden=useDuel||m.phase!=='targeting'||me.eliminated||!!nextFocus;
+  txt(targetHeading,me.targetLocked?'TARGET LOCKED':selection?'TARGET SELECTED':'CHOOSE YOUR TARGET');
+  txt(targetHint,me.targetLocked?'Waiting for the other players':selection?'Confirm '+screenName(selection)+' below':'Tap any opponent around the table');
   board.dataset.unified=String(useDuel);hand.classList.toggle('cards',useDuel);duel.hidden=!useDuel;arena.hidden=useDuel;own.hidden=useDuel;status.hidden=useDuel;
   if(useDuel){
    const a=players.get(s.me),b=players.get(op.id);
@@ -88,9 +106,25 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(timer.parentElement!==duelClock)duelClock.append(timer);duelClock.hidden=false;
   }else{
    if(timer.parentElement!==phasebar)phasebar.append(timer);duelClock.hidden=true;
-   for(const [id,seat] of players){if(id===s.me){seat.node.append(seat.field,seat.meta)}else seat.node.append(seat.meta,seat.field)}
+   for(const [id,seat] of players){
+    if(id===s.me){if(seat.field.parentElement!==seat.node||seat.meta.parentElement!==seat.node)seat.node.append(seat.field,seat.meta)}
+    else{
+     if(seat.meta.parentElement!==seat.node||seat.field.parentElement!==seat.node)seat.node.prepend(seat.meta,seat.field);
+     const parent=id===nextFocus?focusZone:opponents;if(seat.node.parentElement!==parent)parent.append(seat.node);
+    }
+   }
+   // Keep seating order deterministic, even after a focused enemy rejoins the table.
+   const order=m.players.filter(p=>p.id!==s.me&&p.id!==nextFocus).map(p=>players.get(p.id).node);
+   for(let i=0;i<order.length;i++)if(opponents.children[i]!==order[i])opponents.insertBefore(order[i],opponents.children[i]||null);
+   opponents.dataset.count=String(showOpp.length-(nextFocus?1:0));
+   txt(focusTitle,nextFocus?'TARGET LOCKED · '+screenName(nextFocus):'');
    if(hand.parentElement!==board)board.insertBefore(hand,duel);
    if(debrief.parentElement!==arena)arena.append(debrief);
+  }
+  focusedId=nextFocus;
+  if(changed&&motion()&&moving?.animate&&from?.width&&from?.height){
+   const to=moving.getBoundingClientRect();
+   if(to.width&&to.height)moving.animate([{transformOrigin:'top left',transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')',zIndex:4},{transformOrigin:'top left',transform:'none',zIndex:4}],{duration:340,easing:'cubic-bezier(.22,.75,.22,1)'});
   }
   for(const p of m.players){
    const seat=players.get(p.id),isMe=p.id===s.me,handCount=isMe?m.ownHand.length:p.handCount,deckCount=isMe?(p.deckCount??Math.max(0,p.cardsLeft-handCount)):p.deckCount,discardCount=isMe?m.ownDiscard?.length:p.discardCount;
@@ -101,7 +135,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
     if(Number.isInteger(discardCount)){const btn=makeButton('DISCARD '+discardCount,()=>{if(isMe)showDiscard(current.match.ownDiscard||[],p.faction)},'pile-btn');btn.disabled=!isMe;seat.economy.append(btn)}
    }
    const ability=(m.ownAbilities||[]).find(x=>x.id===p.ability)?.name??p.ability?.replaceAll('-',' ')??'';
-   txt(seat.abilities,ability);seat.note.hidden=useDuel;
+   txt(seat.abilities,ability);seat.note.hidden=useDuel;if(isMe&&!useDuel){const advice=seat.meta.querySelector('.v11-advice');if(advice)advice.hidden=true}
   }
  }
  function showDiscard(ranks,faction){const d=document.createElement('dialog');d.className='table-drawer';d.append(el('h2','','Your discard pile'));const row=el('div','cards');for(const r of ranks)row.append(card(r,faction));d.append(row,makeButton('Close',()=>d.close(),'primary'));board.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}
@@ -115,36 +149,43 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   const r=m.result;if(!r)return;
   const key=m.id+':'+r.round;if(seenResult===key)return;seenResult=key;
   effects.debrief(r.round);
-  for(const p of r.players){const seat=players.get(p.id),damage=r.damage[p.id]||0;if(damage&&seat&&motion())seat.meta.animate([{boxShadow:'0 0 18px #ed6570'},{boxShadow:'none'}],{duration:650})}
-  // Show every attack, including blocked attacks, without revealing anything before settlement.
-  const list=el('div','table-reveal-list');debrief.replaceChildren(el('strong','','ENGAGEMENT '+r.round+' · DEBRIEF'+(r.warp?' · LOW SCORE WINS':'')));
+  // Impact belongs to the damaged seat, not a crossing line over the battlefield.
+  for(const p of r.players){
+   const seat=players.get(p.id),damage=r.damage[p.id]||0;if(!damage||!seat||m.phase!=='reveal')continue;
+   const impact=el('span','table-damage-impact','−'+damage+' HP');impact.setAttribute('aria-hidden','true');seat.meta.append(impact);
+   if(motion()&&seat.meta.animate){
+    seat.meta.animate([{boxShadow:'inset 0 0 18px #e85b68a0,0 0 12px #e85b68'},{boxShadow:'none'}],{duration:700,easing:'ease-out'});
+    impact.animate([{opacity:0,transform:'translate(-50%,8px) scale(.86)'},{opacity:1,transform:'translate(-50%,-3px) scale(1.08)',offset:.16},{opacity:1,transform:'translate(-50%,-14px)',offset:.65},{opacity:0,transform:'translate(-50%,-26px)'}],{duration:1350,fill:'forwards'});
+   }
+   setTimeout(()=>impact.remove(),1450);
+  }
+  // All attacks remain auditable, including blocked attacks and damage absorbed by fog.
+  const details=el('details','table-damage-report'),summary=el('summary','','ENGAGEMENT '+r.round+' · DAMAGE REPORT'+(r.warp?' · LOW SCORE WINS':'')),list=el('div','table-reveal-list');details.append(summary,list);debrief.replaceChildren(details);
   for(const p of r.players.filter(p=>Object.hasOwn(r.scores,p.id))){const row=el('div','table-debrief-row'),who=el('b','',name(p.id)),score=el('span','',r.scores[p.id]+' SCORE'),damage=el('span','',r.damage[p.id]?'−'+r.damage[p.id]+' HP':'0 HP LOST');who.style.color=factionColor(m.players.find(x=>x.id===p.id).faction);row.append(who,score,damage);list.append(row)}
   for(const a of r.attacks)list.append(el('small','',name(a.from)+' → '+name(a.to)+' · '+a.damage+' raw damage'));
-  debrief.append(list);debrief.hidden=false;
-  if(m.phase==='reveal'&&motion()){
-   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),box=board.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);svg.classList.add('table-attack-overlay');board.append(svg);
-   for(const a of r.attacks){const from=players.get(a.from)?.meta,to=players.get(a.to)?.meta;if(!from||!to)continue;const x=from.getBoundingClientRect(),y=to.getBoundingClientRect(),line=document.createElementNS(ns,'line');const color=factionColor(m.players.find(p=>p.id===a.from).faction);line.setAttribute('x1',String(x.left+x.width/2-box.left));line.setAttribute('y1',String(x.top+x.height/2-box.top));line.setAttribute('x2',String(y.left+y.width/2-box.left));line.setAttribute('y2',String(y.top+y.height/2-box.top));line.setAttribute('stroke',color);line.setAttribute('stroke-width',a.damage?3:1);line.setAttribute('stroke-dasharray',a.damage?'none':'4 5');svg.append(line);if(line.animate)line.animate([{opacity:0},{opacity:.9},{opacity:0}],{duration:1200,fill:'forwards'});}
-   setTimeout(()=>svg.remove(),1250);
-  }
+  debrief.hidden=false;
  }
  function update(s){
   if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;const alerts=['combat','reaction','reveal'].includes(m.phase)?combatAlerts((m.abilityEvents||[]).filter(e=>e.round===m.round),s.me,{label:cardLabel,replace:m.phase==='combat'&&!me.eliminated&&me.played.length<(me.limit??3)&&m.ownHand.length>0,turn:m.turn===s.me}):[];if(m.phase==='reaction'&&['boomerang','annex'].includes(m.ownReaction?.kind))alerts.push(pendingAlert(m.ownReaction.kind,true));const markup=alertsMarkup(alerts);if(abilityNotice.dataset.markup!==markup){abilityNotice.dataset.markup=markup;abilityNotice.innerHTML=markup}abilityNotice.hidden=!markup;
   if(old?.round!==m.round){selection=null;shopChoice=null;boostRank=null;otherRank=null;commandKey='';}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}
-  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ROUND '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'CLASSIFIED',reaction:'ABILITY',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
+  txt(title,s.room.name);brand.textContent='SUITS // TABLES · '+TABLES_UI_BUILD+(m.careerFlow?'':' · LEGACY MATCH');txt(round,'ROUND '+m.round+' / 4');txt(phase,{command:'COMMAND',targeting:'TARGETING',reaction:'ABILITY',combat:'COMBAT',reveal:'REVEAL',finished:'COMPLETE'}[m.phase]);
   const stageKey=m.phase+':'+m.players.filter(p=>!p.eliminated).length;if(stages.dataset.key!==stageKey){stages.dataset.key=stageKey;stages.innerHTML=phaseTracker(({command:0,targeting:2,reaction:2,combat:3,reveal:4,finished:4}[m.phase]));const prepare=stages.querySelectorAll('.phase-step')[2];if(prepare&&m.players.filter(p=>!p.eliminated).length>2)prepare.querySelector('span').textContent='Target';}
   board.dataset.phase=m.phase;board.dataset.duel=String(m.players.filter(p=>!p.eliminated).length===2);if(m.phase!=='reveal'&&m.phase!=='finished')debrief.hidden=true;board.classList.toggle('motion-off',!motion());
   fog.hidden=!m.fog.active||m.phase==='finished';txt(fog,'◈ DENSE FOG · '+(m.fog.cap??0)+' HP MAX DAMAGE');
-  const activeOpp=m.players.filter(p=>p.id!==s.me&&!p.eliminated);const showOpp=m.phase==='reveal'||m.phase==='finished'?m.players.filter(p=>p.id!==s.me):activeOpp;
+  const activeOpp=m.players.filter(p=>p.id!==s.me&&!p.eliminated);if(selection&&!activeOpp.some(p=>p.id===selection))selection=null;const showOpp=m.phase==='reveal'||m.phase==='finished'?m.players.filter(p=>p.id!==s.me):activeOpp;
   opponents.dataset.count=String(Math.max(1,showOpp.length));
   for(const p of m.players){
    const seat=players.get(p.id)||createSeat(p,p.id===s.me);
-   txt(seat.meta.querySelector('.v11-hud-name small:last-child'),name(p.id));
+   const seatName=seat.meta.querySelector('.v11-hud-name small:last-child');
+   if(p.id===s.me)txt(seatName,name(p.id));else{txt(seat.meta.querySelector('.v11-side'),screenName(p.id));txt(seatName,rankText(p.id));seatName.hidden=!rankText(p.id)}
    seat.node.hidden=p.id!==s.me&&!showOpp.some(x=>x.id===p.id);
    seat.node.classList.toggle('turn',m.phase==='combat'&&m.turn===p.id);seat.node.classList.toggle('out',p.eliminated);
-   seat.node.classList.toggle('target',m.ownTarget===p.id||(!me.targetLocked&&selection===p.id&&m.phase==='targeting'));
-   seat.node.classList.toggle('selectable',m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me&&!locked);
+   const selected=!me.targetLocked&&selection===p.id&&m.phase==='targeting',target=m.ownTarget===p.id||selected,canSelect=m.phase==='targeting'&&!me.targetLocked&&!me.eliminated&&!p.eliminated&&p.id!==s.me;
+   seat.node.classList.toggle('target',target);seat.node.classList.toggle('selectable',canSelect&&!locked);
+   seat.targetButton.hidden=!canSelect;seat.targetButton.disabled=locked;seat.targetButton.setAttribute('aria-pressed',String(selected));seat.targetButton.setAttribute('aria-label',(selected?'Selected target: ':'Target ')+screenName(p.id));txt(seat.targetLabel,selected?'SELECTED':'TARGET');
+   seat.meta.title=name(p.id);
    txt(seat.meta.querySelector('.v11-deployed b'),(p.cardValues??p.played.map(r=>r>=20000?r-20000:modifiedValue(r,value)+(p.ability==='swarm-ascendancy'&&printed(r)===106?1:0))).reduce((a,b)=>a+b,0));txt(seat.cp,(p.cp??0)+' CP');
    const hpText=hp=>String(hp);if(seat.lastHp!==p.life){const before=seat.lastHp;seat.lastHp=p.life;updateHealthMeter(seat.fill,p.life,m.startingHp);if(before!=null&&before>p.life&&motion()){const start=performance.now(),target=p.life;const tick=now=>{if(dead||seat.lastHp!==target)return;const q=Math.min(1,(now-start)/520);txt(seat.hp,hpText(Math.round(before+(target-before)*q)));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}else txt(seat.hp,hpText(p.life))}else if(!old||old.players.find(x=>x.id===p.id)?.cp!==p.cp)txt(seat.hp,hpText(p.life));
    const ranks=p.played,slotCount=Math.max(3,p.limit||3,ranks.length);while(seat.slots.length<slotCount){const e=el('div','table-slot slot','—');seat.field.append(e);seat.slots.push(e);seat.ranks.push(null)}while(seat.slots.length>slotCount){seat.slots.pop().remove();seat.ranks.pop()}
@@ -155,7 +196,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
      }seat.ranks[i]=rank;
    }}
    const dealt=m.result?.damage?.[p.id];const absorbed=m.result?.fog?.absorbed?.[p.id]||0;
-   txt(seat.note,m.result&&dealt!==undefined?'−'+dealt+' HP'+(absorbed?' · '+absorbed+' fog':''):p.eliminated?'ELIMINATED':m.phase==='targeting'?(p.targetLocked?'TARGET LOCKED':selection===p.id?'SELECTED':'CHOOSING TARGET'):m.ownTarget===p.id?'⊙ YOUR TARGET':m.phase==='command'?(p.commandLocked?'COMMAND LOCKED':'CHOOSING ABILITY'):p.played.length+'/'+(p.limit||3)+' · '+p.cardsLeft+' left'+(p.ability?' · '+p.ability.replaceAll('-',' '):''));
+   txt(seat.note,m.result&&dealt!==undefined?'−'+dealt+' HP'+(absorbed?' · '+absorbed+' fog':''):p.eliminated?'ELIMINATED':m.phase==='targeting'?(p.targetLocked?(p.id===s.me?'TARGET LOCKED':m.ownTarget===p.id?'YOUR TARGET':'TARGET LOCKED'):selection===p.id?'SELECTED':'CHOOSING TARGET'):m.ownTarget===p.id?'⊙ YOUR TARGET':m.phase==='command'?(p.commandLocked?'COMMAND LOCKED':'CHOOSING ABILITY'):p.played.length+'/'+(p.limit||3)+' · '+p.cardsLeft+' left'+(p.ability?' · '+p.ability.replaceAll('-',' '):''));
   }
   placeBattle(s,showOpp,alerts);
   if(pending){
@@ -169,14 +210,14 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   for(let i=0;i<desired.length;i++){const rank=desired[i],key=keys[i];let n=handCards.get(key);const style=me.ability==='swarm-ascendancy'?(rank===106?'swarm-boost':rank===108?'swarm-blocked':''):'';if(n&&n.dataset.unitStyle!==style){n.remove();handCards.delete(key);n=null}if(!n){n=card(rank,me.faction,style);n.dataset.unitStyle=style;n.type='button';n.onclick=()=>deploy(rank,n);handCards.set(key,n)}hand.append(n)
    n.classList.toggle('swarm-blocked',me.ability==='swarm-ascendancy'&&rank===108);n.disabled=locked||m.phase!=='combat'||m.turn!==s.me||!!(m.ownLegal&&!m.ownLegal.includes(rank));n.classList.toggle('pending-card',pending?.node===n);
   }
-  const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET CLASSIFIED · STANDBY':'SELECT YOUR TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
+  const text=m.phase==='finished'?(m.draw?'DRAW':name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET LOCKED · '+screenName(m.ownTarget):selection?'CONFIRM YOUR TARGET':'TAP AN OPPONENT TO TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':name(m.turn)+' IS DEPLOYING';
   txt(status,text);txt(clockLabel,({command:'COMMAND',targeting:'TARGET',reaction:'ABILITY',combat:'COMBAT',reveal:'RESOLVE',finished:'COMPLETE'}[m.phase]));if(board.dataset.unified==='true'){txt(phase,m.phase==='combat'?(m.turn===s.me?'Your turn':name(m.turn)+' is deploying'):m.phase==='reveal'?'Engagement resolved':text);phase.className='turn-chip '+(m.phase==='combat'&&m.turn===s.me?'live':'')}else phase.className='';status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
   if(m.warp&&m.phase!=='command'){if(!board.querySelector('.warp-banner')){const w=el('div','warp-banner','WARP WORLD · LOWEST SCORE WINS');label.append(w)}}else board.querySelector('.warp-banner')?.remove();
   const choosing=(m.phase==='command'&&!me.commandLocked&&!me.eliminated)||!!m.ownReaction;board.classList.toggle('career-choosing',choosing);commandBody.hidden=!choosing;if(m.ownReaction)paintReaction();else if(choosing)paintCommand();summary.hidden=m.phase!=='finished';if(m.phase==='finished')paintSummary();const actionKey=[m.phase,me.commandLocked,me.cp,me.targetLocked,me.eliminated,selection,host,locked,JSON.stringify(m.ownSpecial),m.turn].join('|');
   if(actions.dataset.key!==actionKey){actions.dataset.key=actionKey;actions.replaceChildren();
 
    if(m.ownSpecial){const x=m.ownSpecial;if(x.infiltrate)actions.append(makeButton('Infiltration · Swap your 2',()=>void dispatch({action:'infiltrate'}),'primary'));if(x.fuse?.length>=2)actions.append(makeButton('Symbiosis · Fuse discarded cards',()=>specialPicker('fuse',x.fuse),'primary'));if(x.reserve)actions.append(makeButton('Synaptic Network · Reserve a unit',()=>specialPicker('reserve',m.ownHand),'primary'))}
-   if(m.phase==='targeting'&&!me.targetLocked&&!me.eliminated){const b=makeButton(selection?'Confirm '+name(selection):'Choose an opponent',()=>{if(selection)void dispatch({action:'target',target:selection})},'primary');b.disabled=!selection||locked;actions.append(b)}
+   if(m.phase==='targeting'&&!me.targetLocked&&!me.eliminated){const b=makeButton(selection?'Lock target: '+screenName(selection):'Tap an opponent above',()=>{if(selection)void dispatch({action:'target',target:selection})},'primary');b.disabled=!selection||locked;actions.append(b)}
    if(m.phase==='finished'){if(host)actions.append(makeButton('Return to lobby',()=>send({action:'reopen'}),'primary'),makeButton('Close table',()=>send({action:'close'})));actions.append(makeButton('Leave table',()=>send({action:'leave'})))}
   }
   if(m.ownIntel&&m.phase==='combat'){const key=JSON.stringify([m.round,m.ownIntel]);if(!seenAbilities.has(key)){seenAbilities.add(key);const intel=m.ownIntel,enemy=m.players.find(p=>p.id===intel.target);const n=el('div','table-ability-toast');n.append(el('strong','','INTEL · '+name(intel.target)));const row=el('div','cards');for(const r of intel.ranks)row.append(card(r,enemy?.faction||me.faction,'',false));n.append(row);board.append(n);setTimeout(()=>n.remove(),5500)}}

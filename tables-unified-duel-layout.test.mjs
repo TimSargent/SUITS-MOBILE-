@@ -30,5 +30,24 @@ test('public table HUD adds counts but not private ranks',()=>{
 
 test('combat alerts are passed into every duel render and fog cannot block the combat clock',()=>{
  const src=read('./tables-battlefield.mjs');assert.match(src,/function placeBattle\(s,showOpp,alerts\)/);assert.match(src,/placeBattle\(s,showOpp,alerts\);/);assert.doesNotMatch(src,/fogDialog\.showModal|fogDialog/);assert.match(src,/fog\.setAttribute\('role','status'\)/);
- const lobby=read('./tables-lab.html');assert.match(lobby,/function syncLobbyFaction\(\)/);assert.match(lobby,/seat.ready\|\|!faction\|\|seat.faction===faction/);assert.match(lobby,/table-ready-count/);assert.match(lobby,/TABLES_UI_BUILD!=='1.1.94'/);
+ const lobby=read('./tables-lab.html');assert.match(lobby,/function syncLobbyFaction\(\)/);assert.match(lobby,/seat.ready\|\|!faction\|\|seat.faction===faction/);assert.match(lobby,/table-ready-count/);assert.match(lobby,/TABLES_UI_BUILD!=='1.1.95'/);
+});
+
+test('multi-seat focus is based only on the acknowledged private target and resets on command or elimination',async()=>{
+ const {tableFocusTarget}=await import('./tables-battlefield.mjs');
+ const players=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}],me={id:'me',targetLocked:false};
+ const m={phase:'targeting',ownTarget:'b',targets:{a:'me',c:'b'}};
+ assert.equal(tableFocusTarget(m,me,players),null);
+ me.targetLocked=true;assert.equal(tableFocusTarget(m,me,players),'b');
+ assert.equal(tableFocusTarget({...m,ownTarget:null},me,players),null);
+ for(const phase of ['combat','reaction','reveal'])assert.equal(tableFocusTarget({...m,phase},me,players),'b');
+ for(const phase of ['command','finished'])assert.equal(tableFocusTarget({...m,phase},me,players),null);
+ assert.equal(tableFocusTarget(m,{...me,eliminated:true},players),null);
+ assert.equal(tableFocusTarget(m,me,[{id:'b'}]),null);
+ assert.equal(tableFocusTarget(m,me,[{id:'a'},{id:'c'}]),null);
+});
+test('resolution uses local damage pulses and a report, never cross-table attack lines',()=>{
+ const s=read('./tables-battlefield.mjs');assert.match(s,/table-damage-impact/);assert.match(s,/table-damage-report/);
+ assert.doesNotMatch(s,/table-attack-overlay|createElementNS\(ns,'line'\)/);
+ assert.doesNotMatch(read('./tables-battlefield.css'),/table-attack-overlay/);
 });

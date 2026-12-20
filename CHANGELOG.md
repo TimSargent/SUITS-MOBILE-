@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.95 — Tables target lock and focused combat (2026-12-20)
+
+- Opponent seats show each player's screen name first, with faction and rank below. Choose a target with an unmistakable reticle and a named Lock target button.
+- Once the server confirms your private target, their deployment moves opposite yours while other commanders remain visible with compact HP, CP and cards.
+- Damage is shown on the receiving seat with health depletion, a local impact pulse and floating HP loss; the complete damage report is expandable. Crossing attack lines are removed.
+- Target privacy, turn timers, fog rules and card effects remain unchanged.
+
 ## v1.1.94 — Tables stability and Crystalline growth (2026-12-20)
 
 - Fixed the two-player Tables battlefield render error; opening Dense Fog is now an inline notice and never blocks combat controls.
