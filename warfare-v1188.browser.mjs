@@ -54,11 +54,15 @@ try{
   assert.ok(h.includes(anchor),'Production match startup anchor changed');
   h=h.replace(anchor,`leavingPage=true;window.drawFixture=(m,slots)=>{
     window.__visualAppearance={version:m.version,round:m.state.round,slots};
-    match=m;current=m.id;seenVersion=m.version;
+    match=m;current=m.id;seenVersion=m.version;needsSync=false;failures=0;
     document.getElementById('lobby').hidden=true;document.getElementById('battle').hidden=false;
     connection('ready','Battlefield synchronized · live');notice('Connected');
     drawMatch(m,false);
    };window.visualAdvisorReady=()=>advisor.ready;`);
+  // A late pageshow event in WebKit must not restart the real poller.
+  const lifeCycle="window.addEventListener('pageshow',()=>{leavingPage=false;recover();});";
+  assert.ok(h.includes(lifeCycle),'Production page lifecycle anchor changed');
+  h=h.replace(lifeCycle,"window.addEventListener('pageshow',()=>{if(!window.drawFixture){leavingPage=false;recover();}});");
   h=h.replace('<script type="module" src="./site-visit-v1163.mjs"></script>','');
   return route.fulfill({contentType:'text/html',body:h});
  });
@@ -83,9 +87,15 @@ try{
  }
  async function capture(name,check){
   let details;
-  try{details=await check();results.push({name,passed:true,details})}
-  catch(e){failures.push(name+': '+e.message);results.push({name,passed:false,error:e.message,details})}
-  finally{await page.screenshot({path:resolve(captureDir,name+'.png'),fullPage:true,animations:'disabled'}).catch(e=>failures.push(name+' screenshot: '+e.message))}
+  try{details=await check();
+   await page.screenshot({path:resolve(captureDir,name+'.png'),fullPage:true,animations:'disabled'});
+   assert.equal(await page.locator('#connection-strip').getAttribute('data-state'),'ready');
+   assert.equal(await page.locator('#notice').innerText(),'Connected');
+   assert.equal(await page.locator('#board').getAttribute('data-syncing'),null);
+   results.push({name,passed:true,details})
+  }catch(e){failures.push(name+': '+e.message);results.push({name,passed:false,error:e.message,details});
+   await page.screenshot({path:resolve(captureDir,name+'-failure.png'),fullPage:true,animations:'disabled'}).catch(()=>{})
+  }
  }
  const testGeometry=async (height,{normal=true,replacement=false}={})=>{
   const metrics=await rectMetrics();
@@ -106,6 +116,11 @@ try{
  for(const [width,height] of [[390,844],[360,780],[430,932],[768,1024],[320,568]]){
   await page.setViewportSize({width,height});
   await capture('combat-'+width+'x'+height,async()=>{await render(fixture());return testGeometry(height,{normal:height>=780})});
+  if(height===568)await capture('combat-320x568-top',async()=>{
+   await page.evaluate(()=>{window.scrollTo(0,0);const battle=document.querySelector('#battle');battle.scrollTop=0;const board=document.querySelector('#board');board.scrollTop=0;for(const el of board.querySelectorAll('*'))if(el.scrollTop)el.scrollTop=0});
+   assert.ok(await page.locator('#pvp-phase-clock').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}));
+   return rectMetrics();
+  });
  }
  await page.setViewportSize({width:390,height:844});
  await capture('boomerang-replacement',async()=>{
