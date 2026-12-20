@@ -395,3 +395,55 @@ body.suits-v11 .table-battle:not([data-unified="true"]) .table-seat .abilities{d
  .table-battle[data-focus="true"][data-phase="targeting"] .table-own .table-field{display:none}
  .table-battle[data-focus="true"][data-phase="targeting"]>.table-status{display:none}
 }
+
+/* v1.1.96 — focused Tables uses the actual 1v1 arena. Other commanders
+   remain visible as a compact strip; card slots cannot be vertically squeezed. */
+.table-battle .table-background-seats[hidden]{display:none!important}
+.table-battle[data-unified="true"][data-focus="true"]{max-width:580px;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:3px}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout{gap:4px;min-height:0;overflow:hidden}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats{display:grid;grid-template-columns:repeat(var(--background-count,2),minmax(0,1fr));gap:4px;flex:0 0 auto}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats>.table-seat{display:block;border:0;padding:0;background:transparent;min-width:0}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats>.table-seat>.v11-stat{padding:3px 5px;border-radius:6px;gap:2px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-hud-head{display:grid;grid-template-columns:minmax(0,1fr) auto!important;gap:3px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-hud-name{gap:0}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-hud-name :is(b,small:last-child),.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-deployed small,.table-battle[data-unified="true"][data-focus="true"] .table-background-seats :is(.table-field,.economy,.abilities,.seat-note,.hp small,.table-target-button){display:none!important}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-side{display:block;font-size:11px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-deployed b{font-size:15px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .v11-vitals{gap:3px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .hp{font-size:14px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .cp-value{font-size:9px}
+.table-battle[data-unified="true"][data-focus="true"] .table-background-seats .bar{height:3px}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat{padding:5px 8px;gap:3px}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat :is(.economy,.abilities,.v11-advice){display:none!important}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat>.v11-hud-head{grid-template-columns:minmax(0,1fr) auto!important}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout>.table-locked-hud{border-color:#ddba76;box-shadow:0 0 6px #d5a85a38}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .arena{display:grid;grid-template-rows:minmax(0,1fr) 18px minmax(0,1fr);min-height:0;flex:1 1 0;padding:3px 6px;gap:2px}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .arena-side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:2px;min-height:0;overflow:hidden}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .arena-side :is(h2,.zone-head){font-size:10px;line-height:1.1;margin:0;padding:0}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .v11-intel-rail{height:18px;min-height:18px;max-height:18px;margin:0;padding:0}
+.table-battle[data-unified="true"][data-focus="true"] .arena-side .table-field{container-type:size;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;min-height:0;overflow:hidden}
+.table-battle[data-unified="true"][data-focus="true"] .arena-side .table-slot{width:min(98px,calc((100cqw - (var(--v11-count,3) - 1)*5px)/var(--v11-count,3)),72cqh);height:auto;aspect-ratio:18/25;max-height:none;max-width:none;flex:0 0 auto;min-width:0;align-self:center}
+.table-battle[data-unified="true"][data-focus="true"] .arena-side .table-slot>.card{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:18/25;object-fit:contain}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .hand{padding:3px 5px;flex:0 0 auto}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .hand h2{font-size:10px;margin:0 0 3px}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .hand .card{width:min(68px,15vw,10dvh);height:auto;aspect-ratio:18/25;max-height:none}
+.table-battle[data-unified="true"][data-focus="true"] .duel-layout .table-round-debrief{position:absolute;inset:auto 2px 2px;max-height:65%;overflow:auto}
+@media(max-height:720px){
+ .table-battle[data-unified="true"][data-focus="true"] .table-duel-clock{margin:0;min-height:0;padding:2px 5px}
+ .table-battle[data-unified="true"][data-focus="true"] .table-duel-clock .table-clock{font-size:17px}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat{padding:3px 5px}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat .v11-vitals{gap:4px}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat .hp{font-size:17px}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat .v11-hud-name small:last-child{display:none}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat .v11-hud-name b{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .table-battle[data-unified="true"][data-focus="true"]{max-width:920px}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
+ .table-battle[data-unified="true"][data-focus="true"] .table-background-seats{grid-column:1/-1;grid-row:1}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.table-locked-hud{grid-column:1;grid-row:2;align-self:start}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.arena{grid-column:2;grid-row:2/4}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.v11-stat:not(.table-locked-hud){grid-column:3;grid-row:2;align-self:start}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.hand{grid-column:3;grid-row:3}
+ .table-battle[data-unified="true"][data-focus="true"] .duel-layout .hand .card{width:min(42px,6vw,10dvh);min-width:0}
+}

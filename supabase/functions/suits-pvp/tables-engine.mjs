@@ -70,15 +70,45 @@ function applyUniversalReaction(s,p,a){
  }
  s.lastDeployment=null;
 }
+function combatGroup(s,id){return s.combatGroups?.find(g=>g.ids.includes(id))}
+const deploymentTurn=(s,id)=>s.parallelCombat?combatGroup(s,id)?.turn===id:s.turn===id;
+const deploymentDeadline=(s,id)=>s.parallelCombat?combatGroup(s,id)?.deadline:s.deadline;
+const lastDeployment=(s,id)=>s.parallelCombat?combatGroup(s,id)?.lastDeployment:s.lastDeployment;
+const reserveOpponent=(s,p)=>activePlayers(s).some(q=>q.id!==p.id&&(!s.parallelCombat||q.id===s.targets[p.id])&&canDeploy(q));
+function refreshCombatClock(s){
+ const pending=s.combatGroups.filter(g=>g.turn!==null).sort((a,b)=>a.deadline-b.deadline);
+ s.turn=pending[0]?.turn??null;s.deadline=pending[0]?.deadline??null;
+}
+function beginCombatTurns(s,now){
+ s.phase='combat';
+ if(!s.parallelCombat){
+  const alive=activePlayers(s),lead=alive.find(p=>p.id===s.leader&&canDeploy(p))||alive.find(canDeploy);
+  if(!lead){finishDeployment(s,now);return}
+  s.turn=lead.id;s.deadline=now+TABLE_TIMERS.card;return;
+ }
+ const ids=activePlayers(s).map(p=>p.id),remaining=new Set(ids);
+ const order=Array.from({length:s.players.length},(_,i)=>s.players[(Math.max(0,seatIndex(s,s.leader))+i)%s.players.length].id);
+ s.combatGroups=[];
+ while(remaining.size){
+  const group=new Set([remaining.values().next().value]);
+  let changed=true;
+  while(changed){changed=false;for(const id of ids){const target=s.targets[id];if(group.has(id)||group.has(target)){for(const x of [id,target])if(remaining.has(x)&&!group.has(x)){group.add(x);changed=true}}}}
+  for(const id of group)remaining.delete(id);
+  const memberIds=order.filter(id=>group.has(id)),turn=memberIds.find(id=>canDeploy(player(s,id)))??null;
+  s.combatGroups.push({ids:memberIds,turn,deadline:turn?now+TABLE_TIMERS.card:null,token:s.version+1,lastDeployment:null});
+ }
+ refreshCombatClock(s);
+ if(s.turn===null)finishDeployment(s,now);
+}
 function nextReaction(s,now){
  while(s.reactions?.length&&player(s,s.reactions[0].chooser)?.eliminated)s.reactions.shift();
  if(s.reactions?.length){s.phase='reaction';s.turn=s.reactions[0].chooser;s.deadline=now+20000;return}
- if(s.reactionStage==='universal'){s.reactionStage=null;const next=activePlayers(s).find(canDeploy);if(next){s.phase='combat';s.turn=next.id;s.deadline=now+TABLE_TIMERS.card;return}finishDeployment(s,now);return}
+ if(s.reactionStage==='universal'){s.reactionStage=null;const next=activePlayers(s).find(canDeploy);if(next){if(s.parallelCombat)beginCombatTurns(s,now);else{s.phase='combat';s.turn=next.id;s.deadline=now+TABLE_TIMERS.card}return}finishDeployment(s,now);return}
  if(s.reactionStage==='settle'){s.reactionStage=null;resolveEngagement(s,now);return}
  s.reactionStage=null;
  const alive=activePlayers(s);if(alive.length<=1){s.phase='finished';s.turn=null;s.deadline=null;s.winner=alive[0]?.id??null;s.draw=!alive.length;return}
  for(const p of alive)if(!alive.some(q=>q.id===s.targets[p.id]))s.targets[p.id]=alive.find(q=>q.id!==p.id).id;
- s.active=alive.map(p=>p.id);s.phase='combat';const lead=alive.find(p=>p.id===s.leader&&canDeploy(p))||alive.find(canDeploy);if(!lead){resolveEngagement(s,now);return}s.turn=lead.id;s.deadline=now+TABLE_TIMERS.card;
+ s.active=alive.map(p=>p.id);beginCombatTurns(s,now);
 }
 function startSpecial(s,now){
  s.reactions=[];s.reactionStage='start';
@@ -126,6 +156,13 @@ function finishDeployment(s,now){
  nextReaction(s,now);
 }
 function afterDeployment(s,id,now){
+ if(s.parallelCombat){
+  const g=combatGroup(s,id),next=nextSeat(s,seatIndex(s,id),q=>g.ids.includes(q.id)&&canDeploy(q));
+  g.turn=next?.id??null;g.deadline=next?now+TABLE_TIMERS.card:null;g.token=s.version+1;
+  refreshCombatClock(s);
+  if(s.turn===null)finishDeployment(s,now);
+  return;
+ }
  if(activePlayers(s).every(q=>!canDeploy(q))){finishDeployment(s,now);return}
  const next=nextSeat(s,seatIndex(s,id),q=>canDeploy(q));check(next,'No eligible deployment seat');s.turn=next.id;s.deadline=now+TABLE_TIMERS.card;
 }
@@ -134,18 +171,18 @@ function putCard(s,p,r,owner=p.id){
  if(['overclock','mutation'].includes(p.ability)&&p.boostRank===r&&!p.boostCancelled&&tableCounter(s,p,p.ability,r))p.boostCancelled=true;
  if(isAlien(p)&&printed(r)===QUEEN){if(tableCounter(s,p,'queen',r))p.cancelledQueen=true;else if(p.deck.length)p.hand.push(p.deck.pop())}
  if(isAlien(p)&&printed(r)===DRONE&&p.originalPlayed.map(printed).filter(x=>x===DRONE).length===3&&tableCounter(s,p,'drone',r))p.cancelledDrone=true;
- s.lastDeployment={id:p.id,slot:p.played.length-1}
+ const last={id:p.id,slot:p.played.length-1};s.lastDeployment=last;if(s.parallelCombat)combatGroup(s,p.id).lastDeployment=last
 }
-function releaseReserved(s,id){for(const p of activePlayers(s))if(p.id!==id&&p.reserve!=null){const rank=p.reserve;delete p.reserve;putCard(s,p,rank);event(s,{kind:'synaptic-network',actor:p.id,rank})}}
+function releaseReserved(s,id){for(const p of activePlayers(s))if(p.id!==id&&p.reserve!=null&&(!s.parallelCombat||s.targets[p.id]===id)){const rank=p.reserve;delete p.reserve;putCard(s,p,rank);event(s,{kind:'synaptic-network',actor:p.id,rank})}}
 function specialDeploy(s,id,a,now){
- const p=player(s,id);check(s.phase==='combat'&&s.turn===id&&canDeploy(p),'Not your deployment turn');
+ const p=player(s,id);check(s.phase==='combat'&&deploymentTurn(s,id)&&canDeploy(p),'Not your deployment turn');
  if(a.type==='fuse'){check(p.ability==='symbiosis'&&!p.fused&&a.rank!==a.other&&p.spent.includes(a.rank)&&p.spent.includes(a.other),'Choose two distinct discarded cards');p.spent.splice(p.spent.indexOf(a.rank),1);p.spent.splice(p.spent.indexOf(a.other),1);(p.removed??=[]).push(a.rank,a.other);p.fused=true;putCard(s,p,20000+modifiedValue(a.rank,baseCardValue)+modifiedValue(a.other,baseCardValue));event(s,{kind:'fusion',actor:id,rank:a.rank,other:a.other});releaseReserved(s,id);afterDeployment(s,id,now)}
- else if(a.type==='infiltrate'){const q=player(s,s.targets[id]),last=s.lastDeployment;check(p.ability==='infiltration'&&!p.infiltrated&&p.hand.some(r=>printed(r)===2)&&last?.id===q?.id&&q.played[last.slot]<20000,'Infiltration unavailable');const rank=q.played[last.slot],owner=q.owners?.[last.slot]??q.id;const ownTwo=p.hand.find(r=>printed(r)===2);p.hand.splice(p.hand.indexOf(ownTwo),1);if(tableCounter(s,p,'infiltration',ownTwo)){p.infiltrated=true;putCard(s,p,ownTwo);releaseReserved(s,id);afterDeployment(s,id,now);return}q.played[last.slot]=ownTwo;(q.owners??=q.played.map(()=>q.id))[last.slot]=id;p.infiltrated=true;putCard(s,p,rank,owner);event(s,{kind:'infiltration',actor:id,target:q.id,rank});releaseReserved(s,id);afterDeployment(s,id,now)}
- else if(a.type==='reserve'){check(p.ability==='synaptic-network'&&!p.reserved&&p.hand.includes(a.rank)&&activePlayers(s).some(q=>q.id!==id&&canDeploy(q)),'Reserve unavailable');p.reserved=true;p.hand.splice(p.hand.indexOf(a.rank),1);p.reserve=a.rank;afterDeployment(s,id,now)}
+ else if(a.type==='infiltrate'){const q=player(s,s.targets[id]),last=lastDeployment(s,id);check(p.ability==='infiltration'&&!p.infiltrated&&p.hand.some(r=>printed(r)===2)&&last?.id===q?.id&&q.played[last.slot]<20000,'Infiltration unavailable');const rank=q.played[last.slot],owner=q.owners?.[last.slot]??q.id;const ownTwo=p.hand.find(r=>printed(r)===2);p.hand.splice(p.hand.indexOf(ownTwo),1);if(tableCounter(s,p,'infiltration',ownTwo)){p.infiltrated=true;putCard(s,p,ownTwo);releaseReserved(s,id);afterDeployment(s,id,now);return}q.played[last.slot]=ownTwo;(q.owners??=q.played.map(()=>q.id))[last.slot]=id;p.infiltrated=true;putCard(s,p,rank,owner);event(s,{kind:'infiltration',actor:id,target:q.id,rank});releaseReserved(s,id);afterDeployment(s,id,now)}
+ else if(a.type==='reserve'){check(p.ability==='synaptic-network'&&!p.reserved&&p.hand.includes(a.rank)&&reserveOpponent(s,p),'Reserve unavailable');p.reserved=true;p.hand.splice(p.hand.indexOf(a.rank),1);p.reserve=a.rank;afterDeployment(s,id,now)}
 }
 
 function beginCommand(s,now){
- s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE&&!s.crystalCP)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
+ delete s.combatGroups;s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE&&!s.crystalCP)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
 }
 function chooseCommand(s,id,ability,rank,now,other,slots){
  check(s.phase==='command'&&s.active.includes(id)&&!Object.hasOwn(s.commands,id),'Command already locked or unavailable');
@@ -184,20 +221,20 @@ function nextSeat(s,from,eligible){
 const seatIndex=(s,id)=>s.players.findIndex(p=>p.id===id);
 function randomIndex(rng,n){const x=rng();check(Number.isFinite(x)&&x>=0&&x<1,'Invalid server RNG');return Math.floor(x*n)}
 function beginTargeting(s,now){
- s.phase='targeting';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;
+ delete s.combatGroups;s.phase='targeting';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;
  s.deadline=now+TABLE_TIMERS.target;
  if(s.careerFlow&&s.active.length===2){const [a,b]=s.active;s.targets={[a]:b,[b]:a};s.phase='combat';enterCombat(s,now)}
 }
-export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false,careerFlow=false,specialized=false,aftonExpanded=false,universal=false}={}){
+export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false,careerFlow=false,specialized=false,aftonExpanded=false,universal=false,parallelCombat=false}={}){
  clock(now);check(typeof rng==='function','Server RNG required');denseFogCap(1,startingHp,fog);
  check(Array.isArray(seats)&&seats.length>=2&&seats.length<=5,'2–5 players required');
  check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&[ALIEN,CRYSTALLINE].includes(p.faction))),'Invalid seat or unsupported faction');
  check(new Set(seats.map(p=>p.id)).size===seats.length,'Duplicate seat');
  const players=seats.map(({id,faction,deckAbilities})=>{const p={id,faction,...(Array.isArray(deckAbilities)?{deckAbilities:[...deckAbilities]}:{}),life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
- const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true,crystalCP:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
+ const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(parallelCombat?{parallelCombat:true}:{}),...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true,crystalCP:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
  beginTargeting(s,now);return s;
 }
-function enterCombat(s,now){if(s.specialized){startSpecial(s,now);return}s.turn=s.leader;s.deadline=now+TABLE_TIMERS.card}
+function enterCombat(s,now){if(s.specialized){startSpecial(s,now);return}if(s.parallelCombat)beginCombatTurns(s,now);else{s.turn=s.leader;s.deadline=now+TABLE_TIMERS.card}}
 function resolveEngagement(s,now){
  for(const p of activePlayers(s))if(p.ability==='singularity'&&p.played.length&&tableCounter(s,p,'singularity',p.played.reduce((best,r)=>cardValue(p,r)>cardValue(p,best)?r:best)))p.singularityCancelled=true;
  if(s.universal)for(const p of activePlayers(s))if(p.ability==='shield-breaker'){
@@ -214,9 +251,10 @@ function resolveEngagement(s,now){
  s.winner=out.winner;s.draw=out.draw;
 }
 function deploy(s,id,rank,now){
- check(s.phase==='combat'&&s.turn===id,'Not your deployment turn');
+ check(s.phase==='combat'&&deploymentTurn(s,id),'Not your deployment turn');
  const p=player(s,id);check(p&&!p.eliminated&&canDeploy(p)&&Number.isInteger(rank)&&p.hand.includes(rank)&&allowedRank(p,rank),'Card unavailable');
  p.hand.splice(p.hand.indexOf(rank),1);if(s.specialized){putCard(s,p,rank);releaseReserved(s,id);afterDeployment(s,id,now);return}p.played.push(rank);if(isAlien(p)&&rank===QUEEN&&p.deck.length)p.hand.push(p.deck.pop());
+ if(s.parallelCombat){afterDeployment(s,id,now);return}
  if(activePlayers(s).every(q=>!canDeploy(q))){resolveEngagement(s,now);return}
  const next=nextSeat(s,seatIndex(s,id),q=>canDeploy(q));
  check(next,'No eligible deployment seat');s.turn=next.id;s.deadline=now+TABLE_TIMERS.card;
@@ -225,6 +263,13 @@ function commit(s,now){s.version++;s.updatedAt=now;return s}
 // Rebase concurrent independent choices only within the same round and phase.
 export function rebaseTableAction(state,actor,action){
  if(!action||!Number.isSafeInteger(action.version)||action.version>state.version)return null;
+ if(state.parallelCombat&&['play','fuse','infiltrate','reserve'].includes(action.type)&&state.phase==='combat'){
+  const g=combatGroup(state,actor);
+  if(g?.turn!==actor)return null;
+  if(action.version===state.version&&action.turnToken==null)return action;
+  if(action.round!==state.round||action.phase!==state.phase||action.turnToken!==g.token)return null;
+  return {...action,version:state.version};
+ }
  if(action.version===state.version)return action;
  if(!['target','command'].includes(action.type)||action.round!==state.round||action.phase!==state.phase)return null;
  if(action.type==='target'&&(state.phase!=='targeting'||Object.hasOwn(state.targets,actor)))return null;
@@ -234,7 +279,10 @@ export function rebaseTableAction(state,actor,action){
 export function applyTableAction(state,actor,action,now){
  clock(now);check(state.engineVersion===TABLE_ENGINE_VERSION,'Unsupported match version');
  check(action&&action.version===state.version,'Stale action: refresh match');
- check(now>=state.updatedAt,'Stale server clock');check(state.deadline!==null&&now<state.deadline,'Phase deadline passed');
+ check(now>=state.updatedAt,'Stale server clock');
+ const deadline=state.phase==='combat'&&state.parallelCombat?deploymentDeadline(state,actor):state.deadline;
+ check(deadline!=null&&now<deadline,'Phase deadline passed');
+ if(state.parallelCombat&&state.phase==='combat'&&action.turnToken!=null)check(action.turnToken===combatGroup(state,actor)?.token,'Stale deployment turn');
  const p=player(state,actor);check(p&&!p.eliminated,'Not an active combatant');
  const s=copy(state);
  if(action.type==='command'){check(s.arsenal,'Command unavailable');chooseCommand(s,actor,action.ability??null,action.rank,now,action.other,action.slots)}else if(action.type==='target'){
@@ -265,7 +313,7 @@ export function advanceTableClock(state,now,rng){
   s.phase='combat';enterCombat(s,now);
  }else if(s.phase==='reaction'){const q=s.reactions[0],v=reactionView(s,q.chooser);react(s,q.chooser,{rank:v.ranks?.[0],other:v.enemySlots?.[0]?.slot??v.enemyRanks?.[0],slot:v.slots?.[0]?.slot},now)
  }else if(s.phase==='combat'){
-  const p=player(s,s.turn);check(p,'No timeout card available');if(s.specialized&&!p.hand.some(r=>allowedRank(p,r))&&p.ability==='symbiosis'){const ranks=[...new Set(p.spent)];specialDeploy(s,p.id,{type:'fuse',rank:ranks[0],other:ranks[1]},now);return commit(s,now)}
+  const due=s.parallelCombat?s.combatGroups.find(g=>g.turn&&g.deadline<=now)?.turn:s.turn;const p=player(s,due);check(p,'No timeout card available');if(s.specialized&&!p.hand.some(r=>allowedRank(p,r))&&p.ability==='symbiosis'){const ranks=[...new Set(p.spent)];specialDeploy(s,p.id,{type:'fuse',rank:ranks[0],other:ranks[1]},now);return commit(s,now)}
   const rank=p.hand.filter(r=>allowedRank(p,r)).sort((a,b)=>cardValue(p,a)-cardValue(p,b)||a-b)[0];deploy(s,p.id,rank,now);
  }else if(s.phase==='reveal'){
   if(s.result.finished){s.phase='finished';s.deadline=null}
@@ -284,11 +332,15 @@ const mappedLegal=p=>p.hand.filter(r=>allowedRank(p,r));
 export function tableMatchView(s,viewer){
  const own=player(s,viewer);check(own,'Not seated at this match');
  const revealed=s.phase==='reveal'||s.phase==='finished';
- return {engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:s.turn,deadline:s.deadline,
+ const group=s.parallelCombat&&s.phase==='combat'?combatGroup(s,viewer):null;
+ const localTurn=s.parallelCombat&&s.phase==='combat'?(group?.turn??null):s.turn;
+ const localDeadline=s.parallelCombat&&s.phase==='combat'?(group?.deadline??null):s.deadline;
+ const last=lastDeployment(s,viewer);
+ return {engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
  fog:{active:s.round===1,cap:denseFogCap(s.round,s.startingHp,s.fog)},
  players:s.players.map(p=>({id:p.id,faction:p.faction,life:p.life,cardsLeft:cardsLeft(p),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.spent.length,played:[...p.played],cardValues:p.played.map((r,i)=>cardValue(p,r,i)),eliminated:p.eliminated,eliminationReason:p.eliminationReason,targetLocked:Object.hasOwn(s.targets,p.id),...(s.arsenal?{cp:p.cp,commandLocked:Object.hasOwn(s.commands??{},p.id),ability:p.ability,limit:limit(p)}:{})})),
  ...(s.arsenal?{arsenal:true,ownAbilities:s.phase==='command'&&!own.eliminated&&!Object.hasOwn(s.commands,viewer)?commandOptions(own,s):[],ownLegal:mappedLegal(own)}:{}),
- ...(s.specialized?{specialized:true,ownDiscard:[...own.spent],ownReaction:reactionView(s,viewer),ownIntel:own.intel??null,abilityEvents:(s.abilityEvents??[]).filter(e=>revealed||e.actor===viewer||e.target===viewer),ownSpecial:s.phase==='combat'&&s.turn===viewer?{fuse:own.ability==='symbiosis'&&!own.fused?[...new Set(own.spent)]:[],infiltrate:own.ability==='infiltration'&&!own.infiltrated&&own.hand.some(r=>printed(r)===2)&&s.lastDeployment?.id===s.targets[viewer]&&player(s,s.targets[viewer])?.played[s.lastDeployment?.slot]<20000,reserve:own.ability==='synaptic-network'&&!own.reserved&&activePlayers(s).some(q=>q.id!==viewer&&canDeploy(q))}:null}:{}),
+ ...(s.specialized?{specialized:true,ownDiscard:[...own.spent],ownReaction:reactionView(s,viewer),ownIntel:own.intel??null,abilityEvents:(s.abilityEvents??[]).filter(e=>revealed||e.actor===viewer||e.target===viewer),ownSpecial:s.phase==='combat'&&localTurn===viewer?{fuse:own.ability==='symbiosis'&&!own.fused?[...new Set(own.spent)]:[],infiltrate:own.ability==='infiltration'&&!own.infiltrated&&own.hand.some(r=>printed(r)===2)&&last?.id===s.targets[viewer]&&player(s,s.targets[viewer])?.played[last?.slot]<20000,reserve:own.ability==='synaptic-network'&&!own.reserved&&reserveOpponent(s,own)}:null}:{}),
  ownHand:own.eliminated?[]:[...own.hand],ownTarget:s.targets[viewer]??null,
  ...(revealed?{targets:{...s.targets},result:copy(s.result)}:{}),
  history:copy(s.history),winner:s.winner,draw:s.draw};
