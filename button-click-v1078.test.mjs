@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buttonForClick,installButtonClicks} from './button-click-v1078.mjs';
+import {buttonForClick as currentButtonForClick} from './button-click-v1111.mjs';
 import {menuClickCue} from './menu-sfx-v1078.mjs';
 import {installCardEffects,standardDeploymentCue,playCue,deploymentCue,shuffleCue,debriefCue} from './card-sfx-v1111.mjs';
 import {ALIEN, DRONE, DEMON, QUEEN} from './engine-v1051.mjs';
@@ -67,4 +68,11 @@ test('active game pages share the default and use the adjusted mix, preserving t
  assert.match(home,/id="test-sound-effects" data-own-sfx/);
  assert.doesNotMatch(home,/menuSound\.play\(\)/);
  assert.equal(home.match(/id="game-version" data-version="([\d.]+)"/)[1],pvp.match(/id="pvp-build">([\d.]+)/)[1]);
+});
+
+test('click path ignores non-element objects with a non-function matches property',()=>{
+ for(const fn of [buttonForClick,currentButtonForClick]){
+  const e={isTrusted:true,button:0,composedPath:()=>[{tagName:'DIV',matches:()=>false},{matches:{tagName:'SECTION'}}]};
+  assert.equal(fn(e),null);
+ }
 });

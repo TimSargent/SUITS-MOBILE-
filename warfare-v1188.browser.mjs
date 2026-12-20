@@ -31,7 +31,7 @@ function cosmetics(m){
 }
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',deviceScaleFactor:1});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.route('**/*',async route=>{
   const url=route.request().url();
   if(!url.startsWith(base))return route.abort(); // deny every live request
@@ -46,7 +46,7 @@ try{
     auth:async()=>({user:{id:'visual-own'}}),user:async()=>({id:'visual-own'}),
     loadDecks:async()=>({decks:[]}),collectibleDecks:async()=>({uid:'visual-own',decks:[]}),
     matchCollectibles:async()=>[],revealedMatchCollectibles:async()=>window.__visualAppearance,
-    recordCollectibleEvents:async()=>true,collectibleCardLegacy:async()=>{window.__legacyReads=(window.__legacyReads||0)+1;throw Error('Private legacy must not be queried for public slots')},rankLabels:async()=>[],onlineReward:async()=>0,
+    multiplayer:async payload=>{window.__submittedActions??=[];window.__submittedActions.push(payload);return {}},recordCollectibleEvents:async()=>true,collectibleCardLegacy:async()=>{window.__legacyReads=(window.__legacyReads||0)+1;throw Error('Private legacy must not be queried for public slots')},rankLabels:async()=>[],onlineReward:async()=>0,
     comms:async()=>({messages:[],blocked:[],blocks:[],uid:'visual-own'})
    });`);
   // Stop all background polling and hide no production HUD elements.
@@ -153,11 +153,12 @@ try{
  for(const [width,height] of [[390,844],[320,568]]){
   await page.setViewportSize({width,height});
   await capture('boomerang-target-'+width+'x'+height,async()=>{
-   await render(fixture('universal',{universalReaction:{side:0,kind:'boomerang',enemySlots:[{slot:1,rank:9},{slot:2,rank:13}]}}));
+   await render(fixture('universal',{round:height===568?4:3,universalReaction:{side:0,kind:'boomerang',enemySlots:[{slot:1,rank:9},{slot:2,rank:13}]}}));
    const confirm=page.locator('[data-action="universal-choice"]');
    assert.equal(await page.locator('#board [data-inspect-key]').count(),0);
    assert.equal(await page.locator('#pvp-field-1 .warfare-card-target').count(),2);
    assert.equal(await page.locator('#pvp-field-0 .warfare-card-target').count(),0);
+   const widths=await page.locator('.warfare-card-target').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().width));assert.ok(widths.every(w=>w>=70),JSON.stringify(widths));
    assert.equal(await confirm.isEnabled(),false);
    assert.ok(await confirm.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
    await page.locator('#pvp-field-1 [data-action="universal-enemy:1"]').click();
@@ -174,6 +175,8 @@ try{
   assert.equal(await confirm.isEnabled(),false);
   await page.locator('[data-action="universal-enemy:2"]').click();assert.equal(await confirm.isEnabled(),true);
   assert.equal(await page.locator('.target-selected').count(),2);
+  await confirm.click();await page.waitForFunction(()=>window.__submittedActions?.some(a=>a.action==='universal-choice'));
+  const payload=await page.evaluate(()=>window.__submittedActions.find(a=>a.action==='universal-choice'));assert.equal(payload.slot,0);assert.equal(payload.other,2);
  });
  await capture('sabotage-target',async()=>{
   await render(fixture('sabotage',{sacrifice:{slots:[1]}}));
