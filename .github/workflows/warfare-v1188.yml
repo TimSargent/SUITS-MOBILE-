@@ -20,7 +20,7 @@ permissions:
   contents: read
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
       - run: node --test stratos-advisor-v1159.test.mjs match-appearance-v1186.test.mjs combat-ability-alert-v1162.test.mjs pvp-clock-v1087.test.mjs pvp-proceed-v1094.test.mjs
   visual:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node warfare-v1188.browser.mjs
         env:
