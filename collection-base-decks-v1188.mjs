@@ -2,7 +2,7 @@
 // cards, counted in inventory, or passed to the Trading Table.
 import {DIAMOND_RANKS,collectibleIdentity,collectibleFinish,humanCard} from './diamonds-collector-v1165.mjs?v=1190';
 import {alienCard} from './battle-cards-v1150.mjs?v=1150';
-import {raceCard} from './race-card-v1112.mjs';
+import {raceCard} from './crystalline-cards-v1191.mjs';
 import {CRYSTAL_DECK,specialValue} from './new-races-v1109.mjs';
 
 const humanName=r=>({14:'Ace',11:'Jack',12:'Queen',13:'King'}[r]||String(r));
@@ -53,5 +53,5 @@ export function collectionCardMarkup(row){
  if(row.kind==='owned')return humanCard(row.rank,row.faction,'inspect:'+row.rank,'',row.card);
  // A local preview action and temporary position are not a collector identity.
  const action='preview:'+row.position,extra='base-deck-card';
- return row.faction==='Alien Collective'?alienCard(row.rank,action,extra):row.faction==='Crystalline'?raceCard(row.rank,action,extra):humanCard(row.rank,row.faction,action,extra,null);
+ return row.faction==='Alien Collective'?alienCard(row.rank,action,extra):row.faction==='Crystalline'?raceCard(row.rank,action,extra,row.position):humanCard(row.rank,row.faction,action,extra,null);
 }

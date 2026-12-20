@@ -1,3 +1,4 @@
+import {crystallineArtwork} from './crystalline-cards-v1191.mjs';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
 import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1190';
 
@@ -84,7 +85,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  const header=node('div','card-inspect-header'),title=node('h2','','Inspect card'),close=node('button','card-inspect-close','×');close.type='button';close.setAttribute('aria-label','Close card inspector');header.append(title,close);
  const layout=node('div','card-inspect-layout'),stage=node('div','card-inspect-stage'),flipper=node('div','card-inspect-flipper'),front=node('div','card-inspect-front'),back=node('div','card-inspect-back'),flip=node('button','card-inspect-toggle','Flip card');flip.type='button';flip.setAttribute('aria-pressed','false');stage.setAttribute('role','group');stage.setAttribute('aria-label','Card preview');
  flipper.append(front,back);stage.append(flip,flipper);layout.append(stage);
- const footer=node('p','card-inspect-footer',collection?'Tap card to flip':'Tap card to flip · Match timer continues while inspecting.');dialog.append(header,layout,footer);document.body.append(dialog);
+ const footer=node('p','card-inspect-footer',collection?'Tap card to flip':'Tap card to flip · Match timer continues while inspecting.');const foilPreview=node('button','card-inspect-foil-preview','Preview foil');foilPreview.type='button';foilPreview.hidden=true;foilPreview.setAttribute('aria-pressed','false');dialog.append(header,layout,foilPreview,footer);document.body.append(dialog);
  let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null;
  const surfaceMotion=()=>motion()&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const bubbleDismiss=createInspectorDismissal(bubble,()=>{bubble.hidden=true},surfaceMotion,145);
@@ -124,7 +125,15 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
   return {timeline,legacy};
  }
+ function setCrystalFoil(on){
+  const art=active?.crystalArt,img=front.querySelector('.crystal-face img');
+  on=!!on&&!!art&&!!img;
+  if(img&&art)img.src=on?(surfaceMotion()?art.animated:art.foil):art.standard;
+  foilPreview.setAttribute('aria-pressed',String(on));foilPreview.textContent=on?'Show standard':'Preview foil';
+ }
+ foilPreview.onclick=()=>setCrystalFoil(foilPreview.getAttribute('aria-pressed')!=='true');
  function toggleFlip(on){
+  foilPreview.hidden=on||!active?.crystalArt;
   flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
   front.inert=on;back.inert=!on;flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'Show card front':'Show card back';
   footer.textContent=(on?'Tap card to return · Scroll for card history':'Tap card to flip')+(collection?'':' · Match timer continues while inspecting.');
@@ -143,7 +152,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
   const identity=inspectionIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
   front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,identity.id,identity.deck,ctx?.ownerName,identity.publicOnly);
-  active={...identity,timeline,legacy,loaded:false};token++;
+  active={...identity,timeline,legacy,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null};setCrystalFoil(false);token++;
   title.textContent=row.name+' · '+row.faction;
   toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
  }
@@ -191,7 +200,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   toggleFlip(!flipped);
  });
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
- dialog.addEventListener('close',()=>{if(dialog.open)return;dialogDismiss.cancel();token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
+ dialog.addEventListener('close',()=>{if(dialog.open)return;dialogDismiss.cancel();setCrystalFoil(false);foilPreview.hidden=true;token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeDialog()}});
  function reset(clearHistory=false){hideBubble(true);closeDialog(true);entries.clear();context=null;deck=null;if(clearHistory)recorder.reset();}
  return {refresh,open,reset,destroy(){reset(true);root.removeEventListener('click',clickField,true);document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',scroll);window.removeEventListener('scroll',scroll,true);dialog.remove();bubble.remove()}};
