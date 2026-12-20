@@ -173,7 +173,7 @@ try{
    assert.equal(await page.locator('#gallery .alien-collector-serial').count(),13);
    await page.locator('#gallery .card').first().click();
    await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
-   await page.locator('.card-inspect-toggle').click();
+   await page.locator('.card-inspect-stage').click();
    assert.match(await page.locator('.card-inspect-back').innerText(),new RegExp(ids[0]));
    await page.locator('.card-inspect-close').click();
   });
