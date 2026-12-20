@@ -57,6 +57,11 @@ try{
  await capture('all-factions',async()=>{
   assert.deepEqual(await page.locator('#faction option').evaluateAll(o=>o.map(x=>x.value)),['','Afton Down','Alien Collective','Boffin','Crystalline','Diamonds','Verd']);
   assert.equal(await page.locator('#gallery .card').count(),78);
+  const filters=await page.locator('#filters select').evaluateAll(els=>els.map(el=>{
+   const c=getComputedStyle(el);
+   return {appearance:c.getPropertyValue('appearance')||c.getPropertyValue('-webkit-appearance'),bg:c.backgroundColor,fg:c.color,scheme:c.colorScheme}
+  }));
+  assert.ok(filters.every(f=>f.appearance==='none'&&f.bg==='rgb(33, 33, 36)'&&f.fg==='rgb(244, 241, 237)'&&f.scheme==='dark'),JSON.stringify(filters));
   assert.match(await page.locator('#detail').innerText(),/39 \/ 39 owned cards.*39 \/ 39 base-deck previews/);
  });
  for(const f of ['Boffin','Alien Collective','Crystalline']){
