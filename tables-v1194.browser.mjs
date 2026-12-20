@@ -123,6 +123,7 @@ try{
   assert.equal(await board.getAttribute('data-focus'),'true');
   await fit('.duel-layout .arena-side:first-child .table-field');await fit('.duel-layout .arena-side:nth-of-type(2) .table-field');
   const proportions=await p.locator('.duel-layout .arena-side .table-slot').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return [r.width,r.height]}));for(const [w,h] of proportions)assert.ok(w>10&&Math.abs(w/h-18/25)<.025,JSON.stringify({width,height,w,h}));assert.ok(Math.abs(proportions[0][0]-proportions[3][0])<2,'Both sides must have equal card sizes');
+  if(height>width){const geom=await p.locator('.duel-layout').evaluate(n=>({width:n.getBoundingClientRect().width,board:n.parentElement.getBoundingClientRect().width,hud:n.querySelector('.table-locked-hud').getBoundingClientRect().height,arena:n.querySelector('.arena').getBoundingClientRect().height}));assert.ok(geom.width>geom.board*.85&&geom.hud<100&&geom.arena>geom.hud*1.4,JSON.stringify({width,height,geom}));if(height>=800)assert.ok(proportions[0][0]>=45,'Battlefield cards too small');}
   assert.equal(await p.locator('.table-hand-fixed .card:enabled').count(),5);
   // A real play via the UI lands in the original player field.
   const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},++now);
@@ -130,7 +131,7 @@ try{
   await p.locator('.table-hand-fixed .card:enabled').first().click();
   await p.waitForFunction(()=>window.actions.some(a=>a.action==='play'));
   assert.equal(await p.locator('.duel-layout .arena-side:nth-of-type(2) .table-slot .card').count(),1);
-  if(count===4&&width===375){const enemy=state.players.find(x=>x.id===state.turn);state=applyTableAction(state,enemy.id,{type:'play',rank:enemy.hand[0],version:state.version},++now);await draw();await p.waitForTimeout(350);mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/SUITS-Tables-Refined-Combat.png'});}
+  if(count===4&&width===375){while(state.players[1].played.length<2){const actor=state.players.find(x=>x.id===state.turn);state=applyTableAction(state,actor.id,{type:'play',rank:actor.hand[0],version:state.version},++now)}await draw();await p.waitForTimeout(350);mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/SUITS-Tables-Refined-Combat.png'});}
   // Resolve using authoritative engine actions; opponents play their highest card.
   while(state.phase==='combat'){
    const actor=state.turn,player=state.players.find(x=>x.id===actor);

@@ -61,7 +61,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(b.action==='view')return reply(project(m,uid));
   // Match IDs prevent delayed requests from a previous match. Independent decisions
-  // may rebase safely, but a stale card deployment must never be replayed.
+  // may rebase safely. Deployments require the same unconsumed group turn token; stale turns never replay.
   if(b.match!==m.id)return reply({error:'This match has changed'},409);
   const request={type:b.action,version:b.version,round:b.round,phase:b.phase,turnToken:b.turnToken,target:b.target,rank:b.rank,other:b.other,slot:b.slot,slots:b.slots,sabotage:b.sabotage===true,ability:b.ability,requestId:b.requestId};
   const rejected=(message:string)=>b.clientFlow===true?reply({...project(m,uid),actionRejected:message}):reply({error:message},409);

@@ -447,3 +447,30 @@ body.suits-v11 .table-battle:not([data-unified="true"]) .table-seat .abilities{d
  .table-battle[data-unified="true"][data-focus="true"] .duel-layout>.hand{grid-column:3;grid-row:3}
  .table-battle[data-unified="true"][data-focus="true"] .duel-layout .hand .card{width:min(42px,6vw,10dvh);min-width:0}
 }
+
+/* The shared PvP showcase grid has four rows; focused Tables has a fifth
+   (background seats). Give that strip an explicit compact row, not the arena's
+   flexible row. Override the shared grid even though it loads later. */
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto minmax(0,1fr) auto auto;
+ grid-auto-flow:row;width:100%;min-width:0;max-width:none;justify-content:stretch;align-items:stretch;align-content:stretch;gap:4px;overflow:hidden
+}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.table-background-seats{grid-column:1;grid-row:1}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.table-locked-hud{grid-column:1;grid-row:2}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.arena.v11-zoned{grid-column:1;grid-row:3;grid-template-rows:minmax(0,1fr) 18px minmax(0,1fr);min-height:0;overflow:hidden}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.v11-stat:not(.table-locked-hud){grid-column:1;grid-row:4}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.hand{grid-column:1;grid-row:5;margin:0}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.v11-stat{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;min-height:0;padding:4px 7px;gap:3px}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.v11-stat .v11-side{font-size:13px;letter-spacing:0}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.arena .arena-side{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.arena .arena-side>.cards{container-type:size;width:100%;height:100%;min-height:0;justify-content:center;align-items:center;gap:6px;overflow:hidden}
+body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.arena .arena-side>.cards>.table-slot{width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)),72cqh)!important;aspect-ratio:18/25;flex:none}
+@media(orientation:landscape) and (max-height:520px){
+ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.table-background-seats{grid-column:1/-1;grid-row:1}
+ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.table-locked-hud{grid-column:1;grid-row:2;align-self:start}
+ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.arena.v11-zoned{grid-column:2;grid-row:2/4}
+ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.v11-stat:not(.table-locked-hud){grid-column:3;grid-row:2;align-self:start}
+ body.suits-v11 .table-battle[data-unified="true"][data-focus="true"]>.duel-layout>.hand{grid-column:3;grid-row:3}
+}
