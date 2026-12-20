@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.1.95",
+    "title": "Tables target lock and focused combat",
+    "date": "2026-12-20",
+    "changes": [
+      "Opponent seats show each player's screen name first, with faction and rank below. Choose a target with an unmistakable reticle and a named Lock target button.",
+      "Once the server confirms your private target, their deployment moves opposite yours while other commanders remain visible with compact HP, CP and cards.",
+      "Damage is shown on the receiving seat with health depletion, a local impact pulse and floating HP loss; the complete damage report is expandable. Crossing attack lines are removed.",
+      "Target privacy, turn timers, fog rules and card effects remain unchanged."
+    ]
+  },
+  {
     "version": "1.1.94",
     "title": "Tables stability and Crystalline growth",
     "date": "2026-12-20",

@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
-import {startTableMatch,tableMatchView,applyTableAction} from './supabase/functions/suits-pvp/tables-engine.mjs';
+import {startTableMatch,tableMatchView,applyTableAction,advanceTableClock} from './supabase/functions/suits-pvp/tables-engine.mjs';
 import {crystal} from './new-races-v1109.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve('.');
@@ -13,7 +13,7 @@ const anchor='<script type="module">\nimport {createMatchAppearance}';
 assert.ok(html.includes(anchor),'Tables application anchor changed');
 // Actual styling and battlefield module; no live API, auth, or player data.
 const fixtureHTML=html.slice(0,html.indexOf(anchor))+`<script type="module">
-import {mountTableBattlefield} from './tables-battlefield.mjs?v=1194';
+import {mountTableBattlefield} from './tables-battlefield.mjs?v=1195';
 document.body.classList.add('tables-in-match');document.body.dataset.screen='combat';
 document.querySelector('#tables-loading').hidden=true;
 const app=document.querySelector('#app');
@@ -77,4 +77,76 @@ try{
  assert.equal(await page.locator('.crystal-morph-layer').count(),0);
  assert.deepEqual(errors,[]);
  console.log('Tables duel: real renderer, fog, deployment, all three growth transitions, no replay, reduced motion all pass.');
+ await page.close();
+ // Real engine, three different table sizes and phone/tablet dimensions.
+ for(const [count,width,height] of [[3,390,844],[4,375,812],[5,320,568],[5,768,1024],[4,844,390]]){
+  const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
+  const faults=[];p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  await p.goto(origin+'/fixture.html');await p.waitForFunction(()=>typeof window.draw==='function');
+  const seats=Array.from({length:count},(_,i)=>({id:'p'+i,player:'p'+i,name:['The Avador','Josh','NoelenMun','Law and order','Logan'][i],faction:['Crystalline','Afton Down','Boffin','Diamonds','Verd'][i],active:true,ready:true}));
+  let state=startTableMatch(seats,{now:1000,rng:()=>.1,arsenal:true,careerFlow:true,specialized:true,universal:true});
+  let now=1000;
+  const view=()=>({room:{id:'fixture-'+count,name:'Josh’s Table',host:'p0',status:'locked'},me:'p0',seats,match:{id:'match-'+count,...tableMatchView(state,'p0')}});
+  const draw=async()=>p.evaluate(s=>window.draw(s),view());
+  assert.equal(state.phase,'targeting');await draw();
+  const board=p.locator('.table-battle');
+  assert.equal(await board.getAttribute('data-focus'),'false');
+  assert.equal(await p.locator('.table-target-button:visible').count(),count-1);
+  assert.deepEqual(await p.locator('.table-opponents .v11-side').allTextContents(),seats.slice(1).map(s=>s.name));
+  assert.equal(await p.locator('.table-target-prompt strong').innerText(),'CHOOSE YOUR TARGET');
+  const fit=async(sel)=>{const boxes=await p.locator(sel).evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:r.width,h:r.height}}));assert.ok(boxes.length,sel);for(const b of boxes){assert.ok(b.w>0&&b.h>0&&b.top>=-1&&b.bottom<=height+1&&b.left>=-1&&b.right<=width+1,JSON.stringify({sel,width,height,b}))}};
+  await fit('.table-target-button:visible');
+  const target=p.getByRole('button',{name:'Target Josh',exact:true});
+  await target.click();
+  assert.equal(await p.getByRole('button',{name:'Selected target: Josh',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await board.getAttribute('data-focus'),'false','Preview is not a confirmed target');
+  assert.equal(await p.evaluate(()=>window.actions.length),0);
+  await p.evaluate(()=>window.chosenSeat=document.querySelector('.table-seat.target'));
+  // Lock target only after receiving authoritative snapshot.
+  state=applyTableAction(state,'p0',{type:'target',target:'p1',version:state.version},++now);
+  assert.ok(!('targets' in view().match),'Other selections must stay private');
+  await p.evaluate(s=>window.nextSnapshot=s,view());
+  await p.getByRole('button',{name:'Lock target: Josh'}).click();
+  await p.waitForFunction(()=>document.querySelector('.table-battle').dataset.focus==='true');
+  assert.equal(await p.locator('.table-focus-zone .table-seat').count(),1);
+  assert.equal(await p.evaluate(()=>document.querySelector('.table-focus-zone .table-seat')===window.chosenSeat),true,'Move, do not clone the real seat');
+  assert.equal(await p.locator('.table-opponents .table-seat:visible').count(),count-2);
+  assert.equal(await p.locator('.table-target-button:visible').count(),0);
+  assert.equal(await p.evaluate(()=>window.actions.filter(a=>a.action==='target').length),1);
+  await p.waitForTimeout(400);
+  await fit('.table-focus-zone .table-field');await fit('.table-opponents .table-seat:visible');
+  // Other commanders lock without revealing their targets. Combat remains focused.
+  for(let i=1;i<count;i++)state=applyTableAction(state,'p'+i,{type:'target',target:'p0',version:state.version},++now);
+  assert.equal(state.phase,'combat');await draw();
+  assert.equal(await board.getAttribute('data-focus'),'true');
+  assert.equal(await p.locator('.table-hand-fixed .card:enabled').count(),5);
+  // A real play via the UI lands in the original player field.
+  const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},++now);
+  await p.evaluate(s=>window.nextSnapshot=s,view());
+  await p.locator('.table-hand-fixed .card:enabled').first().click();
+  await p.waitForFunction(()=>window.actions.some(a=>a.action==='play'));
+  assert.equal(await p.locator('.table-own .table-slot .card').count(),1);
+  // Resolve using authoritative engine actions; opponents play their highest card.
+  while(state.phase==='combat'){
+   const actor=state.turn,player=state.players.find(x=>x.id===actor);
+   const ranks=[...player.hand].sort((a,b)=>actor==='p0'?a-b:b-a);
+   state=applyTableAction(state,actor,{type:'play',rank:ranks[0],version:state.version},++now);
+  }
+  assert.equal(state.phase,'reveal');await draw();
+  assert.equal(await p.locator('.table-attack-overlay').count(),0);
+  assert.ok(Object.values(state.result.damage).some(n=>n>0),'Fixture must deal damage');
+  assert.ok(await p.locator('.table-damage-impact:visible').count()>0);
+  await p.locator('.table-damage-report summary').click();
+  assert.equal(await p.locator('.table-damage-report').getAttribute('open'),'');
+  assert.equal(await p.locator('.table-damage-report .table-debrief-row').count(),count);
+  await p.locator('.table-damage-report summary').click();
+  await p.waitForTimeout(1550);
+  await draw();assert.equal(await p.locator('.table-damage-impact').count(),0,'Poll must not replay damage');
+  // Next engagement (or match end) returns to the unfocused layout.
+  state=advanceTableClock(state,state.deadline,()=>.1);now=state.updatedAt;await draw();
+  assert.equal(await board.getAttribute('data-focus'),'false');
+  assert.deepEqual(faults,[]);
+  await p.close();
+  console.log('Tables '+count+' seats '+width+'×'+height+': target, lock, focus, deployment, damage report and reset pass');
+ }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
