@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 382**
+**Development commits: 387**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.89 | 2026-12-19 | Release SUITS v1.1.89 — playtest targeting, card inspection and layout fixes | [d77d26f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d77d26f11649cd6e08b847ad5f2c4c0c8913b330) |
+| 1.1.89 | 2026-12-19 | fix: Warfare target controls, result cards and verified public inspection (v1.1.89) | [17817a3d](https://github.com/TimSargent/SUITS-MOBILE-/commit/17817a3d23f7ea3b60951b6e1fe6d4baa806191c) |
 | 1.1.88 | 2026-12-19 | fix(warfare): v1.1.88 battlefield corrections and automated visual regression | [903ebea2](https://github.com/TimSargent/SUITS-MOBILE-/commit/903ebea27ef86f8a8aac4db05b1036f8e59ad241) |
 | 1.1.87 | 2026-12-19 | v1.1.87 — Clearer account registration and verification | [2bbd7c39](https://github.com/TimSargent/SUITS-MOBILE-/commit/2bbd7c392bab0bd57fe13dcdc8895dc1a7e5517d) |
 | 1.1.86 | 2026-12-19 | v1.1.86 — Battlefield card formatting and verified collectible visibility | [c83051ca](https://github.com/TimSargent/SUITS-MOBILE-/commit/c83051ca7466301e0fd9b21d8c947f97040f08a7) |
@@ -189,6 +191,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-19
 
+- [d77d26f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d77d26f11649cd6e08b847ad5f2c4c0c8913b330) — Release SUITS v1.1.89 — playtest targeting, card inspection and layout fixes
+- [461e502f](https://github.com/TimSargent/SUITS-MOBILE-/commit/461e502fa88606a0158202a5ce80121a02bf4c48) — fix: preserve visible targets on short phones
+- [a7db0caa](https://github.com/TimSargent/SUITS-MOBILE-/commit/a7db0caac43e20c5751e3c7fdf17bb06719f2384) — test: exercise acknowledged Annex target submission
+- [046da414](https://github.com/TimSargent/SUITS-MOBILE-/commit/046da41454d3e88171547dad89548f9ef2e538a1) — fix: enlarge target cards and guard click event paths
+- [17817a3d](https://github.com/TimSargent/SUITS-MOBILE-/commit/17817a3d23f7ea3b60951b6e1fe6d4baa806191c) — fix: Warfare target controls, result cards and verified public inspection (v1.1.89)
 - [7da03da3](https://github.com/TimSargent/SUITS-MOBILE-/commit/7da03da31d834a520b797b4bac5a1ed2129409d4) — fix(collection): keep filter text legible in WebKit
 - [354bfefe](https://github.com/TimSargent/SUITS-MOBILE-/commit/354bfefe785479d91f13f52ac45aa1a768590199) — fix(collection): show legacy deck previews and restrict Joshua Verd art
 - [898f1cfa](https://github.com/TimSargent/SUITS-MOBILE-/commit/898f1cfa8dbb93b82772075df1a09ec6e1011407) — test: freeze replay timing in manual lab parity test
