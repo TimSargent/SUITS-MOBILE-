@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.96 — Tables concurrent engagements and refined battlefield (2026-12-20)
+
+- Both sides of a locked matchup use the normal PvP battlefield with larger, proportional cards. Other commanders remain visible in a compact live scoreboard.
+- Independent target groups alternate deployments concurrently with separate 15-second turn clocks. Players targeting a shared defender or linked opponents take coordinated turns.
+- Target selections stay private and damage still resolves together at the end of each round. Concurrent actions rebase safely only while their original deployment turn is valid.
+- Existing Tables matches preserve their original turn scheduling; new matches started from the updated client use concurrent engagements.
+
 ## v1.1.95 — Tables target lock and focused combat (2026-12-20)
 
 - Opponent seats show each player's screen name first, with faction and rank below. Choose a target with an unmistakable reticle and a named Lock target button.
