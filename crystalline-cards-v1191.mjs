@@ -31,38 +31,51 @@ export function crystallineMorphFrom(rank){
  const former=crystallineArtwork(rank-1);
  return former&&former.form!==current.form?former.standard:null;
 }
+// The approved stop-motion exposures are packed into 5 × 5 tile sheets.
+export function crystallineGrowthAtlas(rank){
+ const current=crystallineArtwork(rank),former=growth(rank)?crystallineArtwork(rank-1):null;
+ if(!current||!former||former.form===current.form)return null;
+ return assets+'growth-'+former.form+'-'+current.form+'-v1194.webp';
+}
 const morphStates=new WeakMap();
-const MORPH_MS=760;
-// A stable battle root owns the once-per-round record, even if rendering replaces
-// every hand button. Only the player's actual hand is passed; no enemy/foil previews.
+const MORPH_MS=25*1000/30;
+const atlasImages=new Map();
+function loadAtlas(url){
+ if(typeof globalThis.Image!=='function')return true;
+ let img=atlasImages.get(url);
+ if(!img){img=new Image();img.decoding='async';img.src=url;atlasImages.set(url,img)}
+ return img.complete&&img.naturalWidth>0;
+}
+function prewarmAtlases(){
+ for(const pair of ['7-8','8-10','10-12'])loadAtlas(assets+'growth-'+pair+'-v1194.webp');
+}
+// Render the live rank and badge on top of the image. Match state, serials,
+// action targets, foil entitlement and damage values are untouched.
 export function animateCrystallineGrowth(root,hand,{matchId,round,motion=true}={}){
  if(!root||!hand||!matchId||!Number.isInteger(round))return;
  let state=morphStates.get(root);
  if(!state||state.matchId!==matchId||state.round!==round){
   state={matchId,round,started:new Map()};morphStates.set(root,state);
  }
+ const cards=hand.querySelectorAll('.crystalline-illustrated[data-crystal-rank]');
+ const allowed=motion&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ if(cards.length&&allowed)prewarmAtlases();
  const counts=new Map();
- for(const card of hand.querySelectorAll('.crystalline-illustrated[data-crystal-rank]')){
+ for(const card of cards){
   const rank=Number(card.dataset.crystalRank),index=(counts.get(rank)||0)+1;
-  counts.set(rank,index);const key=rank+':'+index,from=crystallineMorphFrom(rank);
-  if(!from)continue;
+  counts.set(rank,index);const key=rank+':'+index,atlas=crystallineGrowthAtlas(rank);
+  if(!atlas)continue;
   const now=globalThis.performance?.now?.()??Date.now();
-  const allowed=motion&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   if(!state.started.has(key))state.started.set(key,allowed?now:null);
-  const start=state.started.get(key);
-  if(!allowed||start===null)continue;
+  const start=state.started.get(key),face=card.querySelector('.crystal-face');
+  if(!face)continue;
+  if(!allowed||start===null){face.querySelector('.crystal-morph-layer')?.remove();continue}
   const elapsed=Math.max(0,now-start);
-  if(elapsed>=MORPH_MS)continue;
-  const face=card.querySelector('.crystal-face');
-  if(!face||face.querySelector('.crystal-morph-layer'))continue;
-  // The new standard artwork is already in place; the old one separates into
-  // three facets with a neutral refractive glint. Rank and growth sit above it.
-  const layer=card.ownerDocument.createElement('span');layer.className='crystal-morph-layer';layer.setAttribute('aria-hidden','true');layer.style.setProperty('--crystal-morph-delay',-elapsed+'ms');
-  for(const name of ['left','right','lower']){
-   const shard=card.ownerDocument.createElement('img');shard.src=from;shard.alt='';shard.draggable=false;shard.className='crystal-morph-shard crystal-morph-'+name;layer.append(shard);
-  }
-  const shine=card.ownerDocument.createElement('span');shine.className='crystal-morph-shine';layer.append(shine);face.append(layer);
-  // Cleanup is independent of focus, game events, or further draws.
-  globalThis.setTimeout(()=>layer.remove(),MORPH_MS-elapsed+80);
+  if(elapsed>=MORPH_MS||!loadAtlas(atlas)||face.querySelector('.crystal-morph-layer'))continue;
+  const layer=card.ownerDocument.createElement('span');layer.className='crystal-morph-layer';layer.setAttribute('aria-hidden','true');
+  layer.style.setProperty('--crystal-morph-delay',-elapsed+'ms');
+  layer.style.setProperty('background-image','url("'+atlas+'")');
+  face.append(layer);
+  globalThis.setTimeout(()=>layer.remove(),MORPH_MS-elapsed+30);
  }
 }

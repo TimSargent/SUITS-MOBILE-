@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.94 — Tables stability and Crystalline growth (2026-12-20)
+
+- Fixed the two-player Tables battlefield render error; opening Dense Fog is now an inline notice and never blocks combat controls.
+- Tables synchronizes the selected deck while unready, with improved lobby spacing and compact STRATOS status.
+- Crystalline growth uses stepped crystal poses and a smoothly changing landscape across Career, Warfare and Tables, without changing card values or foil entitlement.
+- Existing-email registration now provides direct paths to email sign-in, verification resend and password recovery.
+
 ## v1.1.93 — Crystalline artwork evolution (2026-12-20)
 
 - Crystalline artwork now evolves with its visible growth value: Genesis Shard (7), Blade Entity (8–9), Warden (10–11), and Colossus (12+).

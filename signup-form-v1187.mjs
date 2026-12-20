@@ -19,6 +19,7 @@ export function assertEmailSignup(result){
 }
 export function authErrorMessage(error){
  if(error?.code==='over_email_send_rate_limit'||error?.code==='over_request_rate_limit'||error?.status===429)return 'Too many requests. Wait a minute before trying again.';
+ if(['user_already_exists','email_exists'].includes(error?.code)||/email (?:is )?already (?:claimed|registered|exists)|user already registered/i.test(error?.message||''))return 'If you registered this email before, use Resend verification email or Forgot password instead of creating another account.';
  if(error?.code==='email_not_confirmed')return 'Your email is not verified yet. Request a new verification link if you did not receive it.';
  return error?.message||'Account operation failed. Please try again.';
 }

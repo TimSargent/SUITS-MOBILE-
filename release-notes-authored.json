@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.1.94",
+    "title": "Tables stability and Crystalline growth",
+    "date": "2026-12-20",
+    "changes": [
+      "Fixed the two-player Tables battlefield render error; opening Dense Fog is now an inline notice and never blocks combat controls.",
+      "Tables synchronizes the selected deck while unready, with improved lobby spacing and compact STRATOS status.",
+      "Crystalline growth uses stepped crystal poses and a smoothly changing landscape across Career, Warfare and Tables, without changing card values or foil entitlement.",
+      "Existing-email registration now provides direct paths to email sign-in, verification resend and password recovery."
+    ]
+  },
+  {
     "version": "1.1.93",
     "title": "Crystalline artwork evolution",
     "date": "2026-12-20",

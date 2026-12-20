@@ -1,4 +1,4 @@
-import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1193';
+import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1194';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
 import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1193';
 

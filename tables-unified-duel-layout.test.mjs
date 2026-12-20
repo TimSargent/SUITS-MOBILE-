@@ -27,3 +27,8 @@ test('public table HUD adds counts but not private ranks',()=>{
  assert.match(projection,/discardCount:p\.spent\.length/);
  assert.doesNotMatch(projection,/hand:\[\.\.\.p\.hand\]|deck:\[\.\.\.p\.deck\]/);
 });
+
+test('combat alerts are passed into every duel render and fog cannot block the combat clock',()=>{
+ const src=read('./tables-battlefield.mjs');assert.match(src,/function placeBattle\(s,showOpp,alerts\)/);assert.match(src,/placeBattle\(s,showOpp,alerts\);/);assert.doesNotMatch(src,/fogDialog\.showModal|fogDialog/);assert.match(src,/fog\.setAttribute\('role','status'\)/);
+ const lobby=read('./tables-lab.html');assert.match(lobby,/function syncLobbyFaction\(\)/);assert.match(lobby,/seat.ready\|\|!faction\|\|seat.faction===faction/);assert.match(lobby,/table-ready-count/);assert.match(lobby,/TABLES_UI_BUILD!=='1.1.94'/);
+});

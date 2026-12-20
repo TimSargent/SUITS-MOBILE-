@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {existsSync,readFileSync} from 'node:fs';
-import {raceCard,crystallineArtwork,crystallineMorphFrom,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs';
+import {raceCard,crystallineArtwork,crystallineMorphFrom,crystallineGrowthAtlas,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs';
 import {raceCard as original} from './race-card-v1112.mjs';
 import {CRYSTAL_DECK,crystal,specialValue,growth,M4,M8,M10,M12} from './new-races-v1109.mjs';
 import {collectionRows,collectionCardMarkup} from './collection-base-decks-v1188.mjs';
@@ -24,7 +24,7 @@ test('catalogue keeps all 13 slots, separate from actual inventory, with no spoo
  for(const r of rows){const m=collectionCardMarkup(r);assert.ok(m.includes('crystal-position">'+String(r.position).padStart(2,'0')+'/13'));assert.doesNotMatch(m,/data-collector-id|data-deck-serial/)}
 });
 test('every active mode uses the shared Crystalline renderer and CSS; foil only in inspector',()=>{
- for(const path of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-base-decks-v1188.mjs'])assert.match(readFileSync(path,'utf8'),/crystalline-cards-v1191\.mjs\?v=1193/);
+ for(const path of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-base-decks-v1188.mjs'])assert.match(readFileSync(path,'utf8'),/crystalline-cards-v1191\.mjs\?v=1194/);
  for(const path of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.match(readFileSync(path,'utf8'),/crystalline-cards-v1191\.css/);
  const inspector=readFileSync('card-inspector-v1167.mjs','utf8');
  assert.match(inspector,/Preview foil/);assert.match(inspector,/surfaceMotion\(\)\?art\.animated:art\.foil/);assert.match(inspector,/setCrystalFoil\(false\)/);
@@ -43,7 +43,7 @@ test('growth animation marks duplicate cards separately, resumes on rerender, an
  const root={},cards=[makeCard(crystal(8,1)),makeCard(crystal(8,1)),makeCard(crystal(12,1))],hand={querySelectorAll:()=>cards};
  animateCrystallineGrowth(root,hand,{matchId:'fixture',round:2});
  assert.deepEqual(cards.map(c=>c.face.children.length),[1,1,0]);
- assert.equal(cards[0].face.children[0].children[0].src,'./assets/crystalline-first-edition-v1191/8.webp');
+ assert.equal(cards[0].face.children[0].style['background-image'],'url("./assets/crystalline-first-edition-v1191/growth-8-10-v1194.webp")');
  animateCrystallineGrowth(root,hand,{matchId:'fixture',round:2});assert.equal(cards[0].face.children.length,1);
  const replaced=makeCard(crystal(8,1));animateCrystallineGrowth(root,{querySelectorAll:()=>[replaced]},{matchId:'fixture',round:2});
  assert.equal(replaced.face.children.length,1);assert.match(replaced.face.children[0].style['--crystal-morph-delay'],/^-/);
@@ -51,4 +51,11 @@ test('growth animation marks duplicate cards separately, resumes on rerender, an
  animateCrystallineGrowth(root,quietHand,{matchId:'fixture',round:3,motion:false});
  animateCrystallineGrowth(root,quietHand,{matchId:'fixture',round:3,motion:true});
  assert.equal(quiet.face.children.length,0);
+});
+
+test('each threshold maps to a real stop-motion sheet, never a foil or a false growth tier',()=>{
+ const forms=[[crystal(7,1),'7-8'],[crystal(8,1),'8-10'],[crystal(10,1),'10-12'],[crystal(7,2),'8-10'],[crystal(7,3),'10-12']];
+ for(const [rank,pair] of forms){const path=crystallineGrowthAtlas(rank);assert.ok(path.endsWith('growth-'+pair+'-v1194.webp'));assert.ok(existsSync(path));const data=readFileSync(path);assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP')}
+ assert.equal(crystallineGrowthAtlas(crystal(12,1)),null);assert.equal(crystallineGrowthAtlas(crystal(7)),null);
+ const css=readFileSync('crystalline-cards-v1191.css','utf8');assert.match(css,/steps\(1,end\)/);assert.match(css,/background-size:500% 500%/);assert.match(css,/96%\{background-position:100% 100%\}/);
 });

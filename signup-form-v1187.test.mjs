@@ -48,7 +48,7 @@ test('production form wires accessible toggles, live feedback and preserves fail
  assert.match(html,/requireEmail\(\);validPass\(\);await syncCloud\.signup/);
  assert.match(html,/if\(completed\)passwordControls\.clear\(\);else\{passwordControls\.conceal\(\);passwordControls\.update\(\)\}/);
  assert.match(html,/guardResend\(em\);await syncCloud\.resend/);
- assert.match(html,/data-version="1\.1\.93"/);
+ assert.match(html,/data-version="1\.1\.94"/);
 });
 
 test('password controls toggle independently, update feedback, reset on mode changes',async()=>{
@@ -74,4 +74,9 @@ test('password controls toggle independently, update feedback, reset on mode cha
  confirm.change('testpass123');assert.equal(status.dataset.kind,'success');assert.equal(confirm.attributes.get('aria-invalid'),'false');
  confirm.hidden=true;controls.syncMode();assert.equal(confirm.parentElement.hidden,true);assert.equal(status.hidden,true);assert.equal(confirm.attributes.has('aria-invalid'),false);
  controls.clear();assert.equal(password.value,'');assert.equal(confirm.value,'');
+});
+
+test('existing emails have clear recovery instructions without changing account data',()=>{
+ for(const e of [{code:'user_already_exists'},{code:'email_exists'},{message:'Email is already claimed'}])assert.match(authErrorMessage(e),/Resend verification email or Forgot password/);
+ const html=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8');assert.ok(html.includes("['login','email-login','await-link','verify','register'].includes(m)"));
 });

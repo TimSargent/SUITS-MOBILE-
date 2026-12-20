@@ -2,7 +2,7 @@
 // cards, counted in inventory, or passed to the Trading Table.
 import {DIAMOND_RANKS,collectibleIdentity,collectibleFinish,humanCard} from './diamonds-collector-v1165.mjs?v=1193';
 import {alienCard} from './battle-cards-v1150.mjs?v=1150';
-import {raceCard} from './crystalline-cards-v1191.mjs?v=1193';
+import {raceCard} from './crystalline-cards-v1191.mjs?v=1194';
 import {CRYSTAL_DECK,specialValue} from './new-races-v1109.mjs';
 
 const humanName=r=>({14:'Ace',11:'Jack',12:'Queen',13:'King'}[r]||String(r));

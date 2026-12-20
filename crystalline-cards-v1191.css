@@ -17,22 +17,37 @@
 .card-inspect-foil-preview[hidden]{display:none!important}
 
 
-/* A brief refraction/morph overlay, never applied to permanent art or foil. */
-.crystal-morph-layer{position:absolute;inset:0;z-index:1;overflow:hidden;clip-path:polygon(18% 3%,96% 3%,96% 81%,80% 81%,80% 91%,4% 91%,4% 20%,18% 20%);pointer-events:none;border-radius:inherit}
-.crystal-morph-shard{position:absolute;inset:0;height:100%;width:100%;object-fit:fill;pointer-events:none;animation:crystal-morph-dissolve 760ms cubic-bezier(.2,.75,.35,1) both;animation-delay:var(--crystal-morph-delay,0ms)}
-.crystal-morph-left{clip-path:polygon(0 0,53% 0,42% 46%,0 83%);--morph-x:-8%;--morph-y:-2%;--morph-r:-7deg}
-.crystal-morph-right{clip-path:polygon(53% 0,100% 0,100% 83%,42% 46%);--morph-x:7%;--morph-y:-3%;--morph-r:6deg}
-.crystal-morph-lower{clip-path:polygon(0 83%,42% 46%,100% 83%,100% 100%,0 100%);--morph-x:0%;--morph-y:8%;--morph-r:0deg}
-.crystal-morph-shine{position:absolute;inset:11% 5% 10%;pointer-events:none;background:linear-gradient(125deg,transparent 28%,rgba(255,255,255,.9) 43%,rgba(222,240,250,.68) 49%,transparent 61%);mix-blend-mode:screen;animation:crystal-morph-refraction 760ms ease-out both;animation-delay:var(--crystal-morph-delay,0ms)}
-@keyframes crystal-morph-dissolve{
- 0%,12%{opacity:1;transform:translate(0,0) rotate(0);filter:brightness(1)}
- 35%{opacity:.95;filter:brightness(1.24)}
- 100%{opacity:0;transform:translate(var(--morph-x),var(--morph-y)) rotate(var(--morph-r));filter:brightness(1)}
-}
-@keyframes crystal-morph-refraction{
- 0%,100%{opacity:0;transform:translateX(-40%)}
- 33%{opacity:.85;transform:translateX(0)}
- 65%{opacity:.25;transform:translateX(35%)}
+/* Stop-motion mineral growth: one rigid pose at a time, while the precomposited
+ backdrop changes on each frame. The rank, pip and gameplay controls stay fixed. */
+.crystal-growth,.crystal-position{z-index:2}
+.crystal-morph-layer{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;border-radius:inherit;background-repeat:no-repeat;background-size:500% 500%;animation:crystal-growth-exposures 833.333ms steps(1,end) both;animation-delay:var(--crystal-morph-delay,0ms)}
+@keyframes crystal-growth-exposures{
+ 0%{background-position:0% 0%}
+ 4%{background-position:25% 0%}
+ 8%{background-position:50% 0%}
+ 12%{background-position:75% 0%}
+ 16%{background-position:100% 0%}
+ 20%{background-position:0% 25%}
+ 24%{background-position:25% 25%}
+ 28%{background-position:50% 25%}
+ 32%{background-position:75% 25%}
+ 36%{background-position:100% 25%}
+ 40%{background-position:0% 50%}
+ 44%{background-position:25% 50%}
+ 48%{background-position:50% 50%}
+ 52%{background-position:75% 50%}
+ 56%{background-position:100% 50%}
+ 60%{background-position:0% 75%}
+ 64%{background-position:25% 75%}
+ 68%{background-position:50% 75%}
+ 72%{background-position:75% 75%}
+ 76%{background-position:100% 75%}
+ 80%{background-position:0% 100%}
+ 84%{background-position:25% 100%}
+ 88%{background-position:50% 100%}
+ 92%{background-position:75% 100%}
+ 96%{background-position:100% 100%}
+ 100%{background-position:100% 100%}
 }
 @media(prefers-reduced-motion:reduce){.crystal-morph-layer{display:none!important}}
 body.no-ui-motion .crystal-morph-layer{display:none!important}
