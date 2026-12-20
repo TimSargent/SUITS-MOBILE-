@@ -43,7 +43,7 @@ try{
   const cards=page.locator('#gallery .card');assert.equal(await cards.count(),n);
   const metrics=await cards.evaluateAll(async els=>{
    await Promise.all(els.flatMap(e=>[...e.querySelectorAll('img')]).map(i=>i.decode().catch(()=>{})));
-   return els.map(e=>{const r=e.getBoundingClientRect(),p=e.querySelector('.pip'),c=e.querySelector('.corner');return {width:r.width,height:r.height,base:e.classList.contains('base-deck-card'),art:e.classList.contains('collector-boffin'),id:e.dataset.collectorId??null,images:[...e.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0),pip:p?getComputedStyle(p).visibility:null,corner:c?getComputedStyle(c).visibility:null,font:c?getComputedStyle(c).fontFamily:null}})
+   return els.map(e=>{const r=e.getBoundingClientRect(),p=e.querySelector('.pip'),c=e.querySelector('.corner');return {width:r.width,height:r.height,base:e.classList.contains('base-deck-card'),art:e.classList.contains('collector-boffin')||e.classList.contains('crystalline-illustrated'),id:e.dataset.collectorId??null,images:[...e.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0),pip:p?getComputedStyle(p).visibility:null,corner:c?getComputedStyle(c).visibility:null,font:c?getComputedStyle(c).fontFamily:null}})
   });
   assert.ok(metrics.every(m=>m.width>0&&Math.abs(m.width/m.height-.7)<.04&&m.images.every(Boolean)),JSON.stringify(metrics));
   if(baseCards)assert.ok(metrics.every(m=>m.base&&!m.id&&(m.art?m.pip==='hidden'&&m.corner==='hidden':(m.pip===null||m.pip==='visible')&&(m.corner===null||m.corner==='visible'&&m.font.includes('Suits Stencil')))),JSON.stringify(metrics));
@@ -70,6 +70,26 @@ try{
    assert.match(await page.locator('#gallery h2').innerText(),/Not serialized or tradable/);
   });
  }
+ await capture('crystalline-foil-preview',async()=>{
+  await page.selectOption('#faction','Crystalline');
+  const card=page.locator('#gallery .crystalline-illustrated').last();
+  assert.equal(await card.locator('.crystal-index-top').innerText(),'12');
+  await card.click();
+  const dialog=page.locator('dialog.card-inspector[open]');
+  await dialog.waitFor({state:'visible'});
+  const toggle=dialog.locator('.card-inspect-foil-preview');
+  assert.equal(await toggle.innerText(),'Preview foil');
+  await toggle.click();
+  assert.match(await dialog.locator('.crystal-face img').getAttribute('src'),/12-foil\.webp$/);
+  await dialog.locator('.crystal-face img').evaluate(img=>img.decode());
+  await toggle.click();
+  assert.match(await dialog.locator('.crystal-face img').getAttribute('src'),/12\.webp$/);
+  await dialog.locator('.card-inspect-stage').click();
+  assert.match(await dialog.locator('.card-inspect-back').innerText(),/Collectible ID[\s\S]*Not available/);
+  assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
+  await dialog.locator('.card-inspect-close').click();
+  await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
+ });
  await capture('alien-inspector',async()=>{
   await page.selectOption('#faction','Alien Collective');await page.locator('#gallery .card').first().click();
   await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});

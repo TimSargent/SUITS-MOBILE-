@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.91 — Crystalline First Edition (2026-12-20)
+
+- Crystalline receives four illustrated base forms: Genesis Shard (7), Blade Entity (8), Warden (10), and Colossus (12).
+- The new artwork appears in Career, Warfare, Tables, deck inspection and the collection; effective combat values and growth remain live.
+- Inspect any illustrated Crystalline card to preview its animated selective holographic finish. This is an artwork preview, not issued ownership or a trading entitlement.
+
 ## v1.1.90 — Boffin First Edition (2026-12-19)
 
 - Boffin First Edition replaces the base spade deck with the new copper, cobalt and silver artwork and official SUITS lettering for all 13 ranks.
