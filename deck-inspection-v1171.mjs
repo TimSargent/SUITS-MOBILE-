@@ -1,7 +1,8 @@
+import {serializedCardMarkup} from './collection-base-decks-v1188.mjs?v=1197';
 import {start,standardRules,value,label,ALIEN,DRONE,DEMON,QUEEN} from './suits-core.mjs';
 import {DECK_FACTIONS} from './deck-loadouts-v1156.mjs?v=1193';
-import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1193';
-import {collectibleFinish,collectibleIdentity} from './diamonds-collector-v1165.mjs?v=1193';
+import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1197';
+import {collectibleFinish,collectibleIdentity,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1197';
 
 // Read the actual unmodified opening deck from the rules engine, including duplicates.
 // This local, deterministic state is never persisted or played.
@@ -71,10 +72,10 @@ export function mountDeckViewer({api,renderCard,ownedDeckFor,ownerName,ownerId,m
   inspector.reset();dismissal.cancel();activeOwner=id;trigger=source;const faction=loadout.faction,ranks=deckInspectionRanks(faction);
   title.textContent=loadout.name||faction;
   meta.textContent=faction+' · '+ranks.length+' cards';
-  items=ranks.map(rank=>{
-   const owned=ownedDeckFor(faction,rank,loadout);
+  items=ranks.map((rank,index)=>{
+   const owned=ownedDeckFor(faction,rank,loadout,index+1);
    const item=el('div','deck-viewer-item'),template=document.createElement('template');
-   template.innerHTML=renderCard(rank,faction,'inspect-deck',owned);const card=template.content.firstElementChild;
+   template.innerHTML=isAlienCollectible(faction)?serializedCardMarkup(rank,faction,'inspect-deck','',owned):renderCard(rank,faction,'inspect-deck',owned);const card=template.content.firstElementChild;
    card.type='button';card.disabled=false;
    card.removeAttribute('data-action');card.setAttribute('aria-haspopup','dialog');
    const foil=owned&&collectibleFinish(rank,owned)==='foil';

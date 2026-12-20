@@ -163,6 +163,21 @@ try{
   assert.equal(await preview.locator('.collector-face').evaluate(el=>getComputedStyle(el,'::before').display),'none');
   await page.locator('.card-inspect-close').click();
  });
+ for(const faction of ['Alien Collective','Crystalline']){
+  const alien=sample();alien.cards.push(...Array.from({length:13},(_,i)=>({faction,edition:1,serial:2,card_count:13,card_position:i+1,owner_user_id:alien.uid,foil_positions:[],card_id:faction.replaceAll(' ','').toUpperCase()+'-01-00002-'+String(i+1).padStart(2,'0')})));
+  await open(alien);
+  await capture(faction.toLowerCase().replaceAll(' ','-')+'-owned-first-edition',async()=>{
+   await page.selectOption('#faction',faction);await checkCards(13);
+   const ids=await page.locator('#gallery [data-collector-id]').evaluateAll(els=>els.map(e=>e.dataset.collectorId));
+   assert.equal(new Set(ids).size,13);
+   assert.equal(await page.locator('#gallery .alien-collector-serial').count(),13);
+   await page.locator('#gallery .card').first().click();
+   await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+   await page.locator('.card-inspect-stage').click();
+   assert.match(await page.locator('.card-inspect-back').innerText(),new RegExp(ids[0]));
+   await page.locator('.card-inspect-close').click();
+  });
+ }
  await open(sample(false,true));
  await capture('no-owned-cards',async()=>{
   assert.equal(await page.locator('#gallery .card').count(),39);

@@ -1,19 +1,20 @@
 // Trading Table beta shares immutable identifiers with the collection renderer.
-import {collectibleIdentity,collectibleFinish} from './diamonds-collector-v1165.mjs?v=1193';
+import {collectibleIdentity,collectibleFinish,rankForCard,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1197';
 export const OFFER_TYPES=Object.freeze(['trade','gift']);
 export const TRADE_TABS=Object.freeze([
  ['trade','Direct Trades'],['gift','Gifting'],['offers','My Offers'],['history','Trade History'],['market','Marketplace']
 ]);
-export const printedRank=c=>c?.card_position===1?14:Number(c?.card_position);
+export const printedRank=rankForCard;
 export const rankLabel=r=>({14:'Ace',11:'Jack',12:'Queen',13:'King'}[r]||String(r));
 export function canonicalCard(c){
  const rank=printedRank(c),id=collectibleIdentity(rank,c);
  if(!id||c.card_id!==id.cardId)return null;
  return {...c,owner_user_id:c.owner_user_id||'trade-preview'};
 }
+import {cardName} from './collection-base-decks-v1188.mjs?v=1197';
 export function cardLabel(c){
  const v=canonicalCard(c);if(!v)return 'Card unavailable';
- return rankLabel(printedRank(v))+' · '+v.faction+' · Nº '+String(v.serial).padStart(5,'0')+(collectibleFinish(printedRank(v),v)==='foil'?' · Foil':'');
+ return cardName(v.faction,printedRank(v))+' · '+v.faction+' · Nº '+String(v.serial).padStart(5,'0')+(isAlienCollectible(v.faction)?' · '+String(v.card_position).padStart(2,'0')+'/13':'')+(collectibleFinish(printedRank(v),v)==='foil'?' · Foil':'');
 }
 export function ownedOptions(cards,offers=[]){
  const reserved=new Set(offers.filter(o=>o.direction==='outgoing'&&o.status==='pending').map(o=>o.offered?.card_id));

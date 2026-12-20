@@ -1,6 +1,6 @@
 import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1194';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {collectibleIdentity,collectibleFinish,deckForFaction} from './diamonds-collector-v1165.mjs?v=1193';
+import {collectibleIdentity,collectibleFinish,deckForFaction,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1197';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
@@ -24,7 +24,7 @@ export function inspectionIdentity(row,privateDecks){
 export function deploymentObservation(row,deck,context){
  deck=deckForFaction(deck,row?.faction,row?.rank,row?.collectorId);
  const id=verifiedIdentity(row,deck);
- if(!id||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
+ if(!id||isAlienCollectible(deck?.faction)||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
    typeof context.matchId!=='string'||!context.matchId||context.matchId.length>128||
    !Number.isInteger(context.round)||context.round<1||context.round>100)return null;
  return {faction:deck.faction,edition:deck.edition,serial:deck.serial,card_position:Number(id.position),owner_user_id:deck.owner_user_id,mode:context.mode,match_id:context.matchId,round_no:context.round};
