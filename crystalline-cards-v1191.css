@@ -15,3 +15,24 @@
 .card-inspect-foil-preview{display:block;border:1px solid #897f72;background:#292b2d;color:#e8c89e;padding:8px 14px;border-radius:8px;margin:8px auto 0;cursor:pointer;font:600 13px system-ui,sans-serif}
 .card-inspect-foil-preview[aria-pressed="true"]{background:#443629;color:#fff0cf}
 .card-inspect-foil-preview[hidden]{display:none!important}
+
+
+/* A brief refraction/morph overlay, never applied to permanent art or foil. */
+.crystal-morph-layer{position:absolute;inset:0;z-index:1;overflow:hidden;clip-path:polygon(18% 3%,96% 3%,96% 81%,80% 81%,80% 91%,4% 91%,4% 20%,18% 20%);pointer-events:none;border-radius:inherit}
+.crystal-morph-shard{position:absolute;inset:0;height:100%;width:100%;object-fit:fill;pointer-events:none;animation:crystal-morph-dissolve 760ms cubic-bezier(.2,.75,.35,1) both;animation-delay:var(--crystal-morph-delay,0ms)}
+.crystal-morph-left{clip-path:polygon(0 0,53% 0,42% 46%,0 83%);--morph-x:-8%;--morph-y:-2%;--morph-r:-7deg}
+.crystal-morph-right{clip-path:polygon(53% 0,100% 0,100% 83%,42% 46%);--morph-x:7%;--morph-y:-3%;--morph-r:6deg}
+.crystal-morph-lower{clip-path:polygon(0 83%,42% 46%,100% 83%,100% 100%,0 100%);--morph-x:0%;--morph-y:8%;--morph-r:0deg}
+.crystal-morph-shine{position:absolute;inset:11% 5% 10%;pointer-events:none;background:linear-gradient(125deg,transparent 28%,rgba(255,255,255,.9) 43%,rgba(222,240,250,.68) 49%,transparent 61%);mix-blend-mode:screen;animation:crystal-morph-refraction 760ms ease-out both;animation-delay:var(--crystal-morph-delay,0ms)}
+@keyframes crystal-morph-dissolve{
+ 0%,12%{opacity:1;transform:translate(0,0) rotate(0);filter:brightness(1)}
+ 35%{opacity:.95;filter:brightness(1.24)}
+ 100%{opacity:0;transform:translate(var(--morph-x),var(--morph-y)) rotate(var(--morph-r));filter:brightness(1)}
+}
+@keyframes crystal-morph-refraction{
+ 0%,100%{opacity:0;transform:translateX(-40%)}
+ 33%{opacity:.85;transform:translateX(0)}
+ 65%{opacity:.25;transform:translateX(35%)}
+}
+@media(prefers-reduced-motion:reduce){.crystal-morph-layer{display:none!important}}
+body.no-ui-motion .crystal-morph-layer{display:none!important}

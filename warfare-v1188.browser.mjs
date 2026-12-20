@@ -136,6 +136,26 @@ try{
   });
  }
  await page.setViewportSize({width:390,height:844});
+ await capture('crystalline-evolution',async()=>{
+  // The same printed base evolves into a different approved creature as its
+  // growth increases. Check the actual hand, battlefield and inspector.
+  const p={...own,faction:'Crystalline',played:[471,481],hand:[470,472,483,521,520],legalRanks:[470,472,483,521,520],handCount:5};
+  const o={...enemy,faction:'Crystalline',played:[482,501],handCount:2};
+  await render(fixture('combat',{players:[p,o]}));
+  const observed=await page.locator('#board .crystalline-illustrated').evaluateAll(cards=>cards.map(c=>({value:Number(c.querySelector('.crystal-index-top').textContent),bottom:Number(c.querySelector('.crystal-index-bottom').textContent),art:c.querySelector('img').getAttribute('src'),ok:c.querySelector('img').complete&&!!c.querySelector('img').naturalWidth})));
+  assert.equal(observed.length,9,JSON.stringify(observed));
+  const tiers={7:7,9:8,10:10,11:10,12:12,14:12};
+  for(const card of observed){assert.ok(card.ok);assert.equal(card.value,card.bottom);assert.ok(card.art.endsWith('/'+tiers[card.value]+'.webp'),JSON.stringify(card))}
+  const evolved=page.locator('#pvp-field-0 .crystalline-illustrated').nth(1);
+  assert.equal(await evolved.locator('.crystal-index-top').innerText(),'10');
+  await evolved.click();await page.locator('.card-inspect-bubble').click();
+  await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Preview foil'}).click();
+  assert.match(await page.locator('.card-inspector .crystal-face img').getAttribute('src'),/\/10-foil\.webp$/);
+  await page.getByRole('button',{name:'Show standard'}).click();
+  assert.match(await page.locator('.card-inspector .crystal-face img').getAttribute('src'),/\/10\.webp$/);
+  await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
+ });
  await capture('boomerang-replacement',async()=>{
   await render(fixture('combat',{universalEvents:[{kind:'boomerang',actor:1,target:0,rank:-1032392}]}));
   assert.match(await page.locator('#board').innerText(),/BOOMERANG/i);return testGeometry(844,{normal:false,replacement:true});
