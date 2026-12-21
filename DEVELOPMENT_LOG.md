@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 399**
+**Development commits: 401**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.97 | 2026-12-20 | v1.1.97 — Boffin Systems Sabotage confirmation fix | [4f4dcc7f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dcc7fde462802831cad3789a5584e3e4106ca) |
 | 1.1.96 | 2026-12-20 | v1.1.96 — Tables concurrent engagements and proportional battlefield | [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) |
 | 1.1.95 | 2026-12-20 | v1.1.95 — Tables target lock, focused combat and named seats | [455a727b](https://github.com/TimSargent/SUITS-MOBILE-/commit/455a727b56c72fc9764ef4c7b53e368371c8f5bf) |
 | 1.1.94 | 2026-12-20 | v1.1.94 — Tables stability and Crystalline stop-motion growth | [85ebb978](https://github.com/TimSargent/SUITS-MOBILE-/commit/85ebb9782d8c5e77a60555043f8b2fe782a1ad21) |
@@ -202,6 +203,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [4f4dcc7f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dcc7fde462802831cad3789a5584e3e4106ca) — v1.1.97 — Boffin Systems Sabotage confirmation fix
+- [398e9a47](https://github.com/TimSargent/SUITS-MOBILE-/commit/398e9a475ed1dcd04b16ff1e07464782a717479e) — fix: keep Boffin Recon and Systems Sabotage confirmations visible on mobile
 - [bdb9f3f9](https://github.com/TimSargent/SUITS-MOBILE-/commit/bdb9f3f9d60440ccf191c00899ef6c9878804ccc) — Serialize Collective and Crystalline First Edition cards
 - [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) — v1.1.96 — Tables concurrent engagements and proportional battlefield
 - [455a727b](https://github.com/TimSargent/SUITS-MOBILE-/commit/455a727b56c72fc9764ef4c7b53e368371c8f5bf) — v1.1.95 — Tables target lock, focused combat and named seats
