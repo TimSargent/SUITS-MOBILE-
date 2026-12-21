@@ -55,3 +55,17 @@ test('the new typography is the locked font, bottom corner rotates and all produ
   assert.match(source,/collective-cards-v1199\.css\?v=1199/);
  }
 });
+
+test('every Collective value and faction emblem is an exact mirrored corner pair',()=>{
+ for(const [rank,value] of [[106,6],[108,8],[103,3]]){
+  const html=alienCard(rank);
+  const corners=[...html.matchAll(/<span class="collective-corner collective-corner-(?:top|bottom)">([\s\S]*?<\/svg><\/span>)<\/span>/g)];
+  assert.equal(corners.length,2);
+  assert.equal(corners[0][1],corners[1][1]);
+  assert.ok(corners[0][1].includes('class="collective-corner-value">'+value+'</span>'));
+  assert.match(corners[0][1],/M12 3 22 21 2 21Z/);
+ }
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/\.collective-corner-top\{top:var\(--collective-corner-y\);left:var\(--collective-corner-x\)/);
+ assert.match(css,/\.collective-corner-bottom\{bottom:var\(--collective-corner-y\);right:var\(--collective-corner-x\);transform:rotate\(180deg\)/);
+});
