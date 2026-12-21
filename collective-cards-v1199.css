@@ -10,6 +10,18 @@
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  object-fit:contain!important;transform:none!important;max-width:none!important;max-height:none!important;border-radius:0!important;
 }
+/* Queen only: retain the original border layer and mask its old inner print.
+   Clip the scaled copy to the artwork (not the old rank, title or card frame). */
+.card.collector-collective .collective-print-queen>.collective-original-frame{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;pointer-events:none;
+}
+.card.collector-collective .collective-print-queen>.collective-queen-art-window{
+ position:absolute;inset:5.7% 6%;background:#000;
+}
+.card.collector-collective .collective-print-queen>.alien-face{
+ clip-path:polygon(27% 5.7%,94% 5.7%,94% 85.4%,6% 85.4%,6% 17%,27% 17%);
+ transform:scale(.90)!important;transform-origin:50% 44%;
+}
 .card.collector-collective .collective-old-rank-mask,.card.collector-collective .collective-old-title-mask{position:absolute;background:#000;pointer-events:none}
 .card.collector-collective .collective-old-rank-mask{left:11.5%;top:8.8%;width:15%;height:7.5%}
 .card.collector-collective .collective-old-title-mask{left:30%;top:85.1%;width:42%;height:4.5%}

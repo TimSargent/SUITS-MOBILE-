@@ -107,3 +107,15 @@ test('only Drone and Demon captions sit midway between art and collector footer'
  assert.match(css,/\.collective-unit\{[^}]*bottom:12\.3%/);
  assert.match(css,/\.collective-unit:is\(\.collective-unit-drone,\.collective-unit-demon\)\{bottom:18\.2%\}/);
 });
+
+test('only the Queen artwork is scaled to ninety percent; the original border and all text stay fixed',()=>{
+ const queen=alienCard(103,'','',fixture(13));
+ assert.match(queen,/class="collective-print collective-print-queen"/);
+ assert.match(queen,/class="collective-original-frame" src="\.\/assets\/alien-queen-v1055\.webp"/);
+ assert.match(queen,/class="collective-queen-art-window"/);
+ assert.match(queen,/class="alien-face" src="\.\/assets\/alien-queen-v1055\.webp"/);
+ assert.match(queen,/ALIENCOLLECTIVE-01-00009-13/);
+ for(const rank of [106,108])assert.doesNotMatch(alienCard(rank),/collective-print-queen|collective-original-frame|collective-queen-art-window/);
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/\.collective-print-queen>\.alien-face\{[^}]*transform:scale\(\.90\)!important/);
+});
