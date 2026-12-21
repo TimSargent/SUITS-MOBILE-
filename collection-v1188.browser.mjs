@@ -73,7 +73,7 @@ try{
  await capture('crystalline-foil-preview',async()=>{
   await page.selectOption('#faction','Crystalline');
   const card=page.locator('#gallery .crystalline-illustrated').last();
-  assert.equal(await card.locator('.crystal-index-top').innerText(),'12');
+  assert.equal(await card.locator('.suits-print-top .suits-print-value').innerText(),'12');
   await card.click();
   const dialog=page.locator('dialog.card-inspector[open]');
   await dialog.waitFor({state:'visible'});
@@ -170,7 +170,7 @@ try{
    await page.selectOption('#faction',faction);await checkCards(13);
    const ids=await page.locator('#gallery [data-collector-id]').evaluateAll(els=>els.map(e=>e.dataset.collectorId));
    assert.equal(new Set(ids).size,13);
-   assert.equal(await page.locator(faction==='Alien Collective'?'#gallery .collective-serial':'#gallery .alien-collector-serial').count(),13);
+   assert.equal(await page.locator('#gallery .collector-serial').count(),13);
    await page.locator('#gallery .card').first().click();
    await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
    await page.locator('.card-inspect-stage').click();

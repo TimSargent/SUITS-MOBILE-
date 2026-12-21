@@ -1,0 +1,35 @@
+name: Universal card print and serialization
+on:
+  push:
+    branches: [fix/universal-card-format-v1201]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test card-print-v1201.test.mjs collective-cards-v1199.test.mjs crystalline-cards-v1191.test.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.52.0
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node card-print-v1201.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: universal-print-preview
+          path: artifacts/card-print-v1201/
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs

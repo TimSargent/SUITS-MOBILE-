@@ -22,11 +22,7 @@ export const cardPoints=(f,r)=>f==='Alien Collective'?alienPoints[r]:f==='Crysta
 export function serializedCardMarkup(rank,faction,action='',extra='',card=null){
  if(!isAlienCollectible(faction))return humanCard(rank,faction,action,extra,card);
  if(faction==='Alien Collective')return alienCard(rank,action,extra+' base-deck-card',card);
- const id=card?.owner_user_id&&card.faction===faction?collectibleIdentity(rank,card):null;
- let markup=raceCard(rank,action,extra+' base-deck-card');
- if(!id||!markup)return markup;
- return markup.replace(' aria-label=', ' data-collector-faction="'+faction+'" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
- .replace('</button>','<span class="alien-collector-serial">'+id.edition+' / Nº '+id.serial+'</span><span class="alien-collector-position">'+id.position+'/13</span></button>');
+ return raceCard(rank,action,extra+' base-deck-card',null,card);
 }
 export function collectionRows(ownedCards){
  const owned=[];

@@ -327,7 +327,7 @@ import {universalShop,universalDiscardPool,chooseUniversal,botUniversal} from '.
 import {alienCard,collectiveMatchAppearance} from './battle-cards-v1150.mjs?v=1200';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {factionColor,factionStyle,phaseTracker} from "./battle-ui-v1029.mjs";
-import {deckForFaction,resolveCardSelection,humanCard,createDiamondCollection,diamondIdentity,fieldCardOwner} from "./diamonds-collector-v1165.mjs?v=1200";
+import {deckForFaction,resolveCardSelection,uniqueAlienMatchCard,humanCard,createDiamondCollection,diamondIdentity,fieldCardOwner} from "./diamonds-collector-v1165.mjs?v=1200";
 import {mountCardInspector,inspectRows} from "./card-inspector-v1167.mjs?v=1200";
 import {installCardEffects} from './card-sfx-v1111.mjs';
 import {installStartMatchCue} from './start-match-sfx-v1111.mjs';
@@ -421,7 +421,8 @@ const passives=passiveAccess();
 s=start([playerFaction,opponent],{...standardRules(),universal:true,crystalCP:true,reckoning:true,life,...passives,deckAbilities:[selectedIds,null],abilityAccess:[playerAccess,enemyAccess],shareTheWealthAccess:[wealthAccess,false],undyingRootsAccess:[rootsAccess,false],verdDiscardAccess:[rootsAccess,false],fullOffensive:playerFaction==='Afton Down'||opponent==='Afton Down'||playerAccess.includes(FULL_OFFENSIVE.id)||enemyAccess.includes(FULL_OFFENSIVE.id),alienTier:chosen===ALIEN?$('alien-tier').value:'scout'});beginTrace(s,$('game-version').dataset.version);soloAttempts.start(matchId,life===15?mode:'practice',$('game-version').dataset.version);lastReplay=null;replaySaving=null;cardEffects.begin(playerFaction,opponent,{hasDebrief:true});announceRound()}
 function card(r,f,action,extra='',own=true){if(tagged(r)){const base=card(printed(r),originFaction(r,f),action,extra,own&&originFaction(r,f)===f),note=cardNote(r);return note?base.replace('</button>','<small class="universal-card-note">'+value(r)+' · '+esc(note)+'</small></button>'):base}
  if(isVerdArtifact(r)){const hybrid=isVerdHybrid(r),v=value(r);return '<button class="card '+extra+'" style="background:#234632;color:#c8f4cf;border:1px solid #8bd29a" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="'+(hybrid?'Symbiosis fusion':'Parasitic Roots borrowed card')+', '+v+' points"><span class="corner">'+v+'</span><span class="pip"><strong>'+v+'</strong><i aria-hidden="true">'+(hybrid?'✦':'♣')+'</i><small style="font:8px system-ui">'+(hybrid?'FUSED':'BORROWED')+'</small></span></button>'}
- if(isMimicCard(r)||isCrystalCard(r))return raceCard(r,action,extra);
+ if(isCrystalCard(r))return raceCard(r,action,extra,null,own&&f===CRYSTALLINE?uniqueAlienMatchCard(r,f,matchCards):null);
+ if(isMimicCard(r))return raceCard(r,action,extra);
  if(isPredatorCard(r)){const v=label(r);return '<button class="card predator-card '+extra+'" '+(action?'data-action="'+action+'"':'disabled')+' aria-label="Vanguard, '+v+' points'+(extra.includes('field-protected')?', protected from field discard':'')+'"><span class="corner">'+v+'</span><span class="pip"><strong>'+v+'</strong><i aria-hidden="true">'+factionEmblem(PREDATOR)+'</i></span></button>'}
  const alien=alienCard(r,action,extra,own&&f===ALIEN?collectiveMatchAppearance(r,matchCards):null);if(alien)return alien;
 

@@ -141,3 +141,56 @@
 .card>.alien-collector-position{bottom:3%;left:4%}
 .card.alien-card>.alien-collector-serial,.card.alien-card>.alien-collector-position{color:#fff;background:#101013d9;border-radius:1cqw;padding:1cqw}
 .card.base-deck-card.alien-card>.alien-face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+
+/* Edition 01 master print geometry — every active faction scales from the
+   actual card width, including the inspector, hand, deck and Tables battlefield.
+   The foil/artwork remains underneath this matte layer. */
+.card>.suits-print-layer{
+ position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size;z-index:4;
+ pointer-events:none;--print-paper:#fafafa;--print-ink:#202124;--print-pip:var(--print-ink);
+ --print-x:4%;--print-y:3.5%;--print-rank:12.6cqw;--print-symbol:7.6cqw;--print-serial:3.5cqw;
+}
+.card>.suits-print-layer.red{--print-ink:#cf2239;--print-pip:#cf2239}
+.card>.suits-print-layer.crystal{--print-ink:#243b40;--print-pip:#243b40}
+.card>.suits-print-layer.collective{--print-paper:#000;--print-ink:#f4efec;--print-pip:#b180f5}
+.card>.suits-print-layer.stone{--print-paper:#c18e59;--print-ink:#21160a;--print-pip:#21160a}
+.card>.suits-print-layer .suits-print-mask{position:absolute;display:none;background:var(--print-paper);pointer-events:none}
+.card>.suits-print-layer.baked .suits-print-mask{display:block}
+.card>.suits-print-layer.baked .suits-print-mask-top{top:0;left:0;width:19%;height:19.5%}
+.card>.suits-print-layer.baked .suits-print-mask-bottom{bottom:0;right:0;width:19%;height:25%}
+.card>.suits-print-layer.baked .suits-print-mask-footer{bottom:0;left:0;right:19%;height:10%}
+.card>.suits-print-layer.relic .suits-print-mask-serial{top:0;right:0;width:44%;height:9%}
+.card>.suits-print-layer.stone .suits-print-mask{background-color:#be8e5b;background-image:url('./assets/verd-collector-v1170/13-relic.webp');background-size:850% 850%;background-position:98% 10%}
+.card>.suits-print-layer .suits-print-index{
+ position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:13.5cqw;gap:1cqw;text-align:center;color:var(--print-ink);font:400 var(--print-rank)/.9 "Suits Stencil",Arial,sans-serif!important;
+}
+.card>.suits-print-layer .suits-print-top{top:var(--print-y);left:var(--print-x)}
+.card>.suits-print-layer .suits-print-bottom{bottom:var(--print-y);right:var(--print-x);transform:rotate(180deg);transform-origin:center}
+.card>.suits-print-layer .suits-print-value{font:inherit!important;color:inherit;line-height:.9!important;white-space:nowrap}
+.card>.suits-print-layer .suits-print-pip{display:flex;align-items:center;justify-content:center;color:var(--print-pip);width:var(--print-symbol);height:var(--print-symbol);font:400 var(--print-symbol)/1 Arial,sans-serif!important}
+.card>.suits-print-layer .suits-print-pip svg{width:100%!important;height:100%!important;display:block}
+.card>.suits-print-layer>.collector-serial{
+ position:absolute;top:3%;right:4.2%;color:#303035;font:400 var(--print-serial)/1 "Suits Stencil",Arial,sans-serif!important;
+ letter-spacing:0;white-space:nowrap;text-shadow:none;background:transparent;
+}
+.card>.suits-print-layer>.collector-serial>b{font:inherit!important;color:#a76a35}
+.card>.suits-print-layer.collective>.collector-serial{color:#eee9df}
+.card>.suits-print-layer.collective>.collector-serial>b{color:#cb9364}
+.card>.suits-print-layer .suits-print-footer{
+ position:absolute;bottom:3.2%;left:4.2%;right:22%;display:flex;gap:1.8cqw;
+ align-items:center;justify-content:flex-start;white-space:nowrap;line-height:1;color:#252932;
+}
+.card>.suits-print-layer.collective .suits-print-footer{color:#eee9df}
+.card>.suits-print-layer .suits-print-edition{flex:none;width:10cqw;aspect-ratio:74/55;background:url("./assets/collective-crown-v1199.png") center/contain no-repeat}
+.card>.suits-print-layer .suits-print-edition.suits-print-shofar{background:url('./assets/verd-collector-v1170/11.webp') 2.9% 94.6%/620% auto no-repeat}
+.card>.suits-print-layer .suits-print-brand{font:400 5.1cqw/1 "Suits Stencil",sans-serif!important;color:inherit}
+.card>.suits-print-layer .suits-print-faction{border-left:1px solid #a97549;padding-left:2cqw;font:700 3.1cqw/1 system-ui,sans-serif!important;color:inherit}
+.card>.suits-print-layer .suits-print-position{font:400 4.1cqw/1 "Suits Stencil",sans-serif!important;color:inherit}
+.card.collector-verd-numbered:has(>.suits-print-layer)>.corner{visibility:hidden!important}
+.card.crystalline-illustrated:has(>.suits-print-layer) .crystal-growth{top:11%;right:4.2%;z-index:3}
+.card.crystalline-illustrated>.suits-print-layer .suits-print-mask-bottom{height:22%}
+.card.crystalline-illustrated>.suits-print-layer .suits-print-mask-footer{height:8%}
+/* Suppress only the old combat corner HTML; retain the numbered relic's large center pip. */
+.card:has(>.suits-print-layer)>.corner{visibility:hidden!important}
+.card:has(>.suits-print-layer):has(>.collector-face)>.pip{visibility:hidden!important}

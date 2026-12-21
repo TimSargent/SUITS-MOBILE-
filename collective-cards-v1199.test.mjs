@@ -23,9 +23,9 @@ test('all thirteen original faces use the same art files; distinct physical card
   assert.ok(html.includes('data-collector-id="'+card.card_id+'"'));
   assert.ok(html.includes('Nº '+id.serial));
   assert.ok(html.includes('>'+id.position+'/13</span>'));
-  assert.equal((html.match(/class="collective-serial"/g)||[]).length,1);
-  assert.equal((html.match(/class="collective-position"/g)||[]).length,1);
-  assert.match(html,/collective-corner-top/);assert.match(html,/collective-corner-bottom/);
+  assert.equal((html.match(/class="collector-serial"/g)||[]).length,1);
+  assert.equal((html.match(/class="suits-print-position"/g)||[]).length,1);
+  assert.match(html,/suits-print-top/);assert.match(html,/suits-print-bottom/);
   assert.equal(verifiedIdentity({faction,rank,collectorId:row.id},cards).cardId,card.card_id);
  }
  assert.deepEqual(cards,immutable);
@@ -39,7 +39,7 @@ test('a transferred physical card retains its original serial and position',()=>
 test('a repeated rank without a verified exact card must never display an inferred identity',()=>{
  const actual=fixture(1);
  for(const card of [null,{...actual,card_id:undefined},{...actual,owner_user_id:null},{...actual,card_position:2},{...actual,card_id:'ALIENCOLLECTIVE-01-00009-02'},fixture(8),{...actual,faction:'Crystalline'}]){
-  assert.doesNotMatch(alienCard(106,'deploy:0','',card),/data-collector-id|Nº |collective-position|collective-edition-crown/);
+  assert.doesNotMatch(alienCard(106,'deploy:0','',card),/data-collector-id|Nº |suits-print-position|suits-print-edition/);
  }
  assert.match(alienCard(106,'deploy:0','',actual),/data-action="deploy:0"/);
  assert.notEqual(alienCard(106,'','',fixture(1)),alienCard(106,'','',fixture(2)));
@@ -48,8 +48,8 @@ test('a repeated rank without a verified exact card must never display an inferr
 });
 test('the new typography is the locked font, bottom corner rotates and all production routes load the same format',()=>{
  const css=readFileSync('collective-cards-v1199.css','utf8');
- assert.match(css,/font:400 12\.6cqw\/.9 "Suits Stencil"/);
- assert.match(css,/\.collective-corner-bottom\{[^}]*transform:rotate\(180deg\)/);
+ assert.match(readFileSync("diamonds-collector-v1165.css","utf8"),/--print-rank:12\.6cqw/);
+ assert.match(readFileSync("diamonds-collector-v1165.css","utf8"),/\.suits-print-bottom\{[^}]*transform:rotate\(180deg\)/);
  assert.match(css,/object-fit:contain!important;transform:none!important/);
  for(const file of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html','trading-table-v1176.html']){
   const source=readFileSync(file,'utf8');
@@ -60,15 +60,15 @@ test('the new typography is the locked font, bottom corner rotates and all produ
 test('every Collective value and faction emblem is an exact mirrored corner pair',()=>{
  for(const [rank,value] of [[106,6],[108,8],[103,3]]){
   const html=alienCard(rank);
-  const corners=[...html.matchAll(/<span class="collective-corner collective-corner-(?:top|bottom)">([\s\S]*?<\/svg><\/span>)<\/span>/g)];
+  const corners=[...html.matchAll(/<span class="suits-print-index suits-print-(?:top|bottom)">([\s\S]*?<\/svg><\/span>)<\/span>/g)];
   assert.equal(corners.length,2);
   assert.equal(corners[0][1],corners[1][1]);
-  assert.ok(corners[0][1].includes('class="collective-corner-value">'+value+'</span>'));
+  assert.ok(corners[0][1].includes('class="suits-print-value">'+value+'</span>'));
   assert.match(corners[0][1],/M12 3 22 21 2 21Z/);
  }
  const css=readFileSync('collective-cards-v1199.css','utf8');
- assert.match(css,/\.collective-corner-top\{top:var\(--collective-corner-y\);left:var\(--collective-corner-x\)/);
- assert.match(css,/\.collective-corner-bottom\{bottom:var\(--collective-corner-y\);right:var\(--collective-corner-x\);transform:rotate\(180deg\)/);
+ assert.match(readFileSync("diamonds-collector-v1165.css","utf8"),/\.suits-print-top\{top:var\(--print-y\);left:var\(--print-x\)/);
+ assert.match(readFileSync("diamonds-collector-v1165.css","utf8"),/\.suits-print-bottom\{bottom:var\(--print-y\);right:var\(--print-x\);transform:rotate\(180deg\)/);
 });
 
 test('the exact copper crown is a transparent RGBA asset, including its hollow center',()=>{
@@ -130,13 +130,13 @@ test('all three cards crop out the baked decorative line without resizing Drone 
 });
 
 test('collector overlays use the true outer card face, not the narrower artwork print',()=>{
- const css=readFileSync('collective-cards-v1199.css','utf8');
- assert.match(css,/\.collective-face\{[^}]*inset:0;[^}]*--collective-corner-x:4%;--collective-corner-y:3\.5%/);
- assert.doesNotMatch(css,/\.collective-print\{[^}]*--collective-corner-/);
- assert.match(css,/\.collective-serial\{[^}]*top:3%;right:4\.2%;[^}]*font:400 3\.5cqw/);
- assert.match(css,/\.collective-footer\{[^}]*bottom:3\.2%;left:4\.2%;right:22%/);
+ const css=readFileSync('diamonds-collector-v1165.css','utf8');
+ assert.match(css,/\.card>\.suits-print-layer\{\s*position:absolute;inset:0/);
+ assert.match(css,/--print-x:4%;--print-y:3\.5%/);
+ assert.match(css,/\.collector-serial\{\s*position:absolute;top:3%;right:4\.2%/);
+ assert.match(css,/\.suits-print-footer\{\s*position:absolute;bottom:3\.2%;left:4\.2%;right:22%/);
  for(const [rank,position] of [[106,1],[108,8],[103,13]]){
-  assert.match(alienCard(rank,'','',fixture(position)),/collective-old-title-mask"><\/span><\/span><span class="collective-corner collective-corner-top"/);
+  assert.match(alienCard(rank,'','',fixture(position)),/<\/span><span class="suits-print-layer collective"/);
  }
 });
 
