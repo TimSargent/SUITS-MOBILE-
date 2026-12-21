@@ -1,0 +1,30 @@
+name: Recon confirmation visibility regression
+on:
+  push:
+    branches: [main, 'fix/recon-sabotage-visibility']
+    paths:
+      - 'accounts-v070.html'
+      - 'recon-action-dock.browser.mjs'
+      - '.github/workflows/recon-action-dock.yml'
+  pull_request:
+    paths:
+      - 'accounts-v070.html'
+      - 'recon-action-dock.browser.mjs'
+      - '.github/workflows/recon-action-dock.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node recon-action-dock.browser.mjs --rules-only
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node recon-action-dock.browser.mjs
+      - run: VISUAL_ENGINE=webkit node recon-action-dock.browser.mjs
