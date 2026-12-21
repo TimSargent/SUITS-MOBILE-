@@ -125,15 +125,22 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
   return {timeline,legacy};
  }
+ function resetCollectiveLight(){
+  const card=front.querySelector('.collector-collective');
+  if(card){card.classList.remove('collective-foil-manual');card.style.removeProperty('--collective-light-x');card.style.removeProperty('--collective-light-y')}
+ }
  function setCrystalFoil(on){
   const art=active?.crystalArt,img=front.querySelector('.crystal-face img');
-  on=!!on&&!!art&&!!img;
+  const collective=active?.collectiveFoil?front.querySelector('.collector-collective'):null;
+  on=!!on&&((!!art&&!!img)||!!collective);
   if(img&&art)img.src=on?(surfaceMotion()?art.animated:art.foil):art.standard;
+  resetCollectiveLight();
+  if(collective)collective.classList.toggle('collective-foil-preview',on);
   foilPreview.setAttribute('aria-pressed',String(on));foilPreview.textContent=on?'Show standard':'Preview foil';
  }
  foilPreview.onclick=()=>setCrystalFoil(foilPreview.getAttribute('aria-pressed')!=='true');
  function toggleFlip(on){
-  foilPreview.hidden=on||!active?.crystalArt;
+  foilPreview.hidden=on||!(active?.crystalArt||active?.collectiveFoil);
   flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
   front.inert=on;back.inert=!on;flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'Show card front':'Show card back';
   footer.textContent=(on?'Tap card to return · Scroll for card history':'Tap card to flip')+(collection?'':' · Match timer continues while inspecting.');
@@ -152,7 +159,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
   const identity=inspectionIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
   front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,identity.id,identity.deck,ctx?.ownerName,identity.publicOnly);
-  active={...identity,timeline,legacy,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null};setCrystalFoil(false);token++;
+  active={...identity,timeline,legacy,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null,collectiveFoil:source.classList.contains('collector-collective')&&!!source.querySelector('.collective-print:is(.collective-print-drone,.collective-print-queen)')};setCrystalFoil(false);token++;
   title.textContent=row.name+' · '+row.faction;
   toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
  }
@@ -189,9 +196,19 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  // keyboard/screen-reader equivalent; the history tabs remain independent controls.
  let tapStart=null,dragged=false;
  stage.addEventListener('pointerdown',e=>{tapStart={x:e.clientX,y:e.clientY};dragged=false},{passive:true});
- stage.addEventListener('pointermove',e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>10)dragged=true},{passive:true});
+ stage.addEventListener('pointermove',e=>{
+  if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>10)dragged=true;
+  const card=front.querySelector('.collective-foil-preview');
+  if(!card||flipped||!surfaceMotion()||(e.pointerType==='touch'&&!tapStart))return;
+  const rect=stage.getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(100,n));
+  if(!rect.width||!rect.height)return;
+  card.style.setProperty('--collective-light-x',clamp((e.clientX-rect.left)/rect.width*100)+'%');
+  card.style.setProperty('--collective-light-y',clamp((e.clientY-rect.top)/rect.height*100)+'%');
+  card.classList.add('collective-foil-manual');
+ },{passive:true});
+ stage.addEventListener('pointerleave',resetCollectiveLight,{passive:true});
  stage.addEventListener('pointerup',()=>{tapStart=null},{passive:true});
- stage.addEventListener('pointercancel',()=>{tapStart=null;dragged=true},{passive:true});
+ stage.addEventListener('pointercancel',()=>{tapStart=null;dragged=true;resetCollectiveLight()},{passive:true});
  stage.addEventListener('click',e=>{
   if(e.target===flip){toggleFlip(!flipped);return}
   if(dragged||e.target.closest?.('button,a,input,select,textarea,summary,label,[role="button"],[contenteditable="true"]'))return;

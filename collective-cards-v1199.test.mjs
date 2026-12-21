@@ -139,3 +139,25 @@ test('collector overlays use the true outer card face, not the narrower artwork 
   assert.match(alienCard(rank,'','',fixture(position)),/collective-old-title-mask"><\/span><\/span><span class="collective-corner collective-corner-top"/);
  }
 });
+
+test('Collective foil preview uses the original luminance contours and no real entitlement',()=>{
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/mask-image:var\(--collective-foil-mask\);mask-mode:luminance/);
+ assert.match(css,/--collective-foil-mask:url\('\.\/assets\/alien-drone-v1055\.webp'\)/);
+ assert.match(css,/--collective-foil-mask:url\('\.\/assets\/alien-queen-v1055\.webp'\)/);
+ assert.match(css,/\.collective-print\.collective-print-queen::after\{[^}]*transform:scale\(\.90\);transform-origin:50% 44%/);
+ assert.match(css,/mix-blend-mode:color/);assert.match(css,/mix-blend-mode:screen/);
+ assert.match(css,/collective-foil-manual[^}]*background-position:var\(--collective-light-x/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ for(const [rank,position,art] of [[106,1,'drone'],[108,8,'demon'],[103,13,'queen']]){
+  const card={...fixture(position),foil_positions:[position]};
+  const html=alienCard(rank,'','',card);
+  assert.match(html,new RegExp('collective-print collective-print-'+art));
+  assert.doesNotMatch(html,/collective-foil-preview|collector-foil/);
+  assert.equal(collectionRows([card]).find(r=>r.kind==='owned').finish,'standard');
+ }
+ const inspector=readFileSync('card-inspector-v1167.mjs','utf8');
+ assert.match(inspector,/collectiveFoil:source\.classList\.contains\('collector-collective'\)/);
+ assert.match(inspector,/collective\.classList\.toggle\('collective-foil-preview',on\)/);
+ assert.match(inspector,/if\(!card\|\|flipped\|\|!surfaceMotion\(\)/);
+});
