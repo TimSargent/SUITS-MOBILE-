@@ -108,14 +108,23 @@ test('only Drone and Demon captions sit midway between art and collector footer'
  assert.match(css,/\.collective-unit:is\(\.collective-unit-drone,\.collective-unit-demon\)\{bottom:18\.2%\}/);
 });
 
-test('only the Queen artwork is scaled to ninety percent; the original border and all text stay fixed',()=>{
+test('only the Queen artwork is scaled to ninety percent; the inset border is removed and all text stays fixed',()=>{
  const queen=alienCard(103,'','',fixture(13));
  assert.match(queen,/class="collective-print collective-print-queen"/);
- assert.match(queen,/class="collective-original-frame" src="\.\/assets\/alien-queen-v1055\.webp"/);
- assert.match(queen,/class="collective-queen-art-window"/);
+ assert.doesNotMatch(queen,/collective-original-frame|collective-queen-art-window/);
  assert.match(queen,/class="alien-face" src="\.\/assets\/alien-queen-v1055\.webp"/);
  assert.match(queen,/ALIENCOLLECTIVE-01-00009-13/);
  for(const rank of [106,108])assert.doesNotMatch(alienCard(rank),/collective-print-queen|collective-original-frame|collective-queen-art-window/);
  const css=readFileSync('collective-cards-v1199.css','utf8');
  assert.match(css,/\.collective-print-queen>\.alien-face\{[^}]*transform:scale\(\.90\)!important/);
+});
+
+test('all three cards crop out the baked decorative line without resizing Drone or Demon art',()=>{
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/\.collective-print>\.alien-face\{[^}]*transform:none!important;[^}]*clip-path:inset\(5\.7% 6%\)/);
+ assert.match(css,/\.collective-print-queen>\.alien-face\{[^}]*clip-path:polygon/);
+ for(const rank of [106,108,103]){
+  assert.equal((alienCard(rank).match(/class="alien-face"/g)||[]).length,1);
+  assert.doesNotMatch(alienCard(rank),/collective-original-frame|collective-queen-art-window/);
+ }
 });

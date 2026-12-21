@@ -1,5 +1,5 @@
-/* Collective First Edition — the original black card and artwork, unchanged.
-   The crop masks hide only the old baked numeral and unit name. */
+/* Collective First Edition — original artwork on the rounded black card.
+   Crop the legacy decorative border and mask the old baked lettering. */
 .card.alien-card.collector-collective{
  position:relative!important;isolation:isolate;container-type:inline-size;
  overflow:hidden!important;background:#000!important;color:#f3efed!important;
@@ -9,15 +9,9 @@
 .card.collector-collective .collective-print>.alien-face{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  object-fit:contain!important;transform:none!important;max-width:none!important;max-height:none!important;border-radius:0!important;
+ clip-path:inset(5.7% 6%);
 }
-/* Queen only: retain the original border layer and mask its old inner print.
-   Clip the scaled copy to the artwork (not the old rank, title or card frame). */
-.card.collector-collective .collective-print-queen>.collective-original-frame{
- position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;pointer-events:none;
-}
-.card.collector-collective .collective-print-queen>.collective-queen-art-window{
- position:absolute;inset:5.7% 6%;background:#000;
-}
+/* Queen only: clip the scaled copy to its art; no imported border or old text. */
 .card.collector-collective .collective-print-queen>.alien-face{
  clip-path:polygon(27% 5.7%,94% 5.7%,94% 85.4%,6% 85.4%,6% 17%,27% 17%);
  transform:scale(.90)!important;transform-origin:50% 44%;
