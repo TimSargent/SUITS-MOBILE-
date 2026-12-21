@@ -31,6 +31,12 @@ html body #session-status.session-status:not([hidden]){z-index:2147483645}
 @keyframes suits-showcase-spectrum{0%,50%,100%{background-position:50% 50%}25%{background-position:8% 28%}75%{background-position:92% 72%}}
 @keyframes suits-showcase-shine{0%,50%,100%{background-position:50% 50%}25%{background-position:125% 50%}75%{background-position:-25% 50%}}
 html body #session-status.session-status:not([hidden]):has(.suits-showcase:not([hidden])){gap:16px}
+/* A little more breathing room between the brand and the card, bias the whole
+   showcase toward the upper half on tall phones; compact screens stay fitted. */
+@media(orientation:portrait){
+ html body #session-status.session-status:not([hidden]):has(.suits-showcase:not([hidden])){padding-bottom:calc(max(24px,env(safe-area-inset-bottom)) + clamp(0px,calc(30dvh - 186px),76px))}
+ html body #session-status.session-status:not([hidden]):has(.suits-showcase:not([hidden])) .suits-loader-wordmark{margin-bottom:clamp(0px,calc(5dvh - 31px),10px)}
+}
 @media(max-height:480px){.suits-showcase{width:min(58vw,29dvh,260px)}html body #session-status.session-status:not([hidden]):has(.suits-showcase:not([hidden])){gap:10px}html body #session-status.session-status:not([hidden]):has(.suits-showcase:not([hidden])) .suits-loader-wordmark{font-size:30px}html body #session-status.session-status:not([hidden]):has(.suits-showcase:not([hidden])) .suits-loader-pip{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.suits-showcase-card,.suits-showcase-card::before,.suits-showcase-card::after{animation:none!important;background-position:50% 50%}}
 .no-ui-motion .suits-showcase-card,.no-ui-motion .suits-showcase-card::before,.no-ui-motion .suits-showcase-card::after{animation:none!important;background-position:50% 50%}

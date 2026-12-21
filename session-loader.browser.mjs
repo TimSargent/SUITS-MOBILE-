@@ -39,8 +39,9 @@ try{
  assert.equal(await page.locator('.suits-showcase-card [data-collector-id]').count(),0);
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390]]){
   await page.setViewportSize({width,height});
-  const layout=await page.evaluate(()=>{const e=document.querySelector('#session-status'),r=e.getBoundingClientRect(),s=getComputedStyle(e),word=e.querySelector('.suits-loader-wordmark'),w=word.getBoundingClientRect(),p=e.querySelector('svg').getBoundingClientRect();return {fixed:s.position==='fixed',border:s.borderTopWidth,full:r.x===0&&r.y===0&&Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<1,center:Math.abs(w.left+w.width/2-innerWidth/2)<2,all:w.top>=0&&p.bottom<=innerHeight&&e.scrollHeight<=innerHeight+1,officialFont:getComputedStyle(word).fontFamily.includes('Suits Stencil')&&document.fonts.check('42px "Suits Stencil"')}});
+  const layout=await page.evaluate(()=>{const e=document.querySelector('#session-status'),r=e.getBoundingClientRect(),s=getComputedStyle(e),word=e.querySelector('.suits-loader-wordmark'),w=word.getBoundingClientRect(),p=e.querySelector('svg').getBoundingClientRect();return {fixed:s.position==='fixed',border:s.borderTopWidth,full:r.x===0&&r.y===0&&Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<1,center:Math.abs(w.left+w.width/2-innerWidth/2)<2,wordTop:w.top,all:w.top>=0&&p.bottom<=innerHeight&&e.scrollHeight<=innerHeight+1,officialFont:getComputedStyle(word).fontFamily.includes('Suits Stencil')&&document.fonts.check('42px "Suits Stencil"')}});
   assert.ok(layout.fixed&&layout.full&&layout.center&&layout.all&&layout.border==='0px'&&layout.officialFont,JSON.stringify({width,height,layout}));
+  if(width===390&&height===844)assert.ok(layout.wordTop<100,JSON.stringify({width,height,layout}));
  }
  // Seek the production SVG at each hold and transition point. Verify different
  // outlines, real interpolation, matching color, and the seamless loop.
