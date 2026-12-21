@@ -1,0 +1,57 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {alienCard} from './battle-cards-v1150.mjs';
+import {ALIEN_COLLECTIBLE_RANKS,collectibleIdentity} from './diamonds-collector-v1165.mjs';
+import {serializedCardMarkup,collectionCardMarkup,collectionRows} from './collection-base-decks-v1188.mjs';
+import {verifiedIdentity} from './card-inspector-v1167.mjs';
+const faction='Alien Collective';
+const fixture=(position,serial=9,owner='owner')=>({faction,edition:1,serial,card_position:position,card_count:13,owner_user_id:owner,card_id:'ALIENCOLLECTIVE-01-'+String(serial).padStart(5,'0')+'-'+String(position).padStart(2,'0'),foil_positions:[]});
+const ranks=ALIEN_COLLECTIBLE_RANKS[faction];
+test('all thirteen original faces use the same art files; distinct physical cards retain their complete IDs',()=>{
+ const cards=ranks.map((_,i)=>fixture(i+1)),immutable=structuredClone(cards);
+ const rows=collectionRows(cards).filter(r=>r.faction===faction);
+ assert.equal(rows.length,13);
+ assert.equal(new Set(rows.map(r=>r.id)).size,13);
+ for(const row of rows){
+  const rank=row.rank,card=row.card,id=collectibleIdentity(rank,card);
+  const art=rank===106?'drone':rank===108?'demon':'queen';
+  assert.ok(existsSync('assets/alien-'+art+'-v1055.webp'));
+  const html=collectionCardMarkup(row);
+  assert.ok(html.includes('assets/alien-'+art+'-v1055.webp'));
+  assert.ok(html.includes('data-collector-id="'+card.card_id+'"'));
+  assert.ok(html.includes('Nº '+id.serial));
+  assert.ok(html.includes('>'+id.position+'/13</span>'));
+  assert.equal((html.match(/class="collective-serial"/g)||[]).length,1);
+  assert.equal((html.match(/class="collective-position"/g)||[]).length,1);
+  assert.match(html,/collective-corner-top/);assert.match(html,/collective-corner-bottom/);
+  assert.equal(verifiedIdentity({faction,rank,collectorId:row.id},cards).cardId,card.card_id);
+ }
+ assert.deepEqual(cards,immutable);
+});
+test('a transferred physical card retains its original serial and position',()=>{
+ const row=fixture(8,1,'new-owner');
+ const html=serializedCardMarkup(108,faction,'inspect','',row);
+ assert.match(html,/ALIENCOLLECTIVE-01-00001-08/);
+ assert.match(html,/Nº 00001/);assert.match(html,/>08\/13</);
+});
+test('a repeated rank without a verified exact card must never display an inferred identity',()=>{
+ const actual=fixture(1);
+ for(const card of [null,{...actual,card_id:undefined},{...actual,owner_user_id:null},{...actual,card_position:2},{...actual,card_id:'ALIENCOLLECTIVE-01-00009-02'},fixture(8),{...actual,faction:'Crystalline'}]){
+  assert.doesNotMatch(alienCard(106,'deploy:0','',card),/data-collector-id|Nº |collective-position|collective-edition-crown/);
+ }
+ assert.match(alienCard(106,'deploy:0','',actual),/data-action="deploy:0"/);
+ assert.notEqual(alienCard(106,'','',fixture(1)),alienCard(106,'','',fixture(2)));
+ assert.match(alienCard(106,'','swarm-boost',actual),/7 points/);
+ assert.match(alienCard(108,'','swarm-blocked',fixture(8)),/BLOCKED/);
+});
+test('the new typography is the locked font, bottom corner rotates and all production routes load the same format',()=>{
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/font:400 12\.6cqw\/.9 "Suits Stencil"/);
+ assert.match(css,/\.collective-corner-bottom\{[^}]*transform:rotate\(180deg\)/);
+ assert.match(css,/object-fit:contain!important;transform:none!important/);
+ for(const file of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html','trading-table-v1176.html']){
+  const source=readFileSync(file,'utf8');
+  assert.match(source,/collective-cards-v1199\.css\?v=1199/);
+ }
+});

@@ -1,7 +1,7 @@
 // Collection-only catalogue views. These are never issued, equipped as serialized
 // cards, counted in inventory, or passed to the Trading Table.
-import {DIAMOND_RANKS,ALIEN_COLLECTIBLE_RANKS,rankForCard,isAlienCollectible,collectibleIdentity,collectibleFinish,humanCard} from './diamonds-collector-v1165.mjs?v=1197';
-import {alienCard} from './battle-cards-v1150.mjs?v=1150';
+import {DIAMOND_RANKS,ALIEN_COLLECTIBLE_RANKS,rankForCard,isAlienCollectible,collectibleIdentity,collectibleFinish,humanCard} from './diamonds-collector-v1165.mjs?v=1199';
+import {alienCard} from './battle-cards-v1150.mjs?v=1199';
 import {raceCard} from './crystalline-cards-v1191.mjs?v=1194';
 import {CRYSTAL_DECK,specialValue} from './new-races-v1109.mjs';
 
@@ -21,8 +21,9 @@ export const cardName=(f,r)=>f==='Alien Collective'?alienUnits[r]:f==='Crystalli
 export const cardPoints=(f,r)=>f==='Alien Collective'?alienPoints[r]:f==='Crystalline'?specialValue(r):humanPoints(r);
 export function serializedCardMarkup(rank,faction,action='',extra='',card=null){
  if(!isAlienCollectible(faction))return humanCard(rank,faction,action,extra,card);
+ if(faction==='Alien Collective')return alienCard(rank,action,extra+' base-deck-card',card);
  const id=card?.owner_user_id&&card.faction===faction?collectibleIdentity(rank,card):null;
- let markup=faction==='Alien Collective'?alienCard(rank,action,extra+' base-deck-card'):raceCard(rank,action,extra+' base-deck-card');
+ let markup=raceCard(rank,action,extra+' base-deck-card');
  if(!id||!markup)return markup;
  return markup.replace(' aria-label=', ' data-collector-faction="'+faction+'" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
  .replace('</button>','<span class="alien-collector-serial">'+id.edition+' / Nº '+id.serial+'</span><span class="alien-collector-position">'+id.position+'/13</span></button>');

@@ -1,5 +1,5 @@
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
-import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1197';
+import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1199';
 import {mountCardInspector} from './card-inspector-v1167.mjs?v=1197';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
@@ -7,7 +7,7 @@ import {installCardEffects} from './card-sfx-v1111.mjs';
 import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1185';
 import {healthMeter,updateHealthMeter,teamClass} from './match-hud-v1016.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
-import {alienCard} from './battle-cards-v1150.mjs?v=1150';
+import {alienCard} from './battle-cards-v1150.mjs?v=1199';
 import {raceCard,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs?v=1194';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs?v=1172';
@@ -24,7 +24,7 @@ export function tableFocusTarget(match,me,opponents){
  return opponents.some(p=>p.id===match.ownTarget)?match.ownTarget:null;
 }
 const makeButton=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
-function renderCard(rank,faction,extra='',deck=null){if(tagged(rank)){const c=renderCard(printed(rank),originFaction(rank,faction),extra,deck?.faction===originFaction(rank,faction)?deck:null);const note=cardNote(rank);if(note)c.append(el('small','universal-card-note',modifiedValue(rank,value)+' · '+note));return c}const t=document.createElement('template');if(rank>=20000){const c=el('button','card table-rank '+extra,'');c.disabled=true;c.style.background='#234632';c.style.color='#c8f4cf';c.append(el('strong','',String(rank-20000)),el('small','','FUSED'));return c}t.innerHTML=alienCard(rank,'','table-rank '+extra)||(faction==='Crystalline'&&rank>=400?raceCard(rank,'','table-rank '+extra):humanCard(rank,faction,'','table-rank '+extra,deck));return t.content.firstElementChild}
+function renderCard(rank,faction,extra='',deck=null){if(tagged(rank)){const c=renderCard(printed(rank),originFaction(rank,faction),extra,deck?.faction===originFaction(rank,faction)?deck:null);const note=cardNote(rank);if(note)c.append(el('small','universal-card-note',modifiedValue(rank,value)+' · '+note));return c}const t=document.createElement('template');if(rank>=20000){const c=el('button','card table-rank '+extra,'');c.disabled=true;c.style.background='#234632';c.style.color='#c8f4cf';c.append(el('strong','',String(rank-20000)),el('small','','FUSED'));return c}t.innerHTML=alienCard(rank,'','table-rank '+extra,deck)||(faction==='Crystalline'&&rank>=400?raceCard(rank,'','table-rank '+extra):humanCard(rank,faction,'','table-rank '+extra,deck));return t.content.firstElementChild}
 function flight(card,slot){
  if(!motion()||!card?.animate||!slot)return null;
  const a=card.getBoundingClientRect(),b=slot.getBoundingClientRect();
