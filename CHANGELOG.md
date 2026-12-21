@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.0 — Collective First Edition (2026-12-21)
+
+- The Drone, Demon and Queen retain their original artwork with mirrored corner values and suit symbols, a borderless card face, and official SUITS typography.
+- Collective cards in player collections and deck inspection display their permanent First Edition identifiers. Existing card ownership, trades and serials remain unchanged.
+- Awarded Collective foils use angle-dependent iridescent reflections on armor and artwork, with a stronger red shimmer on the Demon. Standard cards remain standard.
+
 ## v1.1.98 — Animated foil session showcase (2026-12-20)
 
 - The redesigned session restoration screen features the SUITS wordmark, a morphing suit-symbol loader, and the prompt “Pulled a foil yet? Keep going!”

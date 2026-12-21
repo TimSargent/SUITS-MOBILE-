@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.0",
+    "title": "Collective First Edition",
+    "date": "2026-12-21",
+    "changes": [
+      "The Drone, Demon and Queen retain their original artwork with mirrored corner values and suit symbols, a borderless card face, and official SUITS typography.",
+      "Collective cards in player collections and deck inspection display their permanent First Edition identifiers. Existing card ownership, trades and serials remain unchanged.",
+      "Awarded Collective foils use angle-dependent iridescent reflections on armor and artwork, with a stronger red shimmer on the Demon. Standard cards remain standard."
+    ]
+  },
+  {
     "version": "1.1.98",
     "title": "Animated foil session showcase",
     "date": "2026-12-20",
