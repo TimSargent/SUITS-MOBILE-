@@ -34,6 +34,8 @@ try{
  await page.locator('#suits-session-showcase').waitFor({state:'visible'});
  assert.equal(await page.locator('.suits-showcase-card').getAttribute('data-faction'),'Diamonds');
  assert.equal(await page.locator('.suits-showcase-rank.top').innerText(),'Q');
+ assert.equal(await page.locator('.suits-showcase-tagline').innerText(),'pulled a foil yet? Keep going!');
+ assert.ok(await page.locator('.suits-showcase-tagline').isVisible());
  assert.equal(await page.locator('.suits-showcase-card [data-collector-id]').count(),0);
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390]]){
   await page.setViewportSize({width,height});
@@ -64,7 +66,7 @@ try{
  await page.locator('#session-status').waitFor({state:'hidden'});await page.waitForTimeout(450);assert.equal(await page.locator('.suits-showcase-card').count(),0);
  await page.route('**/assets/diamonds-collector-v1165/12.webp',route=>route.abort());
  await page.reload();await page.evaluate(()=>{startRestore();suitsLaunchReady()});await page.waitForTimeout(800);
- assert.ok(await page.locator('#session-message').isVisible());assert.ok(!await page.locator('#suits-session-showcase').isVisible());
+ assert.ok(await page.locator('#session-message').isVisible());assert.ok(!await page.locator('#suits-session-showcase').isVisible());assert.ok(!await page.locator('.suits-showcase-tagline').isVisible());
  await page.evaluate(()=>complete('success'));await page.locator('#session-status').waitFor({state:'hidden'});
  await page.reload();await page.evaluate(()=>suitsLaunchFailed());assert.ok(await page.locator('#suits-launch-retry').isVisible());assert.ok(!await page.locator('#suits-launch svg').isVisible());
  console.log('PASS: startup, four morphs and loop, real foil showcase and tilt, five viewport sizes, reduced motion, fast success, asset fallback, connection retry, expired session and boot error');
