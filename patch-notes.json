@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.98",
+    "title": "Animated foil session showcase",
+    "date": "2026-12-20",
+    "changes": [
+      "The redesigned session restoration screen features the SUITS wordmark, a morphing suit-symbol loader, and the prompt “Pulled a foil yet? Keep going!”",
+      "Each restoration selects a random foil design from Diamonds, Verd, Boffin, or Crystalline, using the approved foil artwork and a gentle perspective tilt.",
+      "The optional art never blocks session restoration; reduced-motion and unavailable-image fallbacks remain supported."
+    ]
+  },
+  {
     "version": "1.1.97",
     "title": "Boffin Systems Sabotage confirmation fix",
     "date": "2026-12-20",

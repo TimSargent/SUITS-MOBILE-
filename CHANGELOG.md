@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.98 — Animated foil session showcase (2026-12-20)
+
+- The redesigned session restoration screen features the SUITS wordmark, a morphing suit-symbol loader, and the prompt “Pulled a foil yet? Keep going!”
+- Each restoration selects a random foil design from Diamonds, Verd, Boffin, or Crystalline, using the approved foil artwork and a gentle perspective tilt.
+- The optional art never blocks session restoration; reduced-motion and unavailable-image fallbacks remain supported.
+
 ## v1.1.97 — Boffin Systems Sabotage confirmation fix (2026-12-20)
 
 - Advanced Recon's normal confirmation and optional Systems Sabotage activation now appear together in a non-scrolling action area when eligible.
