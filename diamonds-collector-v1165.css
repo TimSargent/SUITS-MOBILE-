@@ -156,9 +156,9 @@
 .card>.suits-print-layer.stone{--print-paper:#c18e59;--print-ink:#21160a;--print-pip:#21160a}
 .card>.suits-print-layer .suits-print-mask{position:absolute;display:none;background:var(--print-paper);pointer-events:none}
 .card>.suits-print-layer.baked .suits-print-mask{display:block}
-.card>.suits-print-layer.baked .suits-print-mask-top{top:0;left:0;width:19%;height:19.5%}
-.card>.suits-print-layer.baked .suits-print-mask-bottom{bottom:0;right:0;width:19%;height:25%}
-.card>.suits-print-layer.baked .suits-print-mask-footer{bottom:0;left:0;right:19%;height:10%}
+.card>.suits-print-layer.baked .suits-print-mask-top{top:0;left:0;width:19%;height:18.5%;border-bottom-right-radius:2.5cqw}
+.card>.suits-print-layer.baked .suits-print-mask-bottom{bottom:0;right:0;width:19%;height:24%;border-top-left-radius:2.5cqw}
+.card>.suits-print-layer.baked .suits-print-mask-footer{bottom:0;left:0;right:19%;height:6.6%;background:linear-gradient(to bottom,transparent,var(--print-paper) 12%)}
 .card>.suits-print-layer.relic .suits-print-mask-serial{top:0;right:0;width:44%;height:9%}
 .card>.suits-print-layer.stone .suits-print-mask{background-color:#be8e5b;background-image:url('./assets/verd-collector-v1170/13-relic.webp');background-size:850% 850%;background-position:98% 10%}
 .card>.suits-print-layer .suits-print-index{
@@ -190,7 +190,16 @@
 .card.collector-verd-numbered:has(>.suits-print-layer)>.corner{visibility:hidden!important}
 .card.crystalline-illustrated:has(>.suits-print-layer) .crystal-growth{top:11%;right:4.2%;z-index:3}
 .card.crystalline-illustrated>.suits-print-layer .suits-print-mask-bottom{height:22%}
-.card.crystalline-illustrated>.suits-print-layer .suits-print-mask-footer{height:8%}
+.card.crystalline-illustrated>.suits-print-layer .suits-print-mask-footer{height:6.6%}
 /* Suppress only the old combat corner HTML; retain the numbered relic's large center pip. */
 .card:has(>.suits-print-layer)>.corner{visibility:hidden!important}
 .card:has(>.suits-print-layer):has(>.collector-face)>.pip{visibility:hidden!important}
+
+.card.collector-collective{clip-path:none!important}
+.card>.suits-print-layer.stone .suits-print-mask-footer{display:none}
+.card>.suits-print-layer.stone .suits-print-footer{opacity:0}
+.card>.suits-print-layer.stone .suits-print-mask-top{width:19%;height:18%}
+.card>.suits-print-layer.stone .suits-print-mask-bottom{width:19%;height:20%}
+.card>.suits-print-layer.stone .suits-print-mask-serial{width:42%;height:7%}
+.card>.suits-print-layer.stone .collector-serial{color:#21160a}
+.card>.suits-print-layer.stone .collector-serial>b{color:#21160a}

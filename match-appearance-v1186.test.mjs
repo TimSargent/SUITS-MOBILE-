@@ -29,16 +29,16 @@ test('late responses cannot leak appearance across matches or rounds',async()=>{
 test('all older Diamond and Verd glyphs gain official-font overlays without replacing face imagery or IDs',()=>{
  for(const rank of [2,3,4,5,6,7,8,9,10,11,12,13]){
   const markup=humanCard(rank,'Diamonds','','',{...own,card_position:rank});
-  assert.match(markup,/collector-print-rank-top/);assert.match(markup,/collector-print-rank-bottom/);assert.match(markup,new RegExp('/'+rank+'\\.webp'));
+  assert.match(markup,/suits-print-top/);assert.match(markup,/suits-print-bottom/);assert.match(markup,new RegExp('/'+rank+'\\.webp'));
  }
- assert.doesNotMatch(humanCard(14,'Diamonds'),/collector-print-rank-top/);
- assert.doesNotMatch(humanCard(11,'Afton Down'),/collector-print-rank-top/);
+ assert.match(humanCard(14,'Diamonds'),/suits-print-top/);
+ assert.match(humanCard(11,'Afton Down'),/suits-print-top/);
  const josh={...own,faction:'Verd',serial:1,art_variant:'joshua-relic',foil_positions:[13]};
- assert.match(humanCard(13,'Verd','','',josh),/verd-relic-print/);
+ assert.match(humanCard(13,'Verd','','',josh),/suits-print-layer relic stone baked/);
  const css=readFileSync('diamonds-collector-v1165.css','utf8');
- assert.match(css,/collector-print-rank[\s\S]*font:400 13cqw\/1 "Suits Stencil"/);
- assert.match(css,/collector-print-rank-bottom\{[^}]*rotate\(180deg\)/);
- assert.match(css,/collector-verd-numbered>\.corner\{font:400 13cqw\/1 "Suits Stencil"/);
+ assert.match(css,/--print-rank:12\.6cqw/);
+ assert.match(css,/suits-print-bottom\{[^}]*rotate\(180deg\)/);
+ assert.match(css,/font:400 var\(--print-rank\)\/.9 "Suits Stencil"/);
  assert.match(readFileSync('tables-battlefield.css','utf8'),/\.table-slot\{aspect-ratio:18\/25\}/);
 });
 test('public appearance is separate from private inventory and deployment recording',()=>{
@@ -52,3 +52,4 @@ test('public appearance is separate from private inventory and deployment record
  assert.doesNotMatch(sql,/seat->'hand'|seat->'deck'/);
  assert.match(sql,/security invoker/);
 });
+

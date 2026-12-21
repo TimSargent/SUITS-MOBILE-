@@ -16,9 +16,9 @@ const markup=c=>serializedCardMarkup(rankForCard(c),c.faction,'inspect','',c);
 const decks=factions.map(f=>Array.from({length:13},(_,i)=>owned(f,i+1)));
 const cards=decks.flatMap(d=>d);
 const example=decks.map((d,i)=>d[i===4?0:12]).concat(owned('Verd',13,1,'joshua-relic'));
-const html='<!doctype html><html class="suits-stencil"><head>'+['suits-stencil-v1033.css','battle-ui-v1029.css','diamonds-collector-v1165.css','collective-cards-v1199.css','crystalline-cards-v1191.css','card-inspector-v1167.css'].map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>body{margin:12px;background:#151719}.sample{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sample .card{width:var(--w);height:calc(var(--w)*1.42857);padding:0;opacity:1!important}.all{display:flex;flex-wrap:wrap;gap:6px}.all .card{width:90px;height:129px}</style></head><body>'+[180,90,62].map(w=>'<div class="sample" style="--w:'+w+'px">'+example.map(markup).join('')+'</div>').join('')+'<div class="all">'+cards.map(markup).join('')+'</div></body></html>';
+const html='<!doctype html><html class="suits-stencil"><head><meta charset="utf-8">'+['suits-stencil-v1033.css','battle-ui-v1029.css','diamonds-collector-v1165.css','collective-cards-v1199.css','crystalline-cards-v1191.css','card-inspector-v1167.css'].map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>body{margin:12px;background:#151719}.sample{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sample .card{width:var(--w);height:calc(var(--w)*1.42857);padding:0;opacity:1!important}.all{display:flex;flex-wrap:wrap;gap:6px}.all .card{width:90px;height:129px}</style></head><body>'+[180,90,62].map(w=>'<div class="sample" style="--w:'+w+'px">'+example.map(markup).join('')+'</div>').join('')+'<div class="all">'+cards.map(markup).join('')+'</div></body></html>';
 const server=createServer((req,res)=>{
- if(req.url==='/'){res.setHeader('Content-Type','text/html');return res.end(html)}
+ if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html)}
  const p=resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!p.startsWith(root+'/')||!existsSync(p)){res.statusCode=404;return res.end()}
  res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');res.end(readFileSync(p));
 }).listen(0,'127.0.0.1');

@@ -33,7 +33,7 @@ test('unique Crystalline 10 and 12 preserve their exact identity through all gro
   const rank=base+g,c=uniqueAlienMatchCard(rank,'Crystalline',cards);
   assert.equal(c.card_position,pos);
   const h=serializedCardMarkup(rank,'Crystalline','','',c);
-  assert.ok(h.includes(c.card_id));assert.ok(h.includes('>'+String(crystallineArtwork(rank).form===12?(base-400)/10+2*g:(base-400)/10+2*g)+'<'));
+  assert.ok(h.includes(c.card_id));assert.ok(h.includes('>'+String((base-400)/10+2*g)+'<'));
  }
  for(const base of [470,480])for(let g=0;g<4;g++)assert.equal(uniqueAlienMatchCard(base+g,'Crystalline',cards),null);
  assert.equal(uniqueAlienMatchCard(500,'Crystalline',cards.concat(cards.filter(c=>c.faction==='Crystalline'&&c.card_position===12))),null);
