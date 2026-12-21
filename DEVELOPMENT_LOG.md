@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 411**
+**Development commits: 422**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.0 | 2026-12-21 | Release SUITS v1.2.0 — Collective First Edition | [8f15f573](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f15f57358a45e29c312bec2e3ea840361c48328) |
 | 1.1.98 | 2026-12-20 | v1.1.98 — Animated foil session showcase | [4f4dd7b6](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dd7b62906b08355fe16db23d61df72c1d6b98) |
 | 1.1.97 | 2026-12-20 | v1.1.97 — Boffin Systems Sabotage confirmation fix | [4f4dcc7f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dcc7fde462802831cad3789a5584e3e4106ca) |
 | 1.1.96 | 2026-12-20 | v1.1.96 — Tables concurrent engagements and proportional battlefield | [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) |
@@ -201,6 +202,20 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-21
+
+- [8f15f573](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f15f57358a45e29c312bec2e3ea840361c48328) — Release SUITS v1.2.0 — Collective First Edition
+- [bb322733](https://github.com/TimSargent/SUITS-MOBILE-/commit/bb322733f17a34773d353fdace0f2f8a1b66badd) — Implement authenticated Collective foils and permanent collector formatting
+- [3e4f847b](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e4f847b9e47deacc93441a5f39b2f454ad66f7c) — Preview iridescent Collective Drone and Queen foil surfaces
+- [c41e7b39](https://github.com/TimSargent/SUITS-MOBILE-/commit/c41e7b39f4e792e21d882573dda67ad3f4c836b9) — Align Collective collector format to true card edges
+- [ad243795](https://github.com/TimSargent/SUITS-MOBILE-/commit/ad243795c6fe780b48243ed3bf253cdc1afb391b) — Remove the inset decorative border from all Collective cards
+- [0a89ba04](https://github.com/TimSargent/SUITS-MOBILE-/commit/0a89ba048e53b1f0ae1b7886ca93334b487616a9) — Reduce Queen artwork by ten percent while preserving her original frame
+- [78575d97](https://github.com/TimSargent/SUITS-MOBILE-/commit/78575d974d3ad236e298019363df8df8687710a2) — Center Collective Drone and Demon captions between art and footer
+- [64323cf6](https://github.com/TimSargent/SUITS-MOBILE-/commit/64323cf6654e0d5eba1b8632f736214bcd45edc6) — Position Drone and Demon names directly beneath their art
+- [6211a95b](https://github.com/TimSargent/SUITS-MOBILE-/commit/6211a95b77f0e3e37e6a319c66376ef73fd7a581) — Render original Collective edition crown on a transparent background
+- [38f58989](https://github.com/TimSargent/SUITS-MOBILE-/commit/38f58989f01d6ee28305e76e44a8e86b59ee3e39) — Mirror Collective card number and symbol in the opposite corner
+- [5baa2ae2](https://github.com/TimSargent/SUITS-MOBILE-/commit/5baa2ae2b20005d986d5a5925a43ac0cc44d42b0) — Format Collective First Edition cards without changing artwork or identities
 
 ### 2026-12-20
 
