@@ -58,20 +58,29 @@ try{
  const tilts=await page.evaluate(()=>{const card=document.querySelector('.suits-showcase-card');const animations=card.getAnimations({subtree:true});const tilt=animations.find(a=>a.animationName==='suits-showcase-tilt');if(!tilt)throw Error('Missing 3D tilt');return [0,2000,4000,6000].map(t=>{animations.forEach(a=>{a.pause();a.currentTime=t});return getComputedStyle(card).transform})});
  assert.notEqual(tilts[0],tilts[1]);assert.notEqual(tilts[1],tilts[3]);
  if(process.env.VISUAL_OUTPUT){await page.setViewportSize({width:390,height:844});for(const [i,t] of [0,2000,6000].entries()){await page.evaluate(t=>document.querySelector('.suits-showcase-card').getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=t}),t);await page.screenshot({path:process.env.VISUAL_OUTPUT+'-foil-'+i+'.png'})}}
- await page.evaluate(()=>{Math.random=()=>.45});
+ await page.evaluate(()=>{Math.random=()=>.35});
  await page.emulateMedia({reducedMotion:'reduce'});assert.ok(await page.locator('#session-status .suits-loader-static').isVisible());assert.ok(!await page.locator('#session-status .suits-loader-moving').isVisible());
  await page.locator('#suits-session-showcase').waitFor({state:'visible'});
  assert.equal(await page.locator('.suits-showcase-card').getAttribute('data-faction'),'Diamonds'); // same screen retains its card
  await page.evaluate(()=>complete('success'));await page.locator('#session-status').waitFor({state:'hidden'});assert.ok(await page.locator('#play').isVisible());assert.equal(await page.locator('.suits-showcase-card').count(),0);
  // Reopen the restoration screen without reloading the page. Fresh samples
  // must use the appropriate faction and rank artwork rather than the old pick.
- for(const [draw,faction,asset] of [[.45,'Boffin','boffin-collector-v1190/12-foil.webp'],[.92,'Verd','verd-collector-v1191/14-foil.webp'],[.02,'Diamonds','diamonds-collector-v1165/11.webp']]){
+ for(const [draw,faction,asset] of [[.35,'Boffin','boffin-collector-v1190/12-foil.webp'],[.72,'Verd','verd-collector-v1191/14-foil.webp'],[.77,'Crystalline','crystalline-first-edition-v1191/7-foil.webp'],[.83,'Crystalline','crystalline-first-edition-v1191/8-foil.webp'],[.9,'Crystalline','crystalline-first-edition-v1191/10-foil.webp'],[.98,'Crystalline','crystalline-first-edition-v1191/12-foil.webp'],[.02,'Diamonds','diamonds-collector-v1165/11.webp']]){
   await page.evaluate(draw=>{Math.random=()=>draw;startRestore()},draw);
   await page.locator('#suits-session-showcase').waitFor({state:'visible'});
   assert.equal(await page.locator('.suits-showcase-card').getAttribute('data-faction'),faction);
   assert.ok((await page.locator('.suits-showcase-card>img').getAttribute('src')).endsWith(asset));
+  if(faction==='Crystalline')assert.equal(await page.locator('.suits-showcase-rank.top').innerText(),asset.match(/(\d+)-foil/)[1]);
   await page.evaluate(()=>complete('success'));await page.locator('#session-status').waitFor({state:'hidden'});
  }
+ // The normal-motion showcase must actually use the approved Crystalline loop.
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.evaluate(()=>{Math.random=()=>.98;startRestore()});
+ await page.locator('#suits-session-showcase').waitFor({state:'visible'});
+ assert.ok((await page.locator('.suits-showcase-card>img').getAttribute('src')).endsWith('crystalline-first-edition-v1191/12-animated.webp'));
+ assert.equal(await page.locator('.suits-showcase-rank.top').innerText(),'12');
+ if(process.env.VISUAL_OUTPUT)await page.screenshot({path:process.env.VISUAL_OUTPUT+'-crystalline.png'});
+ await page.evaluate(()=>complete('success'));await page.locator('#session-status').waitFor({state:'hidden'});
  await page.evaluate(()=>complete('network'));assert.ok(await page.locator('#session-retry').isVisible());assert.ok(!await page.locator('#session-status svg').isVisible());
  await page.evaluate(()=>prepareRetry());await page.locator('#session-retry').click();await page.locator('#session-status').waitFor({state:'hidden'});
  await page.evaluate(()=>complete('expired'));assert.ok(await page.locator('#onboarding').isVisible());assert.ok(!await page.locator('#session-status').isVisible());
@@ -82,5 +91,5 @@ try{
  assert.ok(await page.locator('#session-message').isVisible());assert.ok(!await page.locator('#suits-session-showcase').isVisible());assert.ok(!await page.locator('.suits-showcase-tagline').isVisible());
  await page.evaluate(()=>complete('success'));await page.locator('#session-status').waitFor({state:'hidden'});
  await page.reload();await page.evaluate(()=>suitsLaunchFailed());assert.ok(await page.locator('#suits-launch-retry').isVisible());assert.ok(!await page.locator('#suits-launch svg').isVisible());
- console.log('PASS: startup, four morphs and loop, real foil showcase and tilt, fresh random cards on repeated restores, five viewport sizes, reduced motion, fast success, asset fallback, connection retry, expired session and boot error');
+ console.log('PASS: startup, four morphs and loop, real foil showcase and tilt, fresh random cards including all four Crystalline tiers on repeated restores, five viewport sizes, reduced motion, fast success, asset fallback, connection retry, expired session and boot error');
 }finally{await browser?.close();server.close()}
