@@ -34,7 +34,7 @@ try{
  await page.locator('#suits-session-showcase').waitFor({state:'visible'});
  assert.equal(await page.locator('.suits-showcase-card').getAttribute('data-faction'),'Diamonds');
  assert.equal(await page.locator('.suits-showcase-rank.top').innerText(),'Q');
- assert.equal(await page.locator('.suits-showcase-tagline').innerText(),'pulled a foil yet? Keep going!');
+ assert.equal(await page.locator('.suits-showcase-tagline').innerText(),'Pulled a foil yet? Keep going!');
  assert.ok(await page.locator('.suits-showcase-tagline').isVisible());
  assert.equal(await page.locator('.suits-showcase-card [data-collector-id]').count(),0);
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390]]){
