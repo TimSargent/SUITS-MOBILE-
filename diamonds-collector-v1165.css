@@ -203,3 +203,16 @@
 .card>.suits-print-layer.stone .suits-print-mask-serial{width:42%;height:7%}
 .card>.suits-print-layer.stone .collector-serial{color:#21160a}
 .card>.suits-print-layer.stone .collector-serial>b{color:#21160a}
+/* Baked older pips extend farther down than the index glyph. Mask the narrow
+   pip lane separately to avoid clipping adjacent portrait details. */
+.card>.suits-print-layer.baked .suits-print-mask-top{
+ width:20%;height:22%;border-radius:0;
+ clip-path:polygon(0 0,100% 0,100% 53%,78% 53%,78% 100%,5% 100%,5% 53%,0 53%);
+}
+.card>.suits-print-layer.baked .suits-print-mask-bottom{
+ width:20%;height:28%;border-radius:0;
+ clip-path:polygon(22% 0,100% 0,100% 100%,0 100%,0 48%,22% 48%);
+}
+.card>.suits-print-layer.baked .suits-print-mask-footer{height:7.8%;background:var(--print-paper)}
+.card>.suits-print-layer.stone .suits-print-mask-footer{display:none}
+.card.collector-collective{border-radius:5% / 3.5%!important}
