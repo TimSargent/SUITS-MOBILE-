@@ -1,7 +1,7 @@
 // Collection-only catalogue views. These are never issued, equipped as serialized
 // cards, counted in inventory, or passed to the Trading Table.
-import {DIAMOND_RANKS,ALIEN_COLLECTIBLE_RANKS,rankForCard,isAlienCollectible,collectibleIdentity,collectibleFinish,humanCard} from './diamonds-collector-v1165.mjs?v=1199';
-import {alienCard} from './battle-cards-v1150.mjs?v=1199';
+import {DIAMOND_RANKS,ALIEN_COLLECTIBLE_RANKS,rankForCard,isAlienCollectible,collectibleIdentity,collectibleFinish,humanCard} from './diamonds-collector-v1165.mjs?v=1200';
+import {alienCard} from './battle-cards-v1150.mjs?v=1200';
 import {raceCard} from './crystalline-cards-v1191.mjs?v=1194';
 import {CRYSTAL_DECK,specialValue} from './new-races-v1109.mjs';
 

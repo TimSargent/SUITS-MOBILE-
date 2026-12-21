@@ -170,7 +170,7 @@ try{
    await page.selectOption('#faction',faction);await checkCards(13);
    const ids=await page.locator('#gallery [data-collector-id]').evaluateAll(els=>els.map(e=>e.dataset.collectorId));
    assert.equal(new Set(ids).size,13);
-   assert.equal(await page.locator('#gallery .alien-collector-serial').count(),13);
+   assert.equal(await page.locator(faction==='Alien Collective'?'#gallery .collective-serial':'#gallery .alien-collector-serial').count(),13);
    await page.locator('#gallery .card').first().click();
    await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
    await page.locator('.card-inspect-stage').click();

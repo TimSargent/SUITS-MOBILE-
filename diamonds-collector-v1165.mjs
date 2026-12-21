@@ -51,6 +51,7 @@ export function equipmentForLoadout(cards,loadout){
 // Cosmetic finishes come only from the authenticated server entitlement, not profile preferences.
 export function collectibleFinish(rank,deck){
  const id=collectibleIdentity(rank,deck);
+ if(deck?.faction==='Alien Collective')return id&&deck.owner_user_id&&deck.card_id===id.cardId&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
  return id&&!isAlienCollectible(deck.faction)&&deck.faction!=='Afton Down'&&deck.owner_user_id&&[11,12,13,14].includes(rank)&&Array.isArray(deck.foil_positions)&&deck.foil_positions.includes(Number(id.position))?'foil':'standard';
 }
 export function diamondFinish(rank,deck){return deck?.faction==='Diamonds'?collectibleFinish(rank,deck):'standard'}

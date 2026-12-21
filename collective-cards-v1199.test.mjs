@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
-import {alienCard} from './battle-cards-v1150.mjs';
-import {ALIEN_COLLECTIBLE_RANKS,collectibleIdentity} from './diamonds-collector-v1165.mjs';
+import {alienCard,collectiveMatchAppearance} from './battle-cards-v1150.mjs';
+import {ALIEN_COLLECTIBLE_RANKS,collectibleIdentity,collectibleFinish} from './diamonds-collector-v1165.mjs';
 import {serializedCardMarkup,collectionCardMarkup,collectionRows} from './collection-base-decks-v1188.mjs';
 import {verifiedIdentity} from './card-inspector-v1167.mjs';
 const faction='Alien Collective';
@@ -53,7 +53,7 @@ test('the new typography is the locked font, bottom corner rotates and all produ
  assert.match(css,/object-fit:contain!important;transform:none!important/);
  for(const file of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html','trading-table-v1176.html']){
   const source=readFileSync(file,'utf8');
-  assert.match(source,/collective-cards-v1199\.css\?v=1199/);
+  assert.match(source,/collective-cards-v1199\.css\?v=1200/);
  }
 });
 
@@ -140,24 +140,34 @@ test('collector overlays use the true outer card face, not the narrower artwork 
  }
 });
 
-test('Collective foil preview uses the original luminance contours and no real entitlement',()=>{
+test('authorized individual foil and standard cards share the exact print formatting',()=>{
  const css=readFileSync('collective-cards-v1199.css','utf8');
- assert.match(css,/mask-image:var\(--collective-foil-mask\);mask-mode:luminance/);
- assert.match(css,/--collective-foil-mask:url\('\.\/assets\/alien-drone-v1055\.webp'\)/);
- assert.match(css,/--collective-foil-mask:url\('\.\/assets\/alien-queen-v1055\.webp'\)/);
- assert.match(css,/\.collective-print\.collective-print-queen::after\{[^}]*transform:scale\(\.90\);transform-origin:50% 44%/);
- assert.match(css,/mix-blend-mode:color/);assert.match(css,/mix-blend-mode:screen/);
- assert.match(css,/collective-foil-manual[^}]*background-position:var\(--collective-light-x/);
- assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(css,/collective-live-foil/);assert.match(css,/prefers-reduced-motion:reduce/);
  for(const [rank,position,art] of [[106,1,'drone'],[108,8,'demon'],[103,13,'queen']]){
   const card={...fixture(position),foil_positions:[position]};
   const html=alienCard(rank,'','',card);
-  assert.match(html,new RegExp('collective-print collective-print-'+art));
-  assert.doesNotMatch(html,/collective-foil-preview|collector-foil/);
-  assert.equal(collectionRows([card]).find(r=>r.kind==='owned').finish,'standard');
+  assert.match(html,/collective-foil-owned/);
+  assert.match(html,new RegExp('src="./assets/collective-foil-v1200/'+art+'-foil.webp"'));
+  assert.ok(existsSync('assets/collective-foil-v1200/'+art+'-foil.webp'));
+  assert.equal(collectionRows([card]).find(r=>r.kind==='owned').finish,'foil');
+  assert.doesNotMatch(alienCard(rank,'','',fixture(position)),/collective-foil-owned|collective-foil-appearance/);
+  assert.equal(collectibleFinish(rank,{...card,card_id:null}),'standard');
+  assert.equal(collectibleFinish(rank,{...card,owner_user_id:null}),'standard');
  }
  const inspector=readFileSync('card-inspector-v1167.mjs','utf8');
- assert.match(inspector,/collectiveFoil:source\.classList\.contains\('collector-collective'\)/);
- assert.match(inspector,/collective\.classList\.toggle\('collective-foil-preview',on\)/);
- assert.match(inspector,/if\(!card\|\|flipped\|\|!surfaceMotion\(\)/);
+ assert.match(inspector,/mountCollectiveFoil/);
+ assert.match(inspector,/source.classList.contains\('collective-foil-appearance'\)/);
+});
+test('duplicate combat ranks never receive a guessed serial and use foil art only when all matching slots are foil',()=>{
+ const cards=ranks.map((r,i)=>({...fixture(i+1,1),foil_positions:[i+1]}));
+ assert.deepEqual(collectiveMatchAppearance(106,cards),{faction,visual_foil:true});
+ assert.deepEqual(collectiveMatchAppearance(108,cards),{faction,visual_foil:true});
+ const drone=alienCard(106,'','',collectiveMatchAppearance(106,cards));
+ assert.match(drone,/collective-foil-appearance/);
+ assert.doesNotMatch(drone,/collective-foil-owned|data-collector-id|Nº /);
+ assert.equal(collectiveMatchAppearance(106,cards.slice(1)),null);
+ const changed=structuredClone(cards);changed[0].foil_positions=[];
+ assert.equal(collectiveMatchAppearance(106,changed),null);
+ assert.equal(collectiveMatchAppearance(106,[...cards,cards[0]]),null);
+ assert.equal(collectiveMatchAppearance(103,cards).card_id,'ALIENCOLLECTIVE-01-00001-13');
 });

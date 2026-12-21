@@ -1,6 +1,7 @@
+import {mountCollectiveFoil} from './collective-foil-v1200.mjs?v=1200';
 import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1194';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {collectibleIdentity,collectibleFinish,deckForFaction,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1199';
+import {collectibleIdentity,collectibleFinish,deckForFaction,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1200';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 const node=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
@@ -88,6 +89,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  const footer=node('p','card-inspect-footer',collection?'Tap card to flip':'Tap card to flip · Match timer continues while inspecting.');const foilPreview=node('button','card-inspect-foil-preview','Preview foil');foilPreview.type='button';foilPreview.hidden=true;foilPreview.setAttribute('aria-pressed','false');dialog.append(header,layout,foilPreview,footer);document.body.append(dialog);
  let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null;
  const surfaceMotion=()=>motion()&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ const collectiveLight=mountCollectiveFoil(front,{motion:()=>surfaceMotion()&&!flipped&&dialog.open});
  const bubbleDismiss=createInspectorDismissal(bubble,()=>{bubble.hidden=true},surfaceMotion,145);
  const dialogDismiss=createInspectorDismissal(dialog,()=>{if(dialog.open)dialog.close()},surfaceMotion,190);
  function hideBubble(immediate=false){selection=null;if(!bubble.hidden)bubbleDismiss.dismiss(immediate)}
@@ -100,7 +102,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   bubble.style.left=Math.max(6,Math.min(w-bw-6,rect.left+rect.width/2-bw/2))+'px';
   bubble.style.top=Math.max(6,rect.top-bh-5>0?rect.top-bh-5:Math.min(h-bh-6,rect.bottom+5))+'px';
  }
- function closeDialog(immediate=false){if(dialog.open)dialogDismiss.dismiss(immediate)}
+ function closeDialog(immediate=false){collectiveLight.stop();if(dialog.open)dialogDismiss.dismiss(immediate)}
  function preview(original){
   const c=original.cloneNode(true);
   for(const a of [...c.attributes])if(a.name.startsWith('data-')||a.name==='id'||a.name==='aria-haspopup'||a.name==='aria-describedby')c.removeAttribute(a.name);
@@ -125,23 +127,23 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   const timeline=node('div','card-inspect-timeline');history.append(timeline);back.append(history);
   return {timeline,legacy};
  }
- function resetCollectiveLight(){
-  const card=front.querySelector('.collector-collective');
-  if(card){card.classList.remove('collective-foil-manual');card.style.removeProperty('--collective-light-x');card.style.removeProperty('--collective-light-y')}
- }
+ function resetCollectiveLight(){collectiveLight.auto()}
  function setCrystalFoil(on){
   const art=active?.crystalArt,img=front.querySelector('.crystal-face img');
-  const collective=active?.collectiveFoil?front.querySelector('.collector-collective'):null;
+  const collective=active?.collectiveFoil?front.querySelector('.collector-collective img.alien-face'):null;
   on=!!on&&((!!art&&!!img)||!!collective);
   if(img&&art)img.src=on?(surfaceMotion()?art.animated:art.foil):art.standard;
-  resetCollectiveLight();
-  if(collective)collective.classList.toggle('collective-foil-preview',on);
-  foilPreview.setAttribute('aria-pressed',String(on));foilPreview.textContent=on?'Show standard':'Preview foil';
+  collectiveLight.stop();
+  if(collective){collective.src=on?collective.dataset.collectiveFoil:collective.dataset.collectiveStandard;
+    if(on&&dialog.open&&!flipped)collectiveLight.start(collective,collective.dataset.collectiveArt);
+  }
+  foilPreview.setAttribute('aria-pressed',String(on));foilPreview.textContent=on?'Show standard':'Show foil';
+  if(art&&!on)foilPreview.textContent='Preview foil';
  }
  foilPreview.onclick=()=>setCrystalFoil(foilPreview.getAttribute('aria-pressed')!=='true');
  function toggleFlip(on){
   foilPreview.hidden=on||!(active?.crystalArt||active?.collectiveFoil);
-  flipped=on;flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
+  flipped=on;collectiveLight.stop();if(!on&&active?.collectiveFoil&&foilPreview.getAttribute('aria-pressed')==='true'){const img=front.querySelector('.collector-collective img.alien-face');if(img)collectiveLight.start(img,img.dataset.collectiveArt)}flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
   front.inert=on;back.inert=!on;flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'Show card front':'Show card back';
   footer.textContent=(on?'Tap card to return · Scroll for card history':'Tap card to flip')+(collection?'':' · Match timer continues while inspecting.');
   if(on&&active&&!active.loaded&&active.id&&!active.publicOnly)void loadHistory(active);
@@ -159,9 +161,9 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
   const identity=inspectionIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
   front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,identity.id,identity.deck,ctx?.ownerName,identity.publicOnly);
-  active={...identity,timeline,legacy,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null,collectiveFoil:source.classList.contains('collector-collective')&&!!source.querySelector('.collective-print:is(.collective-print-drone,.collective-print-queen)')};setCrystalFoil(false);token++;
+  active={...identity,timeline,legacy,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null,collectiveFoil:source.classList.contains('collective-foil-appearance')};setCrystalFoil(false);token++;
   title.textContent=row.name+' · '+row.faction;
-  toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});
+  toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();if(active.collectiveFoil)setCrystalFoil(true);close.focus({preventScroll:true});
  }
  function refresh(rows,nextContext={},nextDeck=null){
   if(context?.matchId&&context.matchId!==nextContext.matchId){hideBubble(true);closeDialog(true)}
@@ -198,13 +200,11 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  stage.addEventListener('pointerdown',e=>{tapStart={x:e.clientX,y:e.clientY};dragged=false},{passive:true});
  stage.addEventListener('pointermove',e=>{
   if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>10)dragged=true;
-  const card=front.querySelector('.collective-foil-preview');
+  const card=front.querySelector('.collective-foil-appearance');
   if(!card||flipped||!surfaceMotion()||(e.pointerType==='touch'&&!tapStart))return;
   const rect=stage.getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(100,n));
   if(!rect.width||!rect.height)return;
-  card.style.setProperty('--collective-light-x',clamp((e.clientX-rect.left)/rect.width*100)+'%');
-  card.style.setProperty('--collective-light-y',clamp((e.clientY-rect.top)/rect.height*100)+'%');
-  card.classList.add('collective-foil-manual');
+  collectiveLight.setAngle(clamp((e.clientX-rect.left)/rect.width*100)/50-1,clamp((e.clientY-rect.top)/rect.height*100)/50-1);
  },{passive:true});
  stage.addEventListener('pointerleave',resetCollectiveLight,{passive:true});
  stage.addEventListener('pointerup',()=>{tapStart=null},{passive:true});

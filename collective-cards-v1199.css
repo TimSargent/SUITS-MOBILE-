@@ -61,65 +61,16 @@
 .card.collector-collective[data-collector-id]>.swarm-points{top:17%!important}
 .card.collector-collective>:is(.swarm-lock,.field-effect-number,.field-effect-tag,.universal-card-note,.mimic-effect-tag){z-index:4}
 
-/* Collective preview foil — iridescent organic surfaces, not a card-wide glare.
-   The original print is also the luminance mask, so black remains black.
-   All markings are separate from this layer; no foil entitlement is awarded. */
-.card.collector-collective .collective-print-drone{
- --collective-foil-mask:url('./assets/alien-drone-v1055.webp');
- --collective-foil-delay:-1.5s;--collective-sheen-opacity:.98;
-}
-.card.collector-collective .collective-print-queen{
- --collective-foil-mask:url('./assets/alien-queen-v1055.webp');
- --collective-foil-delay:-3.8s;--collective-sheen-opacity:.85;
-}
-.card.collector-collective.collective-foil-preview .collective-print:is(.collective-print-drone,.collective-print-queen){
- isolation:isolate;
-}
-.card.collector-collective.collective-foil-preview .collective-print:is(.collective-print-drone,.collective-print-queen)::before,
-.card.collector-collective.collective-foil-preview .collective-print:is(.collective-print-drone,.collective-print-queen)::after{
- content:"";position:absolute;inset:0;pointer-events:none;
+/* The animated layer is rendered from the approved material-specific foil
+   algorithm. Same crop and scale as the original art; print markings stay matte. */
+.card.collector-collective .collective-print>.collective-live-foil{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
  clip-path:inset(5.7% 6%);z-index:1;
- mask-image:var(--collective-foil-mask);mask-mode:luminance;mask-size:100% 100%;mask-repeat:no-repeat;
- -webkit-mask-image:var(--collective-foil-mask);-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;
- background-position:50% 50%;
 }
-.card.collector-collective.collective-foil-preview .collective-print.collective-print-queen::before,
-.card.collector-collective.collective-foil-preview .collective-print.collective-print-queen::after{
+.card.collector-collective .collective-print-queen>.collective-live-foil{
  clip-path:polygon(27% 5.7%,94% 5.7%,94% 85.4%,6% 85.4%,6% 17%,27% 17%);
  transform:scale(.90);transform-origin:50% 44%;
 }
-.card.collector-collective.collective-foil-preview .collective-print::before{
- /* Broad angles reveal changing cyan, lilac, rose and pearlescent gold. */
- background-image:linear-gradient(125deg,#36c8db 1%,#737fe8 16%,#c17af1 32%,#f2a1cb 47%,#ffe0ab 60%,#6cddd2 76%,#6b91eb 91%,#36c8db 100%);
- background-size:275% 230%;mix-blend-mode:color;opacity:var(--collective-sheen-opacity,.85);
- animation:collective-foil-spectrum 6.8s ease-in-out infinite alternate;animation-delay:var(--collective-foil-delay,0s);
-}
-.card.collector-collective.collective-foil-preview .collective-print::after{
- /* A second lobe makes the lit contours brighten as the surface turns. */
- background-image:linear-gradient(115deg,transparent 18%,#5ccfe72b 32%,#a7cfff66 43%,#effaffd9 50%,#fcc5ef62 58%,#a1f7e62b 69%,transparent 82%);
- background-size:240% 190%;mix-blend-mode:screen;opacity:.68;z-index:2;
- animation:collective-foil-specular 6.8s ease-in-out infinite alternate;animation-delay:var(--collective-foil-delay,0s);
-}
-/* The black masks remain above all reflection layers. */
 .card.collector-collective .collective-old-rank-mask,.card.collector-collective .collective-old-title-mask{z-index:3}
-@supports not (mask-mode:luminance){
- .card.collector-collective.collective-foil-preview .collective-print::after{display:none}
-}
-@keyframes collective-foil-spectrum{from{background-position:3% 16%}to{background-position:97% 84%}}
-@keyframes collective-foil-specular{from{background-position:100% 20%}to{background-position:0% 80%}}
-.card.collector-collective.collective-foil-manual .collective-print::before{
- animation:none;background-position:var(--collective-light-x,50%) var(--collective-light-y,50%);
-}
-.card.collector-collective.collective-foil-manual .collective-print::after{
- animation:none;background-position:calc(100% - var(--collective-light-x,50%)) var(--collective-light-y,50%);
-}
-.no-ui-motion .card.collector-collective.collective-foil-preview .collective-print::before,
-.no-ui-motion .card.collector-collective.collective-foil-preview .collective-print::after,
-.card-inspector.no-motion .card.collector-collective.collective-foil-preview .collective-print::before,
-.card-inspector.no-motion .card.collector-collective.collective-foil-preview .collective-print::after{
- animation:none!important;background-position:50% 50%;
-}
-@media(prefers-reduced-motion:reduce){
- .card.collector-collective.collective-foil-preview .collective-print::before,
- .card.collector-collective.collective-foil-preview .collective-print::after{animation:none!important;background-position:50% 50%}
-}
+.no-ui-motion .collective-live-foil,.card-inspector.no-motion .collective-live-foil{display:none!important}
+@media(prefers-reduced-motion:reduce){.collective-live-foil{display:none!important}}

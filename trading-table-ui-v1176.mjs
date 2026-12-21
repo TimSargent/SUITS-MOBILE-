@@ -1,7 +1,7 @@
 import {accounts} from './accounts-v070.mjs?v=1197';
-import {serializedCardMarkup} from './collection-base-decks-v1188.mjs?v=1199';
+import {serializedCardMarkup} from './collection-base-decks-v1188.mjs?v=1200';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {TRADE_TABS,canonicalCard,printedRank,cardLabel,ownedOptions,prepareOffer,availableActions,statusLabel,actionLabel,countIncoming} from './trading-table-v1176.mjs?v=1199';
+import {TRADE_TABS,canonicalCard,printedRank,cardLabel,ownedOptions,prepareOffer,availableActions,statusLabel,actionLabel,countIncoming} from './trading-table-v1176.mjs?v=1200';
 const $=id=>document.getElementById(id),api=accounts(localStorage,()=>{});
 const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=='')n.textContent=txt;return n};
 const button=(label,click,cls='')=>{const b=el('button',cls,label);b.type='button';b.onclick=click;return b};
