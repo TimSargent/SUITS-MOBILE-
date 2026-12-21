@@ -1,3 +1,4 @@
+import {printFrame} from './card-print-standard-v1201.mjs?v=1201';
 import {raceCard as originalRaceCard} from './race-card-v1112.mjs';
 import {isCrystalCard,resetGrowth,specialValue,growth} from './new-races-v1109.mjs';
 
@@ -14,13 +15,13 @@ export function crystallineArtwork(rank){
 }
 // Art evolves with its displayed growth value, without changing the underlying card or score.
 // Foil is an inspector-only visual preview until alien inventory issuance is supported.
-export function raceCard(rank,action='',extra='',position=null){
+export function raceCard(rank,action='',extra='',position=null,id=null){
  const original=originalRaceCard(rank,action,extra),art=crystallineArtwork(rank);
  if(!art)return original;
- const value=specialValue(rank),g=growth(rank),pos=Number.isInteger(position)&&position>=1&&position<=13?'<span class="crystal-position">'+String(position).padStart(2,'0')+'/13</span>':'';
+ const value=specialValue(rank),g=growth(rank);
  return original.replace('class="card ','class="card crystalline-illustrated ')
  .replace(' aria-label=', ' data-crystal-rank="'+rank+'" aria-label=')
- .replace('</button>','<span class="crystal-face" aria-hidden="true"><img src="'+art.standard+'" data-crystal-standard="'+art.standard+'" data-crystal-foil="'+art.foil+'" data-crystal-animated="'+art.animated+'" alt="" draggable="false"><span class="crystal-index crystal-index-top">'+value+'</span><span class="crystal-index crystal-index-bottom">'+value+'</span>'+(g?'<span class="crystal-growth">GROWTH +'+g+'</span>':'')+pos+'</span></button>');
+ .replace('</button>','<span class="crystal-face" aria-hidden="true"><img src="'+art.standard+'" data-crystal-standard="'+art.standard+'" data-crystal-foil="'+art.foil+'" data-crystal-animated="'+art.animated+'" alt="" draggable="false">'+(g?'<span class="crystal-growth">GROWTH +'+g+'</span>':'')+printFrame({value,faction:'Crystalline',id,position,legacy:'crystal'})+'</span></button>');
 }
 
 // The former form is only meaningful when this growth step crosses an art tier.

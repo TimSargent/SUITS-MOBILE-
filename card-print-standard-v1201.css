@@ -1,0 +1,82 @@
+/* One physical card-face specification, independent of art, mode and finish.
+   Coordinates refer to the actual outer card, never to a crop or viewport. */
+.card > .suits-print-frame,
+.card .collector-face > .suits-print-frame,
+.card .crystal-face > .suits-print-frame,
+.card .collective-face > .suits-print-frame{
+ position:absolute!important;inset:0!important;display:block!important;container-type:inline-size;
+ isolation:isolate;z-index:6;pointer-events:none;overflow:hidden;border-radius:inherit;
+ --suits-index-x:3%;--suits-index-y:3.5%;--suits-index-width:18%;
+ --suits-print-paper:#fafafa;--suits-print-color:#16171b;--suits-print-stamp:#303035;
+}
+.card .suits-print-frame.suits-print-red{--suits-print-color:#c8132c}
+.card.collector-diamond .suits-print-frame{--suits-print-paper:#fbfafb}
+.card .suits-print-frame.suits-print-black{--suits-print-color:#f4efec;--suits-print-stamp:#f2ede7;--suits-print-paper:#000}
+.card .suits-print-frame.suits-print-crystal{--suits-print-color:#243b40}
+.card .suits-print-frame.suits-print-legacy-relic{--suits-print-color:#25190d;--suits-print-stamp:#25190d}
+.card .suits-print-frame .suits-print-corner{
+ position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ width:var(--suits-index-width);gap:0;z-index:2;color:var(--suits-print-color);
+ font:400 13cqw/1 "Suits Stencil",Arial,sans-serif!important;letter-spacing:0;text-align:center;white-space:nowrap;
+}
+.card .suits-print-frame .suits-print-top{top:var(--suits-index-y);left:var(--suits-index-x)}
+.card .suits-print-frame .suits-print-bottom{bottom:var(--suits-index-y);right:var(--suits-index-x);transform:rotate(180deg);transform-origin:center}
+.card .suits-print-frame .suits-print-value{display:block;font:inherit!important;line-height:1}
+.card .suits-print-frame .suits-print-symbol{
+ width:10cqw;height:10cqw;display:flex;align-items:center;justify-content:center;
+ color:inherit;font:400 10cqw/1 Arial,sans-serif!important;
+}
+.card .suits-print-frame .suits-print-symbol>.faction-emblem{width:10cqw!important;height:10cqw!important;display:block!important}
+.card .suits-print-black .suits-print-symbol{color:#b180f5}
+.card .suits-print-frame .suits-print-serial{
+ position:absolute!important;top:3%!important;right:4.2%!important;left:auto!important;bottom:auto!important;
+ transform:none!important;display:block!important;z-index:3;
+ color:var(--suits-print-stamp)!important;background:transparent!important;padding:0!important;
+ font:400 3.5cqw/1 "Suits Stencil",Arial,sans-serif!important;letter-spacing:0!important;white-space:nowrap;text-shadow:none;
+}
+.card .suits-print-frame .suits-print-serial>b{font:inherit!important;color:#a76a35!important}
+.card .suits-print-black .suits-print-serial>b{color:#cb9364!important}
+.card .suits-print-frame .suits-print-footer{
+ position:absolute;bottom:3.2%;left:4.2%;right:22%;display:flex;gap:1.8cqw;align-items:center;
+ justify-content:flex-start;z-index:2;white-space:nowrap;line-height:1;color:var(--suits-print-stamp);
+}
+.card .suits-print-frame .suits-print-crown{
+ flex:none;width:10cqw;aspect-ratio:74/55;background:transparent url("./assets/collective-crown-v1199.png") center/contain no-repeat;
+}
+.card .suits-print-frame .suits-print-shofar{background:var(--suits-print-paper) url("./assets/verd-collector-v1170/11.webp") 2.9% 94.6%/620% auto no-repeat;aspect-ratio:2/1}
+.card .suits-print-frame .suits-print-brand{font:400 5.1cqw/1 "Suits Stencil",Arial,sans-serif!important}
+.card .suits-print-frame .suits-print-faction{border-left:1px solid #a97549;padding-left:1.6cqw;font:700 3.1cqw/1 system-ui,sans-serif!important}
+.card .suits-print-frame .suits-print-position{font:400 4.1cqw/1 "Suits Stencil",Arial,sans-serif!important;color:#a76a35}
+.card .suits-print-black .suits-print-position{color:#d8aa82}
+.card .suits-print-frame .suits-print-mask{position:absolute;z-index:1;background:var(--suits-print-paper);pointer-events:none}
+.card .suits-print-frame .suits-print-mask-top{top:.3%;left:.3%;width:16%;height:20%}
+.card .suits-print-frame .suits-print-mask-bottom{bottom:.3%;right:.3%;width:16%;height:26%}
+.card .suits-print-frame.suits-print-double .suits-print-mask-top,.card .suits-print-frame.suits-print-double .suits-print-mask-bottom{width:23%}
+/* Narrow patches cover the old footer without blanking the artwork above it. */
+.card .suits-print-frame .suits-print-mask-crown{bottom:.6%;left:1%;width:18%;height:8.1%}
+.card .suits-print-frame .suits-print-mask-footer{bottom:.6%;left:19%;width:66%;height:6.5%}
+.card.collector-diamond .suits-print-mask-top{height:21%;width:19%}
+.card.collector-diamond .suits-print-mask-bottom{height:22%;width:21%}
+.card.collector-diamond .suits-print-frame.suits-print-double .suits-print-mask-top,.card.collector-diamond .suits-print-frame.suits-print-double .suits-print-mask-bottom{width:24%}
+.card .suits-print-legacy-crystal .suits-print-mask-top{top:11%;height:8%;width:15%}
+.card .suits-print-legacy-crystal .suits-print-mask-bottom{bottom:10%;height:9%;width:15%}
+.card .suits-print-legacy-plain .suits-print-mask{display:none}
+/* The exclusive custom court keeps its unique shofar and print note exactly as
+   approved, while both index groups and the verified serial move to the standard. */
+.card .suits-print-legacy-exclusive .suits-print-mask-top{width:19%;height:20%}
+.card .suits-print-legacy-exclusive .suits-print-mask-bottom{width:19%;height:22%}
+.card .suits-print-legacy-exclusive .suits-print-mask-serial{top:2%;right:1%;width:36%;height:6%}
+/* Use original unlettered stone from the same relic as the tiny matte cover,
+   not a white rectangle. The central carved relief and unique footer stay intact. */
+.card .suits-print-legacy-relic .suits-print-mask-top,.card .suits-print-legacy-relic .suits-print-mask-bottom,.card .suits-print-legacy-relic .suits-print-mask-serial{
+ background-image:url("./assets/verd-collector-v1170/13-relic.webp");
+ background-repeat:no-repeat;
+}
+.card .suits-print-legacy-relic .suits-print-mask-top{left:4%;top:3%;width:16%;height:17%;background-size:1244.44% 1777.78%;background-position:27% 1.6%}
+.card .suits-print-legacy-relic .suits-print-mask-bottom{right:4%;bottom:4%;width:17%;height:18%;background-size:1320% 1800%;background-position:6% 82.1%}
+.card .suits-print-legacy-relic .suits-print-mask-serial{right:4%;top:3%;width:34%;height:4%;background-size:294.12% 2500%;background-position:34% 1.6%}
+/* A printable card never leaves the previous DOM rank visible on an inspector
+   clone. Do not affect hidden hands, counters, action targets or central pips. */
+.card:has(.suits-print-frame)>.corner{visibility:hidden!important;display:none!important}
+.card:has(.suits-print-frame):not(.collector-verd-numbered)>.pip{visibility:hidden!important}
+.card:has(.suits-print-frame)>.race-effective,.card:has(.suits-print-frame)>.swarm-points,.card:has(.suits-print-frame)>.field-effect-number,.card:has(.suits-print-frame)>.field-effect-tag,.card:has(.suits-print-frame)>.universal-card-note,.card:has(.suits-print-frame)>.swarm-lock{z-index:8!important}

@@ -46,11 +46,11 @@ test('all three live screens use the shared renderer and the Collection page is 
 
 test('collector separator is plain text and is unaffected by the legacy .card span font rule',()=>{
  const markup=humanCard(13,'Diamonds','play:13','',deck());
- assert.match(markup,/<span class="collector-serial"><b>01<\/b> \/ Nº 00002<\/span>/);
+ assert.match(markup,/<span class="suits-print-serial collector-serial"><b>01<\/b> \/ Nº 00002<\/span>/);
  assert.doesNotMatch(markup,/<span> \/ <\/span>/);
- const css=readFileSync(new URL('./diamonds-collector-v1165.css',import.meta.url),'utf8');
- assert.match(css,/\.collector-serial\{[^}]+font:700 4\.1cqw\/1 Arial,sans-serif!important/);
- assert.match(css,/\.collector-serial b\{[^}]+font:inherit!important/);
+ const css=readFileSync(new URL('./card-print-standard-v1201.css',import.meta.url),'utf8');
+ assert.match(css,/\.suits-print-serial\{[^}]+font:400 3\.5cqw\/1 "Suits Stencil"/);
+ assert.match(css,/\.suits-print-serial>b\{[^}]*font:inherit!important/);
 });
 
 test('Awarded foil affects only the entitled Ace and court, not other owners or base IDs',()=>{

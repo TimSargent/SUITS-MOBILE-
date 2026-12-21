@@ -61,7 +61,7 @@ try{
  });
  await page.evaluate(s=>window.draw(s),growth);
  await page.waitForFunction(()=>document.querySelectorAll('.crystal-morph-layer').length===3,{},{timeout:500});
- assert.equal(await page.locator('.table-hand-fixed .crystal-index-top').allTextContents().then(a=>a.join(',')),'9,10,12');
+ assert.equal(await page.locator('.table-hand-fixed .suits-print-top .suits-print-value').allTextContents().then(a=>a.join(',')),'9,10,12');
  const sprite=page.locator('.crystal-morph-layer').first();
  const first=await sprite.evaluate(n=>getComputedStyle(n).backgroundPosition);
  await page.waitForTimeout(160);

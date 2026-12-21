@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.1",
+    "title": "Universal card print standard",
+    "date": "2026-12-21",
+    "changes": [
+      "All six active factions use the same card-relative corner numeral size, mirrored suit-symbol layout, and verified collector serial placement.",
+      "The common card frame is used throughout Career, Competitive, Warfare, Tables, Training Academy, Collection, deck inspection and the Trading Table.",
+      "Approved artwork, foil finishes, special Verd relic art, card identifiers, ownership and gameplay values are preserved."
+    ]
+  },
+  {
     "version": "1.2.0",
     "title": "Collective First Edition",
     "date": "2026-12-21",

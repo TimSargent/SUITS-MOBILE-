@@ -11,7 +11,7 @@ test('four evolution tiers follow the displayed rank while preserving the base c
   assert.equal(art.base,base);assert.equal(art.form,forms[base][stage]);
   assert.ok(art.standard.endsWith('/'+art.form+'.webp'));assert.ok(art.foil.endsWith('/'+art.form+'-foil.webp'));assert.ok(art.animated.endsWith('/'+art.form+'-animated.webp'));
   assert.ok(markup.includes('src="'+art.standard+'"'));assert.ok(markup.includes('data-crystal-foil="'+art.foil+'"'));assert.ok(markup.includes('data-crystal-animated="'+art.animated+'"'));assert.match(markup,new RegExp('data-action="play:'+rank+'"'));
-  assert.match(markup,new RegExp('crystal-index-top">'+specialValue(rank)+'<'));assert.match(markup,new RegExp('crystal-index-bottom">'+specialValue(rank)+'<'));
+  assert.match(markup,new RegExp('suits-print-top"><span class="suits-print-value">'+specialValue(rank)+'<'));assert.match(markup,new RegExp('suits-print-bottom"><span class="suits-print-value">'+specialValue(rank)+'<'));
   if(growth(rank))assert.ok(markup.includes('GROWTH +'+growth(rank)));
   for(const asset of [art.standard,art.foil,art.animated])assert.ok(existsSync(asset),asset);
   assert.doesNotMatch(markup,/data-collector-id|data-deck-serial|00001/);
@@ -21,10 +21,10 @@ test('four evolution tiers follow the displayed rank while preserving the base c
 test('catalogue keeps all 13 slots, separate from actual inventory, with no spoofed serials',()=>{
  const rows=collectionRows([]).filter(r=>r.faction==='Crystalline');
  assert.equal(rows.length,13);assert.equal(rows.every(r=>r.kind==='base'&&r.finish==='standard'),true);
- for(const r of rows){const m=collectionCardMarkup(r);assert.ok(m.includes('crystal-position">'+String(r.position).padStart(2,'0')+'/13'));assert.doesNotMatch(m,/data-collector-id|data-deck-serial/)}
+ for(const r of rows){const m=collectionCardMarkup(r);assert.ok(m.includes('suits-print-position">'+String(r.position).padStart(2,'0')+'/13'));assert.doesNotMatch(m,/data-collector-id|data-deck-serial/)}
 });
 test('every active mode uses the shared Crystalline renderer and CSS; foil only in inspector',()=>{
- for(const path of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-base-decks-v1188.mjs'])assert.match(readFileSync(path,'utf8'),/crystalline-cards-v1191\.mjs\?v=1194/);
+ for(const path of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs','collection-base-decks-v1188.mjs'])assert.match(readFileSync(path,'utf8'),/crystalline-cards-v1191\.mjs\?v=1201/);
  for(const path of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html'])assert.match(readFileSync(path,'utf8'),/crystalline-cards-v1191\.css/);
  const inspector=readFileSync('card-inspector-v1167.mjs','utf8');
  assert.match(inspector,/Preview foil/);assert.match(inspector,/surfaceMotion\(\)\?art\.animated:art\.foil/);assert.match(inspector,/setCrystalFoil\(false\)/);

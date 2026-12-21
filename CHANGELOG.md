@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.1 — Universal card print standard (2026-12-21)
+
+- All six active factions use the same card-relative corner numeral size, mirrored suit-symbol layout, and verified collector serial placement.
+- The common card frame is used throughout Career, Competitive, Warfare, Tables, Training Academy, Collection, deck inspection and the Trading Table.
+- Approved artwork, foil finishes, special Verd relic art, card identifiers, ownership and gameplay values are preserved.
+
 ## v1.2.0 — Collective First Edition (2026-12-21)
 
 - The Drone, Demon and Queen retain their original artwork with mirrored corner values and suit symbols, a borderless card face, and official SUITS typography.

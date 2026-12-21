@@ -1,15 +1,13 @@
 import {CRYSTAL_DECK,resetGrowth} from './new-races-v1109.mjs';
 import {humanCard as baseHumanCard} from './battle-ui-v1029.mjs';
+import {printFrame} from './card-print-standard-v1201.mjs?v=1201';
 
 export const DIAMOND_RANKS=Object.freeze([14,2,3,4,5,6,7,8,9,10,11,12,13]);
 const pad=(n,width)=>String(n).padStart(width,'0');
 const validSerial=n=>Number.isInteger(n)&&n>=1&&n<=99999;
 const rankLabel=r=>({14:'A',11:'J',12:'Q',13:'K'}[r]||String(r));
-// Older print-ready faces contain conventional corner glyphs baked into the art.
-// Cover only those glyphs with the official font; preserve artwork, pips and IDs.
-const brandCorners=(rank,kind)=>rank===14?'':'<span class="collector-print-rank collector-print-rank-top '+kind+'">'+rankLabel(rank)+'</span><span class="collector-print-rank collector-print-rank-bottom '+kind+'">'+rankLabel(rank)+'</span>';
-
-
+// The shared physical frame replaces legacy baked corner typography without altering art.
+const frame=(rank,faction,id,legacy='paper',foil=false,exclusive=false)=>printFrame({value:rankLabel(rank),faction,id,legacy,foil,exclusive,position:rank===14?1:rank});
 export const ALIEN_COLLECTIBLE_RANKS=Object.freeze({
  'Alien Collective':Object.freeze([...Array(7).fill(106),...Array(5).fill(108),103]),
  Crystalline:CRYSTAL_DECK,
@@ -63,16 +61,14 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
   let markup=base.replace('class="card ','class="card collector-boffin '+(foil?'collector-foil collector-boffin-foil-'+rank+' ':''));
   if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Boffin" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
    .replace('aria-label="'+rankLabel(rank)+' Boffin"','aria-label="'+rankLabel(rank)+' Boffin, collector '+id.cardId+(foil?', holographic foil':'')+'"');
-  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
-  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/boffin-collector-v1190/'+rank+(foil?'-foil':'')+'.webp" alt="" draggable="false">'+serial+'</span></button>');
+  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/boffin-collector-v1190/'+rank+(foil?'-foil':'')+'.webp" alt="" draggable="false">'+frame(rank,faction,id,'paper',foil)+'</span></button>');
  }
  if(faction==='Afton Down'&&DIAMOND_RANKS.includes(rank)){
   const id=deck?.faction===faction&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
   let markup=base.replace('class="card ','class="card collector-afton ');
   if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Afton Down" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
    .replace('aria-label="'+rankLabel(rank)+' Afton Down"','aria-label="'+rankLabel(rank)+' Afton Down, collector '+id.cardId+'"');
-  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
-  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/afton-collector-v1173/'+rank+'.webp" alt="" draggable="false">'+serial+'</span></button>');
+  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/afton-collector-v1173/'+rank+'.webp" alt="" draggable="false">'+frame(rank,faction,id,'paper')+'</span></button>');
  }
  if(faction==='Verd'&&DIAMOND_RANKS.includes(rank)){
   const id=deck?.faction==='Verd'&&deck.owner_user_id?collectibleIdentity(rank,deck):null;
@@ -87,16 +83,15 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
   if(custom){
    const art=rank===13?'13-relic':String(rank);
    markup=markup.replace('class="card ','class="card collector-verd '+(foil?'collector-foil collector-verd-foil-'+art+' ':''));
-   return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false">'+brandCorners(rank,rank===13?'verd-relic-print':'verd-court-print')+'</span></button>');
+   return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1170/'+art+'.webp" alt="" draggable="false">'+frame(rank,faction,id,rank===13?'relic':'exclusive',foil,true)+'</span></button>');
   }
   if(customDeck){
    markup=markup.replace('class="card ','class="card collector-verd-numbered ');
-   return markup.replace('</button>','<span class="verd-numbered-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span><span class="verd-shofar" aria-hidden="true"></span><span class="verd-numbered-footer" aria-hidden="true"><b>SUITS</b> · VERD · '+id.position+'/13</span></button>');
+   return markup.replace('</button>',frame(rank,faction,id,'plain',false,true)+'</button>');
   }
   // Standard Verd faces, including unowned/guest previews, contain no baked serial.
   markup=markup.replace('class="card ','class="card collector-verd collector-verd-genesis '+(foil?'collector-foil collector-verd-genesis-foil-'+rank+' ':''));
-  const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
-  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1191/'+rank+(foil?'-foil':'')+'.webp" alt="" draggable="false">'+serial+'</span></button>');
+  return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/verd-collector-v1191/'+rank+(foil?'-foil':'')+'.webp" alt="" draggable="false">'+frame(rank,faction,id,'paper',foil)+'</span></button>');
  }
  if(faction!=='Diamonds'||!DIAMOND_RANKS.includes(rank))return base;
  const id=diamondIdentity(rank,deck);
@@ -104,8 +99,7 @@ export function humanCard(rank,faction,action='',extra='',deck=null){
  let markup=base.replace('class="card ','class="card collector-diamond '+(foil?'collector-foil collector-foil-'+rank+' ':''));
  if(id)markup=markup.replace(' aria-label=', ' data-collector-faction="Diamonds" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" aria-label=')
   .replace('aria-label="'+rankLabel(rank)+' Diamonds"','aria-label="'+rankLabel(rank)+' Diamonds, collector '+id.cardId+(foil?', holographic foil':'')+'"');
- const serial=id?'<span class="collector-serial"><b>'+id.edition+'</b> / Nº '+id.serial+'</span>':'';
- return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/diamonds-collector-v1165/'+rank+'.webp" alt="" draggable="false">'+serial+brandCorners(rank,rank===10?'diamond-number-print diamond-ten-print':rank<10?'diamond-number-print':'diamond-court-print')+'</span></button>');
+ return markup.replace('</button>','<span class="collector-face" aria-hidden="true"><img src="./assets/diamonds-collector-v1165/'+rank+'.webp" alt="" draggable="false">'+frame(rank,faction,id,'paper',foil)+'</span></button>');
 }
 
 // Only attach the authenticated user's serial to cards that belong to their deck.

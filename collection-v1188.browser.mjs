@@ -47,6 +47,20 @@ try{
   });
   assert.ok(metrics.every(m=>m.width>0&&Math.abs(m.width/m.height-.7)<.04&&m.images.every(Boolean)),JSON.stringify(metrics));
   if(baseCards)assert.ok(metrics.every(m=>m.base&&!m.id&&(m.art?m.pip==='hidden'&&m.corner==='hidden':(m.pip===null||m.pip==='visible')&&(m.corner===null||m.corner==='visible'&&m.font.includes('Suits Stencil')))),JSON.stringify(metrics));
+  // Compare computed geometry using the production Collection CSS, not a mock card.
+  const printMetrics=await cards.evaluateAll(els=>els.map(card=>{
+   const frame=card.querySelector('.suits-print-frame'),top=frame?.querySelector('.suits-print-top'),bottom=frame?.querySelector('.suits-print-bottom'),value=top?.querySelector('.suits-print-value'),symbol=top?.querySelector('.suits-print-symbol');
+   if(!frame||!top||!bottom||!value||!symbol)return {missing:true,card:card.getAttribute('aria-label')};
+   const f=frame.getBoundingClientRect(),t=top.getBoundingClientRect(),b=bottom.getBoundingClientRect(),s=symbol.getBoundingClientRect();
+   return {card:card.getAttribute('aria-label'),width:f.width,rank:parseFloat(getComputedStyle(value).fontSize)/f.width,pip:s.width/f.width,font:getComputedStyle(value).fontFamily,topX:(t.left-f.left)/f.width,bottomX:(f.right-b.right)/f.width,topY:(t.top-f.top)/f.height,bottomY:(f.bottom-b.bottom)/f.height,mirror:bottom.innerHTML===top.innerHTML,rotate:getComputedStyle(bottom).transform};
+  }));
+  for(const m of printMetrics){
+   assert.ok(!m.missing,JSON.stringify(m));assert.ok(m.font.includes('Suits Stencil'),JSON.stringify(m));
+   assert.ok(Math.abs(m.rank-.13)<.004,JSON.stringify(m));assert.ok(Math.abs(m.pip-.10)<.004,JSON.stringify(m));
+   assert.ok(Math.abs(m.topX-.03)<.006&&Math.abs(m.bottomX-.03)<.006,JSON.stringify(m));
+   assert.ok(Math.abs(m.topY-.035)<.006&&Math.abs(m.bottomY-.035)<.006&&m.mirror,JSON.stringify(m));
+   assert.match(m.rotate,/matrix\(-1, 0, 0, -1,/);
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  }
  async function capture(name,fn){
@@ -73,7 +87,7 @@ try{
  await capture('crystalline-foil-preview',async()=>{
   await page.selectOption('#faction','Crystalline');
   const card=page.locator('#gallery .crystalline-illustrated').last();
-  assert.equal(await card.locator('.crystal-index-top').innerText(),'12');
+  assert.equal(await card.locator('.suits-print-top .suits-print-value').innerText(),'12');
   await card.click();
   const dialog=page.locator('dialog.card-inspector[open]');
   await dialog.waitFor({state:'visible'});

@@ -1,5 +1,5 @@
 // Trading Table beta shares immutable identifiers with the collection renderer.
-import {collectibleIdentity,collectibleFinish,rankForCard,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1200';
+import {collectibleIdentity,collectibleFinish,rankForCard,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1201';
 export const OFFER_TYPES=Object.freeze(['trade','gift']);
 export const TRADE_TABS=Object.freeze([
  ['trade','Direct Trades'],['gift','Gifting'],['offers','My Offers'],['history','Trade History'],['market','Marketplace']
@@ -11,7 +11,7 @@ export function canonicalCard(c){
  if(!id||c.card_id!==id.cardId)return null;
  return {...c,owner_user_id:c.owner_user_id||'trade-preview'};
 }
-import {cardName} from './collection-base-decks-v1188.mjs?v=1200';
+import {cardName} from './collection-base-decks-v1188.mjs?v=1201';
 export function cardLabel(c){
  const v=canonicalCard(c);if(!v)return 'Card unavailable';
  return cardName(v.faction,printedRank(v))+' · '+v.faction+' · Nº '+String(v.serial).padStart(5,'0')+(isAlienCollectible(v.faction)?' · '+String(v.card_position).padStart(2,'0')+'/13':'')+(collectibleFinish(printedRank(v),v)==='foil'?' · Foil':'');

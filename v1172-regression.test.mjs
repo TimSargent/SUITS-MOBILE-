@@ -23,7 +23,7 @@ test('Shield Breaker halves the strongest effective card, floors, scores correct
 test('numbered Verd cards retain complete matte markings and foil court stays exclusive',()=>{
  for(let r=2;r<=10;r++){
   const h=humanCard(r,'Verd','play:'+r,'',verd);
-  assert.match(h,/SUITS<\/b> · VERD · \d\d\/13/);
+  assert.match(h,/suits-print-brand">SUITS<\/span><span class="suits-print-faction">VERD<\/span><span class="suits-print-position">\d\d\/13/);
   assert.match(h,/verd-shofar/);assert.match(h,/corner bottom/);assert.match(h,/01<\/b> \/ Nº 00001/);
   assert.ok(!h.includes('collector-foil'));
  }
