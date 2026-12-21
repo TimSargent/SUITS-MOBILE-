@@ -35,6 +35,9 @@
  position:absolute;bottom:12.3%;left:26%;width:48%;text-align:center;
  color:#e9273d;font:400 5.5cqw/1 "Suits Stencil",sans-serif!important;
 }
+/* Drone and Demon silhouettes stop higher; place their names just below
+   the art, while the taller Queen keeps the original lower caption. */
+.card.collector-collective .collective-unit:is(.collective-unit-drone,.collective-unit-demon){bottom:24%}
 .card.collector-collective .collective-footer{
  /* Reserve the lower-right index area; the collector footer never covers the suit. */
  position:absolute;bottom:6.4%;left:9%;right:26%;display:flex;gap:1.4cqw;align-items:center;justify-content:center;

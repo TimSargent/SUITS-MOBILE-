@@ -98,3 +98,12 @@ test('the exact copper crown is a transparent RGBA asset, including its hollow c
  for(const [x,y] of [[0,0],[73,0],[0,54],[73,54],[36,33]])assert.equal(alpha(x,y),0);
  assert.equal(alpha(36,8),255);
 });
+
+test('only Drone and Demon captions rise directly underneath their art',()=>{
+ for(const [rank,art,label] of [[106,'drone','DRONE'],[108,'demon','DEMON'],[103,'queen','QUEEN']]){
+  assert.ok(alienCard(rank).includes('class="collective-unit collective-unit-'+art+'">'+label+'</span>'));
+ }
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/\.collective-unit\{[^}]*bottom:12\.3%/);
+ assert.match(css,/\.collective-unit:is\(\.collective-unit-drone,\.collective-unit-demon\)\{bottom:24%\}/);
+});
