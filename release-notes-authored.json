@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.97",
+    "title": "Boffin Systems Sabotage confirmation fix",
+    "date": "2026-12-20",
+    "changes": [
+      "Advanced Recon's normal confirmation and optional Systems Sabotage activation now appear together in a non-scrolling action area when eligible.",
+      "The 2 sacrifice, 2 additional CP cost and pre-score enemy battlefield discard are unchanged."
+    ]
+  },
+  {
     "version": "1.1.96",
     "title": "Tables concurrent engagements and refined battlefield",
     "date": "2026-12-20",

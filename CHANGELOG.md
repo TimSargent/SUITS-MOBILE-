@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.1.97 — Boffin Systems Sabotage confirmation fix (2026-12-20)
+
+- Advanced Recon's normal confirmation and optional Systems Sabotage activation now appear together in a non-scrolling action area when eligible.
+- The 2 sacrifice, 2 additional CP cost and pre-score enemy battlefield discard are unchanged.
+
 ## v1.1.96 — Tables concurrent engagements and refined battlefield (2026-12-20)
 
 - Both sides of a locked matchup use the normal PvP battlefield with larger, proportional cards. Other commanders remain visible in a compact live scoreboard.

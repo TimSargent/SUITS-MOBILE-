@@ -48,7 +48,7 @@ test('production form wires accessible toggles, live feedback and preserves fail
  assert.match(html,/requireEmail\(\);validPass\(\);await syncCloud\.signup/);
  assert.match(html,/if\(completed\)passwordControls\.clear\(\);else\{passwordControls\.conceal\(\);passwordControls\.update\(\)\}/);
  assert.match(html,/guardResend\(em\);await syncCloud\.resend/);
- assert.match(html,/data-version="1\.1\.96"/);
+ assert.match(html,/data-version="1\.1\.97"/);
 });
 
 test('password controls toggle independently, update feedback, reset on mode changes',async()=>{
