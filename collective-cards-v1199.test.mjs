@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {inflateSync} from 'node:zlib';
 import {alienCard} from './battle-cards-v1150.mjs';
 import {ALIEN_COLLECTIBLE_RANKS,collectibleIdentity} from './diamonds-collector-v1165.mjs';
 import {serializedCardMarkup,collectionCardMarkup,collectionRows} from './collection-base-decks-v1188.mjs';
@@ -68,4 +69,32 @@ test('every Collective value and faction emblem is an exact mirrored corner pair
  const css=readFileSync('collective-cards-v1199.css','utf8');
  assert.match(css,/\.collective-corner-top\{top:var\(--collective-corner-y\);left:var\(--collective-corner-x\)/);
  assert.match(css,/\.collective-corner-bottom\{bottom:var\(--collective-corner-y\);right:var\(--collective-corner-x\);transform:rotate\(180deg\)/);
+});
+
+test('the exact copper crown is a transparent RGBA asset, including its hollow center',()=>{
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/background:transparent url\("\.\/assets\/collective-crown-v1199\.png"\) center\/contain no-repeat/);
+ const bytes=readFileSync('assets/collective-crown-v1199.png');
+ const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
+ assert.equal(width,74);assert.equal(height,55);
+ assert.equal(bytes[24],8);assert.equal(bytes[25],6);assert.equal(bytes[28],0);
+ const chunks=[];
+ for(let offset=8;offset<bytes.length;){
+  const size=bytes.readUInt32BE(offset),type=bytes.toString('ascii',offset+4,offset+8);
+  if(type==='IDAT')chunks.push(bytes.subarray(offset+8,offset+8+size));
+  offset+=size+12;
+ }
+ const raw=inflateSync(Buffer.concat(chunks)),stride=width*4,pixels=Buffer.alloc(stride*height);
+ const paeth=(a,b,c)=>{const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c};
+ for(let y=0;y<height;y++){
+  const filter=raw[y*(stride+1)];
+  for(let x=0;x<stride;x++){
+   const i=y*stride+x,left=x>=4?pixels[i-4]:0,above=y?pixels[i-stride]:0,corner=y&&x>=4?pixels[i-stride-4]:0;
+   const correction=[0,left,above,Math.floor((left+above)/2),paeth(left,above,corner)][filter];
+   assert.notEqual(correction,undefined);pixels[i]=(raw[y*(stride+1)+x+1]+correction)&255;
+  }
+ }
+ const alpha=(x,y)=>pixels[(y*width+x)*4+3];
+ for(const [x,y] of [[0,0],[73,0],[0,54],[73,54],[36,33]])assert.equal(alpha(x,y),0);
+ assert.equal(alpha(36,8),255);
 });

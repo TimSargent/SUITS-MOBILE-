@@ -44,9 +44,9 @@
 .card.collector-collective .collective-faction{border-left:1px solid #a97549;padding-left:2cqw;font:700 3.1cqw/1 system-ui,sans-serif!important}
 .card.collector-collective .collective-position{font:400 4.1cqw/1 "Suits Stencil",sans-serif!important;color:#d8aa82}
 .card.collector-collective .collective-edition-crown{
- /* Use the exact copper crown from the approved Boffin print as a sprite. */
- flex:none;width:10cqw;aspect-ratio:67/46;background:url("./assets/boffin-collector-v1190/13.webp") 5.3% 97.2%/940% 1956% no-repeat;
- clip-path:polygon(0 20%,26% 42%,50% 0,74% 42%,100% 20%,87% 100%,13% 100%);
+ /* Exact approved copper crown, extracted from the Boffin print.
+    Its paper and hollow center are transparent; no white sprite or clip remains. */
+ flex:none;width:10cqw;aspect-ratio:74/55;background:transparent url("./assets/collective-crown-v1199.png") center/contain no-repeat;
 }
 .card.collector-collective>.swarm-points{z-index:4;font-family:"Suits Stencil",sans-serif!important}
 .card.collector-collective[data-collector-id]>.swarm-points{top:17%!important}
