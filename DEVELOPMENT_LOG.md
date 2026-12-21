@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 401**
+**Development commits: 411**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.1.98 | 2026-12-20 | v1.1.98 — Animated foil session showcase | [4f4dd7b6](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dd7b62906b08355fe16db23d61df72c1d6b98) |
 | 1.1.97 | 2026-12-20 | v1.1.97 — Boffin Systems Sabotage confirmation fix | [4f4dcc7f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dcc7fde462802831cad3789a5584e3e4106ca) |
 | 1.1.96 | 2026-12-20 | v1.1.96 — Tables concurrent engagements and proportional battlefield | [496728ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/496728ffba464cc80642ec62dd7fd4eeec5d1800) |
 | 1.1.95 | 2026-12-20 | v1.1.95 — Tables target lock, focused combat and named seats | [455a727b](https://github.com/TimSargent/SUITS-MOBILE-/commit/455a727b56c72fc9764ef4c7b53e368371c8f5bf) |
@@ -203,6 +204,16 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-20
 
+- [4f4dd7b6](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dd7b62906b08355fe16db23d61df72c1d6b98) — v1.1.98 — Animated foil session showcase
+- [a66a8247](https://github.com/TimSargent/SUITS-MOBILE-/commit/a66a8247f2c4d235de0fb97169e28f36fe1582ad) — feat: include all four Crystalline foil forms in the session showcase
+- [d7efd39f](https://github.com/TimSargent/SUITS-MOBILE-/commit/d7efd39f2dcb428f2131367b330b7d6b10d5b144) — fix: sample a fresh random foil on every session restoration
+- [13ca9da3](https://github.com/TimSargent/SUITS-MOBILE-/commit/13ca9da38780f20d08bd83c56f0fc0ce3f03d5ea) — style: raise the foil loading screen composition on tall phones
+- [70537a23](https://github.com/TimSargent/SUITS-MOBILE-/commit/70537a237658d7b4221c7ec431e8cd11a1c665bf) — copy: capitalize the foil showcase prompt
+- [3a45b2fb](https://github.com/TimSargent/SUITS-MOBILE-/commit/3a45b2fbf70af88b78f2286943b7adc4ea9e64ba) — feat: add foil showcase encouragement to session loader
+- [4ecacc4f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4ecacc4f569da5d7256dcaec25020f2bad2f5c53) — fix: fully cover legacy printed court ranks in the foil showcase
+- [e3b21dc1](https://github.com/TimSargent/SUITS-MOBILE-/commit/e3b21dc18ed23563cb8713e1da989918f50f9c8d) — feat: showcase a random released foil card during session restoration
+- [79d1868b](https://github.com/TimSargent/SUITS-MOBILE-/commit/79d1868b01b8909487c1cf6a67d588aa7e248bab) — fix: ensure the loader overrides legacy home panel styling
+- [d3d741d1](https://github.com/TimSargent/SUITS-MOBILE-/commit/d3d741d1bcc9e6cf741a8f396222c00f81ca3d2b) — feat: replace session status bar with morphing SUITS loader
 - [4f4dcc7f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dcc7fde462802831cad3789a5584e3e4106ca) — v1.1.97 — Boffin Systems Sabotage confirmation fix
 - [398e9a47](https://github.com/TimSargent/SUITS-MOBILE-/commit/398e9a475ed1dcd04b16ff1e07464782a717479e) — fix: keep Boffin Recon and Systems Sabotage confirmations visible on mobile
 - [bdb9f3f9](https://github.com/TimSargent/SUITS-MOBILE-/commit/bdb9f3f9d60440ccf191c00899ef6c9878804ccc) — Serialize Collective and Crystalline First Edition cards
