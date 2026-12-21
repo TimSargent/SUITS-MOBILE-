@@ -4,8 +4,8 @@
  position:relative!important;isolation:isolate;container-type:inline-size;
  overflow:hidden!important;background:#000!important;color:#f3efed!important;
 }
-.card.collector-collective>.collective-face{position:absolute;inset:0;display:grid;place-items:center;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit}
-.card.collector-collective .collective-print{position:relative;height:100%;aspect-ratio:2/3;max-width:100%;overflow:hidden;--collective-corner-x:9%;--collective-corner-y:7%}
+.card.collector-collective>.collective-face{position:absolute;inset:0;display:grid;place-items:center;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;--collective-corner-x:4%;--collective-corner-y:3.5%}
+.card.collector-collective .collective-print{position:relative;height:100%;aspect-ratio:2/3;max-width:100%;overflow:hidden}
 .card.collector-collective .collective-print>.alien-face{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  object-fit:contain!important;transform:none!important;max-width:none!important;max-height:none!important;border-radius:0!important;
@@ -32,9 +32,9 @@
 }
 .card.collector-collective .collective-corner .faction-emblem{width:7.6cqw!important;height:7.6cqw!important}
 .card.collector-collective .collective-serial{
- position:absolute;top:7.3%;right:9%;color:#eee9df;white-space:nowrap;
- font:400 4.5cqw/1 "Suits Stencil",sans-serif!important;letter-spacing:0;
- background:#000c;padding:0.8cqw 0;
+ position:absolute;top:3%;right:4.2%;color:#eee9df;white-space:nowrap;
+ font:400 3.5cqw/1 "Suits Stencil",sans-serif!important;letter-spacing:0;
+ background:transparent;padding:0;
 }
 .card.collector-collective .collective-serial>b{font:inherit!important;color:#cb9364}
 .card.collector-collective .collective-unit{
@@ -46,7 +46,7 @@
 .card.collector-collective .collective-unit:is(.collective-unit-drone,.collective-unit-demon){bottom:18.2%}
 .card.collector-collective .collective-footer{
  /* Reserve the lower-right index area; the collector footer never covers the suit. */
- position:absolute;bottom:6.4%;left:9%;right:26%;display:flex;gap:1.4cqw;align-items:center;justify-content:center;
+ position:absolute;bottom:3.2%;left:4.2%;right:22%;display:flex;gap:1.8cqw;align-items:center;justify-content:flex-start;
  color:#f2ede7;white-space:nowrap;line-height:1;
 }
 .card.collector-collective .collective-brand{font:400 5.1cqw/1 "Suits Stencil",sans-serif!important}

@@ -128,3 +128,14 @@ test('all three cards crop out the baked decorative line without resizing Drone 
   assert.doesNotMatch(alienCard(rank),/collective-original-frame|collective-queen-art-window/);
  }
 });
+
+test('collector overlays use the true outer card face, not the narrower artwork print',()=>{
+ const css=readFileSync('collective-cards-v1199.css','utf8');
+ assert.match(css,/\.collective-face\{[^}]*inset:0;[^}]*--collective-corner-x:4%;--collective-corner-y:3\.5%/);
+ assert.doesNotMatch(css,/\.collective-print\{[^}]*--collective-corner-/);
+ assert.match(css,/\.collective-serial\{[^}]*top:3%;right:4\.2%;[^}]*font:400 3\.5cqw/);
+ assert.match(css,/\.collective-footer\{[^}]*bottom:3\.2%;left:4\.2%;right:22%/);
+ for(const [rank,position] of [[106,1],[108,8],[103,13]]){
+  assert.match(alienCard(rank,'','',fixture(position)),/collective-old-title-mask"><\/span><\/span><span class="collective-corner collective-corner-top"/);
+ }
+});
