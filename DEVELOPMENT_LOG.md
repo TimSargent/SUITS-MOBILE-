@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 433**
+**Development commits: 438**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.3 | 2026-12-22 | SUITS v1.2.3: release fast Ghost and Reverse combat action animations | [feb73c37](https://github.com/TimSargent/SUITS-MOBILE-/commit/feb73c37168ce544620dbc81c3ab6fb42c932952) |
 | 1.2.2 | 2026-12-22 | SUITS v1.2.2: release solo combat reactions with backward-compatible loadouts | [a8a46eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8a46eb7e0a4dd60538130c3021df2b3b3968379) |
 | 1.2.1 | 2026-12-21 | SUITS v1.2.1: standardize physical card formatting across every active faction | [5e5174f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e5174f12e409a639eefa47f49c084c464eef576) |
 | 1.2.0 | 2026-12-21 | Release SUITS v1.2.0 — Collective First Edition | [8f15f573](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f15f57358a45e29c312bec2e3ea840361c48328) |
@@ -207,6 +208,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-22
 
+- [feb73c37](https://github.com/TimSargent/SUITS-MOBILE-/commit/feb73c37168ce544620dbc81c3ab6fb42c932952) — SUITS v1.2.3: release fast Ghost and Reverse combat action animations
+- [f752f36b](https://github.com/TimSargent/SUITS-MOBILE-/commit/f752f36b8a16b47551ecc3f167168c225ef55508) — Capture live mobile animation preview and isolate first-round test fixtures
+- [e2138bec](https://github.com/TimSargent/SUITS-MOBILE-/commit/e2138beccaec7fcf244c4a307f13830537bd5626) — Exercise real first-round Sabotage resolution in mobile animation tests
+- [c6456068](https://github.com/TimSargent/SUITS-MOBILE-/commit/c645606889f667ca5397b09b73d9b8f42dbf9782) — Verify reaction animation cancellation when starting a new match
+- [b621899e](https://github.com/TimSargent/SUITS-MOBILE-/commit/b621899ed10e7b4fab2b15910850d9e688304449) — Add short Ghost and Reverse combat action animations
 - [a8a46eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8a46eb7e0a4dd60538130c3021df2b3b3968379) — SUITS v1.2.2: release solo combat reactions with backward-compatible loadouts
 - [ee3e029e](https://github.com/TimSargent/SUITS-MOBILE-/commit/ee3e029e2ddbfc97a32f36b9bfc52611bed2f8fa) — Playtest Ghost and Reverse as optional combat-phase CP reactions
 - [2bdb8421](https://github.com/TimSargent/SUITS-MOBILE-/commit/2bdb84214c9b125adc1aeba92857c3dac74f9e7e) — Run isolated full regression and mobile Chromium/WebKit uniformity gate

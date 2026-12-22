@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.3 — Combat action animations (2026-12-22)
+
+- See Ghost and Reverse activate in short combat scenes showing the CP spent, removed card value and actual effect on the target.
+- Reverse shows deployment reduction or direct HP damage. Ghost shows the +2 score bonus for up to three engagements. The combat clock pauses for the scene; reduced motion is supported.
+- Career and solo Competitive playtest only. Existing combat rules, CP prices, card formatting, foil finishes and ownership are unchanged.
+
 ## v1.2.2 — Combat reactions playtest (2026-12-22)
 
 - Equip Ghost (2 CP) or Reverse (4 CP) in a custom loadout for Career or solo Competitive. Save CP during Command to react when Boomerang or Systems Sabotage removes your deployed card.
