@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 431**
+**Development commits: 433**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.2 | 2026-12-22 | SUITS v1.2.2: release solo combat reactions with backward-compatible loadouts | [a8a46eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8a46eb7e0a4dd60538130c3021df2b3b3968379) |
 | 1.2.1 | 2026-12-21 | SUITS v1.2.1: standardize physical card formatting across every active faction | [5e5174f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e5174f12e409a639eefa47f49c084c464eef576) |
 | 1.2.0 | 2026-12-21 | Release SUITS v1.2.0 — Collective First Edition | [8f15f573](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f15f57358a45e29c312bec2e3ea840361c48328) |
 | 1.1.98 | 2026-12-20 | v1.1.98 — Animated foil session showcase | [4f4dd7b6](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dd7b62906b08355fe16db23d61df72c1d6b98) |
@@ -206,6 +207,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-22
 
+- [a8a46eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8a46eb7e0a4dd60538130c3021df2b3b3968379) — SUITS v1.2.2: release solo combat reactions with backward-compatible loadouts
+- [ee3e029e](https://github.com/TimSargent/SUITS-MOBILE-/commit/ee3e029e2ddbfc97a32f36b9bfc52611bed2f8fa) — Playtest Ghost and Reverse as optional combat-phase CP reactions
 - [2bdb8421](https://github.com/TimSargent/SUITS-MOBILE-/commit/2bdb84214c9b125adc1aeba92857c3dac74f9e7e) — Run isolated full regression and mobile Chromium/WebKit uniformity gate
 - [00a74042](https://github.com/TimSargent/SUITS-MOBILE-/commit/00a7404265e889578db164be6273b91d217c089f) — Document uniform mobile card readability standard
 - [b7e1d5d4](https://github.com/TimSargent/SUITS-MOBILE-/commit/b7e1d5d4e12a9822b61041678b7f10ae32e2561d) — Exercise uniform hands for all six factions at two mobile widths

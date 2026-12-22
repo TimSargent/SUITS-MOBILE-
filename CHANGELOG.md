@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.2 — Combat reactions playtest (2026-12-22)
+
+- Equip Ghost (2 CP) or Reverse (4 CP) in a custom loadout for Career or solo Competitive. Save CP during Command to react when Boomerang or Systems Sabotage removes your deployed card.
+- Ghost grants +2 score for the current engagement and up to two more. Reverse reduces an enemy deployment by the lost attack, or directs half (rounded up) to enemy HP at resolution. Passing costs nothing.
+- Solo playtest only: Warfare and Tables retain their existing rules. Starting HP, CP income, collectible card ownership and artwork are unchanged.
+
 ## v1.2.1 — Universal card print standard (2026-12-21)
 
 - All six active factions use the same card-relative corner numeral size, mirrored suit-symbol layout, and verified collector serial placement.
