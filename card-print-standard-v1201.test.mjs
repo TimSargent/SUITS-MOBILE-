@@ -39,8 +39,12 @@ test('authorized standard and foil frame geometry is identical; no counterfeit i
 test('all active routes load the same typography, opposite corners and serial frame',()=>{
  const css=readFileSync('card-print-standard-v1201.css','utf8');
  assert.match(css,/--suits-index-x:3%;--suits-index-y:3\.5%;--suits-index-width:18%/);
- assert.match(css,/font:400 13cqw\/1 "Suits Stencil"/);assert.match(css,/\.suits-print-bottom\{[^}]*rotate\(180deg\)/);
- assert.match(css,/\.suits-print-symbol\{[^}]*width:10cqw;height:10cqw/);
+ assert.match(css,/--suits-index-font:max\(13cqw,11px\)/);
+ assert.match(css,/--suits-index-min-width:13\.75px/);
+ assert.match(css,/font:400 var\(--suits-index-font\)\/1 "Suits Stencil"/);assert.match(css,/\.suits-print-bottom\{[^}]*rotate\(180deg\)/);
+ assert.match(css,/--suits-symbol-size:max\(10cqw,7px\)/);
+ assert.match(css,/\.suits-print-symbol\{[^}]*width:var\(--suits-symbol-size\);height:var\(--suits-symbol-size\)/);
+ assert.match(css,/min-width:var\(--suits-index-min-width\)/);
  for(const route of ['accounts-v070.html','academy-v080.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html','trading-table-v1176.html'])assert.match(readFileSync(route,'utf8'),/card-print-standard-v1201\.css\?v=1201/);
  for(const f of factions)assert.equal(cornerContents(printCorners(10,f)).length,2);
 });
