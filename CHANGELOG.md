@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.4 — Smarter STRATOS and current balance season (2026-12-22)
+
+- STRATOS weighs Warp World and Boomerang against expected combat scores, faction composition and replacement value. It preserves CP for Ghost or Reverse after observing battlefield removal.
+- The Dev Room separates the new rules and AI cohort from historical results, with faction matchups, mode, difficulty, wins, losses, draws, knockout rate, average rounds and recorded ability usage.
+- Solo Career and Competitive only; multiplayer rules, existing matches, progression and card ownership are unchanged.
+
 ## v1.2.3 — Combat action animations (2026-12-22)
 
 - See Ghost and Reverse activate in short combat scenes showing the CP spent, removed card value and actual effect on the target.
