@@ -1,6 +1,8 @@
 // Compact summaries for the deck editor, based on the current combat rules.
 // Prices, mode availability and unlocks remain in the canonical loadout catalog.
+import {REACTIONS} from './combat-reactions-v1202.mjs';
 const descriptions=Object.freeze({
+ ...Object.fromEntries(REACTIONS.map(a=>[a.id,a.desc])),
  retreat:'Exchange one card before combat.',
  shield:'Absorb up to 3 incoming combat damage.',
  recall:'Swap a hand card for one from your discard pile.',
