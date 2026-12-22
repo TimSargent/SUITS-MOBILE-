@@ -29,7 +29,7 @@ try{
   document.documentElement.classList.remove('suits-booting');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   $('home').hidden=true;$('game').hidden=false;$('game').inert=false;$('session-status').hidden=true;
   s=start(['Diamonds','Boffin'],{...standardRules(),life:100,universal:true,combatReactions:true,deckAbilities:[['ghost','reverse'],null]},()=>.3);
-  s.round=2;s.leader=1;s.turn=1;s.phase='play';Object.assign(s.players[0],{cp,played:[removed,6,5],hand:[4,3],discard:[],deck:[]});Object.assign(s.players[1],{played:[13,7,2],hand:[8,9],discard:[],deck:[],ability:'boomerang'});
+  s.round=1;s.leader=1;s.turn=1;s.phase='play';Object.assign(s.players[0],{cp,played:[removed,6,5],hand:[4,3],discard:[],deck:[]});Object.assign(s.players[1],{played:[13,7,2],hand:[8,9],discard:[],deck:[],ability:'boomerang'});
   s.universalPending={side:1,kind:'boomerang'};chooseUniversal(s,1,null,0);render();
  };
  window.__reactionState=()=>JSON.parse(JSON.stringify(s));
