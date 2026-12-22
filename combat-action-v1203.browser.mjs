@@ -82,6 +82,15 @@ try{
   await page.locator('[data-action="reaction-pass"]').click();
   assert.equal(await scene.count(),0);assert.equal(await page.evaluate(()=>window.__reactionState().players[0].cp),6);
  }
+ // Replacing the match during a scene cancels its delayed continuation.
+ await page.evaluate(()=>window.__reactionTest());
+ await page.locator('[data-action="reaction-ghost"]').click();
+ await check('ghost',/Your Ghost activated/);
+ await page.evaluate(()=>window.__reactionTest());
+ assert.equal(await scene.count(),0);
+ await page.waitForTimeout(1550);
+ assert.ok((await page.evaluate(()=>window.__reactionState())).reactionPending);
+ assert.equal(await page.locator('#engagement-dialog').evaluate(x=>x.open),false);
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>window.__reactionTest(6,4));
  await page.locator('[data-action="reaction-target:0"]').click();
