@@ -36,7 +36,8 @@ test('all older Diamond and Verd glyphs gain official-font overlays without repl
  const josh={...own,faction:'Verd',serial:1,art_variant:'joshua-relic',foil_positions:[13]};
  assert.match(humanCard(13,'Verd','','',josh),/suits-print-legacy-relic/);
  const css=readFileSync('card-print-standard-v1201.css','utf8');
- assert.match(css,/suits-print-corner[\s\S]*font:400 13cqw\/1 "Suits Stencil"/);
+ assert.match(css,/suits-print-corner[\s\S]*font:400 var\(--suits-index-font\)\/1 "Suits Stencil"/);
+ assert.match(css,/--suits-index-font:max\(13cqw,11px\)/);
  assert.match(css,/suits-print-bottom\{[^}]*rotate\(180deg\)/);
  assert.match(humanCard(6,"Verd","","",{...josh,card_position:6,foil_positions:[]}),/suits-print-legacy-plain/);
  assert.match(readFileSync('tables-battlefield.css','utf8'),/\.table-slot\{aspect-ratio:18\/25\}/);
