@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 422**
+**Development commits: 431**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.1 | 2026-12-21 | SUITS v1.2.1: standardize physical card formatting across every active faction | [5e5174f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e5174f12e409a639eefa47f49c084c464eef576) |
 | 1.2.0 | 2026-12-21 | Release SUITS v1.2.0 — Collective First Edition | [8f15f573](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f15f57358a45e29c312bec2e3ea840361c48328) |
 | 1.1.98 | 2026-12-20 | v1.1.98 — Animated foil session showcase | [4f4dd7b6](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dd7b62906b08355fe16db23d61df72c1d6b98) |
 | 1.1.97 | 2026-12-20 | v1.1.97 — Boffin Systems Sabotage confirmation fix | [4f4dcc7f](https://github.com/TimSargent/SUITS-MOBILE-/commit/4f4dcc7fde462802831cad3789a5584e3e4106ca) |
@@ -203,8 +204,20 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 ## Complete commit history
 
 
+### 2026-12-22
+
+- [2bdb8421](https://github.com/TimSargent/SUITS-MOBILE-/commit/2bdb84214c9b125adc1aeba92857c3dac74f9e7e) — Run isolated full regression and mobile Chromium/WebKit uniformity gate
+- [00a74042](https://github.com/TimSargent/SUITS-MOBILE-/commit/00a7404265e889578db164be6273b91d217c089f) — Document uniform mobile card readability standard
+- [b7e1d5d4](https://github.com/TimSargent/SUITS-MOBILE-/commit/b7e1d5d4e12a9822b61041678b7f10ae32e2561d) — Exercise uniform hands for all six factions at two mobile widths
+- [c3b154d5](https://github.com/TimSargent/SUITS-MOBILE-/commit/c3b154d51eeea7c102b2f8e3356e5c43c3a533f6) — Check minimum corner rank and emblem size in collection
+- [49aa310d](https://github.com/TimSargent/SUITS-MOBILE-/commit/49aa310dac1460fccf17113dbfb218f14f23cef8) — Assert shared print scale remains canonical with original card art
+- [b70af896](https://github.com/TimSargent/SUITS-MOBILE-/commit/b70af8963a06c7d975fccc522fd89fb96974ba30) — Validate Collective uses responsive shared print type
+- [ae2d9c8f](https://github.com/TimSargent/SUITS-MOBILE-/commit/ae2d9c8f4dcc466172417043153d1e4af9d21e56) — Lock responsive SUITS print dimensions in regression tests
+- [5b85da5f](https://github.com/TimSargent/SUITS-MOBILE-/commit/5b85da5f46a8798352f74cc191ee28c887f2c733) — Enforce shared readable corner ranks and emblems in compact cards
+
 ### 2026-12-21
 
+- [5e5174f1](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e5174f12e409a639eefa47f49c084c464eef576) — SUITS v1.2.1: standardize physical card formatting across every active faction
 - [8f15f573](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f15f57358a45e29c312bec2e3ea840361c48328) — Release SUITS v1.2.0 — Collective First Edition
 - [bb322733](https://github.com/TimSargent/SUITS-MOBILE-/commit/bb322733f17a34773d353fdace0f2f8a1b66badd) — Implement authenticated Collective foils and permanent collector formatting
 - [3e4f847b](https://github.com/TimSargent/SUITS-MOBILE-/commit/3e4f847b9e47deacc93441a5f39b2f454ad66f7c) — Preview iridescent Collective Drone and Queen foil surfaces
