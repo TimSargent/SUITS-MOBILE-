@@ -48,7 +48,8 @@ test('a repeated rank without a verified exact card must never display an inferr
 });
 test('the new typography is the locked font, bottom corner rotates and all production routes load the same format',()=>{
  const css=readFileSync('card-print-standard-v1201.css','utf8');
- assert.match(css,/font:400 13cqw\/1 "Suits Stencil"/);
+ assert.match(css,/font:400 var\(--suits-index-font\)\/1 "Suits Stencil"/);
+ assert.match(css,/--suits-index-font:max\(13cqw,11px\)/);
  assert.match(css,/\.suits-print-bottom\{[^}]*transform:rotate\(180deg\)/);
  assert.match(readFileSync('collective-cards-v1199.css','utf8'),/object-fit:contain!important;transform:none!important/);
  for(const file of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','collection-v1165.html','trading-table-v1176.html']){
