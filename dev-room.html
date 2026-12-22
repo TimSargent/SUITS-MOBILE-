@@ -8,7 +8,7 @@
 <link rel="icon" href="./suits-icon-v1035.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./suits-touch-v1035.png">
 <link rel="stylesheet" href="./dev-room-v1039.css"><link rel="stylesheet" href="./dev-room-replay-v1075.css">
-<script type="module" src="./dev-room-v1113.mjs?v=1163"></script>
+<script type="module" src="./dev-room-v1113.mjs?v=1204"></script>
 <script type="module" src="./multiplayer-test-lab.mjs?v=1126"></script>
 <script type="module">import {installButtonClicks} from "./button-click-v1111.mjs"; installButtonClicks();</script>
 </head>
@@ -41,6 +41,19 @@
         <article><strong id="pvp">—</strong><span>Multiplayer results</span><small id="forfeits"></small></article>
         <article><strong id="straight">—</strong><span>Small Straight awards</span><small id="straight-wins"></small></article>
       </div>
+      <section id="balance-season" aria-labelledby="balance-season-title">
+        <h3 id="balance-season-title">Current balance season · STRATOS</h3>
+        <p class="muted">New rules and faction-aware AI only. Earlier results remain in the historical dashboard below. Practice and incomplete matches are excluded.</p>
+        <div class="section-head"><label>Mode <select id="balance-mode"><option value="all">All modes</option><option value="career">Career</option><option value="competitive">Competitive</option></select></label>
+        <label>Difficulty <select id="balance-difficulty"><option value="all">All difficulties</option><option value="recruit">Recruit</option><option value="veteran">Veteran</option><option value="overpowered">Overpowered</option></select></label></div>
+        <p id="balance-status" role="status" class="muted">Waiting for current-season matches.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Player vs AI</th><th>Mode / difficulty / deck</th><th>Matches</th><th>W/L/D</th><th>Win %</th><th>Avg rounds</th><th>KO %</th></tr></thead><tbody id="balance-matchups"></tbody></table></div>
+        <details><summary>Ability performance by matchup</summary>
+          <p class="muted">Rounds using each ability and the actor’s score wins; not a causal estimate. Activation and damage are shown only when recorded.</p>
+          <div style="overflow-x:auto"><table><thead><tr><th>Player vs AI</th><th>Mode / difficulty</th><th>Actor</th><th>Ability</th><th>Round uses</th><th>Score wins</th><th>Logged activations / misses</th><th>HP / score reduced</th></tr></thead><tbody id="balance-abilities"></tbody></table></div>
+        </details>
+      </section>
+      <h3>Historical statistics · all rules</h3>
       <details><summary>Solo results by faction</summary>
         <table><thead><tr><th scope="col">Faction</th><th scope="col">Matches</th><th scope="col">W/L/D</th><th scope="col">Win %</th></tr></thead><tbody id="factions"></tbody></table>
       </details><details open><summary>Human vs. Alien · Solo</summary><p class="muted">Recorded completed solo matches, grouped by the player's faction. Alien includes Collective, The Vanguards, Mimics and Crystalline.</p><table><thead><tr><th scope="col">Side</th><th scope="col">Matches</th><th scope="col">W/L/D</th><th scope="col">Win %</th></tr></thead><tbody id="side-factions"></tbody></table><p class="muted">Player side vs. AI opponent side</p><table><thead><tr><th scope="col">Matchup</th><th scope="col">Matches</th><th scope="col">W/L/D</th><th scope="col">Win %</th></tr></thead><tbody id="side-matchups"></tbody></table>

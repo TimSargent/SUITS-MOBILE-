@@ -1,6 +1,7 @@
 import {attemptInput,engagementQuestion,engagementAnswer} from './engagement.mjs';
 import {parsePlayerMetric,answerPlayerMetric} from './player-metric-answers.mjs';
 import {handleReplay,replayAction} from './replays.mjs';
+import {balanceFilters,loadBalance} from './balance-season.mjs';
 import {LIVE_RULES,quickAnswer} from './rules.mjs';
 const base=Deno.env.get('SUPABASE_URL')!;
 const publicKey=Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -68,6 +69,11 @@ Deno.serve(async req=>{
       if(!Number.isInteger(offset)||offset<0||offset>100000)return reply({error:'Invalid page.'},400);
       const data=await rpc('player_snapshots',user.id,{p_offset:offset});
       return data?reply(data):reply({error:'Dev Room access is required.'},403);
+    }
+    if(body?.action==='balanceSeason'){
+      const filters=balanceFilters(body);
+      if(!filters)return reply({error:'Invalid balance filters.'},400);
+      return reply(await loadBalance({base,serviceKey,filters}));
     }
     if(body?.action==='snapshot'){
       const stats=await rpc('stats',user.id);

@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.4",
+    "title": "Smarter STRATOS and current balance season",
+    "date": "2026-12-22",
+    "changes": [
+      "STRATOS weighs Warp World and Boomerang against expected combat scores, faction composition and replacement value. It preserves CP for Ghost or Reverse after observing battlefield removal.",
+      "The Dev Room separates the new rules and AI cohort from historical results, with faction matchups, mode, difficulty, wins, losses, draws, knockout rate, average rounds and recorded ability usage.",
+      "Solo Career and Competitive only; multiplayer rules, existing matches, progression and card ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.2.3",
     "title": "Combat action animations",
     "date": "2026-12-22",
