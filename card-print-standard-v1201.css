@@ -7,6 +7,10 @@
  position:absolute!important;inset:0!important;display:block!important;container-type:inline-size;
  isolation:isolate;z-index:6;pointer-events:none;overflow:hidden;border-radius:inherit;
  --suits-index-x:3%;--suits-index-y:3.5%;--suits-index-width:18%;
+ /* The minimum applies to EVERY faction, including compact hands. The
+    canonical stencil glyphs are only about 0.69em high. */
+ --suits-index-font:max(13cqw,11px);--suits-index-min-width:13.75px;
+ --suits-symbol-size:max(10cqw,7px);
  --suits-print-paper:#fafafa;--suits-print-color:#16171b;--suits-print-stamp:#303035;
 }
 .card .suits-print-frame.suits-print-red{--suits-print-color:#c8132c}
@@ -16,17 +20,17 @@
 .card .suits-print-frame.suits-print-legacy-relic{--suits-print-color:#25190d;--suits-print-stamp:#25190d}
 .card .suits-print-frame .suits-print-corner{
  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
- width:var(--suits-index-width);gap:0;z-index:2;color:var(--suits-print-color);
- font:400 13cqw/1 "Suits Stencil",Arial,sans-serif!important;letter-spacing:0;text-align:center;white-space:nowrap;
+ width:var(--suits-index-width);min-width:var(--suits-index-min-width);gap:0;z-index:2;color:var(--suits-print-color);
+ font:400 var(--suits-index-font)/1 "Suits Stencil",Arial,sans-serif!important;letter-spacing:0;text-align:center;white-space:nowrap;
 }
 .card .suits-print-frame .suits-print-top{top:var(--suits-index-y);left:var(--suits-index-x)}
 .card .suits-print-frame .suits-print-bottom{bottom:var(--suits-index-y);right:var(--suits-index-x);transform:rotate(180deg);transform-origin:center}
 .card .suits-print-frame .suits-print-value{display:block;font:inherit!important;line-height:1}
 .card .suits-print-frame .suits-print-symbol{
- width:10cqw;height:10cqw;display:flex;align-items:center;justify-content:center;
- color:inherit;font:400 10cqw/1 Arial,sans-serif!important;
+ width:var(--suits-symbol-size);height:var(--suits-symbol-size);display:flex;align-items:center;justify-content:center;
+ color:inherit;font:400 var(--suits-symbol-size)/1 Arial,sans-serif!important;
 }
-.card .suits-print-frame .suits-print-symbol>.faction-emblem{width:10cqw!important;height:10cqw!important;display:block!important}
+.card .suits-print-frame .suits-print-symbol>.faction-emblem{width:var(--suits-symbol-size)!important;height:var(--suits-symbol-size)!important;display:block!important}
 .card .suits-print-black .suits-print-symbol{color:#b180f5}
 .card .suits-print-frame .suits-print-serial{
  position:absolute!important;top:3%!important;right:4.2%!important;left:auto!important;bottom:auto!important;
@@ -37,7 +41,7 @@
 .card .suits-print-frame .suits-print-serial>b{font:inherit!important;color:#a76a35!important}
 .card .suits-print-black .suits-print-serial>b{color:#cb9364!important}
 .card .suits-print-frame .suits-print-footer{
- position:absolute;bottom:3.2%;left:4.2%;right:22%;display:flex;gap:1.8cqw;align-items:center;
+ position:absolute;bottom:3.2%;left:4.2%;right:max(22%,calc(3% + var(--suits-index-min-width)));display:flex;gap:1.8cqw;align-items:center;
  justify-content:flex-start;z-index:2;white-space:nowrap;line-height:1;color:var(--suits-print-stamp);
 }
 .card .suits-print-frame .suits-print-crown{
