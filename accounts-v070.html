@@ -416,7 +416,7 @@ if(chosen===randomEnemy){
 }
 reconEnemy=reconOwn=null;
 const selectedIds=modeAbilities(entitledDeck(deck,profile),'solo');const playerItems=catalog(playerFaction).filter(a=>selectedIds.includes(a.id));
-const opponentItems=[...shopFor(opponent,standardRules()),...(catalog(opponent).length?[...REACTIONS,...UNIVERSAL]:[]),...(opponent===CRYSTALLINE?catalog(opponent):[]),...(usesCP({faction:opponent})?[pricedAbility(FULL_OFFENSIVE,standardRules())]:[]),...(opponent===INFILTRATION_FACTION?[pricedAbility(INFILTRATION,standardRules())]:[])];
+const opponentItems=[...shopFor(opponent,standardRules()),...(catalog(opponent).length?[...REACTIONS,...UNIVERSAL.filter(a=>['boomerang','warp-world'].includes(a.id))]:[]),...(opponent===CRYSTALLINE?catalog(opponent):[]),...(usesCP({faction:opponent})?[pricedAbility(FULL_OFFENSIVE,standardRules())]:[]),...(opponent===INFILTRATION_FACTION?[pricedAbility(INFILTRATION,standardRules())]:[])];
 const enemyAccess=adaptiveArsenal({mode,difficulty:style,playerItems,opponentItems});
 const rootsAccess=playerFaction==='Verd';
 const wealthAccess=mode==='career'&&referralOwner===profile.accountUid&&referralUnlocked&&factions.includes(playerFaction)&&factions.includes(opponent);
