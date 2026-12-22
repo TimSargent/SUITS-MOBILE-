@@ -135,6 +135,43 @@ try{
    return rectMetrics();
   });
  }
+ // Exercise actual in-hand cards for every faction at normal and cramped
+ // mobile widths, not just their full-size Collection/Inspector representations.
+ const handFixtures=[
+  ['Diamonds',[14,10,6,3,8],[2,9]],
+  ['Verd',[14,10,6,3,8],[2,9]],
+  ['Afton Down',[14,10,6,3,8],[2,9]],
+  ['Boffin',[14,10,6,3,8],[2,9]],
+  ['Alien Collective',[106,108,103,106,108],[106,108]],
+  ['Crystalline',[470,472,483,521,520],[471,481]],
+ ];
+ for(const [width,height] of [[390,844],[320,568]]){
+  await page.setViewportSize({width,height});
+  for(const [faction,hand,played] of handFixtures)await capture('uniform-hand-'+faction.toLowerCase().replaceAll(' ','-')+'-'+width,async()=>{
+   const p={...own,faction,hand,played,legalRanks:[...new Set(hand)],handCount:hand.length,discard:[]};
+   await render(fixture('combat',{players:[p,enemy]}));
+   const metrics=await page.locator('#board .panel.hand .card').evaluateAll(cards=>cards.map(card=>{
+    const frame=card.querySelector('.suits-print-frame'),top=frame?.querySelector('.suits-print-top'),bottom=frame?.querySelector('.suits-print-bottom');
+    const a=top?.querySelector('.suits-print-value'),b=bottom?.querySelector('.suits-print-value'),symbol=top?.querySelector('.suits-print-symbol');
+    if(!frame||!a||!b||!symbol)return {missing:true,card:card.getAttribute('aria-label')};
+    const f=frame.getBoundingClientRect(),t=top.getBoundingClientRect(),u=bottom.getBoundingClientRect(),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+    const inside=r=>r.left>=f.left-1&&r.right<=f.right+1&&r.top>=f.top-1&&r.bottom<=f.bottom+1;
+    return {width:f.width,rank:parseFloat(getComputedStyle(a).fontSize),bottomRank:parseFloat(getComputedStyle(b).fontSize),lineHeight:parseFloat(getComputedStyle(a).lineHeight),
+     symbol:symbol.getBoundingClientRect().width,topX:(t.left-f.left)/f.width,bottomX:(f.right-u.right)/f.width,topY:(t.top-f.top)/f.height,bottomY:(f.bottom-u.bottom)/f.height,
+     mirror:top.innerHTML===bottom.innerHTML,rotation:getComputedStyle(bottom).transform,inside:inside(x)&&inside(y),font:getComputedStyle(a).fontFamily};
+   }));
+   assert.equal(metrics.length,hand.length,JSON.stringify(metrics));
+   assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family.replaceAll('"','')==='Suits Stencil'&&f.status==='loaded')),'The canonical stencil font must actually load');
+   for(const m of metrics){
+    assert.ok(!m.missing&&m.inside&&m.mirror,JSON.stringify(m));
+    assert.ok(m.font.includes('Suits Stencil')&&Math.abs(m.rank-Math.max(.13*m.width,11))<.2,JSON.stringify(m));
+    assert.ok(Math.abs(m.rank-m.bottomRank)<.1&&Math.abs(m.rank-m.lineHeight)<.2&&Math.abs(m.symbol-Math.max(.10*m.width,7))<.2,JSON.stringify(m));
+    assert.ok(Math.abs(m.topX-.03)<.008&&Math.abs(m.bottomX-.03)<.008&&Math.abs(m.topY-.035)<.008&&Math.abs(m.bottomY-.035)<.008,JSON.stringify(m));
+    assert.match(m.rotation,/matrix\(-1, 0, 0, -1,/);
+   }
+   return metrics;
+  });
+ }
  await page.setViewportSize({width:390,height:844});
  await capture('crystalline-evolution',async()=>{
   // The same printed base evolves into a different approved creature as its
