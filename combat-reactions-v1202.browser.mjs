@@ -25,7 +25,7 @@ try{
   const anchor='</script></body></html>';assert.ok(h.includes(anchor));
   h=h.replace(anchor,`
  window.__reactionTest=(cp=6,removed=14)=>{
-  clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;soloClock.clear();lastScreen=null;
+  cancelReactionAction?.();cancelReactionAction=null;clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;soloClock.clear();lastScreen=null;
   document.documentElement.classList.remove('suits-booting');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   $('home').hidden=true;$('game').hidden=false;$('game').inert=false;$('session-status').hidden=true;
   s=start(['Diamonds','Boffin'],{...standardRules(),life:100,universal:true,combatReactions:true,deckAbilities:[['ghost','reverse'],null]},()=>.3);
@@ -51,9 +51,11 @@ try{
   assert.match(await page.locator('[data-action="reaction-card"]').innerText(),/10 → 0/);
   await page.locator('[data-action="reaction-card"]').click();
   const state=await page.evaluate(()=>window.__reactionState());assert.equal(state.players[0].cp,2);assert.deepEqual(state.players[1].played,[7,2]);assert.equal(state.reactionPending,undefined);
+  await page.locator('.combat-action-scene').waitFor({state:'detached'});
   await page.evaluate(()=>window.__reactionTest(3));assert.equal(await page.locator('[data-action="reaction-hp"]').count(),0);
   await page.locator('[data-action="reaction-ghost"]').click();
   assert.equal(await page.evaluate(()=>window.__reactionState().players[0].ghostRemaining),3);
+  await page.locator('.combat-action-scene').waitFor({state:'detached'});
   await page.evaluate(()=>window.__reactionTest());
   await page.locator('[data-action="reaction-pass"]').click();assert.equal(await page.evaluate(()=>window.__reactionState().players[0].cp),6);
  }
