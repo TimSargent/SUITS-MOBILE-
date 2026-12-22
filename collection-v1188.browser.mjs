@@ -56,7 +56,7 @@ try{
   }));
   for(const m of printMetrics){
    assert.ok(!m.missing,JSON.stringify(m));assert.ok(m.font.includes('Suits Stencil'),JSON.stringify(m));
-   assert.ok(Math.abs(m.rank-.13)<.004,JSON.stringify(m));assert.ok(Math.abs(m.pip-.10)<.004,JSON.stringify(m));
+   assert.ok(Math.abs(m.rank-Math.max(.13,11/m.width))<.004,JSON.stringify(m));assert.ok(Math.abs(m.pip-Math.max(.10,7/m.width))<.004,JSON.stringify(m));
    assert.ok(Math.abs(m.topX-.03)<.006&&Math.abs(m.bottomX-.03)<.006,JSON.stringify(m));
    assert.ok(Math.abs(m.topY-.035)<.006&&Math.abs(m.bottomY-.035)<.006&&m.mirror,JSON.stringify(m));
    assert.match(m.rotate,/matrix\(-1, 0, 0, -1,/);
