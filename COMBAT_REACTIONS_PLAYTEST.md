@@ -17,8 +17,7 @@ another reaction. Existing preparation purchases are independent.
 - No starting HP, CP income, artwork, ownership, or other mode changes.
 - Solo only: PvP/ Tables are intentionally not enabled or deployed. A future
   multiplayer protocol and server deployment must handle reaction clocks,
-  targeting and snapshots; keep the playtest isolated from production accounts
-  while production deck validators do not recognize these IDs.
+  targeting and snapshots; the saved loadout projects ordinary abilities for existing servers and retains the ordered solo-only abilities in a separate validated field. No multiplayer rule deployment is required.
 
 Testing: run `node --test combat-reactions-v1202.test.mjs` and the full regression
 command in the workflow. The browser test uses the actual page and engine with

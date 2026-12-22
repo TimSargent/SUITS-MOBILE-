@@ -69,3 +69,30 @@ test('AI uses only legal choices; engine mirrors are identical',()=>{
  const s=duel();assert.ok(botReaction(s));assert.equal(s.reactionPending,undefined);
  for(const path of ['engine-v1109.mjs','deck-loadouts-v1156.mjs','combat-reactions-v1202.mjs'])assert.equal(readFileSync(path,'utf8'),readFileSync('supabase/functions/suits-pvp/'+path,'utf8'));
 });
+
+test('stored solo reactions keep the legacy server projection and full order, including collectible selections',async()=>{
+ const {storageDecks,normalizeDecks,selectedDeck}=await import('./deck-loadouts-v1156.mjs');
+ const valid={id:'reaction-demo',name:'Reaction Demo',faction:'Diamonds',abilities:['ghost','retreat','reverse','shield','boomerang'],cardSelections:{'13':'DIA-01-00007-13'}};
+ const data={active:valid.id,decks:[valid]};
+ const stored=storageDecks(data);
+ assert.deepEqual(stored.decks[0].abilities,['retreat','shield','boomerang']);
+ assert.deepEqual(stored.decks[0].soloAbilities,valid.abilities);
+ assert.deepEqual(normalizeDecks(stored),data);
+ const [legacy]=stored.decks.map(({soloAbilities,...rest})=>rest);
+ assert.equal(selectedDeck({active:valid.id,decks:[legacy]},'Diamonds',valid.id,{founderCpPlaytest:true}).id,valid.id);
+ assert.deepEqual(modeAbilities(selectedDeck(stored,'Diamonds',valid.id,{founderCpPlaytest:true}),'warfare'),legacy.abilities);
+ assert.deepEqual(normalizeDecks({...stored,decks:[{...stored.decks[0],soloAbilities:['ghost','reverse','elite']}]}).decks[0].abilities,legacy.abilities);
+ assert.deepEqual(storageDecks(stored),stored);
+});
+test('deck controller preserves reaction metadata through save, re-load and selecting from PvP UI',async()=>{
+ const {createDeckController}=await import('./deck-loadout-ui-v1156.mjs');
+ // The UI imports versioned modules; Node supports their URL query specifiers.
+ let stored;
+ const api={loadDecks:async()=>({uid:'a',data:stored,profile:{founderCpPlaytest:true}}),auth:async()=>({user:{id:'a'}}),saveDecks:async data=>{stored=structuredClone(data)}};
+ const deck={id:'r',name:'Reactions',faction:'Verd',abilities:['mutation','ghost','reverse','boomerang']};
+ const c=createDeckController(api);await c.load('Verd');await c.write({active:'r',decks:[deck]});
+ assert.deepEqual(stored.decks[0].abilities,['mutation','boomerang']);
+ const online=createDeckController(api);await online.load('Verd');await online.choose('starter:Verd');await online.choose('r');
+ assert.deepEqual(online.active.abilities,deck.abilities);
+ assert.deepEqual(stored.decks[0].soloAbilities,deck.abilities);
+});
