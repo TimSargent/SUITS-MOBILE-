@@ -15,7 +15,7 @@ const base='http://127.0.0.1:'+server.address().port;
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('Fixture page error:',e.message)});
  await page.route('**/*',async route=>{
   const url=route.request().url();if(!url.startsWith(base))return route.abort();
   if(new URL(url).pathname!='/accounts-v070.html')return route.continue();
@@ -31,7 +31,7 @@ try{
   s=start(['Diamonds','Boffin'],{...standardRules(),life:100,universal:true,combatReactions:true,deckAbilities:[['ghost','reverse'],null]},()=>.3);
   s.round=2;s.leader=1;s.turn=1;s.phase='play';Object.assign(s.players[0],{cp,played:[removed,6,5],hand:[4,3],discard:[],deck:[]});Object.assign(s.players[1],{played:[13,7,2],hand:[8,9],discard:[],deck:[],ability:'boomerang'});
   if(enemy){s.players.reverse();s.cfg.deckAbilities=[null,['ghost','reverse']];s.players[1].cp=5;s.players[0].played=[8,7,2];s.players[1].played=[8,6,5];s.players[1].ability=null;s.players[0].ability='boomerang';s.universalPending={side:0,kind:'boomerang'};chooseUniversal(s,0,null,0);render();advanceBot();}
-  else {if(partial)s.players[1].played=[13,7,2];s.universalPending={side:1,kind:'boomerang'};chooseUniversal(s,1,null,0);if(resolveNow)s.reactionPending.resume='resolve';render();}
+  else {if(partial)s.players[1].played=[13,7,2];if(resolveNow){s.round=1;s.players[1].ability='advanced';s.sabotagePending={actor:1,target:0};s.turn=0;chooseSabotageDiscard(s,0,0);}else{s.universalPending={side:1,kind:'boomerang'};chooseUniversal(s,1,null,0);}render();}
  
  };
  window.__reactionState=()=>JSON.parse(JSON.stringify(s));
