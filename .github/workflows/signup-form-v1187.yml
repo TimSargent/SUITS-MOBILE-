@@ -1,21 +1,42 @@
 name: SUITS signup regression
 on:
   push:
-    branches: [main]
-    paths: ['accounts-v070.html','accounts-v070.mjs','signup-form-v1187.mjs','signup-form-v1187.test.mjs','.github/workflows/signup-form-v1187.yml']
+    branches: [main, signup-milestone-v1218-playtest]
+    paths: ['accounts-v070.html','accounts-v070.mjs','signup-form-v1187.mjs','signup-form-v1187.test.mjs','signup-flow-v1218*','.github/workflows/signup-form-v1187.yml']
   pull_request:
-    paths: ['accounts-v070.html','accounts-v070.mjs','signup-form-v1187.mjs','signup-form-v1187.test.mjs','.github/workflows/signup-form-v1187.yml']
+    paths: ['accounts-v070.html','accounts-v070.mjs','signup-form-v1187.mjs','signup-form-v1187.test.mjs','signup-flow-v1218*','.github/workflows/signup-form-v1187.yml']
 permissions:
   contents: read
 jobs:
   signup:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test signup-form-v1187.test.mjs
+      - run: node --test signup-form-v1187.test.mjs signup-flow-v1218.test.mjs menu-refresh.test.mjs
       - run: |
           node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs';writeFileSync('/tmp/suits-onboarding.mjs',readFileSync('accounts-v070.html','utf8').split('<script type=\"module\">')[1].split('</script>')[0])"
           node --check /tmp/suits-onboarding.mjs
+  account-browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node signup-flow-v1218.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signup-visual-${{ matrix.engine }}
+          path: signup-visual-results

@@ -1,0 +1,78 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync,mkdirSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+
+// Mount the production account dialog + production handler, stub all account/network
+// responses with deterministic non-player fixtures. Never contact production.
+const source=readFileSync('accounts-v070.html','utf8');
+const dialog=source.match(/<dialog id="onboarding"[\s\S]*?<\/dialog>/)[0];
+const handler=source.slice(source.indexOf('function initOnboarding()'),source.indexOf('\nfunction showHome()'));
+assert.match(handler,/void resumeSession\(\)/);
+const fixturePage=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/battle-ui-v1029.css"><link rel="stylesheet" href="/signup-flow-v1218.css"></head><body style="background:#101114;color:white;font-family:system-ui"><main id="home"><h1>SUITS main menu</h1></main><div id="session-status"><span id="session-message"></span><button id="session-retry">Retry</button></div><button id="confirm-sign-out">Sign out</button><button id="cancel-sign-out">Cancel</button><div id="sign-out-status"></div><input id="nickname"><select id="f"><option>Diamonds</option></select><div id="dev-room-menu"></div>${dialog}<script type="module">
+import {mountPasswordControls,validSignupEmail,authErrorMessage} from '/signup-form-v1187.mjs';
+import {accountView,resendSeconds,callsignError,validCallsign} from '/signup-flow-v1218.mjs';
+const $=id=>document.getElementById(id),factions=['Diamonds','Verd','Afton Down','Boffin'],neon=['red','green','gold','blue'],symbols=['♦','♣','♥','♠'],factionLabel=f=>f;
+let accountReady=false,accountMode='email-login',upgradePending=false,recoverySession=false,profile={nickname:'Guest'},liveRankedSkill=null,rankReady=false,persisted=null,referralOwner=null,referralUnlocked=false;
+const storage=localStorage, blank=()=>({id:'fixture-profile',nickname:'Guest',history:[],xp:0}),save=p=>p,rankBook={clear(){}},decks={ready:true,active:{faction:'Diamonds'}},diamondCollection={state:'ready'};
+const getVerified=()=>({id:'fixture-user',email:'fixture@example.com',email_confirmed_at:'2026-12-23',is_anonymous:false,user_metadata:{}});
+const fixture=window.__fixture={verified:false,session:false,claimed:null,requests:[],failSetup:false};
+const syncCloud={
+ async user(){return fixture.session?getVerified():null},
+ async signup(email,password,name,faction){fixture.requests.push(['signup',email,name,faction]);assertNeverPassword(password)},
+ async emailLogin(email,password){fixture.requests.push(['login',email]);assertNeverPassword(password);if(!fixture.verified)throw Object.assign(Error('Email not confirmed'),{code:'email_not_confirmed'});fixture.session=true},
+ async login(name,password){fixture.requests.push(['callsign-login',name]);assertNeverPassword(password);fixture.session=true;fixture.verified=true;fixture.claimed=name},
+ async restore(name,local,user){fixture.requests.push(['restore',name]);if(!fixture.verified&&!fixture.session)throw Error('Not verified');if(!fixture.claimed&&!name)throw Object.assign(Error('Choose a callsign'),{status:400,accountStep:'claim'});if(name==='Taken'&&!fixture.claimed)throw Object.assign(Error('Screen name unavailable'),{status:409,accountStep:'claim'});fixture.claimed ||= name;return {...local,nickname:fixture.claimed,accountUid:'fixture-user'}},
+ async resend(email){fixture.requests.push(['resend',email])},
+ async reset(email){fixture.requests.push(['reset',email])},
+ async verify(email,code,type){fixture.requests.push(['verify',type]);fixture.verified=true;fixture.session=true},
+ async acceptRecovery(){fixture.verified=true;fixture.session=true;return getVerified()},
+ async changePassword(){fixture.requests.push(['password-changed'])},async logout(){fixture.session=false;fixture.verified=false;fixture.claimed=null},sync(){},
+ async devRoom(){return {allowed:false}}
+};
+function assertNeverPassword(p){if(!p)throw Error('Empty fixture password')}
+function openOnboarding(){if(!$('onboarding').open)$('onboarding').showModal()}
+async function loadDiamondCollection(){diamondCollection.state=fixture.failSetup?'error':'ready'}
+async function loadAccountDecks(){decks.ready=!fixture.failSetup}
+const advisor={async load(){}},playtestSettings={accountChanged(){}},soloAttempts={flush(){}},matchOutbox={flush(){}};
+async function refreshProgress(){}async function refreshReferralEntitlement(){}async function refreshPresence(){}
+function updateProfile(){document.body.dataset.ready='true'}
+${handler}
+initOnboarding();
+</script></body></html>`;
+const types={'.css':'text/css','.mjs':'application/javascript','.ttf':'font/ttf','.woff2':'font/woff2'};
+const server=createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/fixture'){res.setHeader('Content-Type','text/html');return res.end(fixturePage)}
+ const p=resolve('.','.'+url.pathname);if(!p.startsWith(resolve('.')+'/')||!existsSync(p)||!statSync(p).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');res.end(readFileSync(p))});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+const engine=process.env.VISUAL_ENGINE||'chromium',browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
+const directory=resolve(process.env.VISUAL_OUTPUT||'signup-visual-results',engine);mkdirSync(directory,{recursive:true});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const mode=async m=>{await page.locator('#onboarding[data-account-mode="'+m+'"]').waitFor({state:'visible'});assert.ok(await page.locator('#onboard-submit').isVisible());};
+ const shot=async name=>{await page.screenshot({path:resolve(directory,name+'.png'),animations:'disabled'});const r=await page.locator('#onboarding').boundingBox();assert.ok(r.y>=0&&r.y+r.height<=page.viewportSize().height+1,JSON.stringify(r));};
+ await page.goto(base+'/fixture');await mode('email-login');
+ assert.equal(await page.locator('#onboard-name').isVisible(),false);await shot('sign-in');
+ await page.locator('#account-switch').click();await mode('register');assert.equal(await page.locator('#account-faction').isVisible(),false);assert.equal(await page.locator('#onboard-name').isVisible(),false);
+ await page.locator('#account-email').fill('fixture@example.com');await page.locator('#account-password').fill('fixture123');await page.locator('#account-confirm').fill('wrong');await page.locator('#onboard-submit').click();assert.match(await page.locator('#onboard-status').innerText(),/Passwords do not match/);
+ await page.locator('#account-confirm').fill('fixture123');await shot('create-account');await page.locator('#onboard-submit').click();await mode('await-link');
+ assert.equal(await page.locator('#account-password').inputValue(),'');assert.equal(await page.locator('#account-resend').isDisabled(),true);assert.match(await page.locator('#account-destination').innerText(),/fixture@example.com/);await shot('verify-email');
+ assert.deepEqual(await page.evaluate(()=>window.__fixture.requests[0]),['signup','fixture@example.com','','Diamonds']);
+ await page.locator('#onboard-submit').click();await mode('email-login');await page.locator('#account-password').fill('fixture123');await page.locator('#onboard-submit').click();await mode('await-link');assert.match(await page.locator('#onboard-status').innerText(),/verify your email/);
+ await page.evaluate(()=>window.__fixture.verified=true);
+ await page.locator('#onboard-submit').click();await mode('email-login');await page.locator('#account-password').fill('fixture123');await page.locator('#onboard-submit').click();await mode('claim');
+ await page.locator('#onboard-name').fill('Taken');await page.locator('#onboard-submit').click();await page.waitForFunction(()=>document.getElementById('onboard-status').textContent.includes('unavailable'));await page.locator('#onboard-name').fill('New Commander');await shot('callsign');
+ await page.evaluate(()=>window.__fixture.failSetup=true);await page.locator('#onboard-submit').click();await mode('setup-retry');
+ await page.evaluate(()=>window.__fixture.failSetup=false);await page.locator('#onboard-submit').click();await page.waitForFunction(()=>!document.getElementById('onboarding').open&&document.body.dataset.ready==='true');
+ // Independent returning-player sessions keep screen-name login and recovery available.
+ await page.goto(base+'/fixture');await mode('email-login');await page.locator('#account-email-login').click();await mode('login');await page.locator('#onboard-name').fill('Existing Commander');await page.locator('#account-password').fill('fixture123');await page.locator('#onboard-submit').click();await page.waitForFunction(()=>!document.getElementById('onboarding').open);
+ await page.goto(base+'/fixture');await mode('email-login');await page.locator('#account-reset').click();await mode('reset');await page.locator('#account-email').fill('fixture@example.com');await page.locator('#onboard-submit').click();await mode('reset-sent');await shot('recovery-email');
+ await page.locator('#account-use-code').click();await mode('recovery');assert.equal(await page.locator('#account-code').isVisible(),true);
+ await page.goto(base+'/fixture?case=recovery#type=recovery&access_token=fixture&refresh_token=fixture');await mode('new-password');await shot('new-password');
+ await page.goto(base+'/fixture?case=signup#type=signup&access_token=fixture&refresh_token=fixture');await mode('claim');assert.equal(await page.locator('#account-password').isVisible(),false);
+ await page.goto(base+'/fixture?case=expired#error=access_denied&error_code=otp_expired');await mode('email-login');assert.match(await page.locator('#onboard-status').innerText(),/expired/);
+ // Short phone screen scrolls safely without overlapping or hiding controls.
+ await page.goto(base+'/fixture');await mode('email-login');await page.setViewportSize({width:320,height:568});await page.locator('#account-switch').click();await mode('register');await shot('small-phone');await page.locator('#onboard-submit').scrollIntoViewIfNeeded();assert.ok(await page.locator('#onboard-submit').isVisible());
+ assert.deepEqual(errors,[]);console.log('Signup account flow passed: '+engine);
+}finally{await browser.close();server.close()}

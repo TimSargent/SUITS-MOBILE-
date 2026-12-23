@@ -78,5 +78,5 @@ test('password controls toggle independently, update feedback, reset on mode cha
 
 test('existing emails have clear recovery instructions without changing account data',()=>{
  for(const e of [{code:'user_already_exists'},{code:'email_exists'},{message:'Email is already claimed'}])assert.match(authErrorMessage(e),/Resend verification email or Forgot password/);
- const html=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8');assert.ok(html.includes("['login','email-login','await-link','verify','register'].includes(m)"));
+ const html=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8');assert.match(html,/accountMode==='email-login'&&e\?\.code==='email_not_confirmed'/);assert.match(html,/account-resend'\)\.onclick=performResend/);
 });

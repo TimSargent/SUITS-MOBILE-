@@ -1,0 +1,21 @@
+/* Account-only UI. No rules affecting gameplay, collection cards or tutorial. */
+#onboarding{width:min(92vw,420px);max-height:calc(100dvh - 24px);padding:22px 20px;border-radius:20px;scrollbar-width:thin;background:#15171b;border-color:#383b42}
+#onboard-form{display:grid;gap:10px;align-content:start}
+#onboarding .onboard-brand{font-family:"Suits Stencil",system-ui;letter-spacing:.06em;color:#e6ded0;font-size:32px;line-height:1;text-align:center;margin:4px 0 8px}
+#onboarding #onboard-title{font:700 23px/1.2 system-ui;margin:0}
+#onboarding #onboard-description{color:#afb2bc;font-size:14px;text-align:center;margin:0 0 10px}
+#onboarding label:not(.onboard-choice){font-size:13px;font-weight:600;color:#d3d5dc}
+#onboarding input:not([type=radio]){min-height:48px;padding:10px 12px;background:#202329;border:1px solid #484c56;border-radius:10px;font-size:16px}
+#onboarding input:focus-visible{outline:2px solid #dbc69e;outline-offset:1px}
+#onboarding .password-input input{padding-right:54px}
+#onboarding #account-destination{overflow-wrap:anywhere;border:1px solid #454854;background:#202329;border-radius:10px;padding:12px;font-size:14px;text-align:center;color:#e5e5eb}
+#onboarding #onboard-submit{min-height:48px;border-radius:10px;background:#e2c89a;color:#161719;font-weight:750;border:1px solid #e2c89a;white-space:normal}
+#onboarding #onboard-submit:disabled{opacity:.65}
+#onboarding #account-switch{min-height:44px;border-radius:10px;background:#24272d;border:1px solid #474b54;color:#eee;font-size:14px}
+#onboarding .account-utilities{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:3px 8px;margin:2px 0}
+#onboarding .account-utilities button{min-height:42px;white-space:normal;background:none;border:0;padding:6px;color:#c9ccd4;text-decoration:underline;text-underline-offset:3px;font-size:13px;line-height:1.25}
+#onboarding .account-utilities button:disabled{color:#a9acb5;text-decoration:none}
+#onboarding #onboard-status:not(:empty){border:1px solid #3b5060;background:#1d2b34;color:#c7e8f9;font-size:13px;padding:10px;border-radius:9px;overflow-wrap:anywhere}
+#onboarding #account-privacy{font-size:11px;color:#a4a7b2;border-top:1px solid #35383f;padding-top:10px;line-height:1.45}
+#onboarding #account-privacy button{font-size:11px;background:none;border:0;text-decoration:underline;color:#d1d2d6;min-height:28px;padding:3px 0}
+@media(max-height:650px){#onboarding{padding:16px}#onboard-form{gap:8px}#onboarding .onboard-brand{font-size:27px;margin-bottom:2px}#onboarding #onboard-description{margin-bottom:5px}}

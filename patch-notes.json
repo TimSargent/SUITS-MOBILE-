@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.18",
+    "title": "Simpler SUITS accounts",
+    "date": "2026-12-23",
+    "changes": [
+      "Email sign-in is the default, with separate create-account, verification, callsign and recovery screens. Existing callsign logins and original playtest profile recovery remain available.",
+      "A new verified account confirms its cloud profile before entering the main menu. Interrupted setup can be resumed without replacing an existing profile.",
+      "Verification resend countdown, clearer recovery instructions and account-request timeout handling reduce confusing signup failures. No changes to tutorials, combat, player communication or card ownership."
+    ]
+  },
+  {
     "version": "1.2.17",
     "title": "Fresh random Career opponents",
     "date": "2026-12-23",

@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.18 — Simpler SUITS accounts (2026-12-23)
+
+- Email sign-in is the default, with separate create-account, verification, callsign and recovery screens. Existing callsign logins and original playtest profile recovery remain available.
+- A new verified account confirms its cloud profile before entering the main menu. Interrupted setup can be resumed without replacing an existing profile.
+- Verification resend countdown, clearer recovery instructions and account-request timeout handling reduce confusing signup failures. No changes to tutorials, combat, player communication or card ownership.
+
 ## v1.2.17 — Fresh random Career opponents (2026-12-23)
 
 - Career’s Random opponent selection now draws a different eligible faction after every match when you choose Next opponent, whether you won, lost or drew.
