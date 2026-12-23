@@ -121,11 +121,11 @@ test('Reverse pending and resolved HP status are viewer-relative and report actu
  assert.match(row(s,'reverse').detail,/NO ADDITIONAL HP LOST · YOU WERE ALREADY DEFEATED/);
  event.damage=2;assert.match(row(s,'reverse').detail,/YOUR HP −2 · 6 POTENTIAL/);
 });
-test('many status rows stay in a single horizontal strip; active effects precede grouped completed effects',()=>{
+test('many status rows show one readable active effect and an expandable list',()=>{
  const s=duel();s.phase='play';recordCpEffect(s,1,'regen','resolved','+2 HP RESTORED');recordCpEffect(s,0,'advanced','resolved','ONE CARD DISCARDED');s.players[0].ghostRemaining=2;
  const markup=statusRowsMarkup(duelAbilityStatuses(s,0));assert.equal((markup.match(/class="cp-status-rail"/g)||[]).length,1);
  assert.match(markup,/data-state="active"[\s\S]*class="cp-status-completed"/);
  assert.match(markup,/ENEMY REGENERATION RESOLVED/);assert.match(markup,/YOUR ADVANCED RECON RESOLVED/);
- const css=readFileSync('combat-action-feed-v1205.css','utf8');assert.match(css,/\.cp-status-rail\{display:flex;flex-wrap:nowrap[^}]*overflow-x:auto/);
+ const css=readFileSync('combat-action-feed-v1205.css','utf8');assert.match(markup,/class="cp-status-disclosure"/);assert.match(css,/\.cp-status-disclosure[^}]*position:absolute/);
  assert.match(css,/container-type:inline-size;min-height:min-content;height:auto/);
 });

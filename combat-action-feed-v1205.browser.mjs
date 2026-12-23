@@ -42,6 +42,13 @@ try{
    Object.assign(s.players[0],{played:[14,6],hand:[4,3,2]});
    Object.assign(s.players[1],{played:[13,7,3],hand:[8,9]});
    render();
+  }else if(kind==='pending-enemy'||kind==='pending-own'||kind==='resolved-prompt'){
+   s.phase='play';s.turn=kind==='pending-enemy'?1:0;
+   Object.assign(s.players[0],{played:[14,6,5],hand:[4,3],cp:6});
+   Object.assign(s.players[1],{played:[13,7,3],hand:[8,9],cp:6});
+   if(kind==='resolved-prompt'){s.universalEvents=[{kind:'boomerang',side:0,target:1,rank:10}];}
+   else s.universalPending={side:kind==='pending-enemy'?1:0,kind:'boomerang',enemySlots:[{rank:13,slot:0},{rank:7,slot:1}],slots:null};
+   render();
   }else if(kind==='hidden'){
    s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:3});
    render();presentAbilityUpdates(()=>render());
@@ -127,10 +134,26 @@ try{
   const crowded=await dimensions();assert.equal(crowded.length,initial.length);
   assert.ok(crowded.every((x,i)=>Math.abs(x.w-initial[i].w)<=1&&Math.abs(x.h-initial[i].h)<=1),'Status strip must not resize cards: '+JSON.stringify({initial,crowded}));
   const rail=page.locator('.cp-status-rail'),multiple=await rail.boundingBox();assert.ok(multiple.height<=single.height+15,'Rail must stay one row');
-  assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth),'Multiple effects must be horizontally scrollable');
+  assert.ok(await rail.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'No clipped status strip');
+  const more=rail.locator('.cp-status-disclosure');assert.equal(await more.count(),1);
+  await more.locator('summary').click();assert.equal(await more.getAttribute('open'),'');
+  assert.ok(await more.locator('.cp-status-completed').isVisible());
+  assert.match(await more.innerText(),/ENEMY REGENERATION RESOLVED/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
-  await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth});const scrollOffset=await rail.evaluate(el=>el.scrollLeft);assert.ok(scrollOffset>0);
-  await page.evaluate(()=>window.__abilityCrowd(6));assert.ok(Math.abs(await rail.evaluate(el=>el.scrollLeft)-scrollOffset)<=1,'Repaint preserves status scroll');
+  await page.evaluate(()=>window.__abilityCrowd(6));assert.equal(await more.getAttribute('open'),'','Repaint preserves disclosure');
+  await more.locator('summary').click();
+  assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2),'No internally clipped card rows');
+  if(height>=844){const bounds=await page.locator('#game .arena').boundingBox();assert.ok(bounds.y+bounds.height<=height,'Whole arena visible');}
+  for(const kind of ['pending-enemy','pending-own','resolved-prompt']){
+   await page.evaluate(k=>window.__abilityFixture(k),kind);
+   assert.equal(await page.locator('.arena.v11-zoned').count(),1);
+   assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2));
+   if(kind==='pending-own') {assert.equal(await page.locator('#field-1 [data-action="universal-enemy:0"]').count(),1);assert.ok(await page.locator('[data-action="universal-confirm"]').isDisabled());await page.locator('#field-1 [data-action="universal-enemy:0"]').click();assert.ok(await page.locator('[data-action="universal-confirm"]').isEnabled());}
+   if(kind==='pending-enemy')assert.equal(await page.locator('.hand [data-action^="play:"]').count(),0);
+   if(kind==='resolved-prompt')assert.doesNotMatch(await page.locator('#game').innerText(),/Opponent may deploy a replacement/);
+   await page.screenshot({path:resolve(dir,kind+'-'+width+'x'+height+'.png')});
+  }
+  const advice=page.locator('#stat-0 .v11-advice');if(await advice.count()){const before=await page.locator('#stat-0').boundingBox();await advice.locator('summary').click();assert.ok(await advice.locator('.v11-advice-panel').isVisible());const after=await page.locator('#stat-0').boundingBox();assert.ok(Math.abs(before.height-after.height)<=1,'Advice cannot distort HUD');await advice.locator('summary').click();}
   await page.screenshot({path:resolve(dir,'stable-battlefield-'+width+'x'+height+'.png')});
  }
  await page.emulateMedia({reducedMotion:'reduce'});

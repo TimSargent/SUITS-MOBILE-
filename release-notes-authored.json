@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.9",
+    "title": "Battlefield-first combat",
+    "date": "2026-12-22",
+    "changes": [
+      "Keep both battlefield rows visible during solo combat reactions. Select ability targets directly on deployed cards; cards remain fixed size.",
+      "Public CP status banners show a fully readable current effect; tap to see additional effects. Open STRATOS advice without compressing the HUD.",
+      "Replacement instructions clear when no longer needed. Combat mechanics, CP costs, card artwork, and ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.2.8",
     "title": "Stable battlefield and clearer reactions",
     "date": "2026-12-22",

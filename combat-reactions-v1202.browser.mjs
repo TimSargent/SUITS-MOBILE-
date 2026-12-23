@@ -42,8 +42,8 @@ try{
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});
   await page.evaluate(()=>window.__reactionTest());
-  await page.locator('.reaction-picker').waitFor({state:'visible'});
-  assert.equal(await page.locator('[data-action="reaction-hp"]').innerText(),'Deal 6 direct HP damage at resolution');
+  await page.locator('.combat-target-dock').waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-action="reaction-hp"]').innerText(),'Reverse · 4 CP · 6 HP');
   assert.equal(await page.locator('[data-action="reaction-ghost"]').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await page.screenshot({path:resolve(dir,'reaction-'+width+'.png'),animations:'disabled'});

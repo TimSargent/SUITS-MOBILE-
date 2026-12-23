@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.9 — Battlefield-first combat (2026-12-22)
+
+- Keep both battlefield rows visible during solo combat reactions. Select ability targets directly on deployed cards; cards remain fixed size.
+- Public CP status banners show a fully readable current effect; tap to see additional effects. Open STRATOS advice without compressing the HUD.
+- Replacement instructions clear when no longer needed. Combat mechanics, CP costs, card artwork, and ownership are unchanged.
+
 ## v1.2.8 — Stable battlefield and clearer reactions (2026-12-22)
 
 - Ability scenes no longer replay previous-engagement events when the next Command phase begins. New activations still announce in sequence.

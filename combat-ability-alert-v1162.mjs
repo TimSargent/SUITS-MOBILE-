@@ -3,7 +3,7 @@ const names={'boomerang':'Boomerang','annex':'Annex','shield-breaker':'Shield Br
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function abilityName(kind){return names[kind]||'Universal ability'}
 export function pendingAlert(kind,mine){return {title:(mine?'YOUR ':'ENEMY ')+(kind?abilityName(kind).toUpperCase():'ABILITY')+' ACTIVATING',detail:mine?(kind==='annex'?'Choose one card from each battlefield to exchange.':'Choose an enemy card to affect.'):'Opponent is selecting a target. Combat will resume once the ability resolves.',tone:mine?'own':'enemy'}}
-export function combatAlerts(events,viewer,{label=String,replace=false,turn=false}={}){
+export function combatAlerts(events,viewer,{label=String,replace=false,opponentReplace=true,turn=false}={}){
  return (events||[]).filter(e=>names[e.kind]).map(e=>{
   const mine=(e.actor??e.side)===viewer,target=e.target===viewer,card=label(printed(e.rank)),other=label(printed(e.other));
   let detail='',prompt='';
@@ -12,7 +12,7 @@ export function combatAlerts(events,viewer,{label=String,replace=false,turn=fals
    const exiled=zombie(e.rank);
    detail=mine?'You '+(exiled?'exiled the enemy’s ':'returned the enemy’s ')+card+(exiled?' (Zombify).':' to their hand.'):target?'Your '+card+(exiled?' was exiled (Zombify).':' returned to your hand. It cannot be played again this engagement.'):'A deployed '+card+' was removed from the battlefield.';
    if(target&&replace)prompt=turn?'DEPLOY A DIFFERENT CARD TO CONTINUE':'REPLACEMENT REQUIRED · Wait for your turn.';
-   else if(mine)prompt='Opponent may deploy a replacement.';
+   else if(mine&&opponentReplace)prompt='Opponent may deploy a replacement.';
   }else if(e.kind==='annex')detail=mine?'Your '+card+' was exchanged for the enemy’s '+other+'.':target?'Your '+other+' was exchanged for the enemy’s '+card+'.':'Two deployed cards changed ownership.';
   else detail=(target?'Your ':mine?'Enemy ':'The ')+card+' attack was reduced'+(Number.isFinite(e.before)&&Number.isFinite(e.after)?' from '+e.before+' to '+e.after+' ('+(e.before-e.after)+' fewer card points)':'')+' and the card was exiled after scoring.';
   return {title:(mine?'YOUR ':target?'ENEMY ':'')+abilityName(e.kind).toUpperCase()+(e.miss?' · NO TARGET':' ACTIVATED'),detail,prompt,tone:mine?'own':'enemy'};

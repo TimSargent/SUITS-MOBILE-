@@ -76,3 +76,67 @@ body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena.v11-zoned{sc
 :is(#game,#board,.combat-ability-alerts):has(.cp-status-rail) .combat-ability-alert:has(>.combat-ability-next){padding:3px;margin:2px 0;border-left-width:1px}
 :is(#game,#board,.combat-ability-alerts):has(.cp-status-rail) .combat-ability-alert:has(>.combat-ability-next)>:is(strong,span){display:none}
 :is(#game,#board,.combat-ability-alerts):has(.cp-status-rail) .combat-ability-alert:has(>.combat-ability-next)>.combat-ability-next{padding:4px 6px}
+
+/* v1.2.9 — one visible status, more effects on demand; no clipped carousel. */
+.cp-status-rail{position:relative;display:flex;flex-wrap:nowrap;align-items:stretch;overflow:visible;padding:0;margin:2px 0;gap:4px;z-index:12}
+.cp-status-rail>.cp-status-banner{flex:1 1 0;width:auto;max-width:100%;min-width:0;white-space:normal;padding:4px 6px}
+.cp-status-rail .cp-status-banner :is(b,span){white-space:normal;overflow-wrap:anywhere}
+.cp-status-rail .cp-status-banner b{font-size:10px}
+.cp-status-disclosure{flex:none;min-width:0;align-self:stretch;display:flex}
+.cp-status-disclosure>summary{display:grid;place-content:center;height:100%;min-height:32px;padding:4px 7px;border:1px solid #5c5e64;border-radius:7px;color:#e4e5e9;background:#202226;cursor:pointer;font:650 10px/1.2 system-ui;list-style:none}
+.cp-status-disclosure>summary::-webkit-details-marker,.v11-advice>summary::-webkit-details-marker{display:none}
+.cp-status-disclosure[open]>summary{border-color:#d9c18f}
+.cp-status-disclosure>.cp-status-completed{position:absolute;z-index:25;left:0;right:0;top:calc(100% + 4px);display:grid;gap:5px;max-height:min(42dvh,310px);overflow:auto;padding:6px;background:#15171b;border:1px solid #65656b;border-radius:9px;box-shadow:0 8px 24px #000b}
+.cp-status-disclosure:not([open])>.cp-status-completed{display:none}
+.cp-status-disclosure .cp-status-banner{width:auto;max-width:100%;padding:6px}
+.cp-status-disclosure .cp-status-banner b{font-size:11px}
+
+/* Advice no longer takes a growing column out of the vitals or deployed total.
+   It is readable at full width when opened, without resizing the battle. */
+body.suits-v11 .v11-stat>.v11-hud-head:has(.v11-advice){
+  grid-template-columns:minmax(0,1fr) auto auto!important;gap:5px;position:relative
+}
+body.suits-v11 .v11-stat .v11-advice{
+  min-width:0!important;min-height:0!important;max-width:none!important;display:block;padding:0!important;border:0!important;align-self:center
+}
+.v11-advice>summary{list-style:none;cursor:pointer;white-space:nowrap;text-align:center;color:#9be6b8;padding:5px 6px;background:#182721;border:1px solid #3e7356;border-radius:6px;font:650 10px/1.2 system-ui}
+.v11-advice[open]>summary{border-color:#a4e8bf}
+.v11-advice-panel{position:absolute;top:100%;left:0;right:0;z-index:22;background:#192420;border:1px solid #70be91;border-radius:8px;box-shadow:0 5px 18px #000a;padding:9px;white-space:normal}
+.v11-advice:not([open])>.v11-advice-panel{display:none}
+body.suits-v11 .v11-stat .v11-advice-panel>p{margin:4px 0 0;max-height:none;height:auto;min-height:0;font-size:12px;line-height:1.35;overflow:visible}
+body.suits-v11 .v11-stat .v11-advice-panel>small{color:#a5edc1;font-size:10px}
+body.suits-v11 .stats .v11-stat>.v11-hud-head:has(.v11-advice){grid-template-columns:minmax(0,1fr) auto!important}
+body.suits-v11 .stats .v11-stat .v11-advice{grid-column:1/-1;grid-row:2}
+
+/* Solo battlefield remains one screen during combat, including targeting.
+   At truly tiny viewport heights the entire board can scroll, never an
+   internally clipped card row. Card scale is determined only by viewport. */
+body.suits-v11[data-screen=combat] #game.v1172-active-hand{overflow-y:auto;overflow-x:hidden}
+body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout{
+  grid-template-rows:auto minmax(min-content,1fr) auto auto;flex:1 0 auto;min-height:min-content;
+}
+body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned{
+  overflow:visible;scrollbar-gutter:auto;min-height:min-content;grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr);padding:3px 6px;gap:3px
+}
+body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned .arena-side>.cards>.card{
+  width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)),calc(15.5dvh*.72))!important
+}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat{padding:4px 7px;row-gap:2px}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-hud-name>small:last-child{flex-basis:auto;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-deployed{flex-direction:row;align-items:center;gap:4px}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-deployed>b{font-size:17px}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat .v11-vitals .hp{font-size:18px}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat>.economy{line-height:1;gap:3px 6px}
+body.suits-v11[data-screen=combat] #game .table-layout:has(>.arena.v11-zoned)>.v11-stat>.abilities{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.suits-v11[data-screen=combat] #game .table-layout>.arena .arena-side>.zone-head{min-height:0}
+body.suits-v11[data-screen=combat] #game .table-layout>.arena .arena-side h2{margin:0!important;font-size:10px}
+body.suits-v11[data-screen=combat] #game .table-layout>.arena .v11-intel-rail{height:18px;min-height:18px;max-height:18px}
+body.suits-v11[data-screen=combat] #game .table-layout>.arena .v11-intel-rail .boffin-intel{height:18px;min-height:18px;max-height:18px}
+body.suits-v11[data-screen=combat] #game .combat-ability-alert:has(>.combat-ability-next){margin:0;padding:2px}
+body.suits-v11[data-screen=combat] #game .combat-ability-alert:has(>.combat-ability-next)>:is(strong,span){display:none}
+.combat-target-dock{display:grid;gap:4px;padding:3px 0;font:600 12px/1.25 system-ui;color:#e6e7eb}
+.combat-target-dock>small{color:#aeb8c4;font-size:11px}
+.combat-target-actions{display:flex;flex-wrap:wrap;gap:4px}
+.combat-target-actions>button{flex:1 1 auto;min-width:0;min-height:36px;padding:5px 8px;font-size:11px;line-height:1.25;white-space:normal}
+.combat-target-actions>button[data-action="reaction-pass"]{flex:0 0 auto}
+body.suits-v11 .table-layout>.arena+ .v11-stat .v11-advice-panel{top:auto;bottom:100%}
