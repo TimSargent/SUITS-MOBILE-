@@ -147,7 +147,7 @@ body.suits-v11 .v11-stat .v11-advice-panel>p{display:block;-webkit-line-clamp:un
 
 /* Combat HUD concept: CP is a first-class resource, not a tiny side label.
    These rules change only HUD typography, never card width or aspect ratio. */
-body.suits-v11 .v11-stat.suits-team-player .v11-vitals .cp-value{
+body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value{
   display:inline-flex;align-items:baseline;gap:4px;flex:none;
   font:750 24px/1 system-ui,sans-serif;letter-spacing:-.03em;
   font-variant-numeric:tabular-nums;color:var(--suits-team-color,#e1e7ee);
@@ -155,14 +155,14 @@ body.suits-v11 .v11-stat.suits-team-player .v11-vitals .cp-value{
   border-radius:6px;background:color-mix(in srgb,var(--suits-team-color,#e1e7ee) 10%,#15171b);
   white-space:nowrap
 }
-body.suits-v11 .v11-stat.suits-team-player .v11-vitals .cp-value small{
+body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value small{
   color:inherit;font:750 11px/1 system-ui,sans-serif;letter-spacing:.04em
 }
-body.suits-v11 .v11-stat.suits-team-enemy .v11-vitals .cp-value{
+body.suits-v11 .v11-stat.suits-team-enemy .row.v11-vitals .cp-value{
   font-size:16px;font-weight:700;letter-spacing:0
 }
-body.suits-v11 .stats .v11-stat.suits-team-player .v11-vitals .cp-value,
-body.suits-v11[data-pvp=battle] #board.warfare-targeting .v11-stat.suits-team-player .v11-vitals .cp-value{
+body.suits-v11 .stats .v11-stat.suits-team-player .row.v11-vitals .cp-value,
+body.suits-v11[data-pvp=battle] #board.warfare-targeting .v11-stat.suits-team-player .row.v11-vitals .cp-value{
   font-size:20px;padding:2px 5px
 }
 /* Only the actual local reaction choice gets the reserved-CP attention pulse.
@@ -256,4 +256,4 @@ body.suits-v11[data-pvp=battle] #board.warfare-targeting .v11-stat.suits-team-pl
 .combat-action-scene[data-motion=on] .combat-action-target{animation:none}
 
 /* Wider resource strings (Collective biomass) still fit the two-seat HUD. */
-body.suits-v11 .v11-stat.suits-team-player .v11-vitals .cp-value:has(small:nth-of-type(2)){font-size:18px;padding-inline:4px;gap:3px}
+body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value:has(small:nth-of-type(2)){font-size:18px;padding-inline:4px;gap:3px}
