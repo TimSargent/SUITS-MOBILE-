@@ -433,3 +433,12 @@ body.suits-v11 .combat-round-line>.turn-chip{margin-left:auto;white-space:nowrap
  }
  body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.arena.v11-zoned{overflow:visible;min-height:max-content;align-content:start}
 }
+
+/* Keep the opt-in STRATOS toggle alongside the existing phase timer rather
+   than taking a complete second row from the cards. */
+body.suits-v11[data-pvp=battle] .pvp-clock>.stratos-inline-toggle{font-size:10px;line-height:1.1;white-space:nowrap;border-radius:6px;padding:5px 8px;margin:0;min-height:30px}
+@media(max-width:649px){
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.pvp-clock{gap:5px}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.pvp-clock>.stratos-inline-toggle{min-height:28px;padding:4px 6px}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.combat-round-line{gap:4px;font-size:11px}
+}

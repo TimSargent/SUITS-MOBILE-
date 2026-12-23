@@ -118,8 +118,19 @@ try{
   assert.ok(Math.min(...metrics.cardWidths)>=45,JSON.stringify(metrics));
   assert.equal(metrics.bodyOverflow,false);assert.deepEqual(metrics.imageFailures,[]);
   assert.deepEqual(metrics.handActions,['play:2','play:6']);
-  assert.doesNotMatch(await page.locator('#v11-pvp-advice').innerText(),/Play Q/);
-  assert.match(await page.locator('#v11-pvp-advice').innerText(),/Play 6/);
+  // Advice is intentionally collapsed during combat: Chromium reports an empty
+  // innerText for its non-rendered descendants. Open the real disclosure to
+  // verify the recommendation is actually readable, then restore it.
+  const disclosure=page.locator('#board .v11-advice');
+  const summary=disclosure.locator('summary');
+  assert.equal(await disclosure.getAttribute('open'),null);
+  await summary.click();
+  const tip=page.locator('#v11-pvp-advice');
+  await tip.waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('#v11-pvp-advice')?.textContent.includes('Play 6'));
+  assert.doesNotMatch(await tip.innerText(),/Play Q/);
+  assert.match(await tip.innerText(),/Play 6/);
+  await summary.click();
   // A short viewport may scroll; the rows themselves must not overlap and
   // the primary hand action must be reachable, even when the alert needs room.
   if(normal){assert.ok(metrics.arenaScroll<=2,JSON.stringify(metrics));assert.ok(metrics.hand<=height,JSON.stringify(metrics))}
