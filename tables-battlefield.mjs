@@ -15,7 +15,7 @@ import {createPublicActionFeed,createActionQueue} from './combat-action-feed-v12
 import {statusRowsMarkup,statusRecapMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1215';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1210';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.2.15';
+export const TABLES_UI_BUILD='1.2.16';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};

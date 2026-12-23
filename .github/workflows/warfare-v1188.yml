@@ -21,7 +21,7 @@ on:
       - 'assets/**'
       - '.github/workflows/warfare-v1188.yml'
   push:
-    branches: [warfare-v1188-fixes, battlefield-fit-v1213-playtest, battlefield-presentation-v1214-playtest]
+    branches: [warfare-v1188-fixes, battlefield-fit-v1213-playtest, battlefield-presentation-v1214-playtest, warfare-career-parity-v1216-playtest]
   workflow_dispatch:
 permissions:
   contents: read

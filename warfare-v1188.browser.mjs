@@ -56,6 +56,11 @@ try{
       window.__visualAppearance={...window.__visualAppearance,version:updated.version};
       return {match:updated};
      }
+     if(payload.action==='resolve-proceed'){
+      const m=window.__visualMatch,proceeded=[...(m.state.clock.proceeded||[false,false])];proceeded[m.me]=true;
+      const updated={...m,version:m.version+1,state:{...m.state,actionRequired:false,clock:{...m.state.clock,proceeded}}};
+      window.__visualMatch=updated;return {match:updated};
+     }
      if(payload.action==='get')return {match:window.__visualMatch};
      return {};
     },recordCollectibleEvents:async()=>true,collectibleCardLegacy:async()=>{window.__legacyReads=(window.__legacyReads||0)+1;throw Error('Private legacy must not be queried for public slots')},rankLabels:async()=>[],onlineReward:async()=>0,
@@ -283,7 +288,7 @@ try{
  await capture('rapid-growth-six-card-prepare',async()=>{
   const p={...own,ability:'growth',remaining:0,hand:[2,3,4,5,6,7],handCount:6,played:[]};
   await render(fixture('prepare',{phase:'prepare',players:[p,enemy]}));
-  const rect=await page.locator('#board>.prepare>.cards.hand>.card').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
+  const rect=await page.locator('#board .prepare>.cards.hand>.card').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
   assert.equal(rect.length,6);assert.ok(rect.every(r=>Math.abs(r.top-rect[0].top)<2&&Math.abs(r.width/r.height-.72)<.04));
   assert.ok(rect.every((r,i)=>i===0||r.left>=rect[i-1].right-1));assert.ok(rect.at(-1).right<=390);
  });
@@ -293,6 +298,39 @@ try{
   await page.locator('[data-action="choose-prep:2"]').click();await page.locator('[data-action="choose-recall:8"]').click();
   const gap=await page.evaluate(()=>document.querySelector('[data-action="ready"]').getBoundingClientRect().top-document.querySelector('.pvp-actions').getBoundingClientRect().bottom);
   assert.ok(gap>=8,`Preparation action gap: ${gap}`);
+ });
+ await capture('recon-career-card-picker',async()=>{
+  const p={...own,faction:'Boffin',hand:[2,5,7,9,13],handCount:5,played:[],cp:5};
+  await render(fixture('recon',{phase:'prepare',players:[p,{...enemy,played:[]}],recon:{enemyHand:[3,4,6,11,14],canSabotage:true}}));
+  assert.equal(await page.locator('#board .v11-recon-zone .card').count(),10);
+  assert.equal(await page.locator('#board select').count(),0);
+  assert.equal(await page.locator('#board .recon-action-dock').count(),0);
+  await page.locator('[data-action="recon-enemy:3"]').click();
+  await page.locator('[data-action="recon-own:0"]').click();
+  const dock=page.locator('.recon-action-dock');
+  assert.match(await dock.innerText(),/Systems Sabotage/);
+  assert.equal(await page.locator('.v11-recon-zone .mark').count(),2);
+  assert.ok(await dock.locator('[data-value="sabotage"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+  const submitted=await page.evaluate(()=>window.__submittedActions?.filter(x=>x.action==='recon').length||0);
+  assert.equal(submitted,0);
+  await dock.locator('[data-value="sabotage"]').click();
+  await page.waitForFunction(()=>window.__submittedActions?.some(x=>x.action==='recon'&&x.ownRank===2&&x.enemyRank===11&&x.sabotage===true));
+ });
+ await capture('career-style-resolve',async()=>{
+  const result={round:3,scores:[28,20],life:[11,0],damage:[0,8],blocked:[0,0],details:[{base:26,faction:2,upgrade:0,total:28},{base:20,faction:0,upgrade:0,total:20}],cards:[own.played,enemy.played],abilities:[null,null]};
+  const m=fixture('resolve',{phase:'resolve',result,players:[own,{...enemy,life:0}],clock:{stage:'resolve',deadline:new Date(Date.now()+12000).toISOString(),proceeded:[false,false],resolveProceed:true}});
+  await render(m);
+  await page.locator('#pvp-debrief[open]').waitFor({state:'visible'});
+  assert.equal(await page.locator('#board .arena-side').count(),2);
+  assert.equal(await page.locator('#pvp-debrief .quick-debrief h2').innerText(),'Engagement won');
+  assert.match(await page.locator('#pvp-report-clock').innerText(),/Auto continue/);
+  assert.match(await page.locator('#board .fx-score').innerText(),/28 : 20/);
+  await page.locator('#pvp-continue').click();
+  await page.waitForFunction(()=>document.getElementById('pvp-continue')?.textContent.includes('Waiting for opponent'));
+  assert.equal(await page.locator('#pvp-continue').isDisabled(),true);
+  // An authoritative next phase closes the modal without skipping network progression.
+  await render(fixture('prepare',{phase:'prepare',round:4}));
+  assert.equal(await page.locator('#pvp-debrief').isVisible(),false);
  });
  await capture('command-final-round',async()=>{
   const p={...own,life:9,cp:20,shop:[{id:'regen',name:'Regeneration',cost:2,owned:true,desc:'Restore 2 HP.'},{id:'restore',name:'Restore',cost:10,owned:false,desc:'Restore HP.'}]};

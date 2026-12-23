@@ -78,7 +78,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  let dailyDay='';setInterval(()=>{const day=dailyItem()?.d.day;if(day!==dailyDay){dailyDay=day;refreshDaily()}},60000);
  const briefings=document.createElement('details');briefings.className='v1180-briefings';
  briefings.innerHTML='<summary>'+icon('layers')+'<span>Command Center</span>'+icon('chev','v1180-chevron')+'</summary>';
- const commandHost=document.createElement('div');briefings.append(commandHost);panels.play.append(briefings);
+ const commandHost=document.createElement('div');briefings.append(commandHost);panels.profile.insertBefore(briefings,menus['sign-out']);
  const command=mountCommandCenter(commandHost,{getProfile,onAction:onCommand,motion:motionAllowed});
  briefings.addEventListener('toggle',()=>command.show());
  const patchButton=document.createElement('button');patchButton.type='button';patchButton.className='v11-row-link patch-notes-link';patchButton.innerHTML=icon('layers')+'<span><b>Patch Notes</b><small>Version history and latest updates</small></span>'+icon('chev');patchButton.onclick=()=>command.openPatchNotes();panels.profile.insertBefore(patchButton,menus['sign-out']);

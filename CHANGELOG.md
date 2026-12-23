@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.16 — Warfare and Career presentation parity (2026-12-23)
+
+- Social and Ranked Warfare use the Career-style battlefield, damage animation and engagement debrief with live authoritative timers and readiness.
+- Advanced Recon uses the actual card artwork, with separate Recon and Systems Sabotage confirmation. Command confirmation stays visible while scrolling abilities; full-size cards stay reachable on short screens.
+- Moved the redundant Command Center shortcut from Play to Profile. All existing tools and in-match abilities remain available.
+
 ## v1.2.15 — Boomerang balance adjustment (2026-12-23)
 
 - Boomerang now costs 6 CP instead of 3 CP across every supported faction and game mode.
