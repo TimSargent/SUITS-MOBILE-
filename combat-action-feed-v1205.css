@@ -388,3 +388,12 @@ body.suits-v11 .combat-round-line>.turn-chip{margin-left:auto;white-space:nowrap
  body.suits-v11 .v1172-active-hand .phase-tracker{margin-block:1px 2px}
  body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned .v11-intel-rail:not(:has(.boffin-intel,.v11-intel-summary)){min-height:14px;height:14px;max-height:14px}
 }
+/* At 320px two effects still share one row. Use +N as the compact
+   disclosure control; its accessible label still spells out the action. */
+@media(max-width:350px){
+ .cp-status-stack>.warp-banner{flex:0 1 32%;font-size:10px;padding:3px 4px}
+ .cp-status-stack .cp-status-disclosure>summary{min-width:28px;max-width:32px;padding:4px;text-align:center}
+ .cp-status-stack .cp-status-extra-label{display:none}
+ .cp-status-stack>.cp-status-rail>.cp-status-banner{padding:3px 4px;overflow-wrap:anywhere}
+}
+.cp-status-disclosure>summary{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}
