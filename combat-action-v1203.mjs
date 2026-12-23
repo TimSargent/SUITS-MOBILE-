@@ -37,6 +37,14 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
     timer=setTimeout(finish,ACTION_FADE_OUT_MS);
   };
   scene.dataset.phase='showing';
+  // Align with the engagement line when the live battlefield is present.
+  // A fixed anchor leaves both card rows at their original dimensions.
+  const divider=doc.querySelector?.('#game .arena :is(.arena-divider,.fx-score)');
+  const bounds=divider?.getBoundingClientRect();
+  if(bounds&&bounds.height>0&&scene.style){
+    const height=doc.defaultView?.innerHeight||0;
+    if(height>0)scene.style.setProperty('--action-anchor-y',Math.min(height-102,Math.max(102,bounds.top+bounds.height/2))+'px');
+  }
   doc.body.append(scene);
   timer=setTimeout(dismiss,Math.max(0,hold-(motion?ACTION_FADE_OUT_MS:0)));
   return {dismiss,cancel:()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove()}};
@@ -44,7 +52,7 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
 
 // Mount a short, non-interactive scene outside the battle renderer so that
 // repainting the board cannot reset it. The caller owns combat/clock locking.
-export function mountReactionAction(story,{targetCard='',motion=true,document:doc=globalThis.document,onComplete=()=>{}}={}){
+export function mountReactionAction(story,{motion=true,document:doc=globalThis.document,onComplete=()=>{}}={}){
   const scene=doc.createElement('div');scene.className='combat-action-scene';scene.dataset.kind=story.kind;scene.dataset.side=String(story.side);
   scene.dataset.motion=motion?'on':'off';scene.dataset.removed=String(story.removed);
   scene.setAttribute('role','status');scene.setAttribute('aria-live','polite');scene.setAttribute('aria-atomic','true');
@@ -57,7 +65,6 @@ export function mountReactionAction(story,{targetCard='',motion=true,document:do
   add(from,'small','combat-action-label','Removed '+story.sourceRank);add(from,'strong','combat-action-number',String(story.sourcePoints));add(from,'small','combat-action-label','Combat points');
   const path=add(transfer,'div','combat-action-path','→');path.setAttribute('aria-hidden','true');
   const to=add(transfer,'div','combat-action-node combat-action-target');
-  if(targetCard){const picture=add(to,'div','combat-action-card');picture.innerHTML=targetCard;picture.setAttribute('aria-hidden','true');picture.querySelectorAll('button').forEach(b=>{b.disabled=true;b.tabIndex=-1;});}
   add(to,'small','combat-action-label',story.targetLabel);add(to,'strong','combat-action-number',story.targetValue);
   add(panel,'p','combat-action-outcome',story.outcome);
   add(panel,'p','combat-action-bank',(story.side===0?'Your':'Enemy')+' CP: '+story.cpBefore+' → '+story.cpAfter);
