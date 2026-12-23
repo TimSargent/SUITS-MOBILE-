@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 484**
+**Development commits: 485**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.17 | 2026-12-23 | v1.2.17: draw a new random Career opponent after each match | [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) |
 | 1.2.16 | 2026-12-23 | v1.2.16: suspend player chat and improve release history | [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) |
 | 1.2.16 | 2026-12-23 | SUITS v1.2.16: unify Warfare presentation with Career and declutter Play | [2ea3c9be](https://github.com/TimSargent/SUITS-MOBILE-/commit/2ea3c9be130dcda7f85c4b23abc805ec0942c3c6) |
 | 1.2.15 | 2026-12-23 | SUITS v1.2.15 — increase Boomerang to 6 CP across client and multiplayer | [d8226f54](https://github.com/TimSargent/SUITS-MOBILE-/commit/d8226f549b6e84ed3c30bcd20c94c70e7c17ef97) |
@@ -228,6 +229,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) — v1.2.17: draw a new random Career opponent after each match
 - [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) — v1.2.16: suspend player chat and improve release history
 - [6416a0ec](https://github.com/TimSargent/SUITS-MOBILE-/commit/6416a0ec8eb10899ae13e6a5bbcb50155f56c17c) — Polish Warfare debrief details and clear acknowledged action status
 - [2ea3c9be](https://github.com/TimSargent/SUITS-MOBILE-/commit/2ea3c9be130dcda7f85c4b23abc805ec0942c3c6) — SUITS v1.2.16: unify Warfare presentation with Career and declutter Play
