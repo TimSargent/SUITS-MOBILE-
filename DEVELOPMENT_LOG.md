@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 481**
+**Development commits: 484**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.16 | 2026-12-23 | v1.2.16: suspend player chat and improve release history | [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) |
+| 1.2.16 | 2026-12-23 | SUITS v1.2.16: unify Warfare presentation with Career and declutter Play | [2ea3c9be](https://github.com/TimSargent/SUITS-MOBILE-/commit/2ea3c9be130dcda7f85c4b23abc805ec0942c3c6) |
 | 1.2.15 | 2026-12-23 | SUITS v1.2.15 — increase Boomerang to 6 CP across client and multiplayer | [d8226f54](https://github.com/TimSargent/SUITS-MOBILE-/commit/d8226f549b6e84ed3c30bcd20c94c70e7c17ef97) |
 | 1.2.14 | 2026-12-23 | SUITS v1.2.14 — presentation-only battlefield, reaction and results polish | [cb2950fb](https://github.com/TimSargent/SUITS-MOBILE-/commit/cb2950fb81478117d6f5fd6f803a83f50bfeb4bc) |
 | 1.2.13 | 2026-12-23 | hotfix(v1.2.13): invalidate stale CP-status modules across all client entrypoints | [d7b9c7f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/d7b9c7f5d1825c174a15ba2d2631273c31a4e3d2) |
@@ -226,6 +228,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) — v1.2.16: suspend player chat and improve release history
+- [6416a0ec](https://github.com/TimSargent/SUITS-MOBILE-/commit/6416a0ec8eb10899ae13e6a5bbcb50155f56c17c) — Polish Warfare debrief details and clear acknowledged action status
+- [2ea3c9be](https://github.com/TimSargent/SUITS-MOBILE-/commit/2ea3c9be130dcda7f85c4b23abc805ec0942c3c6) — SUITS v1.2.16: unify Warfare presentation with Career and declutter Play
 - [a5ed3e98](https://github.com/TimSargent/SUITS-MOBILE-/commit/a5ed3e988cec8d16b914fcf7cd0df30243c8353a) — Update Boomerang CP secrecy fixture for six-point price
 - [d8226f54](https://github.com/TimSargent/SUITS-MOBILE-/commit/d8226f549b6e84ed3c30bcd20c94c70e7c17ef97) — SUITS v1.2.15 — increase Boomerang to 6 CP across client and multiplayer
 - [cb2950fb](https://github.com/TimSargent/SUITS-MOBILE-/commit/cb2950fb81478117d6f5fd6f803a83f50bfeb4bc) — SUITS v1.2.14 — presentation-only battlefield, reaction and results polish
