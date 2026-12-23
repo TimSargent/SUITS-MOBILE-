@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 444**
+**Development commits: 447**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.9 | 2026-12-22 | SUITS v1.2.9 playtest — battlefield-first targeting and readable status panels | [a02895db](https://github.com/TimSargent/SUITS-MOBILE-/commit/a02895dbceb0bf6f1d391d9dba88ce83aa558dff) |
 | 1.2.8 | 2026-12-22 | SUITS v1.2.8 playtest — stable card sizing, deduplicated announcements, Reverse damage clarity | [8988dcad](https://github.com/TimSargent/SUITS-MOBILE-/commit/8988dcada34ce6b7b1b3129b11f05f472ee9c969) |
 | 1.2.7 | 2026-12-22 | Release SUITS v1.2.7 — uniform CP ability status and multiplayer secrecy | [513444a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/513444a7eea9b169cac85d0b2bf18c135225cb18) |
 | 1.2.6 | 2026-12-22 | Release SUITS v1.2.6 — Tactical secrecy and public ability status | [33166859](https://github.com/TimSargent/SUITS-MOBILE-/commit/3316685971417615195b9929358b404b877830e8) |
@@ -213,6 +214,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-22
 
+- [f1931e7d](https://github.com/TimSargent/SUITS-MOBILE-/commit/f1931e7d8a52f231d54bce614bdb56fd26dea992) — Exercise actual battlefield targeting and reset per-match selections in mobile fixtures
+- [ab252d5e](https://github.com/TimSargent/SUITS-MOBILE-/commit/ab252d5e7faa030847db55a8bcb7b49a036fb051) — Constrain CP status disclosure geometry on narrow mobile viewports
+- [a02895db](https://github.com/TimSargent/SUITS-MOBILE-/commit/a02895dbceb0bf6f1d391d9dba88ce83aa558dff) — SUITS v1.2.9 playtest — battlefield-first targeting and readable status panels
 - [8988dcad](https://github.com/TimSargent/SUITS-MOBILE-/commit/8988dcada34ce6b7b1b3129b11f05f472ee9c969) — SUITS v1.2.8 playtest — stable card sizing, deduplicated announcements, Reverse damage clarity
 - [513444a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/513444a7eea9b169cac85d0b2bf18c135225cb18) — Release SUITS v1.2.7 — uniform CP ability status and multiplayer secrecy
 - [33166859](https://github.com/TimSargent/SUITS-MOBILE-/commit/3316685971417615195b9929358b404b877830e8) — Release SUITS v1.2.6 — Tactical secrecy and public ability status
