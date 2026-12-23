@@ -350,6 +350,35 @@ try{
    assert.ok(await page.locator('.pvp-end button[data-action="return-lobby"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
   });
  }
+ // Patch Notes is usable even when remote history cannot be loaded.
+ await capture('patch-notes',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(async()=>{
+   const {createPatchDialog}=await import('./patch-notes-v1115.mjs?v=1216');
+   window.__patchDialog=createPatchDialog();window.__patchDialog.open();
+  });
+  const dialog=page.locator('.patch-notes-dialog');
+  await dialog.locator('.patch-latest summary').waitFor();
+  assert.match(await dialog.locator('.patch-latest').innerText(),/v1.2.16/);
+  assert.match(await dialog.locator('.patch-latest').innerText(),/Player chat is temporarily disabled/);
+  const bounds=await dialog.locator('.patch-scroll').evaluate(e=>({height:e.clientHeight,total:e.scrollHeight}));
+  assert.ok(bounds.height>120&&bounds.total>bounds.height,JSON.stringify(bounds));
+  assert.ok(await dialog.locator('.patch-close').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+  assert.equal(await dialog.locator('details[open]').count(),1);
+  await dialog.locator('input').fill('boomerang 6 CP');
+  await dialog.getByText('v1.2.15 · Boomerang balance adjustment',{exact:true}).waitFor();
+  assert.match(await dialog.innerText(),/costs 6 CP/);
+  await dialog.locator('input').fill('not-a-real-ability-q8');
+  assert.equal(await dialog.locator('.patch-empty').isVisible(),true);
+  await dialog.locator('input').fill('');
+  await page.setViewportSize({width:320,height:568});
+  assert.ok(await dialog.locator('.patch-close').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1));
+  assert.equal(await page.locator('.war-comms-trigger').count(),0);
+  await page.setViewportSize({width:390,height:844});
+  return bounds;
+ });
+ await page.locator('.patch-close').click();
+ assert.equal(await page.locator('.patch-notes-dialog').isVisible(),false);
  assert.deepEqual(errors,[]);
  assert.deepEqual(failures,[]);
  console.log('Visual Warfare regression passed: '+results.length+' screenshots, '+engine);

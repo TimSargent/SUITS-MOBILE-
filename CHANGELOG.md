@@ -9,6 +9,8 @@ Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 - Social and Ranked Warfare use the Career-style battlefield, damage animation and engagement debrief with live authoritative timers and readiness.
 - Advanced Recon uses the actual card artwork, with separate Recon and Systems Sabotage confirmation. Command confirmation stays visible while scrolling abilities; full-size cards stay reachable on short screens.
 - Moved the redundant Command Center shortcut from Play to Profile. All existing tools and in-match abilities remain available.
+- Player chat is temporarily disabled in Warfare and Tables while additional safety and moderation protections are developed. Gameplay, scoring and progression are unchanged.
+- Patch Notes now highlights the latest update and offers a searchable, expandable release history in Profile.
 
 ## v1.2.15 — Boomerang balance adjustment (2026-12-23)
 

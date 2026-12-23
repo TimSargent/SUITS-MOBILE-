@@ -18,8 +18,9 @@ export function tablesRecaps(m,seats){
 }
 export function splitRecap(body){const i=body.indexOf(' | HP: ');return i<0?[body,null]:[body.slice(0,i),body.slice(i+3)]}
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n};
-export function mountWarComms({api,mode,enabled=true}){
- if(!enabled)return {set(){}};
+export const PLAYER_CHAT_ENABLED=false;
+export function mountWarComms({api,mode,enabled=PLAYER_CHAT_ENABLED}){
+ if(!PLAYER_CHAT_ENABLED||!enabled)return {set(){}};
  if(!document.querySelector('link[data-war-comms]')){const style=el('link');style.rel='stylesheet';style.href='./war-comms-v2.css';style.dataset.warComms='';document.head.append(style)}
 
  const trigger=el('button');trigger.type='button';trigger.className='war-comms-trigger';trigger.hidden=true;trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');const unreadBadge=el('span');unreadBadge.className='war-comms-unread';unreadBadge.hidden=true;trigger.append(el('span','COMMS'),unreadBadge);

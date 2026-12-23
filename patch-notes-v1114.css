@@ -1,1 +1,19 @@
-.patch-notes-link{width:100%;text-align:left;margin-top:7px}.patch-notes-dialog{width:min(92vw,470px);max-height:85dvh;overflow:auto;overscroll-behavior:contain}.patch-notes-dialog[open]{display:flex;flex-direction:column;gap:8px}.patch-header{flex:none}.patch-header h2{font-family:"Suits Stencil",system-ui;font-size:22px}.patch-scroll{min-height:0;overflow:auto;overscroll-behavior:contain}.patch-scroll section{padding:10px 0;border-bottom:1px solid #34343a}.patch-scroll section b{display:block;color:#f1f1f3}.patch-scroll section p{line-height:1.45;margin:5px 0;color:#b9b9c0}.patch-date{display:block;color:#92929b;margin-top:3px}.patch-close{flex:none;position:sticky;bottom:0}
+/* The release archive has its own fixed scroll region; keep search and Close visible. */
+.patch-notes-link{width:100%;text-align:left;margin-top:7px}
+.patch-notes-dialog{box-sizing:border-box;width:min(92vw,470px);height:min(85dvh,680px);max-height:calc(100dvh - 24px);overflow:hidden;overscroll-behavior:contain}
+.patch-notes-dialog[open]{display:flex;flex-direction:column;gap:8px}
+.patch-header,.patch-search,.patch-count,.patch-close{flex:none}
+.patch-header h2{font-family:"Suits Stencil",system-ui;font-size:22px;margin:0 0 4px}
+.patch-search{display:grid;gap:5px;font-size:12px;color:#b9b9c0}
+.patch-search input{box-sizing:border-box;width:100%;min-height:40px;padding:8px 10px;background:#16191d;border:1px solid #454951;border-radius:8px;color:#f1f1f3;font:inherit;font-size:16px}
+.patch-count{color:#a9abb1}
+.patch-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.patch-scroll section{padding:10px 0;border-bottom:1px solid #34343a}
+.patch-scroll summary{cursor:pointer;color:#f1f1f3;line-height:1.4;min-height:36px}
+.patch-scroll summary b{font-weight:700}
+.patch-current{display:block;color:#dbc69e;font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:3px}
+.patch-scroll ul{padding-left:19px;margin:9px 0 3px;color:#c6c7cc}
+.patch-scroll li{line-height:1.5;margin:7px 0}
+.patch-date{display:block;color:#a2a4ad;margin-top:3px}
+.patch-empty{color:#b9b9c0}
+.patch-close{width:100%}

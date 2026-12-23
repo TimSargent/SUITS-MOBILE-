@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {warfareRecap,tablesRecaps,QUICK,splitRecap} from './war-comms-v1.mjs';
+import {warfareRecap,tablesRecaps,QUICK,splitRecap,mountWarComms,PLAYER_CHAT_ENABLED} from './war-comms-v1.mjs';
 test('Warfare recap uses settled score, damage and HP',()=>{
  const m={id:'m1',state:{phase:'resolve',result:{round:2,scores:[25,20],damage:[0,5],life:[15,10]},players:[{life:15},{life:10}]}};
  assert.deepEqual(warfareRecap(m,['Josh','Andrew']),[{key:'m1:2',body:'R2 · Josh wins 25–20 · Andrew −5 HP | HP: Josh 15 · Andrew 10'}]);
@@ -17,3 +17,12 @@ test('Tables never reads secret targets; summarizes only revealed history',()=>{
 test('Quick chat is fixed and unique',()=>{assert.equal(QUICK.length,6);assert.equal(new Set(QUICK).size,6)});
 
 test('STRATOS separates compact round text from remaining HP',()=>{assert.deepEqual(splitRecap('R2 · Andrew −7 HP | HP: Tim 15 · Andrew 8'),['R2 · Andrew −7 HP','HP: Tim 15 · Andrew 8']);assert.deepEqual(splitRecap('No damage'),['No damage',null]);});
+
+test('Player communications are disabled even when a caller requests them',()=>{
+ assert.equal(PLAYER_CHAT_ENABLED,false);
+ const api=()=>{throw Error('No network calls allowed')};
+ for(const mode of ['warfare','tables']){
+  assert.doesNotThrow(()=>mountWarComms({api,mode,enabled:true}).set({scope:'test'}));
+  assert.doesNotThrow(()=>mountWarComms({api,mode}).set({scope:'test'}));
+ }
+});
