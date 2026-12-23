@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 476**
+**Development commits: 477**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.13 | 2026-12-23 | hotfix(v1.2.13): invalidate stale CP-status modules across all client entrypoints | [d7b9c7f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/d7b9c7f5d1825c174a15ba2d2631273c31a4e3d2) |
 | 1.2.13 | 2026-12-23 | v1.2.13: compact redundant connected status on cramped Warfare screens | [1375bec8](https://github.com/TimSargent/SUITS-MOBILE-/commit/1375bec80a95ebc80233f30a045779ca39a6b1d3) |
 | 1.2.13 | 2026-12-23 | v1.2.13: integrate Warfare STRATOS toggle and verify visible advice | [10c2c8b4](https://github.com/TimSargent/SUITS-MOBILE-/commit/10c2c8b482e88581f50a0f30d55468f637fc3386) |
 | 1.2.13 | 2026-12-23 | v1.2.13: reclaim Warfare header and preserve full card rows on short screens | [f70afeb2](https://github.com/TimSargent/SUITS-MOBILE-/commit/f70afeb2f74d5f90ca4beeb6a01344b31a030702) |
@@ -223,6 +224,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [d7b9c7f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/d7b9c7f5d1825c174a15ba2d2631273c31a4e3d2) — hotfix(v1.2.13): invalidate stale CP-status modules across all client entrypoints
 - [1375bec8](https://github.com/TimSargent/SUITS-MOBILE-/commit/1375bec80a95ebc80233f30a045779ca39a6b1d3) — v1.2.13: compact redundant connected status on cramped Warfare screens
 - [10c2c8b4](https://github.com/TimSargent/SUITS-MOBILE-/commit/10c2c8b482e88581f50a0f30d55468f637fc3386) — v1.2.13: integrate Warfare STRATOS toggle and verify visible advice
 - [f70afeb2](https://github.com/TimSargent/SUITS-MOBILE-/commit/f70afeb2f74d5f90ca4beeb6a01344b31a030702) — v1.2.13: reclaim Warfare header and preserve full card rows on short screens
