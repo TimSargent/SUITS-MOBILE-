@@ -54,7 +54,7 @@ test('clock does not expire during announcements or reset the player’s remaini
  clock.clear();assert.equal(clock.active(),false);
 });
 
-test('announcement can be dismissed, automatically cancelled, and never completes twice',async()=>{
+test('informational announcement is buttonless, automatically dismissed, and cancellable',async()=>{
  const {mountAbilityAction}=await import('./combat-action-feed-v1205.mjs');
  class Element{
   constructor(tag){this.tag=tag;this.dataset={};this.children=[];this.handlers={};this.attributes={}}
@@ -65,10 +65,11 @@ test('announcement can be dismissed, automatically cancelled, and never complete
  }
  const doc={body:new Element('body'),createElement:tag=>new Element(tag)};
  let callbacks=0;
- const cancel=mountAbilityAction({side:1,kind:'warp-world',title:'Enemy Warp World activated',detail:'Reversed scoring.',result:'LOWEST TOTAL SCORE WINS',cost:6},{document:doc,motion:false,onComplete:()=>callbacks++});
+ const cancel=mountAbilityAction({side:1,kind:'warp-world',title:'Enemy Warp World activated',detail:'Reversed scoring.',result:'LOWEST TOTAL SCORE WINS',cost:6,hold:15},{document:doc,motion:false,onComplete:()=>callbacks++});
  const scene=doc.body.children[0];assert.equal(scene.dataset.motion,'off');assert.equal(scene.attributes['aria-live'],'polite');
- const button=scene.children[0].children.at(-1);assert.equal(button.textContent,'Continue');button.handlers.click();
- assert.equal(callbacks,1);assert.equal(doc.body.children.length,0);cancel();button.handlers.click();assert.equal(callbacks,1);
+ assert.equal(scene.children[0].children.some(e=>e.tag==='button'),false);
+ await new Promise(resolve=>setTimeout(resolve,45));
+ assert.equal(callbacks,1);assert.equal(doc.body.children.length,0);cancel();assert.equal(callbacks,1);
  const stop=mountAbilityAction({side:0,kind:'annex',title:'Your Annex',detail:'Cards swapped.'},{document:doc,onComplete:()=>callbacks++});stop();
  assert.equal(doc.body.children.length,0);assert.equal(callbacks,1);
 });
