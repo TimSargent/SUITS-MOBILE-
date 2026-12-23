@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.15 — Boomerang balance adjustment (2026-12-23)
+
+- Boomerang now costs 6 CP instead of 3 CP across every supported faction and game mode.
+- Boomerang's targeting, replacement restrictions and reaction interactions are unchanged.
+
 ## v1.2.14 — Battlefield presentation polish (2026-12-23)
 
 - Replacement instructions appear in the action area instead of consuming a duplicate battlefield banner.

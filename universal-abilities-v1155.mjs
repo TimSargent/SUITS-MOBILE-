@@ -2,7 +2,7 @@
 export const UNIVERSAL=Object.freeze([
  {id:'zombify',name:'Zombify',cost:1,desc:'Recover a discarded card at −2 attack. Exile it after deployment.'},
  {id:'illegal-upgrade',name:'Illegal Upgrade',cost:2,desc:'Choose two discarded cards. Each gains +2 attack for this match.'},
- {id:'boomerang',name:'Boomerang',cost:3,desc:'Return an enemy deployment to hand. It cannot deploy again this engagement; the enemy may replace it.'},
+ {id:'boomerang',name:'Boomerang',cost:6,desc:'Return an enemy deployment to hand. It cannot deploy again this engagement; the enemy may replace it.'},
  {id:'warp-world',name:'Warp World',cost:6,desc:'Lowest total score wins this engagement. Announced before combat.'},
  {id:'shield-breaker',name:'Shield Breaker',cost:6,desc:'Halve the target’s highest deployed attack value (round down), then exile it.'},
  {id:'annex',name:'Annex',cost:7,desc:'Exchange ownership of one deployed card from each side for this match. Entry effects retrigger.'}

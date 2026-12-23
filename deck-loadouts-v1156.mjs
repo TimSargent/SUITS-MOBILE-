@@ -3,7 +3,8 @@ export const DECK_LIMIT=10,ABILITY_LIMIT=5;
 export const DECK_FACTIONS=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline'];
 import {REACTIONS} from './combat-reactions-v1202.mjs';
 const reactionIds=new Set(REACTIONS.map(a=>a.id));
-const universal=[['zombify','Zombify',1],['illegal-upgrade','Illegal Upgrade',2],['boomerang','Boomerang',3],['warp-world','Warp World',6],['shield-breaker','Shield Breaker',6],['annex','Annex',7]];
+import {UNIVERSAL} from './universal-abilities-v1155.mjs';
+const universal=UNIVERSAL.map(({id,name,cost})=>[id,name,cost]);
 const faction={
  Diamonds:[['retreat','Tactical Retreat',2],['shield','Fortification',3],['recall','Veteran Recall',4],['elite','Elite Forces',7],['iron','Iron Fortress',11]],
  Verd:[['mutation','Mutation',2],['growth','Rapid Growth',3],['overgrowth','Overgrowth',4],['predatory','Predatory Instinct',8],['apex','Apex Evolution',12],['symbiosis','Symbiosis',5,'solo-tables'],['parasitic-roots','Parasitic Roots',4,'solo'],['mass-extinction','Mass Extinction',15,'solo'],['undying-roots','Undying Roots',10,'solo']],

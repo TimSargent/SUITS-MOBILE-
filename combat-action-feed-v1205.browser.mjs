@@ -55,7 +55,7 @@ try{
    else {const actor=kind==='pending-enemy'?1:0;s.players[actor].ability='boomerang';s.universalPending={side:actor,kind:'boomerang',enemySlots:[{rank:13,slot:0},{rank:7,slot:1}],slots:null};}
    render();
   }else if(kind==='hidden'){
-   s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:3});
+   s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:6});
    render();presentAbilityUpdates(()=>render());
   }else{
    s.phase='play';s.turn=1;Object.assign(s.players[0],{played:[14,6,5],hand:[4,2]});Object.assign(s.players[1],{played:[13,7,3],hand:[8,9],ability:'boomerang'});

@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.15",
+    "title": "Boomerang balance adjustment",
+    "date": "2026-12-23",
+    "changes": [
+      "Boomerang now costs 6 CP instead of 3 CP across every supported faction and game mode.",
+      "Boomerang's targeting, replacement restrictions and reaction interactions are unchanged."
+    ]
+  },
+  {
     "version": "1.2.14",
     "title": "Battlefield presentation polish",
     "date": "2026-12-23",

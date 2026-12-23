@@ -1,7 +1,7 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
-import {showActionScene,mountReactionAction} from './combat-action-v1203.mjs?v=1214';
-import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1214';
+import {showActionScene,mountReactionAction} from './combat-action-v1203.mjs?v=1215';
+import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1215';
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
 import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
 
