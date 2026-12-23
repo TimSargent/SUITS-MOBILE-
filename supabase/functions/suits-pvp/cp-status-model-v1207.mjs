@@ -65,7 +65,18 @@ function publicEvent(e,put,resolved,viewer){
  else if(id==='undying-roots')put(actor,id,'resolved','DISCARDED CARD RESTORED');
  else if(id==='mass-extinction')put(actor,id,'resolved','−'+n(e.damage)+' ENEMY HP');
  else if(id==='synaptic-network')put(actor,id,'resolved',e.returned?'RESERVED UNIT RETURNED':'RESERVED UNIT DEPLOYED');
- else if(id==='reverse')put(e.side??actor,id,e.kind==='reverse-hp'&&!resolved?'active':'resolved',e.kind==='reverse-hp'?(resolved?'−'+n(e.damage??e.amount)+' ENEMY HP':'HP DAMAGE AT RESOLUTION'):Number.isFinite(e.before)&&Number.isFinite(e.after)?e.before+' → '+e.after+' POINTS':'COMBAT VALUE REDUCED');
+ else if(id==='reverse'){
+  const owner=e.side??actor,hpTarget=(e.actor??(1-owner))===viewer?'YOUR':'ENEMY';
+  let detail;
+  if(e.kind==='reverse-hp'){
+   const potential=n(e.amount);
+   if(!resolved)detail='UP TO '+potential+' DAMAGE TO '+hpTarget+' HP AT RESOLUTION';
+   else if(!Number.isFinite(e.damage))detail='ACTUAL HP LOSS UNRECORDED · '+potential+' POTENTIAL';
+   else if(e.damage===0)detail='NO ADDITIONAL HP LOST · '+(hpTarget==='YOUR'?'YOU WERE':'ENEMY WAS')+' ALREADY DEFEATED';
+   else detail=hpTarget+' HP −'+e.damage+(e.damage<potential?' · '+potential+' POTENTIAL':'');
+  }else detail=Number.isFinite(e.before)&&Number.isFinite(e.after)?e.before+' → '+e.after+' POINTS':'COMBAT VALUE REDUCED';
+  put(owner,id,e.kind==='reverse-hp'&&!resolved?'active':'resolved',detail);
+ }
 }
 function deploymentStatuses(p,actor,id,target,resolved,put){
  const played=p.played??[];

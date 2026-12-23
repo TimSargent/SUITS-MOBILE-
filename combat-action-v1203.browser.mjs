@@ -70,7 +70,7 @@ try{
   await scene.waitFor({state:'detached'});
   await page.evaluate(()=>window.__reactionTest(6,14,false,false,true));
   await page.locator('[data-action="reaction-hp"]').click();
-  await check('reverse-hp',/−6[\s\S]*Direct damage at resolution/);
+  await check('reverse-hp',/(Your|Enemy) HP · (?:up to|actual)[\s\S]*−6[\s\S]*(?:Up to 6 direct damage at resolution|6 HP applied of 6 potential)/);
   assert.equal(await page.locator('#engagement-dialog').evaluate(x=>x.open),false);
   await page.waitForTimeout(350);
   await page.screenshot({path:resolve(dir,'reverse-hp-'+width+'.png')});

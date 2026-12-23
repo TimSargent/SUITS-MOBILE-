@@ -72,3 +72,17 @@ test('announcement can be dismissed, automatically cancelled, and never complete
  const stop=mountAbilityAction({side:0,kind:'annex',title:'Your Annex',detail:'Cards swapped.'},{document:doc,onComplete:()=>callbacks++});stop();
  assert.equal(doc.body.children.length,0);assert.equal(callbacks,1);
 });
+test('prior round Boomerang, Recon and Sabotage scenes never replay in the next Command phase',()=>{
+ const s=fixture(),feed=createActionFeed();s.round=2;s.phase='play';
+ s.universalEvents=[{kind:'boomerang',side:1,target:0,rank:14}];
+ s.reconLog=[{side:0,ownRank:2,opposingRank:9}];
+ s.sabotageLog=[{actor:0,target:1,rank:8}];
+ const first=feed(s);assert.equal(first.filter(x=>['boomerang','advanced-recon','systems-sabotage'].includes(x.kind)).length,3);
+ s.phase='resolve';s.result={round:2};assert.deepEqual(feed(s),[]);
+ s.round=3;s.phase='shop';assert.deepEqual(feed(s),[]);
+ // next() clears logs, then a genuinely new Boomerang in the new engagement
+ // must receive its full card-specific announcement, not a generic fallback.
+ delete s.universalEvents;delete s.reconLog;delete s.sabotageLog;s.phase='prepare';assert.deepEqual(feed(s),[]);
+ s.phase='play';s.universalEvents=[{kind:'boomerang',side:1,target:0,rank:14}];const next=feed(s);
+ assert.equal(next.length,1);assert.match(next[0].detail,/Your 14 returned to hand/);assert.deepEqual(feed(s),[]);
+});

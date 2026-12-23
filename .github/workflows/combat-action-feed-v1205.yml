@@ -1,7 +1,7 @@
 name: Combat action announcements playtest
 on:
   push:
-    branches: [combat-action-feed-v1205-playtest, combat-visibility-v1206-playtest, cp-status-v1207-playtest]
+    branches: [combat-action-feed-v1205-playtest, combat-visibility-v1206-playtest, cp-status-v1207-playtest, cp-status-v1208-playtest]
   workflow_dispatch:
 permissions:
   contents: read

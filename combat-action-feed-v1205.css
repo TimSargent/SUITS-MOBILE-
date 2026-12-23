@@ -21,3 +21,58 @@ body[data-screen="combat"]:has(.warp-banner) .arena{border-color:#a280ce!importa
 .cp-status-banner[data-fresh="true"],.warp-banner[data-fresh="true"]{animation:cp-status-reveal .62s ease-out both}
 @keyframes cp-status-reveal{0%{opacity:.35;transform:translateY(-5px);filter:brightness(1.7)}100%{opacity:1;transform:translateY(0);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.cp-status-banner[data-fresh="true"],.warp-banner[data-fresh="true"]{animation:none}}
+
+/* v1.2.8: one horizontal strip, never a growing stack of status tiles.
+   Active effects lead; completed effects remain accessible by swiping. */
+.cp-status-rail{display:flex;flex-wrap:nowrap;align-items:stretch;flex:0 0 auto;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#68615a transparent;margin:3px 0;padding-bottom:2px}
+.cp-status-completed{display:flex;flex:none;align-items:stretch;gap:5px;min-width:0}
+.cp-status-rail .cp-status-banner{box-sizing:border-box;flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;width:max-content;max-width:none;padding:5px 8px;font-size:11px;line-height:1.2;white-space:nowrap}
+.cp-status-rail .cp-status-banner b{font-size:11px;line-height:1.2;white-space:nowrap}
+.cp-status-rail .cp-status-banner span{white-space:nowrap;opacity:.95}
+.cp-status-rail>.cp-status-banner[data-state="active"]{border-width:2px;padding:4px 7px}
+.cp-status-rail>.cp-status-completed:only-child:has(>.cp-status-banner:only-child){flex:1 0 auto}
+.cp-status-rail>.cp-status-completed:only-child>.cp-status-banner:only-child{flex:1 0 auto}
+body .warp-banner{flex:none;margin:3px 0;padding:6px 8px;line-height:1.25}
+.cp-status-rail:focus-visible{outline:2px solid #d9c18f;outline-offset:2px}
+
+/* Cards are sized from the available row WIDTH and viewport only, never
+   the remaining arena height. Let the arena scroll on short displays;
+   preserve the hand and fixed HUD rows. No banner can compress a card. */
+body.suits-v11 :is(#game,#board)>.table-layout>.arena.v11-zoned,
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena.v11-zoned{
+ grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr);
+ min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+}
+body.suits-v11 :is(#game,#board)>.table-layout>.arena.v11-zoned .arena-side,
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena.v11-zoned .arena-side{
+ min-height:min-content;overflow:visible;
+}
+body.suits-v11 :is(#game,#board)>.table-layout>.arena.v11-zoned .arena-side>.cards,
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena.v11-zoned .arena-side>.cards{
+ container-type:inline-size;min-height:min-content;height:auto;overflow:visible;flex:1 0 auto;gap:6px;
+}
+body.suits-v11 :is(#game,#board)>.table-layout>.arena.v11-zoned .arena-side>.cards>.card,
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena.v11-zoned .arena-side>.cards>.table-slot{
+ width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)),calc(15.5dvh*.72))!important;
+ height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:18/25;flex:0 0 auto;
+}
+body.suits-v11 .table-battle[data-unified=true][data-focus=true]>.duel-layout>.arena.v11-zoned{
+ grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr);overflow-y:auto;overflow-x:hidden;
+}
+body.suits-v11 .table-battle[data-unified=true][data-focus=true]>.duel-layout>.arena.v11-zoned .arena-side{
+ grid-template-rows:auto minmax(min-content,1fr);min-height:min-content;overflow:visible;
+}
+body.suits-v11 .table-battle[data-unified=true][data-focus=true]>.duel-layout>.arena.v11-zoned .arena-side>.cards{
+ container-type:inline-size;height:auto;min-height:min-content;overflow:visible;
+}
+body.suits-v11 .table-battle[data-unified=true][data-focus=true]>.duel-layout>.arena.v11-zoned .arena-side>.cards>.table-slot{
+ width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)),calc(15.5dvh*.72))!important;
+ height:auto!important;aspect-ratio:18/25;flex:none;
+}
+body.suits-v11 :is(#game,#board)>.table-layout>.arena.v11-zoned,
+body.suits-v11 .table-battle[data-unified=true]>.duel-layout>.arena.v11-zoned{scrollbar-gutter:stable}
+/* Once an action is recorded in the public strip, retain just its necessary
+   interaction prompt; do not repeat the expanded activation alert. */
+:is(#game,#board,.combat-ability-alerts):has(.cp-status-rail) .combat-ability-alert:has(>.combat-ability-next){padding:3px;margin:2px 0;border-left-width:1px}
+:is(#game,#board,.combat-ability-alerts):has(.cp-status-rail) .combat-ability-alert:has(>.combat-ability-next)>:is(strong,span){display:none}
+:is(#game,#board,.combat-ability-alerts):has(.cp-status-rail) .combat-ability-alert:has(>.combat-ability-next)>.combat-ability-next{padding:4px 6px}

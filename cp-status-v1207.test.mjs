@@ -113,3 +113,19 @@ test('a publicly deployed boost resolves rather than mysteriously disappearing a
  const s=duel(),p=s.players[1];s.phase='play';p.ability='overclock';p.target=14;p.played=[14];recordCpEffect(s,1,'overclock','active','+4 SCORE');
  assert.equal(row(s,'overclock').state,'active');p.played=[];assert.equal(row(s,'overclock').state,'resolved');assert.match(row(s,'overclock').detail,/NO BONUS/);
 });
+test('Reverse pending and resolved HP status are viewer-relative and report actual damage only',()=>{
+ const s=duel();s.phase='play';const event={kind:'reverse-hp',side:1,actor:0,amount:6};s.reactionEvents=[event];
+ assert.match(row(s,'reverse').detail,/UP TO 6 DAMAGE TO YOUR HP/);
+ assert.match(duelAbilityStatuses(s,1).find(x=>x.id==='reverse').detail,/UP TO 6 DAMAGE TO ENEMY HP/);
+ s.phase='resolve';s.result={round:s.round};event.damage=0;
+ assert.match(row(s,'reverse').detail,/NO ADDITIONAL HP LOST · YOU WERE ALREADY DEFEATED/);
+ event.damage=2;assert.match(row(s,'reverse').detail,/YOUR HP −2 · 6 POTENTIAL/);
+});
+test('many status rows stay in a single horizontal strip; active effects precede grouped completed effects',()=>{
+ const s=duel();s.phase='play';recordCpEffect(s,1,'regen','resolved','+2 HP RESTORED');recordCpEffect(s,0,'advanced','resolved','ONE CARD DISCARDED');s.players[0].ghostRemaining=2;
+ const markup=statusRowsMarkup(duelAbilityStatuses(s,0));assert.equal((markup.match(/class="cp-status-rail"/g)||[]).length,1);
+ assert.match(markup,/data-state="active"[\s\S]*class="cp-status-completed"/);
+ assert.match(markup,/ENEMY REGENERATION RESOLVED/);assert.match(markup,/YOUR ADVANCED RECON RESOLVED/);
+ const css=readFileSync('combat-action-feed-v1205.css','utf8');assert.match(css,/\.cp-status-rail\{display:flex;flex-wrap:nowrap[^}]*overflow-x:auto/);
+ assert.match(css,/container-type:inline-size;min-height:min-content;height:auto/);
+});

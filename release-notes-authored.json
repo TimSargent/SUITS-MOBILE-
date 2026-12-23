@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.8",
+    "title": "Stable battlefield and clearer reactions",
+    "date": "2026-12-22",
+    "changes": [
+      "Ability scenes no longer replay previous-engagement events when the next Command phase begins. New activations still announce in sequence.",
+      "Public statuses use one swipeable strip with active abilities first and completed effects grouped. Battlefield card dimensions no longer depend on the height remaining after ability notices; short screens scroll the arena instead of shrinking cards.",
+      "Reverse distinguishes potential HP damage from the actual HP lost, including no additional damage if regular combat already defeated the target. Combat rules and CP costs are unchanged."
+    ]
+  },
+  {
     "version": "1.2.7",
     "title": "Uniform CP ability status",
     "date": "2026-12-22",

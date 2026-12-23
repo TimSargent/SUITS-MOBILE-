@@ -4,17 +4,17 @@ import {mountCardInspector} from './card-inspector-v1167.mjs?v=1201';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
-import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1185';
+import {hudHead,layoutBattle} from './suits-live-v1115.mjs?v=1208';
 import {healthMeter,updateHealthMeter,teamClass} from './match-hud-v1016.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
 import {alienCard,collectiveMatchAppearance} from './battle-cards-v1150.mjs?v=1201';
 import {raceCard,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs?v=1201';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs?v=1172';
-import {statusRowsMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1207';
+import {statusRowsMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1208';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1172';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.2.7';
+export const TABLES_UI_BUILD='1.2.8';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -180,7 +180,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   debrief.hidden=false;
  }
  function update(s){
-  if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;const alerts=['combat','reaction','reveal'].includes(m.phase)?combatAlerts((m.abilityEvents||[]).filter(e=>e.round===m.round),s.me,{label:cardLabel,replace:m.phase==='combat'&&!me.eliminated&&me.played.length<(me.limit??3)&&m.ownHand.length>0,turn:m.turn===s.me}):[];if(m.phase==='reaction'&&['boomerang','annex'].includes(m.ownReaction?.kind))alerts.push(pendingAlert(m.ownReaction.kind,true));const cp=Array.isArray(m.cpStatuses)?statusRowsMarkup(m.cpStatuses,{opponentName:screenName,fresh:trackCpStatuses(s.room.id??s.room.code??'table',m.round,m.cpStatuses)}):'';const markup=cp+alertsMarkup(Array.isArray(m.cpStatuses)?alerts.filter(x=>x.prompt||/ACTIVATING/.test(x.title)):alerts);if(abilityNotice.dataset.markup!==markup){abilityNotice.dataset.markup=markup;abilityNotice.innerHTML=markup}abilityNotice.hidden=!markup;
+  if(dead)return;const old=current?.match,m=s.match;current=s;const me=ownPlayer(),host=s.room.host===s.me;const alerts=['combat','reaction','reveal'].includes(m.phase)?combatAlerts((m.abilityEvents||[]).filter(e=>e.round===m.round),s.me,{label:cardLabel,replace:m.phase==='combat'&&!me.eliminated&&me.played.length<(me.limit??3)&&m.ownHand.length>0,turn:m.turn===s.me}):[];if(m.phase==='reaction'&&['boomerang','annex'].includes(m.ownReaction?.kind))alerts.push(pendingAlert(m.ownReaction.kind,true));const cp=Array.isArray(m.cpStatuses)?statusRowsMarkup(m.cpStatuses,{opponentName:screenName,fresh:trackCpStatuses(s.room.id??s.room.code??'table',m.round,m.cpStatuses)}):'';const markup=cp+alertsMarkup(Array.isArray(m.cpStatuses)?alerts.filter(x=>x.prompt||/ACTIVATING/.test(x.title)):alerts);if(abilityNotice.dataset.markup!==markup){const railScroll=abilityNotice.querySelector('.cp-status-rail')?.scrollLeft??0;abilityNotice.dataset.markup=markup;abilityNotice.innerHTML=markup;const rail=abilityNotice.querySelector('.cp-status-rail');if(rail&&old?.round===m.round)rail.scrollLeft=railScroll}abilityNotice.hidden=!markup;
   if(old?.round!==m.round){selection=null;shopChoice=null;boostRank=null;otherRank=null;commandKey='';}
   if(!old){effects.begin(me.faction,m.players.find(p=>p.id!==s.me)?.faction,{hasDebrief:true})}
   if(m.round!==seenRound){seenRound=m.round;effects.round(me.faction,m.round,{quiet:!old&&m.round>1})}

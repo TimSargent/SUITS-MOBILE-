@@ -5,14 +5,15 @@ export function reactionStory(event, cpBefore, label=String) {
   const ghost=event.kind==='ghost', card=event.kind==='reverse-card', cost=ghost?2:4;
   const side=event.side===0?'Your':'Enemy';
   const source=event.source==='boomerang'?'Boomerang':'Systems Sabotage';
+  const hpTarget=event.side===0?'Enemy':'Your',settled=Number.isFinite(event.damage);
   return {
     kind:event.kind, side:event.side, title:side+' '+(ghost?'Ghost':'Reverse'),
     cost, cpBefore, cpAfter:cpBefore-cost,
     trigger:source+' removed '+(event.side===0?'your':'their')+' '+label(event.rank),
     sourceRank:label(event.rank), sourcePoints:event.points,
-    targetLabel:ghost?'Score bonus':card?(event.side===0?'Enemy':'Your')+' '+label(event.targetRank):(event.side===0?'Enemy':'Your')+' HP',
-    targetValue:ghost?'+2':card?event.before+' → '+event.after:'−'+event.amount,
-    outcome:ghost?'This engagement + next two':card?(event.after===0?'Removed · no replacement':'Combat value reduced'):'Direct damage at resolution',
+    targetLabel:ghost?'Score bonus':card?(event.side===0?'Enemy':'Your')+' '+label(event.targetRank):hpTarget+' HP · '+(settled?'actual':'up to'),
+    targetValue:ghost?'+2':card?event.before+' → '+event.after:settled?(event.damage?'−'+event.damage:'0'):'−'+event.amount,
+    outcome:ghost?'This engagement + next two':card?(event.after===0?'Removed · no replacement':'Combat value reduced'):settled?(event.damage===0?'No additional HP lost · target already defeated':event.damage+' HP applied of '+event.amount+' potential'):'Up to '+event.amount+' direct damage at resolution · capped by remaining HP',
     removed:card&&event.after===0
   };
 }

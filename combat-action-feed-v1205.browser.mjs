@@ -37,6 +37,11 @@ try{
    render();continueRecon();
   }else if(kind==='regen'){
    s.phase='shop';s.players[1].faction='Afton Down';s.players[1].pending='regen';s.players[1].life=8;s.players[1].deck=[4,5,6,7,8];next(s,()=>.3);render();presentAbilityUpdates(()=>render());
+  }else if(kind==='layout'){
+   s.phase='play';s.turn=0;
+   Object.assign(s.players[0],{played:[14,6],hand:[4,3,2]});
+   Object.assign(s.players[1],{played:[13,7,3],hand:[8,9]});
+   render();
   }else if(kind==='hidden'){
    s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:3});
    render();presentAbilityUpdates(()=>render());
@@ -48,6 +53,17 @@ try{
    if(!chooseUniversal(s,1,null,0))throw Error('Fixture boomerang failed');
    finishRoundAction(before,prev);render();advanceBot();
   }
+ };
+ window.__abilityCrowd=(count)=>{
+  s.cpEffectEvents=[{actor:1,id:'regen',state:'resolved',detail:'+2 HP RESTORED',round:s.round}];
+  if(count>1){
+   s.players[0].ability='warp-world';s.players[0].ghostRemaining=2;
+   s.universalEvents=[{kind:'boomerang',side:1,target:0,rank:14}];
+   s.reconLog=[{side:0,ownRank:2,opposingRank:9}];
+   s.sabotageLog=[{actor:0,target:1,rank:8}];
+   s.reactionEvents=[{kind:'reverse-hp',side:1,actor:0,amount:6}];
+  }
+  render();
  };
  window.__abilityClock=()=>soloClock.seconds();
  window.__abilityState=()=>JSON.parse(JSON.stringify(s));
@@ -98,6 +114,24 @@ try{
   assert.equal((await page.evaluate(()=>window.__abilityState())).players[0].ghostRemaining,3);
   assert.match(await page.locator('.cp-status-rail').innerText(),/YOUR GHOST ACTIVE[\s\S]*3 ENGAGEMENTS LEFT/);
   await page.screenshot({path:resolve(dir,'ghost-status-'+width+'.png')});
+ }
+ // Regression from the real iPhone playtest: multiple status and replacement
+ // prompts must never compress any card. Test both short and tall displays.
+ for(const [width,height] of [[390,844],[320,650]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>window.__abilityFixture('layout'));
+  const dimensions=()=>page.evaluate(()=>[...document.querySelectorAll('.arena.v11-zoned .arena-side>.cards>.card')].map(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
+  const initial=await dimensions();assert.ok(initial.length>=5);assert.ok(initial.every(x=>x.w>40&&x.h>50));
+  await page.evaluate(()=>window.__abilityCrowd(1));
+  const single=await page.locator('.cp-status-rail').boundingBox();
+  await page.evaluate(()=>window.__abilityCrowd(6));
+  const crowded=await dimensions();assert.equal(crowded.length,initial.length);
+  assert.ok(crowded.every((x,i)=>Math.abs(x.w-initial[i].w)<=1&&Math.abs(x.h-initial[i].h)<=1),'Status strip must not resize cards: '+JSON.stringify({initial,crowded}));
+  const rail=page.locator('.cp-status-rail'),multiple=await rail.boundingBox();assert.ok(multiple.height<=single.height+15,'Rail must stay one row');
+  assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth),'Multiple effects must be horizontally scrollable');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth});const scrollOffset=await rail.evaluate(el=>el.scrollLeft);assert.ok(scrollOffset>0);
+  await page.evaluate(()=>window.__abilityCrowd(6));assert.ok(Math.abs(await rail.evaluate(el=>el.scrollLeft)-scrollOffset)<=1,'Repaint preserves status scroll');
+  await page.screenshot({path:resolve(dir,'stable-battlefield-'+width+'x'+height+'.png')});
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>window.__abilityFixture('warp'));await check('warp-world',/LOWEST TOTAL SCORE WINS/);

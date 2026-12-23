@@ -1,6 +1,6 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
-import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1207';
+import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1208';
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
 import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
 
@@ -13,6 +13,9 @@ export function createActionFeed({label=String,abilityName}={}){
  const card=r=>label(printed(r));
  return function collect(s){
   if(!s?.players)return [];
+  // beginCommand advances the round before next() clears the previous logs.
+  // Do not consume or replay stale events under the new round's dedupe keys.
+  if(s.phase==='shop'&&s.result&&s.result.round!==s.round)return [];
   let memory=tracked.get(s);
   if(!memory||memory.round!==s.round){memory={round:s.round,seen:new Set,publicSeen:new Set};tracked.set(s,memory)}
   const stories=[];

@@ -12,10 +12,15 @@ test('partial Reverse never claims removal',()=>{
 });
 test('direct HP redirects the rounded amount at resolution, not the full card score',()=>{
  const x=reactionStory({...event,kind:'reverse-hp',source:'systems-sabotage',points:11,amount:6},8);
- assert.equal(x.targetValue,'−6');assert.equal(x.outcome,'Direct damage at resolution');assert.equal(x.sourcePoints,11);
+ assert.equal(x.targetValue,'−6');assert.equal(x.targetLabel,'Your HP · up to');assert.match(x.outcome,/Up to 6 direct damage at resolution/);assert.equal(x.sourcePoints,11);
 });
 test('Ghost is a distinct three-engagement bonus; pass has no action',()=>{
  const x=reactionStory({...event,kind:'ghost',side:0},3);
  assert.equal(x.title,'Your Ghost');assert.equal(x.cpAfter,1);assert.equal(x.targetValue,'+2');assert.equal(x.outcome,'This engagement + next two');
  assert.equal(reactionStory(null,3),null);assert.equal(reactionStory({kind:'pass'},3),null);
+});
+test('settled Reverse distinguishes actual HP removed from its originally projected damage',()=>{
+ const e={...event,kind:'reverse-hp',amount:6,damage:0};
+ const zero=reactionStory(e,4);assert.equal(zero.targetValue,'0');assert.match(zero.outcome,/already defeated/);
+ const partial=reactionStory({...e,damage:2},4);assert.equal(partial.targetValue,'−2');assert.match(partial.outcome,/2 HP applied of 6 potential/);
 });

@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.8 — Stable battlefield and clearer reactions (2026-12-22)
+
+- Ability scenes no longer replay previous-engagement events when the next Command phase begins. New activations still announce in sequence.
+- Public statuses use one swipeable strip with active abilities first and completed effects grouped. Battlefield card dimensions no longer depend on the height remaining after ability notices; short screens scroll the arena instead of shrinking cards.
+- Reverse distinguishes potential HP damage from the actual HP lost, including no additional damage if regular combat already defeated the target. Combat rules and CP costs are unchanged.
+
 ## v1.2.7 — Uniform CP ability status (2026-12-22)
 
 - All 40 equipped CP ability IDs across the six factions share the same activation and status presentation. Opponent command choices stay sealed until their effects become public.
