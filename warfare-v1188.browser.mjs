@@ -354,13 +354,13 @@ try{
  await capture('patch-notes',async()=>{
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(async()=>{
-   const {createPatchDialog}=await import('./patch-notes-v1115.mjs?v=1216');
+   const {createPatchDialog}=await import('./patch-notes-v1115.mjs?v=1217');
    window.__patchDialog=createPatchDialog();window.__patchDialog.open();
   });
   const dialog=page.locator('.patch-notes-dialog');
   await dialog.locator('.patch-latest summary').waitFor();
-  assert.match(await dialog.locator('.patch-latest').innerText(),/v1.2.16/);
-  assert.match(await dialog.locator('.patch-latest').innerText(),/Player chat is temporarily disabled/);
+  assert.match(await dialog.locator('.patch-latest').innerText(),/v1.2.17/);
+  assert.match(await dialog.locator('.patch-latest').innerText(),/Random opponent/);
   const bounds=await dialog.locator('.patch-scroll').evaluate(e=>({height:e.clientHeight,total:e.scrollHeight}));
   assert.ok(bounds.height>120&&bounds.total>bounds.height,JSON.stringify(bounds));
   assert.ok(await dialog.locator('.patch-close').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));

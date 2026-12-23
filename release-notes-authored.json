@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.17",
+    "title": "Fresh random Career opponents",
+    "date": "2026-12-23",
+    "changes": [
+      "Career’s Random opponent selection now draws a different eligible faction after every match when you choose Next opponent, whether you won, lost or drew.",
+      "Choosing a specific opposing faction still lets you rematch that faction. Your deck, difficulty, HP settings and match rewards are unchanged."
+    ]
+  },
+  {
     "version": "1.2.16",
     "title": "Warfare and Career presentation parity",
     "date": "2026-12-23",

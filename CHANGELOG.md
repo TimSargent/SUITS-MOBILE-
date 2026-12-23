@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.17 — Fresh random Career opponents (2026-12-23)
+
+- Career’s Random opponent selection now draws a different eligible faction after every match when you choose Next opponent, whether you won, lost or drew.
+- Choosing a specific opposing faction still lets you rematch that faction. Your deck, difficulty, HP settings and match rewards are unchanged.
+
 ## v1.2.16 — Warfare and Career presentation parity (2026-12-23)
 
 - Social and Ranked Warfare use the Career-style battlefield, damage animation and engagement debrief with live authoritative timers and readiness.
