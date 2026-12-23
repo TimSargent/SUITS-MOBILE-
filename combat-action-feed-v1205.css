@@ -377,3 +377,14 @@ body.suits-v11 .combat-round-line>.turn-chip{margin-left:auto;white-space:nowrap
  body.suits-v11 .v1172-active-hand .v11-zoned .arena-side{gap:2px}
  body.suits-v11 .v1172-active-hand>.table-layout>.arena.v11-zoned{scrollbar-width:none}
 }
+/* Short modern phones: keep device safe areas while eliminating unused
+   outer padding and the large generic phase-clock font. */
+@media(max-width:649px) and (max-height:800px){
+ body.suits-v11[data-screen=combat] main#pull-surface{
+  padding-top:max(4px,env(safe-area-inset-top));
+  padding-bottom:max(4px,env(safe-area-inset-bottom))
+ }
+ body.suits-v11 .v1172-active-hand :is(.shared-phase-clock,.pvp-clock) strong{font-size:17px;line-height:1}
+ body.suits-v11 .v1172-active-hand .phase-tracker{margin-block:1px 2px}
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned .v11-intel-rail:not(:has(.boffin-intel,.v11-intel-summary)){min-height:14px;height:14px;max-height:14px}
+}
