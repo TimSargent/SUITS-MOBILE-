@@ -1,6 +1,6 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
-import {showActionScene} from './combat-action-v1203.mjs?v=1211';
+import {showActionScene,mountReactionAction} from './combat-action-v1203.mjs?v=1212';
 import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1208';
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
 import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
@@ -49,6 +49,7 @@ export function createActionFeed({label=String,abilityName}={}){
    }
   });
   list('afton',s.aftonEvents,(e,k)=>{
+   if(e.type==='reckoning')add(k,e.side,'reckoning',who(e.side)+' Reckoning '+(e.hit?'resolved':'missed'),e.hit?owner(1-e.side)+' '+card(e.rank)+' was sacrificed.':'No eligible card. ',e.hit?'−'+e.damage+' HP':'No damage dealt.');
    if(e.type==='assassin')add(k,e.side,'assassin',who(e.side)+' Assassin activated',owner(1-e.side)+' '+card(e.rank)+' was removed.','Permanently removed from this match');
    if(e.type==='countermeasure')add(k,e.side,'countermeasure',who(e.side)+' Countermeasure activated',name(e.effect,1-e.side)+' was cancelled.','The card retains its base value.');
   });
@@ -62,7 +63,7 @@ export function createActionFeed({label=String,abilityName}={}){
   list('universal',s.universalEvents,(e,k)=>{
    const i=eventSide(e),n=name(e.kind,i);
    if(e.miss){add(k,i,e.kind,who(i)+' '+n+' — no target','No eligible battlefield target.','No card changed.');return}
-   if(e.kind==='boomerang')add(k,i,e.kind,who(i)+' Boomerang activated',owner(e.target)+' '+card(e.rank)+(zombie(e.rank)?' was exiled.':' returned to hand.'),zombie(e.rank)?'Zombify card removed.':'A different card must be deployed.');
+   if(e.kind==='boomerang')add(k,i,e.kind,who(i)+' Boomerang activated',owner(e.target)+' '+card(e.rank)+(zombie(e.rank)?' was exiled.':' returned to hand.'),zombie(e.rank)?'Zombify card removed.':'A different card must be deployed.',{returnSlot:e.slot,returnSide:e.target});
    else if(e.kind==='annex')add(k,i,e.kind,who(i)+' Annex activated',owner(i)+' '+card(e.rank)+' exchanged with '+owner(1-i).toLowerCase()+' '+card(e.other)+'.','Both cards change ownership for this match.');
    else if(e.kind==='shield-breaker')add(k,i,e.kind,who(i)+' Shield Breaker activated',owner(e.target)+' '+card(e.rank)+' lost combat value.',e.before+' → '+e.after+' · Exiled after scoring');
   });
@@ -114,8 +115,9 @@ export function createActionFeed({label=String,abilityName}={}){
 
 // One scene at a time, screen-reader announced, independent of board re-renders.
 // No game state mutation. The caller controls clock and turn progression.
-export function mountAbilityAction(story,{document:doc=globalThis.document,motion=true,onComplete=()=>{}}={}){
+export function mountAbilityAction(story,{document:doc=globalThis.document,motion=true,accent,onComplete=()=>{}}={}){
  const scene=doc.createElement('div');scene.className='combat-action-scene ability-action-scene';
+ if(accent&&scene.style)scene.style.setProperty('--accent',accent);
  scene.dataset.kind=story.kind;scene.dataset.side=String(story.side);scene.dataset.motion=motion?'on':'off';
  scene.setAttribute('role','status');scene.setAttribute('aria-live','polite');scene.setAttribute('aria-atomic','true');
  const add=(parent,tag,cls,content)=>{const e=doc.createElement(tag);e.className=cls;e.textContent=content;parent.append(e);return e};
@@ -130,4 +132,43 @@ export function mountAbilityAction(story,{document:doc=globalThis.document,motio
  // and other explicit holds intact so the player can understand them.
  const hold=story.hold??Math.min(2150,Math.max(1350,800+words*65));
  return showActionScene(scene,{document:doc,motion,hold,onComplete}).cancel;
+}
+
+
+// Nonblocking, match-scoped presentation. Game commands and timers never wait
+// on an animation. Mount on the next paint, after the authoritative DOM update.
+// A fresh round/navigation cancels stale feedback and does not invoke callbacks.
+export function createActionQueue({motion=()=>true,accent=()=>null,mount=(story,options)=>story.reaction?mountReactionAction(story.reaction,options):mountAbilityAction(story,options),schedule=cb=>setTimeout(cb,0),unschedule=clearTimeout}={}){
+ let scope=null,pending=[],active=null,scheduled=null,generation=0;
+ function clear(){generation++;if(scheduled!==null)unschedule(scheduled);scheduled=null;active?.();active=null;pending=[];scope=null}
+ function sync(next){if(scope!==next){clear();scope=next}}
+ function pump(){
+  if(active||scheduled!==null||!pending.length)return;
+  const token=generation;
+  scheduled=schedule(()=>{
+   scheduled=null;if(token!==generation||!pending.length)return;
+   const story=pending.shift();active=mount(story,{motion:motion(),accent:accent(),onComplete:()=>{
+    if(token!==generation)return;active=null;pump();
+   }});
+  });
+ }
+ function enqueue(next,stories){sync(next);pending.push(...stories);pump()}
+ return {sync,enqueue,clear};
+}
+// Multiplayer consumes ONLY the server-sanitized public CP projection.
+// Initial snapshots (resume/reconnect) establish a baseline, not a replay.
+export function createPublicActionFeed(){
+ let match=null,round=null,seen=new Set();
+ return (id,r,rows=[])=>{
+  const first=match!==id;
+  if(first||round!==r){match=id;round=r;seen=new Set()}
+  const stories=[];
+  for(const row of rows){
+   if(!row||!['active','resolved','refunded','missed'].includes(row.state))continue;
+   const key=JSON.stringify([row.actor,row.id,row.state,row.detail]);if(seen.has(key))continue;
+   seen.add(key);
+   if(!first)stories.push({side:row.side===1?1:0,kind:row.id,title:row.title,detail:row.detail,result:''});
+  }
+  return stories;
+ };
 }

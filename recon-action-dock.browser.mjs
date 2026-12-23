@@ -15,7 +15,7 @@ assert.ok(source.includes('body=paired+\'<div class="prepare-scroll recon-scroll
 assert.ok(source.includes("applyRecon(s,0,reconOwn,reconEnemy,cmd==='recon-sabotage')"));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card=(r,f,action,mark='')=>'<button class="card '+esc(mark)+'" '+(action?'data-action="'+esc(action)+'"':'disabled')+'><span class="corner">'+esc(core.label(r))+'</span><span class="pip">'+esc(core.label(r))+'</span></button>';
-const markup=new Function('s','reconEnemy','reconOwn','advisor','aiMark','canArmSabotage','nextRecon','canUseSecondChance','label','esc','card','cpPrice','SYSTEMS_SABOTAGE',source.slice(start,end)+';return {panel:reconPanel(...s.players),dock:reconFooter()};');
+const markup=new Function('s','reconEnemy','reconOwn','reconEnemySlot','reconOwnSlot','advisor','aiMark','canArmSabotage','nextRecon','canUseSecondChance','label','esc','card','cpPrice','SYSTEMS_SABOTAGE',source.slice(start,end)+';return {panel:reconPanel(...s.players),dock:reconFooter()};');
 function fixture(cp=3,abilities=['advanced','systems-sabotage']){
  const s=core.start(['Boffin',core.ALIEN],{...core.standardRules(),life:100,deckAbilities:[abilities,null]},()=>.4);
  s.phase='prepare';s.round=3;s.leader=s.turn=0;s.players[0].ability='advanced';s.players[0].reconPending=true;s.players[0].cp=cp;
@@ -23,7 +23,7 @@ function fixture(cp=3,abilities=['advanced','systems-sabotage']){
  return s;
 }
 function render(s,own=2,enemy=core.QUEEN,advice=true){
- return markup(s,enemy,own,{enabled:advice},'STRATOS',core.canArmSabotage,core.nextRecon,core.canUseSecondChance,core.label,esc,card,cpPrice,SYSTEMS_SABOTAGE);
+ return markup(s,enemy,own,s.players[1].hand.indexOf(enemy),s.players[0].hand.indexOf(own),{enabled:advice},'STRATOS',core.canArmSabotage,core.nextRecon,core.canUseSecondChance,core.label,esc,card,cpPrice,SYSTEMS_SABOTAGE);
 }
 for(const [s,own,enemy,eligible] of [[fixture(),2,core.QUEEN,true],[fixture(1),2,core.QUEEN,false],[fixture(3,['advanced']),2,core.QUEEN,false],[fixture(),3,core.QUEEN,false]]){
  const {panel,dock}=render(s,own,enemy);

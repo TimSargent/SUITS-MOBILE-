@@ -32,7 +32,10 @@ try{
   Object.assign(s.players[0],{cp:6,hand:[14,6,5,4,2],played:[],discard:[],deck:[]});
   Object.assign(s.players[1],{cp:1,hand:[13,7,3,8,9],played:[],discard:[],deck:[]});
   beginTrace(s,'test');
-  if(kind==='warp'){
+  if(kind==='duplicate-recon'){
+   s.phase='prepare';s.players[0].ability='advanced';s.players[0].reconPending=true;s.players[0].hand=[2,2,5,7,9];s.players[1].hand=[9,9,7,8,12];
+   reconEnemy=reconOwn=reconEnemySlot=reconOwnSlot=null;render();
+  }else if(kind==='warp'){
    s.phase='prepare';s.players[0].ability='advanced';s.players[0].reconPending=true;s.players[1].ability='warp-world';trace(s,'purchase',1,{ability:'warp-world',cost:6});
    render();continueRecon();
   }else if(kind==='regen'){
@@ -90,6 +93,12 @@ try{
  }
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>window.__abilityFixture('duplicate-recon'));
+  await page.locator('[data-action="recon-enemy:1"]').click();
+  assert.equal(await page.locator('.v11-recon-zone').first().locator('.card.mark').count(),1);
+  assert.ok(await page.locator('[data-action="recon-enemy:1"]').evaluate(el=>el.classList.contains('mark')));
+  await page.locator('[data-action="recon-own:1"]').click();
+  assert.equal(await page.locator('.v11-recon-zone').last().locator('.card.mark').count(),1);
   await page.evaluate(()=>window.__abilityFixture('hidden'));
   assert.equal(await scene.count(),0);
   assert.doesNotMatch(await page.locator('#stat-1').innerText(),/Boomerang/i);
@@ -103,14 +112,16 @@ try{
   await page.screenshot({path:resolve(dir,'regen-status-'+width+'.png')});
   await page.evaluate(()=>window.__abilityFixture('warp'));
   await check('warp-world',/Enemy Warp World activated[\s\S]*6 CP[\s\S]*LOWEST TOTAL SCORE WINS/);
-  const seconds=await page.evaluate(()=>window.__abilityClock());await page.waitForTimeout(1100);assert.equal(await page.evaluate(()=>window.__abilityClock()),seconds);
+  const seconds=await page.evaluate(()=>window.__abilityClock());await page.waitForTimeout(1100);assert.ok(await page.evaluate(()=>window.__abilityClock())<seconds,'Informational announcement must not pause the clock');
   await page.screenshot({path:resolve(dir,'warp-world-'+width+'.png')});
   await scene.waitFor({state:'detached'});
   assert.match(await page.locator('.warp-banner').innerText(),/WARP WORLD ACTIVE/);
   await page.evaluate(()=>window.__abilityFixture('boomerang'));
   await check('boomerang',/Enemy Boomerang activated[\s\S]*Your A returned to hand[\s\S]*A different card must be deployed/);
   assert.equal(await reaction.count(),0);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(450);
+  assert.equal(await page.locator('#field-0 button.card').count(),2,'Removed card must already be off the field while its notification appears');
+  assert.ok(await page.locator('[data-action="reaction-ghost"]').isEnabled(),'Reaction must be usable while notification is visible');
   const visual=await scene.evaluate(el=>({background:getComputedStyle(el).backgroundColor,opacity:getComputedStyle(el).opacity,panel:getComputedStyle(el.firstElementChild).backgroundImage,arena:!!document.querySelector('.arena .card')}));
   assert.equal(visual.background,'rgba(0, 0, 0, 0)','No full-screen blackout');assert.equal(visual.opacity,'1');assert.ok(visual.arena);assert.match(visual.panel,/rgba\(/,'Translucent glass, not an opaque panel');
   await page.screenshot({path:resolve(dir,'boomerang-'+width+'.png')});

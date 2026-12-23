@@ -131,7 +131,7 @@ export function chooseUniversal(s,i,slot,other){const opt=universalChoices(s,i);
   q.universalMinimum=Math.max(q.universalMinimum??0,q.played.length);
   const points=deployedValue(q,r,other),before=q.discard.length;discardBattlefieldSlot(s,1-i,other);
   if(!zombie(r)){if(q.discard.length!==before+1)throw Error('Boomerang owner mismatch');q.discard.pop();const token=tag(s,r,q.faction);q.hand.push(token);(q.universalBlocked??=[]).push(token)}
-  (s.universalEvents??=[]).push({kind:opt.kind,side:i,target:1-i,rank:r});
+  (s.universalEvents??=[]).push({kind:opt.kind,side:i,target:1-i,rank:r,slot:other});
   p.universalUsed=true;delete s.universalPending;trace(s,'tactic',i,{ability:opt.kind,rank:r});
   if(!offerReaction(s,1-i,i,r,points,'boomerang','deploy'))advanceAlienTurn(s,1-i);return true;
  }else{

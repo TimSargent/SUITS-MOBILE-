@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.12 — Battlefield-first CP feedback (2026-12-23)
+
+- Shared transparent, click-through action feedback across Career, Warfare and Tables; solo animations no longer pause legal actions or the combat clock.
+- Boomerang updates the battlefield before its announcement and animates the returning card. Reverse and Ghost prompts pulse in the faction color; the CP balance reflects the live game state.
+- Advanced Recon highlights the chosen card, even among identical ranks. Intelligence remains visible in the compact rail instead of a battlefield-covering popup.
+- CP costs, scoring, ownership and opponent ability secrecy remain unchanged.
+
 ## v1.2.11 — Combat HUD and action notifications (2026-12-23)
 
 - Smaller, transparent combat action strips fade in and out without obscuring the battlefield or requiring a Continue tap.

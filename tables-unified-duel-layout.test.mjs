@@ -30,7 +30,7 @@ test('public table HUD adds counts but not private ranks',()=>{
 
 test('combat alerts are passed into every duel render and fog cannot block the combat clock',()=>{
  const src=read('./tables-battlefield.mjs');assert.match(src,/function placeBattle\(s,showOpp,alerts\)/);assert.match(src,/placeBattle\(s,showOpp,alerts\);/);assert.doesNotMatch(src,/fogDialog\.showModal|fogDialog/);assert.match(src,/fog\.setAttribute\('role','status'\)/);
- const lobby=read('./tables-lab.html');assert.match(lobby,/function syncLobbyFaction\(\)/);assert.match(lobby,/seat.ready\|\|!faction\|\|seat.faction===faction/);assert.match(lobby,/table-ready-count/);assert.match(lobby,/TABLES_UI_BUILD!=='1.2.11'/);
+ const lobby=read('./tables-lab.html');assert.match(lobby,/function syncLobbyFaction\(\)/);assert.match(lobby,/seat.ready\|\|!faction\|\|seat.faction===faction/);assert.match(lobby,/table-ready-count/);assert.match(lobby,/TABLES_UI_BUILD!=='1.2.12'/);
 });
 
 test('multi-seat focus is based only on the acknowledged private target and resets on command or elimination',async()=>{

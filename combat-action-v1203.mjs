@@ -21,7 +21,7 @@ export function reactionStory(event, cpBefore, label=String) {
 // Shared lifetime for every combat announcement. The fade occupies part of
 // the existing display time, rather than adding another pause to gameplay.
 // Navigation cancellation is immediate and never advances the story queue.
-export const ACTION_FADE_OUT_MS=220;
+export const ACTION_FADE_OUT_MS=320;
 export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=()=>{}}){
   let phase='showing',timer;
   const finish=()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove();onComplete()};
@@ -39,11 +39,11 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
   scene.dataset.phase='showing';
   // Align with the engagement line when the live battlefield is present.
   // A fixed anchor leaves both card rows at their original dimensions.
-  const divider=doc.querySelector?.('#game .arena :is(.arena-divider,.fx-score)');
+  const divider=doc.querySelector?.('#game .arena :is(.arena-divider,.fx-score), #board .arena :is(.arena-divider,.fx-score), .table-battle .arena .arena-divider');
   const bounds=divider?.getBoundingClientRect();
-  if(bounds&&bounds.height>0&&scene.style){
+  if(scene.style){
     const height=doc.defaultView?.innerHeight||0;
-    if(height>0)scene.style.setProperty('--action-anchor-y',Math.min(height-102,Math.max(102,bounds.top+bounds.height/2))+'px');
+    if(height>0)scene.style.setProperty('--action-anchor-y',(bounds&&bounds.height>0?Math.min(height-62,Math.max(62,bounds.top+bounds.height/2)):Math.min(140,height*.20))+'px');
   }
   doc.body.append(scene);
   timer=setTimeout(dismiss,Math.max(0,hold-(motion?ACTION_FADE_OUT_MS:0)));
@@ -52,9 +52,9 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
 
 // Mount a short, non-interactive scene outside the battle renderer so that
 // repainting the board cannot reset it. The caller owns combat/clock locking.
-export function mountReactionAction(story,{motion=true,document:doc=globalThis.document,onComplete=()=>{}}={}){
+export function mountReactionAction(story,{motion=true,accent,document:doc=globalThis.document,onComplete=()=>{}}={}){
   const scene=doc.createElement('div');scene.className='combat-action-scene';scene.dataset.kind=story.kind;scene.dataset.side=String(story.side);
-  scene.dataset.motion=motion?'on':'off';scene.dataset.removed=String(story.removed);
+  if(accent&&scene.style)scene.style.setProperty('--accent',accent);scene.dataset.motion=motion?'on':'off';scene.dataset.removed=String(story.removed);
   scene.setAttribute('role','status');scene.setAttribute('aria-live','polite');scene.setAttribute('aria-atomic','true');
   const add=(parent,tag,cls,content)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;parent.append(e);return e};
   const panel=add(scene,'div','combat-action-panel');

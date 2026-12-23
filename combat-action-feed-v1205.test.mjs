@@ -47,7 +47,7 @@ test('No false activation or duplicate for empty state, missed target, shield br
  s.sabotageLog=[{actor:1,target:0,refunded:true,cost:2}];
  const stories=feed(s);assert.match(stories[0].title,/no target/);assert.match(stories[1].result,/8 → 4/);assert.equal(stories[2].result,'2 CP returned');assert.deepEqual(feed(s),[]);
 });
-test('clock does not expire during announcements or reset the player’s remaining time',()=>{
+test('explicit phase-clock pause/resume preserves the player’s remaining time',()=>{
  let now=0;const clock=createPhaseClock(()=>now);clock.sync('combat','combat',60);now=17000;
  clock.activity();clock.pause();now=86000;assert.equal(clock.seconds(),43);assert.equal(clock.expired(),false);
  clock.resume();assert.equal(clock.seconds(),43);assert.equal(clock.participated(),true);now+=43000;assert.equal(clock.expired(),true);
@@ -102,4 +102,51 @@ test('shared action lifecycle fades before auto/Continue dismissal and cancels i
  lifecycle=showActionScene(scene,options);lifecycle.dismiss();assert.equal(scene.dataset.phase,'leaving');assert.equal(visible,true);
  lifecycle.cancel();assert.equal(visible,false);await delay(ACTION_FADE_OUT_MS+30);assert.equal(completions,1);
  lifecycle=showActionScene(scene,{...options,motion:false});lifecycle.dismiss();assert.equal(visible,false);assert.equal(completions,2);
+});
+
+test('shared action queue mounts on next task after board repaint, never delays a legal action',async()=>{
+ const {createActionQueue}=await import('./combat-action-feed-v1205.mjs');
+ let tasks=new Map(),next=0,active,painted=false;const mounted=[],cancelled=[];
+ const q=createActionQueue({schedule:cb=>{tasks.set(++next,cb);return next},unschedule:id=>tasks.delete(id),
+  mount:(story,o)=>{assert.ok(painted,'board state has painted before message');mounted.push(story.title);active=o.onComplete;return ()=>cancelled.push(story.title)}});
+ const tick=()=>{const [id,fn]=tasks.entries().next().value;tasks.delete(id);fn()};
+ q.enqueue('match:1',[{title:'Boomerang'},{title:'Reverse'}]);
+ assert.deepEqual(mounted,[]);
+ // A player can act while the message is being scheduled or displayed.
+ painted=true;tick();assert.deepEqual(mounted,['Boomerang']);
+ q.enqueue('match:1',[{title:'Ghost'}]);assert.equal(tasks.size,0);
+ active();tick();assert.deepEqual(mounted,['Boomerang','Reverse']);
+ active();tick();assert.deepEqual(mounted,['Boomerang','Reverse','Ghost']);
+ q.sync('match:2');assert.deepEqual(cancelled,['Ghost']);
+ const staleComplete=active;staleComplete();assert.equal(tasks.size,0);
+});
+test('public network stories use only activated status rows, no stale reconnect or duplicate events',async()=>{
+ const {createPublicActionFeed}=await import('./combat-action-feed-v1205.mjs');
+ const feed=createPublicActionFeed();
+ const row={actor:'enemy',side:1,id:'boomerang',state:'resolved',title:'ENEMY BOOMERANG RESOLVED',detail:'CARD RETURNED TO HAND'};
+ assert.deepEqual(feed('a',1,[]),[]);
+ assert.deepEqual(feed('a',1,[{...row,state:'selected'}]),[]);
+ assert.deepEqual(feed('a',1,[row]),[{side:1,kind:'boomerang',title:row.title,detail:row.detail,result:''}]);
+ assert.deepEqual(feed('a',1,[row]),[]);
+ assert.equal(feed('a',2,[row]).length,1);
+ assert.deepEqual(feed('b',2,[row]),[]);
+});
+test('all registered public CP effects share the same network notification route',async()=>{
+ const {createPublicActionFeed}=await import('./combat-action-feed-v1205.mjs');
+ const {CP_NAMES}=await import('./cp-status-model-v1207.mjs');
+ const feed=createPublicActionFeed();feed('match',1,[]);
+ const rows=Object.entries(CP_NAMES).map(([id,name])=>({actor:1,side:1,id,state:'resolved',title:name,detail:'Public effect'}));
+ const stories=feed('match',1,rows);
+ assert.equal(stories.length,rows.length);
+ assert.deepEqual(stories.map(x=>x.kind),rows.map(x=>x.id));
+});
+test('Boomerang retains exact source slot for duplicate-ranked public battlefield cards',()=>{
+ const s=fixture();s.phase='play';s.round=3;s.turn=1;s.leader=1;
+ Object.assign(s.players[0],{cp:4,played:[14,6,6],hand:[4,3],discard:[],deck:[]});
+ Object.assign(s.players[1],{cp:4,played:[13,7,2],hand:[8,9],discard:[],deck:[],ability:'boomerang'});
+ s.universalPending={side:1,kind:'boomerang'};
+ assert.ok(chooseUniversal(s,1,null,2));
+ const story=createActionFeed({label})(s).find(x=>x.kind==='boomerang');
+ assert.equal(story.returnSlot,2);assert.equal(story.returnSide,0);
+ assert.deepEqual(s.players[0].played,[14,6]);
 });

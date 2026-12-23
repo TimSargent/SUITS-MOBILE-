@@ -11,10 +11,11 @@ import {alienCard,collectiveMatchAppearance} from './battle-cards-v1150.mjs?v=12
 import {raceCard,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs?v=1201';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs?v=1172';
+import {createPublicActionFeed,createActionQueue} from './combat-action-feed-v1205.mjs?v=1212';
 import {statusRowsMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1210';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1210';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.2.11';
+export const TABLES_UI_BUILD='1.2.12';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
@@ -56,7 +57,8 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
  const duel=el('div','table-layout duel-layout'),backgroundSeats=el('div','table-background-seats'),duelArena=el('div','panel arena v11-zoned'),enemyZone=el('section','arena-side'),enemyHeader=el('div','zone-head'),enemyHidden=el('small'),ownZone=el('section','arena-side'),divider=el('div','arena-divider v11-intel-rail'),handPanel=el('div','panel hand'),handTitle=el('h2');enemyHeader.append(el('h2','','Enemy deployment'),enemyHidden);enemyZone.append(enemyHeader);ownZone.append(el('h2','','Your deployment'));divider.append(el('span','','ENGAGEMENT'));duelArena.append(enemyZone,divider,ownZone);handPanel.append(handTitle);duel.hidden=true;
  const commandBody=el('div','table-command-body career-command');commandBody.hidden=true;const summary=el('div','table-match-summary match-summary');summary.hidden=true;fog.setAttribute('role','status');fog.setAttribute('aria-live','polite');
  arena.append(center,targetPrompt,opponents,focusZone,debrief);debrief.hidden=true;
- const trackCpStatuses=createStatusTracker(),abilityNotice=el('div','combat-ability-alerts');board.append(head,phasebar,stages,duelClock,fog,abilityNotice,arena,own,status,hand,duel,actions,commandBody,summary,drawer);root.replaceChildren(board);
+ const collectPublicActions=createPublicActionFeed(),actionQueue=createActionQueue({motion,accent:()=>ownPlayer()?factionColor(ownPlayer().faction):null}),trackCpStatuses=createStatusTracker(),abilityNotice=el('div','combat-ability-alerts');board.append(head,phasebar,stages,duelClock,fog,abilityNotice,arena,own,status,hand,duel,actions,commandBody,summary,drawer);root.replaceChildren(board);
+ const intelSummary=el('div','table-intel-summary');intelSummary.hidden=true;
  const players=new Map(),handCards=new Map();
  let current=null,pending=null,selection=null,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',focusedId=null,seenAbilities=new Set();
  const screenName=id=>current?.seats.find(x=>x.player===id)?.name||'Commander';
@@ -234,8 +236,19 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(m.phase==='targeting'&&!me.targetLocked&&!me.eliminated){const b=makeButton(selection?'Lock target: '+screenName(selection):'Tap an opponent above',()=>{if(selection)void dispatch({action:'target',target:selection})},'primary');b.disabled=!selection||locked;actions.append(b)}
    if(m.phase==='finished'){if(host)actions.append(makeButton('Return to lobby',()=>send({action:'reopen'}),'primary'),makeButton('Close table',()=>send({action:'close'})));actions.append(makeButton('Leave table',()=>send({action:'leave'})))}
   }
-  if(m.ownIntel&&m.phase==='combat'){const key=JSON.stringify([m.round,m.ownIntel]);if(!seenAbilities.has(key)){seenAbilities.add(key);const intel=m.ownIntel,enemy=m.players.find(p=>p.id===intel.target);const n=el('div','table-ability-toast');n.append(el('strong','','INTEL · '+name(intel.target)));const row=el('div','cards');for(const r of intel.ranks)row.append(card(r,enemy?.faction||me.faction,'',false));n.append(row);board.append(n);setTimeout(()=>n.remove(),5500)}}
-  if(m.result)showResult(m);for(const e of m.abilityEvents||[]){const key=JSON.stringify(e);if(seenAbilities.has(key))continue;seenAbilities.add(key);if(e.kind==='reckoning'){const msg=e.hit?'RECKONING · '+e.rank+' sacrificed · −'+e.damage+' HP':'RECKONING · MISPLAY · No 3, 4 or 5';const n=el('div','table-ability-toast',msg);board.append(n);setTimeout(()=>n.remove(),3500)}else if(['fusion','symbiosis','sabotage','infiltration','synaptic-network','assassin'].includes(e.kind)){const text=({fusion:'SYMBIOSIS · Fusion deployed',symbiosis:'SYMBIOSIS · Card sacrificed',sabotage:'SYSTEMS SABOTAGE · Battlefield card discarded',infiltration:'INFILTRATION · Cards swapped','synaptic-network':e.returned?'SYNAPTIC NETWORK · Unit returned':'SYNAPTIC NETWORK · Reserved unit deployed',assassin:'ASSASSIN · Highest card removed'}[e.kind]);const n=el('div','table-ability-toast',text);board.append(n);setTimeout(()=>n.remove(),2500)}}
+  // Intelligence remains available without a second battlefield-covering toast.
+  const intel=m.phase==='combat'?m.ownIntel:null;
+  const intelText=intel?'Intel · '+name(intel.target)+': '+intel.ranks.map(cardLabel).join(' · '):'';
+  const intelKey=intelText||'ENGAGEMENT';
+  if(divider.dataset.intel!==intelKey){
+   divider.dataset.intel=intelKey;divider.replaceChildren(el('span',intel?'boffin-intel table-intel-summary':'',intelKey));
+  }
+  txt(intelSummary,intelText);
+  const inlineIntel=!!intel&&board.dataset.unified!=='true';
+  intelSummary.hidden=!inlineIntel;
+  if(inlineIntel)abilityNotice.append(intelSummary);else intelSummary.remove();
+  if(m.result)showResult(m);
+  const scopeId=m.id??s.room.id??s.room.code;actionQueue.enqueue(scopeId+':'+m.round,collectPublicActions(scopeId,m.round,m.cpStatuses??[]));
   const inspectionRows=m.players.flatMap(p=>p.played.flatMap((r,k)=>{
    const element=players.get(p.id)?.slots[k]?.querySelector('.card');const swapped=(m.abilityEvents||[]).some(e=>e.kind==='infiltration'&&e.round===m.round&&(e.actor===p.id||e.target===p.id));
    return element?[{element,publicAppearance:publicAppearance?.get({...m,strict:swapped},p.id,k,r),key:p.id+':'+k,rank:printed(r),name:cardLabel(printed(r)),faction:element.dataset.collectorFaction||(tagged(r)?originFaction(r,p.faction):p.faction),basePoints:value(printed(r)),effectivePoints:p.cardValues?.[k]??modifiedValue(r,value)}]:[];
@@ -289,5 +302,5 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(!dead)update(current);
   }
  }
- return {update,destroy(){dead=true;cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
+ return {update,destroy(){dead=true;actionQueue.clear();cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
 }

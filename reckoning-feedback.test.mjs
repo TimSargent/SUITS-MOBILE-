@@ -16,19 +16,13 @@ test('browser loads matched core and engine revisions before module entry',()=>{
  assert.equal(RECKONING.resolution,'defender-sacrifice');
  assert.match(html,/Could not confirm /);
 });
-for(const [hit,reduce] of [[true,false],[false,false],[true,true]])test('Reckoning feedback '+(hit?'hit':'miss')+(reduce?' reduced motion':''),()=>{
- const code=html.slice(html.indexOf('function reckoningFeedback('),html.indexOf('function advanceFromCommand('));
- const els=new Map();
- for(const id of ['reckoning-dialog','reckoning-continue','reckoning-content','rk-hp','rk-hp-bar','hp-value-1','hp-bar-1'])els.set(id,{textContent:'',innerHTML:'',disabled:false,open:false,showModal(){this.open=true},close(){this.open=false}});
- let queue=[],ticks=0,done=0;
- const s={players:[{life:5,faction:'Afton Down'},{life:hit?11:15,faction:'Diamonds'}],cfg:{life:15}};
- const fn=new Function('$','s','epoch','motionAllowed','card','esc','label','displayFaction','teamClass','healthMeter','updateHealthMeter','performance','requestAnimationFrame',code+';return reckoningFeedback')(id=>els.get(id),s,1,()=>!reduce,()=>'<card/>',String,String,String,()=> 'enemy',()=>'<meter/>',(el,hp)=>{el.hp=hp},{now:()=>0},fn=>queue.push(fn));
- fn({side:0,hit,rank:hit?4:undefined,damage:hit?4:0},()=>done++);
- assert.equal(els.get('reckoning-dialog').open,true);
- assert.match(els.get('reckoning-content').innerHTML,hit?/SUCCESS/:/MISPLAY/);
- if(hit&&!reduce)assert.equal(els.get('reckoning-continue').disabled,true);
- while(queue.length)queue.shift()(ticks+=155);
- if(hit){assert.equal(Number(els.get('rk-hp').textContent),11);assert.equal(els.get('hp-bar-1').hp,11)}
- els.get('reckoning-continue').onclick();
- assert.equal(done,1);assert.equal(els.get('reckoning-dialog').open,false);
+test('Reckoning outcome is routed through the shared nonblocking feed',async()=>{
+ const {createActionFeed}=await import('./combat-action-feed-v1205.mjs');
+ const feed=createActionFeed();
+ const s={phase:'prepare',round:1,cfg:{},players:[{faction:'Afton Down',played:[]},{faction:'Diamonds',played:[]}],aftonEvents:[{type:'reckoning',side:0,hit:true,rank:4,damage:4}]};
+ assert.match(feed(s)[0].result,/−4 HP/);
+ assert.deepEqual(feed(s),[]);
+ s.aftonEvents.push({type:'reckoning',side:1,hit:false,damage:0});
+ assert.match(feed(s)[0].result,/No damage dealt/);
+ assert.doesNotMatch(html,/function reckoningFeedback/);
 });
