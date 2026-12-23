@@ -77,6 +77,18 @@ try{
   }
   render();
  };
+ window.__presentationCustomize=(faction,gameMode)=>{
+  mode=gameMode;const p=s.players[0];p.faction=faction;
+  if(faction===ALIEN){p.alienTier='invasion';p.played=[DRONE,DEMON];p.hand=[DRONE,DEMON,QUEEN]}
+  if(faction==='Crystalline'){p.played=[471,481];p.hand=[470,472,483]}
+  render();
+ };
+ window.__presentationFinish=()=>{s.phase='end';s.winner=0;rewardResult={eligible:false};matchMedals=[];fx=null;render()};
+ window.__presentationMedal=()=>{
+  window.__abilityFixture('layout');s.round=1;s.leader=0;s.turn=0;s.players[0].played=[14,6];s.players[1].played=[13,7,3];s.players[0].hand=[4,3,2];
+  const before=s.players.map(p=>p.life);if(!play(s,0,4)||!s.result)throw Error('Medal fixture did not resolve');
+  s.cpEffectEvents=[{actor:1,id:'regen',state:'resolved',detail:'+2 HP RESTORED',round:s.round}];roundMedals=['first','devastation'];fx={before,actual:before.map((v,i)=>v-s.players[i].life),after:s.players.map(p=>p.life)};render();
+ };
  window.__abilityClock=()=>soloClock.seconds();
  window.__abilityState=()=>JSON.parse(JSON.stringify(s));
  `+anchor);
@@ -182,6 +194,29 @@ try{
   await page.screenshot({path:resolve(dir,'stable-battlefield-'+width+'x'+height+'.png')});
   await page.evaluate(()=>window.__abilityFixture('collective-layout'));const collectiveBefore=await dimensions();await page.evaluate(()=>window.__abilityCrowd(6));const collectiveAfter=await dimensions();assert.equal(collectiveBefore.length,collectiveAfter.length);assert.ok(collectiveBefore.every((x,i)=>Math.abs(x.w-collectiveAfter[i].w)<=1&&Math.abs(x.h-collectiveAfter[i].h)<=1),'Collective extra slots retain original card dimensions');const cb=await page.locator('.table-layout>.hand').boundingBox();assert.ok(cb.y+cb.height<=height+2,'Collective hand remains visible');await page.screenshot({path:resolve(dir,'collective-fit-'+width+'x'+height+'.png')});
  }
+ // Presentation-only regressions across the six faction renderers and both solo modes.
+ await page.setViewportSize({width:390,height:844});
+ for(const gameMode of ['career','competitive'])for(const faction of ['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline']){
+  await page.evaluate(()=>window.__abilityFixture('layout'));
+  await page.evaluate(([f,m])=>window.__presentationCustomize(f,m),[faction,gameMode]);
+  const cards=()=>page.locator('.arena .arena-side>.cards>.card').evaluateAll(ns=>ns.map(n=>[n.offsetWidth,n.offsetHeight]));
+  const before=await cards();await page.evaluate(()=>window.__abilityCrowd(6));assert.deepEqual(await cards(),before,faction+' '+gameMode+' cards unchanged');
+  assert.equal(await page.locator('#game>.v1172-alert-stack').count(),0,'Replacement has one action label');
+  assert.match(await page.locator('.hand h2').innerText(),/DEPLOY A DIFFERENT CARD/);
+  const header=await page.locator('#game>.combat-round-line').boundingBox();
+  await page.locator('.arena').evaluate(e=>{e.scrollTop=e.scrollHeight});
+  assert.deepEqual(await page.locator('#game>.combat-round-line').boundingBox(),header,'Header remains anchored');
+ }
+ await page.evaluate(()=>window.__presentationMedal());
+ assert.equal(await page.locator('.fx-score>.medal-toast .medal-chip').count(),2);
+ const medal=await page.locator('.medal-toast').boundingBox(),status=await page.locator('.cp-status-rail').boundingBox();
+ assert.ok(medal.y>=status.y+status.height,'Medals do not overlap CP status');
+ await page.screenshot({path:resolve(dir,'medals-inline.png')});
+ await page.evaluate(()=>window.__abilityFixture('layout'));await page.evaluate(()=>window.__abilityCrowd(6));await page.evaluate(()=>window.__presentationFinish());
+ assert.equal(await page.locator('#game>.cp-status-rail,#game>.cp-status-stack,#game>.warp-banner').count(),0);
+ assert.ok(await page.locator('.xp-panel').isVisible());
+ const recap=page.locator('.summary-log>.cp-status-recap');assert.equal(await recap.count(),1);await recap.locator('summary').click();assert.match(await recap.innerText(),/BOOMERANG|REGENERATION/);
+ await page.screenshot({path:resolve(dir,'results-cp-recap.png')});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>window.__abilityFixture('warp'));await check('warp-world',/LOWEST TOTAL SCORE WINS/);
  assert.equal(await scene.getAttribute('data-motion'),'off');

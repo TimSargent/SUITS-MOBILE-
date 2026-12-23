@@ -454,3 +454,35 @@ body.suits-v11[data-pvp=battle] .pvp-clock>.stratos-inline-toggle{font-size:10px
   content:"";display:inline-block;width:6px;height:6px;margin-right:5px;vertical-align:middle;border-radius:50%;background:#69df94;box-shadow:0 0 5px #69df94
  }
 }
+
+/* 1.2.14 — battlefield presentation, not game balance.
+   Notices must not overlay play or drive the card-size calculation. */
+body.suits-v11 #game .fx-score>.medal-toast{
+ position:static;inset:auto;width:auto;max-width:100%;transform:none;
+ display:flex;flex-wrap:wrap;justify-content:center;gap:3px;
+ pointer-events:none;animation:cp-status-reveal .3s ease both
+}
+body.suits-v11 #game .fx-score>.medal-toast>.medal-chip{
+ font-size:10px;line-height:1.15;padding:3px 5px;margin:0;gap:3px
+}
+body.suits-v11 #game .fx-score>.medal-toast>.medal-chip>b{font-size:12px}
+.cp-status-recap{margin:5px 0;padding:7px 9px;border:1px solid #41434a;border-radius:7px;background:#191b20;color:#e9e9ed;font:600 12px/1.35 system-ui}
+.cp-status-recap>summary{cursor:pointer;min-height:24px}
+.cp-status-recap>ul{padding-left:18px;margin:4px 0}
+.cp-status-recap li{margin:5px 0;overflow-wrap:anywhere}
+.cp-status-recap li>span{display:block;font-weight:400}
+@media(max-width:649px){
+ /* Both card rows take their natural height. The fixed header and independent
+    reaction dock do not scroll off when only the arena needs overflow. */
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand{overflow:clip;scroll-padding:0}
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand>:not(.table-layout){flex-shrink:0}
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned{
+   grid-template-rows:max-content auto max-content;align-content:space-around
+ }
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned>.arena-side{flex:none;min-height:min-content}
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.arena.v11-zoned .arena-side>.cards{container-type:inline-size;flex:none;min-height:0;overflow:visible}
+ body.suits-v11 :is(#game,#board).v1172-active-hand>.table-layout>.hand{position:relative;bottom:auto;box-shadow:none}
+ body.suits-v11 .table-layout>.hand h2.combat-ability-action{font-size:11px;line-height:1.2;margin:1px 0;color:#f9cd92;overflow-wrap:anywhere}
+ /* Keep the CP status itself accessible; avoid an empty alert wrapper. */
+ body.suits-v11 .v1172-active-hand>.v1172-alert-stack:empty{display:none}
+}

@@ -1,6 +1,6 @@
 // Unified public status presentation, shared across the three battle views.
 import {printed} from './universal-abilities-v1155.mjs';
-import {visibleCp,duelAbilityStatuses} from './cp-status-model-v1207.mjs?v=12131';
+import {visibleCp,duelAbilityStatuses} from './cp-status-model-v1207.mjs?v=1214';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function publicAbilityStatuses(s){return duelAbilityStatuses(s,0)}
 export function statusRowsMarkup(rows,{opponentName,fresh=new Set()}={}){
@@ -14,7 +14,11 @@ export function statusRowsMarkup(rows,{opponentName,fresh=new Set()}={}){
  return (warp&&first?'<div class="cp-status-stack">':'')+(warp?'<p class="warp-banner" role="status" data-fresh="'+(fresh.has(statusKey(warp))?'true':'false')+'">'+escape(warp.title)+' · '+escape(warp.detail)+'</p>':'')+
  (first?'<div class="cp-status-rail" role="region" aria-label="Public CP ability status">'+chip(first)+(rest.length?'<details class="cp-status-disclosure"><summary aria-label="View '+rest.length+' additional CP effects">+'+rest.length+'<span class="cp-status-extra-label"> effects</span></summary><div class="cp-status-completed" role="group" aria-label="Additional CP effects">'+rest.map(chip).join('')+'</div></details>':'')+'</div>':'')+(warp&&first?'</div>':'');
 }
-export function statusMarkup(s){return statusRowsMarkup(publicAbilityStatuses(s))}
+export function statusRecapMarkup(rows,{opponentName}={}){
+ if(!Array.isArray(rows)||!rows.length)return '';
+ return '<details class="cp-status-recap"><summary>Final engagement · CP effects ('+rows.length+')</summary><ul>'+rows.map(x=>'<li><b>'+escape(opponentName&&x.side===1&&x.actor!=null?opponentName(x.actor)+' · '+x.title.replace(/^ENEMY /,''):x.title)+'</b><span>'+escape(x.detail)+'</span></li>').join('')+'</ul></details>';
+}
+export function statusMarkup(s,{recap=false}={}){const rows=publicAbilityStatuses(s);return recap?statusRecapMarkup(rows):statusRowsMarkup(rows)}
 // The player-facing advisor sees only public info.
 export function publicEnemyForAdvice(s){
  const p=s.players[1],id=p.ability;

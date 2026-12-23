@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.2.14",
+    "title": "Battlefield presentation polish",
+    "date": "2026-12-23",
+    "changes": [
+      "Replacement instructions appear in the action area instead of consuming a duplicate battlefield banner.",
+      "Reaction controls and the combat header remain separate from scrolling card rows; card sizing is unchanged.",
+      "Medal announcements sit with the engagement score rather than over the CP status.",
+      "Completed CP effects move into an expandable final-engagement recap on results screens. Training lesson content no longer sits behind sticky cards."
+    ]
+  },
+  {
     "version": "1.2.13",
     "title": "Battlefield fit and tactical clarity",
     "date": "2026-12-23",

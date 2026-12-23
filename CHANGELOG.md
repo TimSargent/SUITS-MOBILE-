@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.14 — Battlefield presentation polish (2026-12-23)
+
+- Replacement instructions appear in the action area instead of consuming a duplicate battlefield banner.
+- Reaction controls and the combat header remain separate from scrolling card rows; card sizing is unchanged.
+- Medal announcements sit with the engagement score rather than over the CP status.
+- Completed CP effects move into an expandable final-engagement recap on results screens. Training lesson content no longer sits behind sticky cards.
+
 ## v1.2.13 — Battlefield fit and tactical clarity (2026-12-23)
 
 - Compact mobile combat chrome and keep card dimensions unchanged; hand and action controls stay in reach.

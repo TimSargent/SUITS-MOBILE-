@@ -205,7 +205,8 @@ try{
   await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
  });
  await capture('boomerang-replacement',async()=>{
-  await render(fixture('combat',{universalEvents:[{kind:'boomerang',actor:1,target:0,rank:-1032392}]}));
+  await render(fixture('combat',{universalEvents:[{kind:'boomerang',actor:1,target:0,rank:-1032392}],cpStatuses:[{id:'boomerang',state:'resolved',side:1,title:'ENEMY BOOMERANG ACTIVATED',detail:'CARD RETURNED'}]}));
+  assert.equal(await page.locator('.combat-ability-next').count(),0);assert.match(await page.locator('.hand h2').innerText(),/DEPLOY A DIFFERENT CARD/);
   assert.match(await page.locator('#board').innerText(),/BOOMERANG/i);return testGeometry(844,{normal:true,replacement:true});
  });
  await capture('ability-target',async()=>{
@@ -302,9 +303,10 @@ try{
  });
  for(const [outcome,winner] of [['victory',0],['defeat',1]]){
   await capture(outcome,async()=>{
-   await render(fixture('end',{round:5,phase:'end',winner,players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished'}));
+   await render(fixture('end',{round:5,phase:'end',winner,cpStatuses:[{id:'boomerang',state:'resolved',side:1,title:'ENEMY BOOMERANG ACTIVATED',detail:'CARD RETURNED'}],players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished'}));
    await page.locator('.pvp-end button[data-action="return-lobby"]').scrollIntoViewIfNeeded();
    assert.equal(await page.locator('.pvp-end h2').innerText(),outcome.toUpperCase());
+   assert.equal(await page.locator('#board>.cp-status-rail,#board>.cp-status-stack').count(),0);assert.equal(await page.locator('.pvp-end .cp-status-recap').count(),1);
    const sizes=await rectMetrics();assert.ok(sizes.rows.every(Boolean)&&!sizes.rowCardsOverlap);assert.ok(Math.min(...sizes.cardWidths)>=85,JSON.stringify(sizes));
    assert.ok(await page.locator('.pvp-end button[data-action="return-lobby"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
   });
