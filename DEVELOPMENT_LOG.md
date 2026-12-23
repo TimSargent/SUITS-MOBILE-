@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 441**
+**Development commits: 442**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.6 | 2026-12-22 | Release SUITS v1.2.6 — Tactical secrecy and public ability status | [33166859](https://github.com/TimSargent/SUITS-MOBILE-/commit/3316685971417615195b9929358b404b877830e8) |
 | 1.2.5 | 2026-12-22 | SUITS v1.2.5: queue visible combat ability announcements | [a6c008a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/a6c008a19fa078061f2861156959433b33f13754) |
 | 1.2.4 | 2026-12-22 | SUITS v1.2.4: faction-aware STRATOS command policy and current balance season | [addb5894](https://github.com/TimSargent/SUITS-MOBILE-/commit/addb58948d6faf184476c9c6f11f7a57c60b47fa) |
 | 1.2.3 | 2026-12-22 | SUITS v1.2.3: release fast Ghost and Reverse combat action animations | [feb73c37](https://github.com/TimSargent/SUITS-MOBILE-/commit/feb73c37168ce544620dbc81c3ab6fb42c932952) |
@@ -210,6 +211,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-22
 
+- [33166859](https://github.com/TimSargent/SUITS-MOBILE-/commit/3316685971417615195b9929358b404b877830e8) — Release SUITS v1.2.6 — Tactical secrecy and public ability status
 - [a6c008a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/a6c008a19fa078061f2861156959433b33f13754) — SUITS v1.2.5: queue visible combat ability announcements
 - [75c6e4f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/75c6e4f5ddda7931174474f3e110b945476ab49e) — Keep adaptive ability pools actionable and verify effective Boomerang targeting
 - [addb5894](https://github.com/TimSargent/SUITS-MOBILE-/commit/addb58948d6faf184476c9c6f11f7a57c60b47fa) — SUITS v1.2.4: faction-aware STRATOS command policy and current balance season
