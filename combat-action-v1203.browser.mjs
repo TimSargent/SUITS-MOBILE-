@@ -93,7 +93,9 @@ try{
   await page.evaluate(()=>window.__reactionTest(6,14,true));
   await check('reverse-card',/Enemy Reverse activated[\s\S]*Your 8[\s\S]*8 → 0[\s\S]*5 → 1/);
   assert.equal(await scene.getAttribute('data-side'),'1');
-  assert.equal(await page.locator('#cp-value-1').innerText(),'1','Enemy Reverse debit updates only the enemy CP badge');
+  const settledState=await page.evaluate(()=>window.__reactionState());
+  assert.equal(await page.locator('#cp-value-1').innerText(),String(settledState.players[1].cp),'Enemy CP HUD includes the authoritative balance after any round-end income');
+  assert.equal(await page.locator('#cp-value-0').innerText(),String(settledState.players[0].cp),'Your CP HUD stays tied to your own balance');
   await page.waitForTimeout(350);
   await page.screenshot({path:resolve(dir,'enemy-reverse-'+width+'.png')});
   await scene.waitFor({state:'detached'});

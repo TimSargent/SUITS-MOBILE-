@@ -119,11 +119,14 @@ try{
   await page.evaluate(()=>window.__abilityFixture('boomerang'));
   await check('boomerang',/Enemy Boomerang activated[\s\S]*Your A returned to hand[\s\S]*A different card must be deployed/);
   assert.equal(await reaction.count(),0);
-  await page.waitForTimeout(450);
+  // Poll actual rendered opacity rather than assuming the WebKit compositor
+  // starts on the same frame as the JS timer. The message must become visible
+  // while the scene is still in its showing phase.
+  await page.waitForFunction(()=>{const el=document.querySelector('.ability-action-scene');return el?.dataset.phase==='showing'&&Number(getComputedStyle(el).opacity)>=.95},null,{timeout:1100});
   assert.equal(await page.locator('#field-0 button.card').count(),2,'Removed card must already be off the field while its notification appears');
   assert.ok(await page.locator('[data-action="reaction-ghost"]').isEnabled(),'Reaction must be usable while notification is visible');
   const visual=await scene.evaluate(el=>({background:getComputedStyle(el).backgroundColor,opacity:getComputedStyle(el).opacity,panel:getComputedStyle(el.firstElementChild).backgroundImage,arena:!!document.querySelector('.arena .card')}));
-  assert.equal(visual.background,'rgba(0, 0, 0, 0)','No full-screen blackout');assert.equal(visual.opacity,'1');assert.ok(visual.arena);assert.match(visual.panel,/rgba\(/,'Translucent glass, not an opaque panel');
+  assert.equal(visual.background,'rgba(0, 0, 0, 0)','No full-screen blackout');assert.ok(Number(visual.opacity)>=.9,'Notification must actually fade into view');assert.ok(visual.arena);assert.match(visual.panel,/rgba\(/,'Translucent glass, not an opaque panel');
   await page.screenshot({path:resolve(dir,'boomerang-'+width+'.png')});
   assert.equal(await scene.locator('button').count(),0,'Informational feed has no Continue button');
   assert.equal(await scene.evaluate(el=>getComputedStyle(el).pointerEvents),'none');

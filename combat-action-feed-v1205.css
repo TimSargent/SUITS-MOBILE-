@@ -279,8 +279,9 @@ body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value:has(small:n
 .combat-action-scene .combat-action-transfer{padding-top:2px;gap:4px}
 .combat-action-scene .combat-action-number{font-size:17px}
 .combat-action-scene .combat-action-outcome,.combat-action-scene .combat-action-bank{font-size:10px;margin-top:2px}
-.combat-action-scene[data-motion=on]{animation:action-enter .38s ease-out both}
-.combat-action-scene[data-motion=on][data-phase=leaving]{animation:action-exit .32s ease-in-out both}
+.combat-action-scene[data-motion=on]{animation:none;opacity:1;transition:opacity .38s ease-out}
+.combat-action-scene[data-motion=on][data-phase=entering]{opacity:0;transition:none}
+.combat-action-scene[data-motion=on][data-phase=leaving]{animation:none;opacity:0;transition:opacity .32s ease-in-out}
 .combat-reaction-ready[data-motion=on]{animation:reaction-ready-in 1s ease-out both,reaction-ready-pulse 2s 1s ease-in-out infinite}
 @keyframes reaction-ready-in{
   from{background:#202226;border-color:#53565d;box-shadow:none}
@@ -290,6 +291,6 @@ body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value:has(small:n
   0%,100%{background:color-mix(in srgb,var(--reaction-accent) 19%,#181b20);box-shadow:inset 0 0 10px color-mix(in srgb,var(--reaction-accent) 15%,transparent)}
   50%{background:color-mix(in srgb,var(--reaction-accent) 38%,#181b20);box-shadow:0 0 12px color-mix(in srgb,var(--reaction-accent) 40%,transparent),inset 0 0 10px color-mix(in srgb,var(--reaction-accent) 25%,transparent)}
 }
-@media(prefers-reduced-motion:reduce){.combat-reaction-ready[data-motion=on],.combat-action-scene[data-motion=on]{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.combat-reaction-ready[data-motion=on],.combat-action-scene[data-motion=on]{animation:none!important;transition:none!important}}
 .table-intel-summary{font:650 10px/1.3 system-ui;color:#91d9ff;text-align:center;overflow-wrap:anywhere;padding:2px 4px}
 .table-intel-summary[hidden]{display:none!important}

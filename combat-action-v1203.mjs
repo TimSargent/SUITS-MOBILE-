@@ -36,7 +36,7 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
     scene.dataset.phase='leaving';
     timer=setTimeout(finish,ACTION_FADE_OUT_MS);
   };
-  scene.dataset.phase='showing';
+  scene.dataset.phase=motion?'entering':'showing';
   // Align with the engagement line when the live battlefield is present.
   // A fixed anchor leaves both card rows at their original dimensions.
   const divider=doc.querySelector?.('#game .arena :is(.arena-divider,.fx-score), #board .arena :is(.arena-divider,.fx-score), .table-battle .arena .arena-divider');
@@ -46,6 +46,10 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
     if(height>0)scene.style.setProperty('--action-anchor-y',(bounds&&bounds.height>0?Math.min(height-62,Math.max(62,bounds.top+bounds.height/2)):Math.min(140,height*.20))+'px');
   }
   doc.body.append(scene);
+  // Commit the transparent entrance state before starting the transition.
+  // Safari/WebKit can defer a dynamically inserted CSS keyframe until the
+  // next compositing update; a style flush makes the fade deterministic.
+  if(motion){scene.getBoundingClientRect?.();doc.defaultView?.getComputedStyle(scene).opacity;scene.dataset.phase='showing'}
   timer=setTimeout(dismiss,Math.max(0,hold-(motion?ACTION_FADE_OUT_MS:0)));
   return {dismiss,cancel:()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove()}};
 }
