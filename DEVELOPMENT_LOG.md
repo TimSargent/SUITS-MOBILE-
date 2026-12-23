@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 465**
+**Development commits: 469**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.12 | 2026-12-23 | chore(ci): retry stalled WebKit runner for v1.2.12 without code changes | [f391f170](https://github.com/TimSargent/SUITS-MOBILE-/commit/f391f170bd264bf134f19d9911d5b1f5b3f7490d) |
+| 1.2.12 | 2026-12-23 | SUITS v1.2.12 — battlefield-first CP feedback and nonblocking combat notifications | [baa6ab10](https://github.com/TimSargent/SUITS-MOBILE-/commit/baa6ab1075e41fb69bd37082b979980613959bef) |
 | 1.2.11 | 2026-12-23 | Align Trading Table cache-version assertion with v1.2.11 | [8758738d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8758738d41097797c6175b08511b7e7d34d9f530) |
 | 1.2.11 | 2026-12-23 | Release SUITS v1.2.11 — responsive CP HUD and fading combat actions | [196a0df2](https://github.com/TimSargent/SUITS-MOBILE-/commit/196a0df278eca58dd029bf7492b28635c08de698) |
 | 1.2.10 | 2026-12-23 | SUITS v1.2.10 — translucent combat notifications with gentle fades | [8c2b5c0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/8c2b5c0bd521bc084940f93ee7e8679f138c04c6) |
@@ -217,6 +219,10 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [8da24fd4](https://github.com/TimSargent/SUITS-MOBILE-/commit/8da24fd4590df95a04ce40a1428f137a9ddaa6fa) — Make CP notification opacity deterministic across Safari and Chromium
+- [f391f170](https://github.com/TimSargent/SUITS-MOBILE-/commit/f391f170bd264bf134f19d9911d5b1f5b3f7490d) — chore(ci): retry stalled WebKit runner for v1.2.12 without code changes
+- [abaedd16](https://github.com/TimSargent/SUITS-MOBILE-/commit/abaedd16766fb7c6fe50e6db7ef7945ec0185753) — Ensure Safari fade transition paints; verify settled CP balances in mobile tests
+- [baa6ab10](https://github.com/TimSargent/SUITS-MOBILE-/commit/baa6ab1075e41fb69bd37082b979980613959bef) — SUITS v1.2.12 — battlefield-first CP feedback and nonblocking combat notifications
 - [8758738d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8758738d41097797c6175b08511b7e7d34d9f530) — Align Trading Table cache-version assertion with v1.2.11
 - [196a0df2](https://github.com/TimSargent/SUITS-MOBILE-/commit/196a0df278eca58dd029bf7492b28635c08de698) — Release SUITS v1.2.11 — responsive CP HUD and fading combat actions
 - [641fab64](https://github.com/TimSargent/SUITS-MOBILE-/commit/641fab648e742d225580d0fc76c26154cb3a6feb) — Verify immediate reaction CP debits on mobile browsers
