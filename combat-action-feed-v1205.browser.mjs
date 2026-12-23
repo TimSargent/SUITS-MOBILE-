@@ -97,7 +97,7 @@ try{
   await page.screenshot({path:resolve(dir,'hidden-choice-'+width+'.png')});
   await page.evaluate(()=>window.__abilityFixture('regen'));
   await check('regen',/Enemy Regeneration resolved[\s\S]*\+2 HP RESTORED/);
-  await scene.getByRole('button',{name:'Continue'}).click();
+  // A brief informational notification should dismiss without a click.
   await scene.waitFor({state:'detached'});
   assert.match(await page.locator('.cp-status-rail').innerText(),/ENEMY REGENERATION RESOLVED[\s\S]*\+2 HP RESTORED/);
   await page.screenshot({path:resolve(dir,'regen-status-'+width+'.png')});
@@ -105,7 +105,6 @@ try{
   await check('warp-world',/Enemy Warp World activated[\s\S]*6 CP[\s\S]*LOWEST TOTAL SCORE WINS/);
   const seconds=await page.evaluate(()=>window.__abilityClock());await page.waitForTimeout(1100);assert.equal(await page.evaluate(()=>window.__abilityClock()),seconds);
   await page.screenshot({path:resolve(dir,'warp-world-'+width+'.png')});
-  await scene.getByRole('button',{name:'Continue'}).click();
   await scene.waitFor({state:'detached'});
   assert.match(await page.locator('.warp-banner').innerText(),/WARP WORLD ACTIVE/);
   await page.evaluate(()=>window.__abilityFixture('boomerang'));
@@ -115,10 +114,17 @@ try{
   const visual=await scene.evaluate(el=>({background:getComputedStyle(el).backgroundColor,opacity:getComputedStyle(el).opacity,panel:getComputedStyle(el.firstElementChild).backgroundImage,arena:!!document.querySelector('.arena .card')}));
   assert.equal(visual.background,'rgba(0, 0, 0, 0)','No full-screen blackout');assert.equal(visual.opacity,'1');assert.ok(visual.arena);assert.match(visual.panel,/rgba\(/,'Translucent glass, not an opaque panel');
   await page.screenshot({path:resolve(dir,'boomerang-'+width+'.png')});
-  await scene.getByRole('button',{name:'Continue'}).click();
-  assert.equal(await scene.getAttribute('data-phase'),'leaving');
-  await page.waitForTimeout(90);
-  const fading=Number(await scene.evaluate(el=>getComputedStyle(el).opacity));assert.ok(fading>0&&fading<1,'Continue fades smoothly instead of disappearing');
+  // Check the real hit-test and dispatch while mounted, rather than letting
+  // Playwright's WebKit animation-stability wait race the auto-dismiss timer.
+  const exit=await scene.evaluate(async el=>{
+   const button=el.querySelector('button'),r=button.getBoundingClientRect();
+   const hit=button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   button.click();const phase=el.dataset.phase;
+   await new Promise(resolve=>setTimeout(resolve,90));
+   return {hit,phase,connected:el.isConnected,opacity:Number(getComputedStyle(el).opacity)};
+  });
+  assert.ok(exit.hit,'Continue is a hit-testable button');assert.equal(exit.phase,'leaving');
+  assert.ok(exit.connected&&exit.opacity>0&&exit.opacity<1,'Continue fades smoothly instead of disappearing');
   await scene.waitFor({state:'detached'});
   await page.locator('[data-action="reaction-ghost"]').click();
   await reaction.waitFor({state:'visible'});
@@ -167,7 +173,7 @@ try{
  assert.equal(await scene.getAttribute('data-motion'),'off');
  // An abandoned queue must never advance a new match or show a stale scene.
  await page.evaluate(()=>window.__abilityFixture('boomerang'));await check('boomerang',/Enemy Boomerang activated/);
- await scene.getByRole('button',{name:'Continue'}).click();await page.waitForTimeout(2600);
+ await scene.getByRole('button',{name:'Continue'}).evaluate(el=>el.click());await page.waitForTimeout(2600);
  assert.equal(await scene.count(),0);assert.equal((await page.evaluate(()=>window.__abilityState())).reactionPending.side,0);
  assert.deepEqual(errors,[]);console.log(engine+' ability announcements: 390px and 320px, Warp World first, clock paused, sequential scenes, Boomerang → Ghost, reduced motion, stale queue cancellation');
 }finally{await page?.context().close();await browser.close();server.close()}
