@@ -75,7 +75,7 @@ export function offensiveOptions(s,i){
  return equipped(s,i,FULL_OFFENSIVE.id)&&abilityAllowed(s,i,FULL_OFFENSIVE.id)&&s.round>=3&&p.cp>=cost&&isStraight(p.hand)?[{length:5,cost,name:'Full Offensive'}]:[];
 }
 export function canFullOffensive(s,i,length){return offensiveOptions(s,i).some(o=>length===undefined||o.length===length)}
-export function activateFullOffensive(s,i,length){const o=offensiveOptions(s,i).find(o=>length===undefined||o.length===length);if(!o)return false;const p=s.players[i];p.cp-=o.cost;p.ability=FULL_OFFENSIVE.id;if(s.cfg.aftonExpanded&&p.faction==='Afton Down')p.offensiveLength=o.length;trace(s,"tactic",i,{ability:FULL_OFFENSIVE.id,cost:o.cost,length:o.length});return true}
+export function activateFullOffensive(s,i,length){const o=offensiveOptions(s,i).find(o=>length===undefined||o.length===length);if(!o)return false;const p=s.players[i];p.cp-=o.cost;p.ability=FULL_OFFENSIVE.id;p.concealedCommand={id:FULL_OFFENSIVE.id,cost:o.cost,round:s.round};if(s.cfg.aftonExpanded&&p.faction==='Afton Down')p.offensiveLength=o.length;trace(s,"tactic",i,{ability:FULL_OFFENSIVE.id,cost:o.cost,length:o.length});return true}
 export const INFILTRATION_FACTION='Afton Down';
 const ownsInfiltration=p=>p?.faction===INFILTRATION_FACTION;
 export const INFILTRATION={id:'infiltration',name:'Infiltration',cost:10,desc:'On a reply, deploy a 2 from your pre-round hand to swap it with the enemy card that just landed.'};
@@ -486,7 +486,7 @@ export function botUndyingRoots(s){
  }
  return chooseUndyingRoots(s,q.side,best.slot,best.rank);
 }
-export function buy(s,i,id,slots){if(!equipped(s,i,id))return false;let p=s.players[i];if(isUniversal(id)){const x=universalShop(s,i).find(a=>a.id===id);if(s.phase!=='shop'||p.pending||!x?.available)return false;if(['zombify','illegal-upgrade'].includes(id)){const pool=universalDiscardPool(s,i),eligible=discardChoices(p,id,pool).map(x=>x.slot),n=id==='zombify'?1:2;if(!Array.isArray(slots)||slots.length!==n||new Set(slots).size!==n||slots.some(k=>!eligible.includes(k)))return false;p.universalPick=[...slots]}p.cp-=x.cost;p.pending=id;trace(s,'purchase',i,{ability:id,cost:x.cost});return true}let x=VERD_DISCARD_ABILITIES.some(a=>a.id===id)?verdDiscardShop(s,i).find(a=>a.id===id):id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
+export function buy(s,i,id,slots){if(!equipped(s,i,id))return false;let p=s.players[i];if(isUniversal(id)){const x=universalShop(s,i).find(a=>a.id===id);if(s.phase!=='shop'||p.pending||!x?.available)return false;if(['zombify','illegal-upgrade'].includes(id)){const pool=universalDiscardPool(s,i),eligible=discardChoices(p,id,pool).map(x=>x.slot),n=id==='zombify'?1:2;if(!Array.isArray(slots)||slots.length!==n||new Set(slots).size!==n||slots.some(k=>!eligible.includes(k)))return false;p.universalPick=[...slots]}p.cp-=x.cost;p.pending=id;p.concealedCommand={id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)};trace(s,'purchase',i,{ability:id,cost:x.cost});return true}let x=VERD_DISCARD_ABILITIES.some(a=>a.id===id)?verdDiscardShop(s,i).find(a=>a.id===id):id===UNDYING_ROOTS.id?undyingRootsShop(s,i):id===SHARE_THE_WEALTH.id?shareTheWealthShop(s,i):id===INFILTRATION.id?infiltrationShop(s,i):shopFor(p.faction,s.cfg).find(x=>x.id===id);if(s.phase!=="shop"||!abilityAllowed(s,i,id)||!x||x.reason||p.pending||p.cp<x.cost)return false;p.cp-=x.cost;p.pending=id;p.concealedCommand={id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)};trace(s,"purchase",i,{ability:id,cost:x.cost,round:s.round+Number(!s.cfg.phasedRounds)});return true}
 export function nextRecon(s) {
   if(!s?.cfg.advancedReconDisruption||s.phase!=='prepare'||s.discardReaction)return null;
   return [s.leader,1-s.leader].find(i=>s.players[i].reconPending)??null;
@@ -506,7 +506,7 @@ export function applyRecon(s,side,ownRank,opposingRank,sabotage=false) {
   if(!canResolveRecon(s,side)||!discardWithRecovery(s,side,ownRank,opposingRank,[deploymentLimit(s.players[side]),deploymentLimit(s.players[1-side])]))return false;
   s.players[side].reconPending=false;
   // Discarded growth is reset when the round is cleaned up; newly drawn cards never grow early.
-  if(sabotage){s.players[side].cp-=cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost);s.players[side].sabotageArmed=true;trace(s,'purchase',side,{ability:SYSTEMS_SABOTAGE.id,cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)});}
+  if(sabotage){s.players[side].cp-=cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost);s.players[side].sabotageArmed=true;s.players[side].concealedSabotage={id:"systems-sabotage",cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost),round:s.round};trace(s,'purchase',side,{ability:SYSTEMS_SABOTAGE.id,cost:cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)});}
   (s.reconLog??=[]).push({side,ownRank,opposingRank,recovered:false});
   return true;
 }
@@ -552,7 +552,27 @@ export function chooseAlienCard(s,i){
  let best=-Infinity,choice;for(const k of optimized?[2,0,1]:[0,2,1])if(hand[k]){let v=score(hand,k,original,p.played,original.includes(QUEEN));if(optimized&&k===2&&p.played.length===0)v+=.001;if(v>best+1e-9){best=v;choice=alienUnits[k]}}
  return choice;
 }
-export function botCard(s,i,style="adaptive"){if(s.cfg.universal&&(s.players[i].hand.some(tagged)||s.players[i].universalBlocked?.length||s.players.some(p=>p.ability==='warp-world'))){const p=s.players[i],sign=warpActive(s.players)?1:-1;return p.hand.filter(r=>canDeployRank(p,r)).sort((a,b)=>sign*(value(a)-value(b)))[0]}if(s.cfg.aftonStraight&&s.players[i].faction==="Afton Down"){const r=straightBotRank(s.players[i],value);if(r!==null)return r;}if(isNewRace(s.players[i])||isNewRace(s.players[1-i]))return raceBotCard(s,i,style);if(isAlien(s.players[i]))return chooseAlienCard(s,i);let p=s.players[i],o=s.players[1-i],last=p.played.at(-1);let score=r=>value(r)+(r===p.target?(p.ability==="overclock"?4:2):0)+(p.faction==="Diamonds"&&!p.played.length&&o.played.length&&order(r)<order(o.played[0])?3:0)+(p.faction==="Verd"&&last<r?(p.ability==="overgrowth"?2:1):0)+(p.faction==="Boffin"&&last>r?1:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&o.played.includes(r)?2:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&p.revealed.includes(r)?0.8:0)-(style==="investor"&&s.round<3&&r>=10?3:0);return [...p.hand].sort((a,b)=>score(b)-score(a)||b-a)[0]}
+// Warp World reverses the real final total, not the printed card values.
+export function warpBotCard(s,i){
+ const p=s.players[i],q=s.players[1-i],enemy={faction:q.faction,played:[...q.played],fieldValues:q.played.map((r,k)=>deployedValue(q,r,k)),alienTier:q.alienTier,biomass:q.biomass??0},legal=p.hand.filter(r=>canDeployRank(p,r));
+ let best=Infinity,choice=legal[0],visits=0;
+ function walk(played,hand,first){
+  const candidate={...p,played,hand};
+  if(++visits>20000)return;
+  const options=played.length<deploymentLimit(candidate)?[...new Set(hand.filter(r=>canDeployRank(candidate,r)))]:[];
+  if(!options.length){
+   const total=breakdown(candidate,enemy,s.cfg).total-breakdown(enemy,candidate,s.cfg).total;
+   // A Queen draw may add a mandatory unknown deployment: conservatively account for it.
+   const missing=Math.max(0,deploymentLimit(candidate)-played.length);
+   const score=total+missing*7;
+   if(score<best){best=score;choice=first}
+   return;
+  }
+  for(const r of options){const rest=[...hand];rest.splice(rest.indexOf(r),1);walk([...played,r],rest,first??r)}
+ }
+ walk([...p.played],[...p.hand],undefined);return choice;
+}
+export function botCard(s,i,style="adaptive"){if(s.cfg.universal&&warpActive(s.players))return warpBotCard(s,i);if(s.cfg.universal&&(s.players[i].hand.some(tagged)||s.players[i].universalBlocked?.length||s.players.some(p=>p.ability==='warp-world'))){const p=s.players[i],sign=warpActive(s.players)?1:-1;return p.hand.filter(r=>canDeployRank(p,r)).sort((a,b)=>sign*(value(a)-value(b)))[0]}if(s.cfg.aftonStraight&&s.players[i].faction==="Afton Down"){const r=straightBotRank(s.players[i],value);if(r!==null)return r;}if(isNewRace(s.players[i])||isNewRace(s.players[1-i]))return raceBotCard(s,i,style);if(isAlien(s.players[i]))return chooseAlienCard(s,i);let p=s.players[i],o=s.players[1-i],last=p.played.at(-1);let score=r=>value(r)+(r===p.target?(p.ability==="overclock"?4:2):0)+(p.faction==="Diamonds"&&!p.played.length&&o.played.length&&order(r)<order(o.played[0])?3:0)+(p.faction==="Verd"&&last<r?(p.ability==="overgrowth"?2:1):0)+(p.faction==="Boffin"&&last>r?1:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&o.played.includes(r)?2:0)+(!s.cfg.aftonStraight&&p.faction==="Afton Down"&&p.revealed.includes(r)?0.8:0)-(style==="investor"&&s.round<3&&r>=10?3:0);return [...p.hand].sort((a,b)=>score(b)-score(a)||b-a)[0]}
 export function botBuy(s,i,style="adaptive"){let p=s.players[i];if(isAlien(p)){const id=p.cp>=4&&p.hand.filter(r=>r!==DEMON).length>=2?SWARM:null;return id&&buy(s,i,id)?id:null;}if(style==="investor"&&s.round<3&&p.life>7)return null;let choices=shopFor(p.faction,s.cfg).filter(x=>x.cost<=p.cp);if(style==="defender"||p.life<=7){let d=choices.filter(x=>["shield","iron","regen","restore","ascend"].includes(x.id));if(d.length)choices=d}if(style==="adaptive"&&s.round<3&&p.life>15&&p.cp>=5&&p.faction!=="Afton Down")return null;if(p.faction==="Afton Down"&&p.life===s.cfg.life)choices=choices.filter(x=>!["regen","restore"].includes(x.id));choices.sort((a,b)=>b.cost-a.cost);if(choices.length&&buy(s,i,choices[0].id))return choices[0].id;return null}
 export function simulate(f,styles,rng=Math.random,cfg={}){let s=start(f,cfg,rng);while(s.phase!=="end"){if(s.phase==="resolve"){beginCommand(s)}else if(s.phase==="shop"){s.players.forEach((p,i)=>botBuy(s,i,styles[i]));next(s,rng)}else if(s.phase==="prepare"){while(s.discardReaction||nextRecon(s)!==null){if(s.discardReaction){const {side,rank}=s.discardReaction;resolveSecondChance(s,side,canUseSecondChance(s,side)&&value(rank)>2)}else botRecon(s,nextRecon(s))}s.players.forEach((p,i)=>botPrepare(s,i,rng));ready(s,rng)}else {if(s.reactionPending){if(!botReaction(s))throw Error('Reaction stalled');continue;}if(s.universalPending){if(!botUniversal(s))throw Error('Universal choice stalled');continue;}if(s.symbiosisPending){if(!botSymbiosisSacrifice(s))throw Error('Symbiosis stalled');continue;}if(s.sabotagePending){const target=s.sabotagePending.target;if(!chooseSabotageDiscard(s,target,botSabotageSlot(s,target)))throw Error('Sabotage stalled');continue;}if(s.undyingRootsPending){if(!botUndyingRoots(s))throw Error('Roots stalled');continue;}const i=s.turn,r=botCard(s,i,styles[i]);if(!play(s,i,r,rng))throw Error('Simulation stalled');}}return s}
 

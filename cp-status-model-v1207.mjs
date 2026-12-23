@@ -153,3 +153,14 @@ export function tableAbilityStatuses(s,viewer){
  }
  return rows();
 }
+
+// Display only public spending. The true bank remains authoritative for commands.
+export function visibleCp(s,p,actor,viewer,statuses){
+ if(actor===viewer)return p.cp;
+ if(['resolve','end','reveal','finished'].includes(s.phase))return p.cp;
+ const spend=p.concealedCommand;
+ const masked=spend&&(spend.round===s.round||s.phase==='shop'&&p.pending===spend.id)&&[p.pending,p.ability].includes(spend.id)&&!statuses.some(x=>(x.actor===actor||x.actor===null&&spend.id==="warp-world")&&x.id===spend.id)?spend.cost:0;
+ const sabotage=p.concealedSabotage;
+ const extra=sabotage&&sabotage.round===s.round&&(p.sabotageArmed||p.sabotage)&&!statuses.some(x=>x.actor===actor&&x.id===sabotage.id)?sabotage.cost:0;
+ return p.cp+masked+extra;
+}

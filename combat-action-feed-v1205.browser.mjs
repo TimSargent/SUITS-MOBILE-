@@ -145,7 +145,7 @@ try{
  }
  // Regression from the real iPhone playtest: multiple status and replacement
  // prompts must never compress any card. Test both short and tall displays.
- for(const [width,height] of [[390,844],[320,650]]){
+ for(const [width,height] of [[390,844],[360,760],[320,650]]){
   await page.setViewportSize({width,height});await page.evaluate(()=>window.__abilityFixture('layout'));
   const dimensions=()=>page.evaluate(()=>[...document.querySelectorAll('.arena.v11-zoned .arena-side>.cards>.card')].map(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
   const initial=await dimensions();assert.ok(initial.length>=5);assert.ok(initial.every(x=>x.w>40&&x.h>50));
@@ -163,12 +163,14 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await page.evaluate(()=>window.__abilityCrowd(6));assert.equal(await more.getAttribute('open'),'','Repaint preserves disclosure');
   await more.locator('summary').click();
-  assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2),'No internally clipped card rows');
+  if(height>=760)assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2),'Normal mobile battlefield fits without scrolling');
+  const handBounds=await page.locator('.table-layout>.hand').boundingBox();assert.ok(handBounds.y+handBounds.height<=height+2,'Hand stays in viewport: '+JSON.stringify(handBounds));
   if(height>=844){const bounds=await page.locator('#game .arena').boundingBox();assert.ok(bounds.y+bounds.height<=height,'Whole arena visible');}
   for(const kind of ['pending-enemy','pending-own','resolved-prompt']){
    await page.evaluate(k=>window.__abilityFixture(k),kind);
    assert.equal(await page.locator('.arena.v11-zoned').count(),1);
-   assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2));
+   if(height>=760)assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2));
+   const dock=await page.locator('.table-layout>.hand').boundingBox();assert.ok(dock.y+dock.height<=height+2,'Reaction controls stay in viewport');
    if(kind==='pending-own') {assert.equal(await page.locator('#field-1 [data-action="universal-enemy:0"]').count(),1);assert.ok(await page.locator('[data-action="universal-confirm"]').isDisabled());await page.locator('#field-1 [data-action="universal-enemy:0"]').click();assert.ok(await page.locator('[data-action="universal-confirm"]').isEnabled());await page.locator('[data-action="universal-confirm"]').click();assert.ok((await page.evaluate(()=>window.__abilityState())).universalEvents.some(x=>x.kind==='boomerang'&&x.side===0&&x.rank===13),'Real target action resolved');}
    if(kind==='pending-enemy')assert.equal(await page.locator('.hand [data-action^="play:"]').count(),0);
    if(kind==='resolved-prompt')assert.doesNotMatch(await page.locator('#game').innerText(),/Opponent may deploy a replacement/);

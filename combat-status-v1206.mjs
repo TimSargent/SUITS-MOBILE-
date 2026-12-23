@@ -1,6 +1,6 @@
 // Unified public status presentation, shared across the three battle views.
 import {printed} from './universal-abilities-v1155.mjs';
-import {duelAbilityStatuses} from './cp-status-model-v1207.mjs?v=1208';
+import {visibleCp,duelAbilityStatuses} from './cp-status-model-v1207.mjs?v=1208';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function publicAbilityStatuses(s){return duelAbilityStatuses(s,0)}
 export function statusRowsMarkup(rows,{opponentName,fresh=new Set()}={}){
@@ -19,7 +19,7 @@ export function statusMarkup(s){return statusRowsMarkup(publicAbilityStatuses(s)
 export function publicEnemyForAdvice(s){
  const p=s.players[1],id=p.ability;
  const visible=id==='warp-world'||id==='swarm-ascendancy'&&p.played.some(r=>printed(r)===106)||id==='full-offensive'&&p.played.length>3;
- return {faction:p.faction,played:[...p.played],life:p.life,cp:p.cp,handCount:p.hand.length,
+ return {faction:p.faction,played:[...p.played],life:p.life,cp:visibleCp(s,p,1,0,duelAbilityStatuses(s,0)),handCount:p.hand.length,
   ability:visible?id:null,offensiveLength:visible&&id==='full-offensive'?p.offensiveLength:undefined,
   fieldValues:{...p.fieldValues},universalHalf:[...(p.universalHalf??[])],alienTier:p.alienTier,biomass:p.biomass,lossStreak:p.lossStreak,
   counterUsed:p.counterUsed,cancelledQueen:p.cancelledQueen,cancelledDrone:p.cancelledDrone,

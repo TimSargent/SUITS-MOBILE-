@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.2.13",
+    "title": "Battlefield fit and tactical clarity",
+    "date": "2026-12-23",
+    "changes": [
+      "Compact mobile combat chrome and keep card dimensions unchanged; hand and action controls stay in reach.",
+      "Concise, transparent action feedback and more readable altered combat values.",
+      "Conceal enemy command CP spend until public activation; distinguish a double knockout from a round-limit draw.",
+      "STRATOS evaluates faction scoring and legal card sequences in Warp World. No changes to CP prices or combat rules."
+    ]
+  },
+  {
     "version": "1.2.12",
     "title": "Battlefield-first CP feedback",
     "date": "2026-12-23",

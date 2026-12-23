@@ -1,7 +1,7 @@
 name: Tables duel and crystal growth browser regression
 on:
   push:
-    branches: [main]
+    branches: [main, battlefield-fit-v1213-playtest]
     paths:
       - 'tables-*'
       - 'supabase/functions/suits-pvp/tables-*'

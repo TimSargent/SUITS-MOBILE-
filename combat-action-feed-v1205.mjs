@@ -1,6 +1,6 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
-import {showActionScene,mountReactionAction} from './combat-action-v1203.mjs?v=1212';
+import {showActionScene,mountReactionAction} from './combat-action-v1203.mjs?v=1213';
 import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1208';
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
 import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
@@ -63,7 +63,7 @@ export function createActionFeed({label=String,abilityName}={}){
   list('universal',s.universalEvents,(e,k)=>{
    const i=eventSide(e),n=name(e.kind,i);
    if(e.miss){add(k,i,e.kind,who(i)+' '+n+' — no target','No eligible battlefield target.','No card changed.');return}
-   if(e.kind==='boomerang')add(k,i,e.kind,who(i)+' Boomerang activated',owner(e.target)+' '+card(e.rank)+(zombie(e.rank)?' was exiled.':' returned to hand.'),zombie(e.rank)?'Zombify card removed.':'A different card must be deployed.',{returnSlot:e.slot,returnSide:e.target});
+   if(e.kind==='boomerang')add(k,i,e.kind,who(i)+' Boomerang activated',owner(e.target)+' '+card(e.rank)+(zombie(e.rank)?' was exiled.':' returned to hand.'),zombie(e.rank)?'Zombify card removed.':s.phase==='play'?'A different card must be deployed.':'Card returned to hand.',{returnSlot:e.slot,returnSide:e.target});
    else if(e.kind==='annex')add(k,i,e.kind,who(i)+' Annex activated',owner(i)+' '+card(e.rank)+' exchanged with '+owner(1-i).toLowerCase()+' '+card(e.other)+'.','Both cards change ownership for this match.');
    else if(e.kind==='shield-breaker')add(k,i,e.kind,who(i)+' Shield Breaker activated',owner(e.target)+' '+card(e.rank)+' lost combat value.',e.before+' → '+e.after+' · Exiled after scoring');
   });
@@ -131,7 +131,7 @@ export function mountAbilityAction(story,{document:doc=globalThis.document,motio
  // Short stories clear quickly. Keep the pre-combat Warp World rule warning
  // and other explicit holds intact so the player can understand them.
  const hold=story.hold??Math.min(2150,Math.max(1350,800+words*65));
- return showActionScene(scene,{document:doc,motion,hold,onComplete}).cancel;
+ const life=showActionScene(scene,{document:doc,motion,hold,onComplete});return Object.assign(life.cancel,{dismiss:life.dismiss});
 }
 
 
@@ -139,21 +139,24 @@ export function mountAbilityAction(story,{document:doc=globalThis.document,motio
 // on an animation. Mount on the next paint, after the authoritative DOM update.
 // A fresh round/navigation cancels stale feedback and does not invoke callbacks.
 export function createActionQueue({motion=()=>true,accent=()=>null,mount=(story,options)=>story.reaction?mountReactionAction(story.reaction,options):mountAbilityAction(story,options),schedule=cb=>setTimeout(cb,0),unschedule=clearTimeout}={}){
- let scope=null,pending=[],active=null,scheduled=null,generation=0;
- function clear(){generation++;if(scheduled!==null)unschedule(scheduled);scheduled=null;active?.();active=null;pending=[];scope=null}
+ let scope=null,pending=[],active=null,scheduled=null,generation=0,activeAt=0,shortenTimer=null,lastPhase=null;
+ function shorten(){if(!active?.dismiss||shortenTimer!==null)return;const token=generation;shortenTimer=setTimeout(()=>{shortenTimer=null;if(token===generation)active?.dismiss?.()},Math.max(0,520-(Date.now()-activeAt)))}
+ function clear(){generation++;clearTimeout(shortenTimer);shortenTimer=null;if(scheduled!==null)unschedule(scheduled);scheduled=null;active?.();active=null;pending=[];scope=null;lastPhase=null}
  function sync(next){if(scope!==next){clear();scope=next}}
  function pump(){
   if(active||scheduled!==null||!pending.length)return;
   const token=generation;
   scheduled=schedule(()=>{
    scheduled=null;if(token!==generation||!pending.length)return;
-   const story=pending.shift();active=mount(story,{motion:motion(),accent:accent(),onComplete:()=>{
-    if(token!==generation)return;active=null;pump();
-   }});
+   const story=pending.shift();activeAt=Date.now();active=mount(story,{motion:motion(),accent:accent(),onComplete:()=>{
+    if(token!==generation)return;clearTimeout(shortenTimer);shortenTimer=null;active=null;pump();
+   }});if(pending.length)shorten();
   });
  }
- function enqueue(next,stories){sync(next);pending.push(...stories);pump()}
- return {sync,enqueue,clear};
+ function enqueue(next,stories){sync(next);if(!stories.length)return;pending.push(...stories);if(active&&pending.length)shorten();pump()}
+ function settle(next){sync(next);pending=pending.filter(x=>!x.returnSlot&&x.kind!=='boomerang');if(active)shorten()}
+ function phase(next,value){sync(next);if(value!==lastPhase&&['resolve','end','reveal','finished'].includes(value))settle(next);lastPhase=value}
+ return {sync,enqueue,clear,settle,phase};
 }
 // Multiplayer consumes ONLY the server-sanitized public CP projection.
 // Initial snapshots (resume/reconnect) establish a baseline, not a replay.

@@ -7,7 +7,7 @@ import {abilityAllowed} from './adaptive-arsenal-v1105.mjs';
 import {equipped} from './deck-loadouts-v1156.mjs';
 import {printed,warpActive} from './universal-abilities-v1155.mjs';
 export const BALANCE_SEASON='reactions-stratos-2026-12';
-export const STRATOS_POLICY='faction-aware-v1';
+export const STRATOS_POLICY='faction-aware-v2';
 const rankDeck=f=>f===ALIEN?[...Array(7).fill(DRONE),...Array(5).fill(DEMON),QUEEN]:f===CRYSTALLINE?[...CRYSTAL_DECK]:f===MIMICS?[...MIMIC_DECK]:f===PREDATOR?[...PREDATOR_DECK]:Array.from({length:13},(_,i)=>i+2);
 const mean=a=>a.length?a.reduce((n,x)=>n+x,0)/a.length:0;
 const legal=(s,i,id)=>abilityAllowed(s,i,id)&&equipped(s,i,id);
@@ -28,7 +28,7 @@ function samples(pool,count,retained=[]){
  }
  walk(0,[]);return out;
 }
-function projection(hand,p){
+function projection(hand,p,cfg={}){
  const values=hand.map(value).sort((a,b)=>a-b),n=p.faction===PREDATOR?2:3;
  // Alien Queen grants an extra deployment; triple Drone can do so too.
  const high=values.slice(-n),low=values.slice(0,n);
@@ -39,16 +39,30 @@ function projection(hand,p){
   hi=Math.max(hi,value(QUEEN)+rest.slice(-3).reduce((a,b)=>a+b,0));
   if(low.includes(value(QUEEN)))lo+=values[n]??0;
  }
+ if(['Diamonds','Verd','Boffin','Afton Down','Crystalline','Mimics'].includes(p.faction)&&hand.length>=n){
+  hi=-Infinity;lo=Infinity;
+  // No enemy hand, chosen ability or target: only neutral reference openings for Diamonds.
+  const reference=[8,10,12],neutral={played:reference};
+  for(const cards of samples(hand,n)){
+   const asc=[...cards].sort((a,b)=>a-b),desc=[...asc].reverse();
+   const orderings=[asc,desc,[asc[1],asc[0],asc[2]],[asc[1],asc[2],asc[0]],[asc[0],asc[2],asc[1]],[asc[2],asc[0],asc[1]]];
+   for(const played of orderings){
+    const candidate={faction:p.faction,played,ability:null};
+    const total=breakdown(candidate,neutral,cfg).total;
+    hi=Math.max(hi,total);lo=Math.min(lo,total);
+   }
+  }
+ }
  if(p.faction===ALIEN){hi+=p.alienTier==='scout'?0:1;lo+=p.alienTier==='scout'?0:1}
  return {high:hi,low:lo,bounce:Math.max(0,(high.at(-1)??0)-(values.length>n?values.at(-n-1):0))};
 }
-function expected(hands,p){const rows=hands.map(h=>projection(h,p));return Object.fromEntries(['high','low','bounce'].map(key=>[key,mean(rows.map(x=>x[key]))]))}
+function expected(hands,p,cfg){const rows=hands.map(h=>projection(h,p,cfg));return Object.fromEntries(['high','low','bounce'].map(key=>[key,mean(rows.map(x=>x[key]))]))}
 export function commandAssessment(s,i=1){
  const p=s.players[i],q=s.players[1-i],handSize=s.cfg.hand??5;
  const retained=p.hand.map(r=>p.faction===CRYSTALLINE?grow(r):r);
  const pool=(p.deck.length?p.deck:p.discard).slice().sort((a,b)=>a-b);
- const mine=expected(samples(pool,handSize-retained.length,retained),p);
- const enemy=expected(samples(rankDeck(q.faction),handSize),q);
+ const mine=expected(samples(pool,handSize-retained.length,retained),p,s.cfg);
+ const enemy=expected(samples(rankDeck(q.faction),handSize),q,s.cfg);
  const reserve=reactionReserve(s,i);
  const options=universalShop(s,i).filter(a=>a.available&&legal(s,i,a.id)&&p.cp-a.cost>=reserve);
  const normal=mine.high-enemy.high,warp=enemy.low-mine.low;

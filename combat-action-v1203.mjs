@@ -84,5 +84,5 @@ export function mountReactionAction(story,{motion=true,accent,document:doc=globa
   add(to,'small','combat-action-label',story.targetLabel);add(to,'strong','combat-action-number',story.targetValue);
   add(panel,'p','combat-action-outcome',story.outcome);
   add(panel,'p','combat-action-bank',(story.side===0?'Your':'Enemy')+' CP: '+story.cpBefore+' → '+story.cpAfter);
-  return showActionScene(scene,{document:doc,motion,hold:motion?1450:900,onComplete}).cancel;
+  const life=showActionScene(scene,{document:doc,motion,hold:motion?1200:750,onComplete});return Object.assign(life.cancel,{dismiss:life.dismiss});
 }
