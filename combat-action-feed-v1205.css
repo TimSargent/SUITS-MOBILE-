@@ -442,3 +442,15 @@ body.suits-v11[data-pvp=battle] .pvp-clock>.stratos-inline-toggle{font-size:10px
  body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.pvp-clock>.stratos-inline-toggle{min-height:28px;padding:4px 6px}
  body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.combat-round-line{gap:4px;font-size:11px}
 }
+
+/* Connected is already represented by the compact green title indicator.
+   Keep the ready live region available to assistive technology, and restore
+   the full visible strip instantly whenever the connection is not ready. */
+@media(max-width:649px) and (max-height:850px){
+ body.suits-v11[data-pvp=battle]:has(#board.v1172-active-hand) #connection-strip[data-state=ready]{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+ }
+ body.suits-v11[data-pvp=battle]:has(#board.v1172-active-hand):has(#connection-strip[data-state=ready]) #battle>.row>#title::before{
+  content:"";display:inline-block;width:6px;height:6px;margin-right:5px;vertical-align:middle;border-radius:50%;background:#69df94;box-shadow:0 0 5px #69df94
+ }
+}

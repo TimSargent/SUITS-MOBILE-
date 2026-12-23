@@ -206,7 +206,7 @@ try{
  });
  await capture('boomerang-replacement',async()=>{
   await render(fixture('combat',{universalEvents:[{kind:'boomerang',actor:1,target:0,rank:-1032392}]}));
-  assert.match(await page.locator('#board').innerText(),/BOOMERANG/i);return testGeometry(844,{normal:false,replacement:true});
+  assert.match(await page.locator('#board').innerText(),/BOOMERANG/i);return testGeometry(844,{normal:true,replacement:true});
  });
  await capture('ability-target',async()=>{
   await render(fixture('universal',{actionRequired:false,turn:1}));
