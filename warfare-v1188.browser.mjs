@@ -325,6 +325,7 @@ try{
   assert.equal(await page.locator('#pvp-debrief .quick-debrief h2').innerText(),'Engagement won');
   assert.match(await page.locator('#pvp-report-clock').innerText(),/Auto continue/);
   assert.match(await page.locator('#board .fx-score').innerText(),/28 : 20/);
+  await page.screenshot({path:resolve(captureDir,'career-style-resolve-dialog.png'),fullPage:true,animations:'disabled'});
   await page.locator('#pvp-continue').click();
   await page.waitForFunction(()=>document.getElementById('pvp-continue')?.textContent.includes('Waiting for opponent'));
   assert.equal(await page.locator('#pvp-continue').isDisabled(),true);
