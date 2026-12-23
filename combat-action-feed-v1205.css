@@ -397,3 +397,39 @@ body.suits-v11 .combat-round-line>.turn-chip{margin-left:auto;white-space:nowrap
  .cp-status-stack>.cp-status-rail>.cp-status-banner{padding:3px 4px;overflow-wrap:anywhere}
 }
 .cp-status-disclosure>summary{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}
+
+/* Warfare owns a second (network/comms) header. Reclaim its duplicate status
+   line before sizing the field, and let the cards determine row height. */
+@media(max-width:649px){
+ body.suits-v11[data-pvp=battle]:has(#board.v1172-active-hand):has(#connection-strip[data-state=ready]) #notice:not([data-error]):not([data-working]){display:none}
+ body.suits-v11[data-pvp=battle] #battle:has(#board.v1172-active-hand)>.row{flex-wrap:nowrap;gap:5px;margin:2px 0}
+ body.suits-v11[data-pvp=battle] #battle:has(#board.v1172-active-hand)>.row>#title{flex:1;min-width:0;font-size:11px;line-height:1.15}
+ body.suits-v11[data-pvp=battle] #battle:has(#board.v1172-active-hand)>.row>button{padding-inline:7px!important;white-space:nowrap;margin:0}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.pvp-clock{min-height:32px;padding:2px 6px;margin:0;gap:5px}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.pvp-clock>strong{font-size:17px;line-height:1}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.pvp-clock .stratos-inline-toggle{min-height:24px;padding:2px 5px;margin:0}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.arena.v11-zoned{
+   grid-template-rows:max-content auto max-content;align-content:space-around;overflow-y:auto
+ }
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.arena.v11-zoned>.arena-side{min-height:min-content;flex:none}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.arena.v11-zoned .arena-side>.cards{
+   container-type:inline-size;flex:none;min-height:0;overflow:visible
+ }
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.arena.v11-zoned .arena-side>.cards>.card{
+   width:min(108px,25vw,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)))!important;
+   height:auto!important;aspect-ratio:18/25
+ }
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand:has(.hand h2.combat-ability-action) .combat-ability-alert>.combat-ability-next{display:none}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand .combat-ability-alert{margin:0;padding:4px 7px;gap:2px}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand .combat-ability-alert>span{line-height:1.15}
+}
+/* Physical screen height can make the full-size field plus hand impossible.
+   Permit one scrollable board, not a 20px-tall nested battlefield. */
+@media(max-width:649px) and (max-height:650px){
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand{overflow-y:auto;overflow-x:hidden;scroll-padding-bottom:8px}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>*{flex:none}
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout{
+   flex:1 0 auto;min-height:max-content;grid-template-rows:auto auto auto auto;align-content:start
+ }
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.arena.v11-zoned{overflow:visible;min-height:max-content;align-content:start}
+}
