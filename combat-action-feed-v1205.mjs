@@ -1,6 +1,6 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
-import {showActionScene} from './combat-action-v1203.mjs?v=1210';
+import {showActionScene} from './combat-action-v1203.mjs?v=1211';
 import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1208';
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
 import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
@@ -125,12 +125,9 @@ export function mountAbilityAction(story,{document:doc=globalThis.document,motio
  if(Number.isFinite(story.cost))add(head,'span','combat-action-cost','−'+story.cost+' CP');
  add(panel,'p','ability-action-detail',story.detail);
  if(story.result)add(panel,'p','ability-action-result',story.result);
- const button=add(panel,'button','ability-action-continue','Continue');button.type='button';
  const words=(story.detail+' '+(story.result||'')).trim().split(/\s+/).length;
  // Short stories clear quickly. Keep the pre-combat Warp World rule warning
  // and other explicit holds intact so the player can understand them.
- const hold=story.hold??Math.min(2450,Math.max(1500,900+words*75));
- const sceneLife=showActionScene(scene,{document:doc,motion,hold,onComplete});
- button.addEventListener('click',sceneLife.dismiss);
- return sceneLife.cancel;
+ const hold=story.hold??Math.min(2150,Math.max(1350,800+words*65));
+ return showActionScene(scene,{document:doc,motion,hold,onComplete}).cancel;
 }
