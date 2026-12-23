@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.5 — Clearer combat action announcements (2026-12-22)
+
+- Short, sequential announcements explain which player selected or activated an ability, its actual visible effect, and recorded CP cost when applicable. Scenes auto-advance or can be dismissed with Continue.
+- Warp World is announced before combat with a prominent persistent lowest-score-wins warning. Reactions and ability outcomes appear before damage and the debrief.
+- Solo Career and Competitive playtest only. Combat rules, STRATOS decision policy, card artwork, ownership, and current balance season remain unchanged.
+
 ## v1.2.4 — Smarter STRATOS and current balance season (2026-12-22)
 
 - STRATOS weighs Warp World and Boomerang against expected combat scores, faction composition and replacement value. It preserves CP for Ghost or Reverse after observing battlefield removal.
