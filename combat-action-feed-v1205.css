@@ -140,3 +140,7 @@ body.suits-v11[data-screen=combat] #game .combat-ability-alert:has(>.combat-abil
 .combat-target-actions>button{flex:1 1 auto;min-width:0;min-height:36px;padding:5px 8px;font-size:11px;line-height:1.25;white-space:normal}
 .combat-target-actions>button[data-action="reaction-pass"]{flex:0 0 auto}
 body.suits-v11 .table-layout>.arena+ .v11-stat .v11-advice-panel{top:auto;bottom:100%}
+.cp-status-disclosure{display:block;align-self:center}
+.cp-status-disclosure>summary{height:auto;min-height:28px;max-width:80px;box-sizing:border-box;white-space:nowrap;padding:3px 6px}
+.cp-status-rail>.cp-status-banner{min-height:28px}
+body.suits-v11 .v11-stat .v11-advice-panel>p{display:block;-webkit-line-clamp:unset}
