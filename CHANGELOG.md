@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.11 — Combat HUD and action notifications (2026-12-23)
+
+- Smaller, transparent combat action strips fade in and out without obscuring the battlefield or requiring a Continue tap.
+- The player CP balance is larger and faction-colored. Ghost and Reverse prompts ease into the faction color and pulse; the CP counter updates immediately upon activation, before the animation completes.
+- Battlefield dimensions, hidden opponent selections, combat rules, CP costs and card ownership are unchanged.
+
 ## v1.2.10 — Translucent combat action notifications (2026-12-23)
 
 - CP action announcements no longer dim the whole battlefield. Translucent panels keep the deployed cards visible behind the notification.

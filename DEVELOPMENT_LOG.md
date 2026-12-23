@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 449**
+**Development commits: 465**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.11 | 2026-12-23 | Align Trading Table cache-version assertion with v1.2.11 | [8758738d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8758738d41097797c6175b08511b7e7d34d9f530) |
+| 1.2.11 | 2026-12-23 | Release SUITS v1.2.11 — responsive CP HUD and fading combat actions | [196a0df2](https://github.com/TimSargent/SUITS-MOBILE-/commit/196a0df278eca58dd029bf7492b28635c08de698) |
 | 1.2.10 | 2026-12-23 | SUITS v1.2.10 — translucent combat notifications with gentle fades | [8c2b5c0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/8c2b5c0bd521bc084940f93ee7e8679f138c04c6) |
 | 1.2.9 | 2026-12-22 | SUITS v1.2.9 playtest — battlefield-first targeting and readable status panels | [a02895db](https://github.com/TimSargent/SUITS-MOBILE-/commit/a02895dbceb0bf6f1d391d9dba88ce83aa558dff) |
 | 1.2.8 | 2026-12-22 | SUITS v1.2.8 playtest — stable card sizing, deduplicated announcements, Reverse damage clarity | [8988dcad](https://github.com/TimSargent/SUITS-MOBILE-/commit/8988dcada34ce6b7b1b3129b11f05f472ee9c969) |
@@ -215,6 +217,22 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [8758738d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8758738d41097797c6175b08511b7e7d34d9f530) — Align Trading Table cache-version assertion with v1.2.11
+- [196a0df2](https://github.com/TimSargent/SUITS-MOBILE-/commit/196a0df278eca58dd029bf7492b28635c08de698) — Release SUITS v1.2.11 — responsive CP HUD and fading combat actions
+- [641fab64](https://github.com/TimSargent/SUITS-MOBILE-/commit/641fab648e742d225580d0fc76c26154cb3a6feb) — Verify immediate reaction CP debits on mobile browsers
+- [f9c8ea40](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9c8ea40e3785934fe42bd8eb580df22b4db3529) — Update CP badge at reaction activation without repainting the battlefield
+- [07c91339](https://github.com/TimSargent/SUITS-MOBILE-/commit/07c91339ad0cdeca71594d6907254464956c3032) — Ensure larger CP counter overrides compact HUD sizing
+- [8cbf68b3](https://github.com/TimSargent/SUITS-MOBILE-/commit/8cbf68b350f241f247a46674fa5e8710bbfee6da) — Combat HUD playtest: .github/workflows/combat-action-feed-v1205.yml
+- [32023f34](https://github.com/TimSargent/SUITS-MOBILE-/commit/32023f34e432b2c841200dc7467e7e1a5f799b80) — Combat HUD playtest: .github/workflows/full-regression.yml
+- [c0dcf2f5](https://github.com/TimSargent/SUITS-MOBILE-/commit/c0dcf2f5ed583755083020a35b966748f67bcf04) — Combat HUD playtest: combat-action-v1203.browser.mjs
+- [8aa316cf](https://github.com/TimSargent/SUITS-MOBILE-/commit/8aa316cffc5ed30c894a01ab9fc5c24064d12f52) — Combat HUD playtest: combat-action-feed-v1205.browser.mjs
+- [8e1e7ff7](https://github.com/TimSargent/SUITS-MOBILE-/commit/8e1e7ff75123f1c4425e7f82713ecd69d80c7eee) — Combat HUD playtest: combat-action-feed-v1205.test.mjs
+- [44892ea7](https://github.com/TimSargent/SUITS-MOBILE-/commit/44892ea74351502db90bea4716d5e2a2ab9aa744) — Combat HUD playtest: combat-action-feed-v1205.css
+- [1abf631d](https://github.com/TimSargent/SUITS-MOBILE-/commit/1abf631dbc3bf07bf4657d8a70526810296dede0) — Combat HUD playtest: combat-action-feed-v1205.mjs
+- [b1b82a1f](https://github.com/TimSargent/SUITS-MOBILE-/commit/b1b82a1f47c4dd55af0e825b3c3c25281845361f) — Combat HUD playtest: combat-action-v1203.mjs
+- [d7ccb36c](https://github.com/TimSargent/SUITS-MOBILE-/commit/d7ccb36cea08c3ccb6d34238e53e130581fe5a40) — Combat HUD playtest: tables-lab.html
+- [c556535d](https://github.com/TimSargent/SUITS-MOBILE-/commit/c556535d6f06597a12892e82feacfb371ac01f7d) — Combat HUD playtest: multiplayer-v100.html
+- [a8273bbf](https://github.com/TimSargent/SUITS-MOBILE-/commit/a8273bbfc3cfae9439b9c1c827bfcb3187952e39) — Combat HUD playtest: accounts-v070.html
 - [1fac786e](https://github.com/TimSargent/SUITS-MOBILE-/commit/1fac786edcc5fb89605448f39c554b8fe730982c) — Test automatic dismissal and WebKit hit-testing without racing the notification timer
 - [8c2b5c0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/8c2b5c0bd521bc084940f93ee7e8679f138c04c6) — SUITS v1.2.10 — translucent combat notifications with gentle fades
 
