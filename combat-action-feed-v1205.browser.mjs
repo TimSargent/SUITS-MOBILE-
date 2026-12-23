@@ -119,10 +119,9 @@ try{
   await page.evaluate(()=>window.__abilityFixture('boomerang'));
   await check('boomerang',/Enemy Boomerang activated[\s\S]*Your A returned to hand[\s\S]*A different card must be deployed/);
   assert.equal(await reaction.count(),0);
-  // Poll actual rendered opacity rather than assuming the WebKit compositor
-  // starts on the same frame as the JS timer. The message must become visible
-  // while the scene is still in its showing phase.
-  await page.waitForFunction(()=>{const el=document.querySelector('.ability-action-scene');return el?.dataset.phase==='showing'&&Number(getComputedStyle(el).opacity)>=.95},null,{timeout:1100});
+  // Verify actual rendered opacity with time-based polling, independent of
+  // WebKit's requestAnimationFrame scheduling.
+  await page.waitForFunction(()=>{const el=document.querySelector('.ability-action-scene');return el?.dataset.phase==='showing'&&Number(getComputedStyle(el).opacity)>=.95},null,{timeout:1100,polling:50});
   assert.equal(await page.locator('#field-0 button.card').count(),2,'Removed card must already be off the field while its notification appears');
   assert.ok(await page.locator('[data-action="reaction-ghost"]').isEnabled(),'Reaction must be usable while notification is visible');
   const visual=await scene.evaluate(el=>({background:getComputedStyle(el).backgroundColor,opacity:getComputedStyle(el).opacity,panel:getComputedStyle(el.firstElementChild).backgroundImage,arena:!!document.querySelector('.arena .card')}));
@@ -132,7 +131,7 @@ try{
   assert.equal(await scene.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   const bounds=await scene.locator('.combat-action-panel').boundingBox();
   assert.ok(bounds.height<130,'Compact action strip: '+JSON.stringify(bounds));
-  await page.waitForFunction(()=>document.querySelector('.ability-action-scene')?.dataset.phase==='leaving');
+  await page.waitForFunction(()=>document.querySelector('.ability-action-scene')?.dataset.phase==='leaving',null,{polling:50});
   const exit=await scene.evaluate(el=>({phase:el.dataset.phase,connected:el.isConnected,opacity:Number(getComputedStyle(el).opacity)}));
   assert.equal(exit.phase,'leaving');assert.ok(exit.connected&&exit.opacity<=1);
   await scene.waitFor({state:'detached'});

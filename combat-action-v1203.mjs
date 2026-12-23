@@ -23,20 +23,35 @@ export function reactionStory(event, cpBefore, label=String) {
 // Navigation cancellation is immediate and never advances the story queue.
 export const ACTION_FADE_OUT_MS=320;
 export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=()=>{}}){
-  let phase='showing',timer;
-  const finish=()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove();onComplete()};
+  let phase='showing',timer,fadeTimer,opacity=motion?0:1;
+  const setOpacity=value=>{opacity=value;scene.style?.setProperty('opacity',String(value))};
+  const finish=()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);clearTimeout(fadeTimer);scene.remove();onComplete()};
+  // Drive opacity from elapsed time, not CSS transition/compositor readiness.
+  // This also gives an early dismissal the exact current entrance opacity.
+  const fadeTo=(target,duration,done=()=>{})=>{
+    clearTimeout(fadeTimer);
+    const from=opacity,start=performance.now();
+    const tick=()=>{
+      if(phase==='finished')return;
+      const t=Math.min(1,(performance.now()-start)/duration);
+      const eased=t*t*(3-2*t);
+      setOpacity(from+(target-from)*eased);
+      if(t<1)fadeTimer=setTimeout(tick,Math.min(16,Math.max(1,duration-(performance.now()-start))));
+      else done();
+    };
+    tick();
+  };
   const dismiss=()=>{
     if(phase!=='showing')return;
     clearTimeout(timer);
     if(!motion){finish();return}
     phase='leaving';
-    // A very early Continue tap should fade from the current entrance opacity.
-    const opacity=doc.defaultView?.getComputedStyle(scene).opacity;
-    if(opacity!=null)scene.style.setProperty('--action-exit-opacity',opacity);
     scene.dataset.phase='leaving';
-    timer=setTimeout(finish,ACTION_FADE_OUT_MS);
+    fadeTo(0,ACTION_FADE_OUT_MS,finish);
   };
-  scene.dataset.phase=motion?'entering':'showing';
+  scene.dataset.phase='showing';
+  scene.dataset.fade='manual';
+  setOpacity(opacity);
   // Align with the engagement line when the live battlefield is present.
   // A fixed anchor leaves both card rows at their original dimensions.
   const divider=doc.querySelector?.('#game .arena :is(.arena-divider,.fx-score), #board .arena :is(.arena-divider,.fx-score), .table-battle .arena .arena-divider');
@@ -46,12 +61,9 @@ export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=
     if(height>0)scene.style.setProperty('--action-anchor-y',(bounds&&bounds.height>0?Math.min(height-62,Math.max(62,bounds.top+bounds.height/2)):Math.min(140,height*.20))+'px');
   }
   doc.body.append(scene);
-  // Commit the transparent entrance state before starting the transition.
-  // Safari/WebKit can defer a dynamically inserted CSS keyframe until the
-  // next compositing update; a style flush makes the fade deterministic.
-  if(motion){scene.getBoundingClientRect?.();doc.defaultView?.getComputedStyle(scene).opacity;scene.dataset.phase='showing'}
+  if(motion)fadeTo(1,380);
   timer=setTimeout(dismiss,Math.max(0,hold-(motion?ACTION_FADE_OUT_MS:0)));
-  return {dismiss,cancel:()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove()}};
+  return {dismiss,cancel:()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);clearTimeout(fadeTimer);scene.remove()}};
 }
 
 // Mount a short, non-interactive scene outside the battle renderer so that

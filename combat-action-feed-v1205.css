@@ -279,9 +279,7 @@ body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value:has(small:n
 .combat-action-scene .combat-action-transfer{padding-top:2px;gap:4px}
 .combat-action-scene .combat-action-number{font-size:17px}
 .combat-action-scene .combat-action-outcome,.combat-action-scene .combat-action-bank{font-size:10px;margin-top:2px}
-.combat-action-scene[data-motion=on]{animation:none;opacity:1;transition:opacity .38s ease-out}
-.combat-action-scene[data-motion=on][data-phase=entering]{opacity:0;transition:none}
-.combat-action-scene[data-motion=on][data-phase=leaving]{animation:none;opacity:0;transition:opacity .32s ease-in-out}
+.combat-action-scene[data-fade=manual]{animation:none!important;transition:none!important}
 .combat-reaction-ready[data-motion=on]{animation:reaction-ready-in 1s ease-out both,reaction-ready-pulse 2s 1s ease-in-out infinite}
 @keyframes reaction-ready-in{
   from{background:#202226;border-color:#53565d;box-shadow:none}
