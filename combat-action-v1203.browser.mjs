@@ -49,11 +49,19 @@ try{
   assert.match(await scene.innerText(),expected);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   const rect=await scene.locator('.combat-action-panel').boundingBox();
-  assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=await page.evaluate(()=>innerWidth)+1);
+  assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=await page.evaluate(()=>innerWidth)+1);assert.ok(rect.height<145,'Reaction notification must be compact: '+JSON.stringify(rect));
  }
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});
   await page.evaluate(()=>window.__reactionTest());
+  const dock=page.locator('.combat-reaction-ready');
+  assert.match(await dock.innerText(),/REVERSE AVAILABLE[\s\S]*6 CP available/);
+  assert.equal(await dock.getAttribute('data-motion'),'on');
+  const cp=page.locator('#stat-0 .cp-value');
+  assert.ok(parseFloat(await cp.evaluate(el=>getComputedStyle(el).fontSize))>=22);
+  assert.equal(await cp.evaluate(el=>getComputedStyle(el).color),'rgb(232, 73, 85)');
+  await page.waitForTimeout(1150);
+  await page.screenshot({path:resolve(dir,'reaction-ready-'+width+'.png')});
   await page.locator('[data-action="reaction-target:0"]').click();
   await page.locator('[data-action="reaction-card"]').click();
   await check('reverse-card',/10 → 0[\s\S]*Removed · no replacement[\s\S]*6 → 2/);
