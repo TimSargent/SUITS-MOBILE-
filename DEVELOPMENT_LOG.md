@@ -2,12 +2,16 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 469**
+**Development commits: 476**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.13 | 2026-12-23 | v1.2.13: compact redundant connected status on cramped Warfare screens | [1375bec8](https://github.com/TimSargent/SUITS-MOBILE-/commit/1375bec80a95ebc80233f30a045779ca39a6b1d3) |
+| 1.2.13 | 2026-12-23 | v1.2.13: integrate Warfare STRATOS toggle and verify visible advice | [10c2c8b4](https://github.com/TimSargent/SUITS-MOBILE-/commit/10c2c8b482e88581f50a0f30d55468f637fc3386) |
+| 1.2.13 | 2026-12-23 | v1.2.13: reclaim Warfare header and preserve full card rows on short screens | [f70afeb2](https://github.com/TimSargent/SUITS-MOBILE-/commit/f70afeb2f74d5f90ca4beeb6a01344b31a030702) |
+| 1.2.13 | 2026-12-23 | SUITS v1.2.13 — preserve card sizes, compact combat UI and improve tactical clarity | [d40dc2ba](https://github.com/TimSargent/SUITS-MOBILE-/commit/d40dc2ba4721cdd888e2620ccfa0a9bab48c417a) |
 | 1.2.12 | 2026-12-23 | chore(ci): retry stalled WebKit runner for v1.2.12 without code changes | [f391f170](https://github.com/TimSargent/SUITS-MOBILE-/commit/f391f170bd264bf134f19d9911d5b1f5b3f7490d) |
 | 1.2.12 | 2026-12-23 | SUITS v1.2.12 — battlefield-first CP feedback and nonblocking combat notifications | [baa6ab10](https://github.com/TimSargent/SUITS-MOBILE-/commit/baa6ab1075e41fb69bd37082b979980613959bef) |
 | 1.2.11 | 2026-12-23 | Align Trading Table cache-version assertion with v1.2.11 | [8758738d](https://github.com/TimSargent/SUITS-MOBILE-/commit/8758738d41097797c6175b08511b7e7d34d9f530) |
@@ -219,6 +223,13 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [1375bec8](https://github.com/TimSargent/SUITS-MOBILE-/commit/1375bec80a95ebc80233f30a045779ca39a6b1d3) — v1.2.13: compact redundant connected status on cramped Warfare screens
+- [10c2c8b4](https://github.com/TimSargent/SUITS-MOBILE-/commit/10c2c8b482e88581f50a0f30d55468f637fc3386) — v1.2.13: integrate Warfare STRATOS toggle and verify visible advice
+- [f70afeb2](https://github.com/TimSargent/SUITS-MOBILE-/commit/f70afeb2f74d5f90ca4beeb6a01344b31a030702) — v1.2.13: reclaim Warfare header and preserve full card rows on short screens
+- [35a96dea](https://github.com/TimSargent/SUITS-MOBILE-/commit/35a96dead19896f987b0f33b10b68257591d6e09) — Fit compact status disclosure on 320px phones without changing card sizes
+- [33f8562f](https://github.com/TimSargent/SUITS-MOBILE-/commit/33f8562fc809ba82eb71e9a774b47bff3e490553) — Reclaim mobile safe-area chrome without resizing cards; include Warfare visual checks
+- [87c0e664](https://github.com/TimSargent/SUITS-MOBILE-/commit/87c0e664b9690aedc9021c1f818889b03bee21a8) — Fit concurrent CP banners into one compact row; test Collective hand geometry
+- [d40dc2ba](https://github.com/TimSargent/SUITS-MOBILE-/commit/d40dc2ba4721cdd888e2620ccfa0a9bab48c417a) — SUITS v1.2.13 — preserve card sizes, compact combat UI and improve tactical clarity
 - [8da24fd4](https://github.com/TimSargent/SUITS-MOBILE-/commit/8da24fd4590df95a04ce40a1428f137a9ddaa6fa) — Make CP notification opacity deterministic across Safari and Chromium
 - [f391f170](https://github.com/TimSargent/SUITS-MOBILE-/commit/f391f170bd264bf134f19d9911d5b1f5b3f7490d) — chore(ci): retry stalled WebKit runner for v1.2.12 without code changes
 - [abaedd16](https://github.com/TimSargent/SUITS-MOBILE-/commit/abaedd16766fb7c6fe50e6db7ef7945ec0185753) — Ensure Safari fade transition paints; verify settled CP balances in mobile tests
