@@ -24,7 +24,7 @@ try{
   const anchor='</script></body></html>';assert.ok(h.includes(anchor));
   h=h.replace(anchor,`
  window.__abilityFixture=(kind)=>{
-  cancelAbilityAction?.();cancelReactionAction?.();cancelReactionAction=null;clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;soloClock.clear();lastScreen=null;rewardResult=null;
+  cancelAbilityAction?.();cancelReactionAction?.();cancelReactionAction=null;clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;universalOwn=universalEnemy=null;soloClock.clear();lastScreen=null;rewardResult=null;
   document.documentElement.classList.remove('suits-booting');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   $('home').hidden=true;$('game').hidden=false;$('game').inert=false;$('session-status').hidden=true;
   s=start(['Boffin','Verd'],{...standardRules(),life:100,universal:true,combatReactions:true,deckAbilities:[['advanced','ghost','reverse','systems-sabotage'],null]},()=>.3);
@@ -47,7 +47,7 @@ try{
    Object.assign(s.players[0],{played:[14,6,5],hand:[4,3],cp:6});
    Object.assign(s.players[1],{played:[13,7,3],hand:[8,9],cp:6});
    if(kind==='resolved-prompt'){s.universalEvents=[{kind:'boomerang',side:0,target:1,rank:10}];}
-   else s.universalPending={side:kind==='pending-enemy'?1:0,kind:'boomerang',enemySlots:[{rank:13,slot:0},{rank:7,slot:1}],slots:null};
+   else {const actor=kind==='pending-enemy'?1:0;s.players[actor].ability='boomerang';s.universalPending={side:actor,kind:'boomerang',enemySlots:[{rank:13,slot:0},{rank:7,slot:1}],slots:null};}
    render();
   }else if(kind==='hidden'){
    s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:3});
@@ -148,12 +148,12 @@ try{
    await page.evaluate(k=>window.__abilityFixture(k),kind);
    assert.equal(await page.locator('.arena.v11-zoned').count(),1);
    assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2));
-   if(kind==='pending-own') {assert.equal(await page.locator('#field-1 [data-action="universal-enemy:0"]').count(),1);assert.ok(await page.locator('[data-action="universal-confirm"]').isDisabled());await page.locator('#field-1 [data-action="universal-enemy:0"]').click();assert.ok(await page.locator('[data-action="universal-confirm"]').isEnabled());}
+   if(kind==='pending-own') {assert.equal(await page.locator('#field-1 [data-action="universal-enemy:0"]').count(),1);assert.ok(await page.locator('[data-action="universal-confirm"]').isDisabled());await page.locator('#field-1 [data-action="universal-enemy:0"]').click();assert.ok(await page.locator('[data-action="universal-confirm"]').isEnabled());await page.locator('[data-action="universal-confirm"]').click();assert.ok((await page.evaluate(()=>window.__abilityState())).universalEvents.some(x=>x.kind==='boomerang'&&x.side===0&&x.rank===13),'Real target action resolved');}
    if(kind==='pending-enemy')assert.equal(await page.locator('.hand [data-action^="play:"]').count(),0);
    if(kind==='resolved-prompt')assert.doesNotMatch(await page.locator('#game').innerText(),/Opponent may deploy a replacement/);
    await page.screenshot({path:resolve(dir,kind+'-'+width+'x'+height+'.png')});
   }
-  const advice=page.locator('#stat-0 .v11-advice');if(await advice.count()){const before=await page.locator('#stat-0').boundingBox();await advice.locator('summary').click();assert.ok(await advice.locator('.v11-advice-panel').isVisible());const after=await page.locator('#stat-0').boundingBox();assert.ok(Math.abs(before.height-after.height)<=1,'Advice cannot distort HUD');await advice.locator('summary').click();}
+  const advice=page.locator('#stat-0 .v11-advice');assert.equal(await advice.count(),1);{const before=await page.locator('#stat-0').boundingBox();await advice.locator('summary').click();assert.ok(await advice.locator('.v11-advice-panel').isVisible());const after=await page.locator('#stat-0').boundingBox();assert.ok(Math.abs(before.height-after.height)<=1,'Advice cannot distort HUD');await advice.locator('summary').click();}
   await page.screenshot({path:resolve(dir,'stable-battlefield-'+width+'x'+height+'.png')});
  }
  await page.emulateMedia({reducedMotion:'reduce'});
