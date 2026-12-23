@@ -14,7 +14,7 @@ import {value,label as cardLabel} from './suits-core.mjs?v=1172';
 import {statusRowsMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1210';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1210';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.2.10';
+export const TABLES_UI_BUILD='1.2.11';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};
