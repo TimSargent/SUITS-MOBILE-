@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 447**
+**Development commits: 449**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.10 | 2026-12-23 | SUITS v1.2.10 — translucent combat notifications with gentle fades | [8c2b5c0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/8c2b5c0bd521bc084940f93ee7e8679f138c04c6) |
 | 1.2.9 | 2026-12-22 | SUITS v1.2.9 playtest — battlefield-first targeting and readable status panels | [a02895db](https://github.com/TimSargent/SUITS-MOBILE-/commit/a02895dbceb0bf6f1d391d9dba88ce83aa558dff) |
 | 1.2.8 | 2026-12-22 | SUITS v1.2.8 playtest — stable card sizing, deduplicated announcements, Reverse damage clarity | [8988dcad](https://github.com/TimSargent/SUITS-MOBILE-/commit/8988dcada34ce6b7b1b3129b11f05f472ee9c969) |
 | 1.2.7 | 2026-12-22 | Release SUITS v1.2.7 — uniform CP ability status and multiplayer secrecy | [513444a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/513444a7eea9b169cac85d0b2bf18c135225cb18) |
@@ -211,6 +212,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-23
+
+- [1fac786e](https://github.com/TimSargent/SUITS-MOBILE-/commit/1fac786edcc5fb89605448f39c554b8fe730982c) — Test automatic dismissal and WebKit hit-testing without racing the notification timer
+- [8c2b5c0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/8c2b5c0bd521bc084940f93ee7e8679f138c04c6) — SUITS v1.2.10 — translucent combat notifications with gentle fades
 
 ### 2026-12-22
 
