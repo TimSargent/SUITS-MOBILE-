@@ -31,12 +31,12 @@ test('Warp World chooses descending Verd / ascending Boffin to suppress avoidabl
 test('Warfare command costs stay private until actual Boomerang activation',()=>{
  const s=startOnline(['Diamonds','Boffin'],{universal:true},rng,1000);
  s.phase='shop';s.round=3;s.players[1].cp=9;
- assert.ok(buy(s,1,'boomerang'));assert.equal(s.players[1].cp,6);
- assert.equal(onlineView(s,0).players[1].cp,9);assert.equal(onlineView(s,1).players[1].cp,6);
+ assert.ok(buy(s,1,'boomerang'));assert.equal(s.players[1].cp,3);
+ assert.equal(onlineView(s,0).players[1].cp,9);assert.equal(onlineView(s,1).players[1].cp,3);
  s.phase='play';s.players[1].ability='boomerang';s.players[1].pending=null;
  assert.equal(onlineView(s,0).players[1].cp,9);
  s.universalEvents=[{kind:'boomerang',side:1,target:0,rank:14,slot:0}];
- assert.equal(onlineView(s,0).players[1].cp,6);
+ assert.equal(onlineView(s,0).players[1].cp,3);
 });
 test('shared Warp World banner publishes only the activated spend',()=>{
  const s=start(['Diamonds','Verd'],{...standardRules(),universal:true},rng);
