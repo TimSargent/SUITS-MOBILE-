@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const token='12131';
+test('every active game entrypoint resolves the new CP-status export to the same immutable cache key',()=>{
+ for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','academy-v080.html']){
+  const html=read(name),map=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  for(const module of ['cp-status-model-v1207.mjs','engine-v1109.mjs','suits-core.mjs','combat-action-feed-v1205.mjs','combat-status-v1206.mjs']){
+   assert.equal(map['./'+module],'./'+module+'?v='+token,name+' '+module);
+  }
+  assert.equal(map['./cp-status-model-v1207.mjs?v=1208'],'./cp-status-model-v1207.mjs?v='+token);
+ }
+ assert.match(read('cp-status-model-v1207.mjs'),/export function visibleCp/);
+ for(const name of ['combat-status-v1206.mjs','combat-action-feed-v1205.mjs']) assert.ok(read(name).includes('cp-status-model-v1207.mjs?v='+token),name);
+ assert.ok(read('index.html').includes("set('v','"+token+"')"));
+});

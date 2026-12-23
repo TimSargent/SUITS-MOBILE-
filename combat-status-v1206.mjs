@@ -1,6 +1,6 @@
 // Unified public status presentation, shared across the three battle views.
 import {printed} from './universal-abilities-v1155.mjs';
-import {visibleCp,duelAbilityStatuses} from './cp-status-model-v1207.mjs?v=1208';
+import {visibleCp,duelAbilityStatuses} from './cp-status-model-v1207.mjs?v=12131';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function publicAbilityStatuses(s){return duelAbilityStatuses(s,0)}
 export function statusRowsMarkup(rows,{opponentName,fresh=new Set()}={}){
