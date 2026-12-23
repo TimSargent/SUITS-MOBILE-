@@ -1,0 +1,32 @@
+name: Combat action announcements playtest
+on:
+  push:
+    branches: [combat-action-feed-v1205-playtest]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile-visual:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node combat-action-feed-v1205.browser.mjs && node combat-action-v1203.browser.mjs && node combat-reactions-v1202.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: visual-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ability-announcement-screen-${{ matrix.engine }}
+          path: visual-results/
+          if-no-files-found: warn

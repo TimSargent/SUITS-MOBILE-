@@ -1,0 +1,11 @@
+/* Same tactical panel as the reaction animation; every effect has a distinct result. */
+.ability-action-scene .combat-action-panel{padding:18px 16px 14px}
+.ability-action-detail{margin:14px 0;color:#e7e8ec;font:500 15px/1.45 system-ui,sans-serif}
+.ability-action-result{margin:10px 0;padding:13px 10px;border:1px solid var(--reaction-edge);border-radius:9px;background:#101215;text-align:center;color:var(--reaction-ink);font:750 clamp(15px,4.5vw,23px)/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+.ability-action-continue{display:block!important;width:100%;margin-top:14px;padding:10px 14px!important;min-height:42px;border:1px solid var(--reaction-edge)!important;border-radius:8px;background:#202329!important;color:#f5f5f7!important;font:650 13px/1.2 system-ui,sans-serif}
+.ability-action-scene[data-kind="warp-world"]{--reaction-ink:#ddc5ff;--reaction-edge:#9874cf}
+.ability-action-scene[data-kind="warp-world"] .combat-action-panel{background:linear-gradient(150deg,#302242,#16131c 65%);box-shadow:0 12px 48px #000a,0 0 22px #9d76d344}
+.ability-action-scene[data-kind="warp-world"] .ability-action-result{background:#35254b;color:#f2e6ff;border-color:#b79ae7}
+body .warp-banner{position:relative;padding:10px 8px;font:750 12px/1.3 system-ui,sans-serif;letter-spacing:.035em;text-align:center;background:#35254b;color:#f2e6ff;border:1px solid #ba9ae7;border-radius:7px}
+body[data-screen="combat"]:has(.warp-banner) .arena{border-color:#a280ce!important;box-shadow:inset 0 0 0 1px #a280ce66}
+@media(prefers-reduced-motion:reduce){.ability-action-scene *, .ability-action-scene *::after{animation:none!important;transition:none!important}}

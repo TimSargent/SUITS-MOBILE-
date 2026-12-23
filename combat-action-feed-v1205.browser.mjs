@@ -1,0 +1,94 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync,mkdirSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+const engine=process.env.VISUAL_ENGINE||'chromium';
+const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const server=createServer((req,res)=>{
+ const path=resolve('.','.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ if(!path.startsWith(resolve('.')+'/')||!existsSync(path)||!statSync(path).isFile())return res.writeHead(404).end();
+ res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');res.end(readFileSync(path));
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port;
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
+let page;
+try{
+ page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+ const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('Fixture page error:',e.message)});
+ await page.route('**/*',async route=>{
+  const url=route.request().url();if(!url.startsWith(base))return route.abort();
+  if(new URL(url).pathname!=='/accounts-v070.html')return route.continue();
+  let h=readFileSync('accounts-v070.html','utf8').replace('void resumeSession();','/* fixture: no live session */');
+  const anchor='</script></body></html>';assert.ok(h.includes(anchor));
+  h=h.replace(anchor,`
+ window.__abilityFixture=(kind)=>{
+  cancelAbilityAction?.();cancelReactionAction?.();cancelReactionAction=null;clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;soloClock.clear();lastScreen=null;rewardResult=null;
+  document.documentElement.classList.remove('suits-booting');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  $('home').hidden=true;$('game').hidden=false;$('game').inert=false;$('session-status').hidden=true;
+  s=start(['Boffin','Verd'],{...standardRules(),life:100,universal:true,combatReactions:true,deckAbilities:[['advanced','ghost','reverse','systems-sabotage'],null]},()=>.3);
+  s.round=3;s.leader=0;s.turn=0;announced=s.round;
+  Object.assign(s.players[0],{cp:6,hand:[14,6,5,4,2],played:[],discard:[],deck:[]});
+  Object.assign(s.players[1],{cp:1,hand:[13,7,3,8,9],played:[],discard:[],deck:[]});
+  beginTrace(s,'test');
+  if(kind==='warp'){
+   s.phase='prepare';s.players[0].ability='advanced';s.players[0].reconPending=true;s.players[1].ability='warp-world';trace(s,'purchase',1,{ability:'warp-world',cost:6});
+   render();continueRecon();
+  }else{
+   s.phase='play';s.turn=1;Object.assign(s.players[0],{played:[14,6,5],hand:[4,2]});Object.assign(s.players[1],{played:[13,7,3],hand:[8,9],ability:'boomerang'});
+   s.universalPending={side:1,kind:'boomerang'};
+   collectAbilityActions(s);render();
+   const before=s.players.map(p=>p.life),prev=s.result;
+   if(!chooseUniversal(s,1,null,0))throw Error('Fixture boomerang failed');
+   finishRoundAction(before,prev);render();advanceBot();
+  }
+ };
+ window.__abilityClock=()=>soloClock.seconds();
+ window.__abilityState=()=>JSON.parse(JSON.stringify(s));
+ `+anchor);
+  return route.fulfill({contentType:'text/html',body:h});
+ });
+ await page.goto(base+'/accounts-v070.html');await page.waitForFunction(()=>typeof window.__abilityFixture==='function');
+ const dir=resolve(process.env.VISUAL_OUTPUT||'/tmp/suits-visual',engine,'ability-feed');mkdirSync(dir,{recursive:true});
+ const scene=page.locator('.ability-action-scene'),reaction=page.locator('.combat-action-scene:not(.ability-action-scene)');
+ async function check(kind,pattern){
+  await scene.waitFor({state:'visible'});
+  assert.equal(await scene.getAttribute('data-kind'),kind);
+  assert.match(await scene.innerText(),pattern);
+  const r=await scene.locator('.combat-action-panel').boundingBox();
+  assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=await page.evaluate(()=>innerWidth)+1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ }
+ for(const width of [390,320]){
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>window.__abilityFixture('warp'));
+  await check('warp-world',/Enemy Warp World activated[\s\S]*6 CP[\s\S]*LOWEST TOTAL SCORE WINS/);
+  const seconds=await page.evaluate(()=>window.__abilityClock());await page.waitForTimeout(1100);assert.equal(await page.evaluate(()=>window.__abilityClock()),seconds);
+  await page.screenshot({path:resolve(dir,'warp-world-'+width+'.png')});
+  await scene.getByRole('button',{name:'Continue'}).click();
+  await check('ability-armed',/Your Advanced Recon selected/);
+  await scene.getByRole('button',{name:'Continue'}).click();
+  await scene.waitFor({state:'detached'});
+  assert.match(await page.locator('.warp-banner').innerText(),/WARP WORLD ACTIVE/);
+  await page.evaluate(()=>window.__abilityFixture('boomerang'));
+  await check('boomerang',/Enemy Boomerang activated[\s\S]*Your A returned to hand[\s\S]*A different card must be deployed/);
+  assert.equal(await reaction.count(),0);
+  await page.screenshot({path:resolve(dir,'boomerang-'+width+'.png')});
+  await scene.getByRole('button',{name:'Continue'}).click();
+  await scene.waitFor({state:'detached'});
+  await page.locator('[data-action="reaction-ghost"]').click();
+  await reaction.waitFor({state:'visible'});
+  assert.match(await reaction.innerText(),/Your Ghost activated[\s\S]*\+2/);
+  await reaction.waitFor({state:'detached'});
+  assert.equal((await page.evaluate(()=>window.__abilityState())).players[0].ghostRemaining,3);
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.evaluate(()=>window.__abilityFixture('warp'));await check('warp-world',/LOWEST TOTAL SCORE WINS/);
+ assert.equal(await scene.getAttribute('data-motion'),'off');
+ // An abandoned queue must never advance a new match or show a stale scene.
+ await page.evaluate(()=>window.__abilityFixture('boomerang'));await check('boomerang',/Enemy Boomerang activated/);
+ await scene.getByRole('button',{name:'Continue'}).click();await page.waitForTimeout(2600);
+ assert.equal(await scene.count(),0);assert.equal((await page.evaluate(()=>window.__abilityState())).reactionPending.side,0);
+ assert.deepEqual(errors,[]);console.log(engine+' ability announcements: 390px and 320px, Warp World first, clock paused, sequential scenes, Boomerang → Ghost, reduced motion, stale queue cancellation');
+}finally{await page?.context().close();await browser.close();server.close()}

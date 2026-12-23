@@ -2,7 +2,7 @@ name: Full SUITS regression
 on:
   pull_request:
   push:
-    branches: [main, warfare-v1188-fixes, stratos-balance-v1204-playtest]
+    branches: [main, warfare-v1188-fixes, stratos-balance-v1204-playtest, combat-action-feed-v1205-playtest]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,4 +1,14 @@
 [
+{
+    "version": "1.2.5",
+    "title": "Clearer combat action announcements",
+    "date": "2026-12-22",
+    "changes": [
+      "Short, sequential announcements explain which player selected or activated an ability, its actual visible effect, and recorded CP cost when applicable. Scenes auto-advance or can be dismissed with Continue.",
+      "Warp World is announced before combat with a prominent persistent lowest-score-wins warning. Reactions and ability outcomes appear before damage and the debrief.",
+      "Solo Career and Competitive playtest only. Combat rules, STRATOS decision policy, card artwork, ownership, and current balance season remain unchanged."
+    ]
+  } ,
   {
     "version": "1.2.4",
     "title": "Smarter STRATOS and current balance season",

@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createActionFeed} from './combat-action-feed-v1205.mjs';
+import {createPhaseClock} from './phase-clock-v1103.mjs';
+import {start,standardRules,chooseUniversal,chooseReaction,label} from './suits-core.mjs';
+import {beginTrace,trace} from './match-replay-v1075.mjs';
+const fixture=()=>start(['Boffin','Verd'],{...standardRules(),universal:true,combatReactions:true,life:100,deckAbilities:[null,null]},()=>.3);
+test('Warp World is the first story, announced before combat; actual CP and no hidden ranks',()=>{
+ const s=fixture();s.round=3;s.phase='prepare';
+ s.players[0].ability='advanced';s.players[1].ability='warp-world';
+ s.players[1].hand=[14,13,12];s.players[1].target=14;
+ beginTrace(s,'test');trace(s,'purchase',1,{ability:'warp-world',cost:6});
+ const feed=createActionFeed({label});let stories=feed(s);
+ assert.equal(stories[0].kind,'warp-world');assert.equal(stories[0].cost,6);
+ assert.equal(stories[0].title,'Enemy Warp World activated');assert.equal(stories[0].result,'LOWEST TOTAL SCORE WINS');
+ assert.equal(stories[1].title,'Your Advanced Recon selected');
+ assert.ok(!JSON.stringify(stories).includes('14'));assert.deepEqual(feed(s),[]);
+ s.phase='play';assert.deepEqual(feed(s),[]);
+ s.round++;assert.equal(feed(s)[0].kind,'warp-world');
+});
+test('both factions selecting Warp World yields a single explicit warning',()=>{
+ const s=fixture();s.phase='prepare';s.players.forEach(p=>p.ability='warp-world');
+ const [x,...rest]=createActionFeed()(s);assert.match(x.title,/Both players/);assert.equal(rest.length,0);
+});
+test('Boomerang reports the actual card return before a Ghost reaction',()=>{
+ const s=fixture();s.phase='play';s.round=3;s.turn=1;s.leader=1;
+ Object.assign(s.players[0],{cp:4,played:[14,6,5],hand:[4,3],discard:[],deck:[]});
+ Object.assign(s.players[1],{cp:4,played:[13,7,2],hand:[8,9],discard:[],deck:[],ability:'boomerang'});
+ s.universalPending={side:1,kind:'boomerang'};
+ const feed=createActionFeed({label});feed(s);
+ assert.ok(chooseUniversal(s,1,null,0));assert.equal(s.reactionPending.side,0);
+ const [x]=feed(s);assert.equal(x.title,'Enemy Boomerang activated');assert.match(x.detail,/Your A returned to hand/);
+ assert.equal(x.result,'A different card must be deployed.');assert.deepEqual(feed(s),[]);
+ assert.ok(chooseReaction(s,0,'ghost'));assert.ok(!feed(s).some(e=>e.kind==='ghost')); // dedicated reaction scene
+});
+test('Recon reveals only discarded cards; Second Chance follows without duplicate Recon',()=>{
+ const s=fixture();s.phase='prepare';s.players[0].ability='advanced';let feed=createActionFeed({label});feed(s);
+ s.reconLog=[{side:0,ownRank:2,opposingRank:10,recovered:false}];s.players[0].sabotageArmed=true;
+ let scenes=feed(s);assert.deepEqual(scenes.map(x=>x.kind),['advanced-recon','systems-sabotage']);
+ s.reconLog[0].recovered=true;scenes=feed(s);assert.equal(scenes.length,1);assert.equal(scenes[0].title,'Enemy Second Chance activated');
+ s.sabotageLog=[{actor:0,target:1,rank:3,cost:2}];scenes=feed(s);
+ assert.equal(scenes[0].title,'Your Systems Sabotage activated');assert.match(scenes[0].detail,/Enemy 3 was sacrificed/);assert.equal(scenes[0].result,'Removed · no replacement');
+});
+test('No false activation or duplicate for empty state, missed target, shield break and refund',()=>{
+ const s=fixture(),feed=createActionFeed();assert.deepEqual(feed(s),[]);
+ s.phase='play';s.universalEvents=[{kind:'boomerang',side:1,miss:true},{kind:'shield-breaker',side:0,target:1,rank:8,before:8,after:4}];
+ s.sabotageLog=[{actor:1,target:0,refunded:true,cost:2}];
+ const stories=feed(s);assert.match(stories[0].title,/no target/);assert.match(stories[1].result,/8 → 4/);assert.equal(stories[2].result,'2 CP returned');assert.deepEqual(feed(s),[]);
+});
+test('clock does not expire during announcements or reset the player’s remaining time',()=>{
+ let now=0;const clock=createPhaseClock(()=>now);clock.sync('combat','combat',60);now=17000;
+ clock.activity();clock.pause();now=86000;assert.equal(clock.seconds(),43);assert.equal(clock.expired(),false);
+ clock.resume();assert.equal(clock.seconds(),43);assert.equal(clock.participated(),true);now+=43000;assert.equal(clock.expired(),true);
+ clock.clear();assert.equal(clock.active(),false);
+});
+
+test('announcement can be dismissed, automatically cancelled, and never completes twice',async()=>{
+ const {mountAbilityAction}=await import('./combat-action-feed-v1205.mjs');
+ class Element{
+  constructor(tag){this.tag=tag;this.dataset={};this.children=[];this.handlers={};this.attributes={}}
+  append(e){e.parent=this;this.children.push(e)}
+  remove(){this.parent.children=this.parent.children.filter(x=>x!==this)}
+  setAttribute(key,v){this.attributes[key]=v}
+  addEventListener(key,fn){this.handlers[key]=fn}
+ }
+ const doc={body:new Element('body'),createElement:tag=>new Element(tag)};
+ let callbacks=0;
+ const cancel=mountAbilityAction({side:1,kind:'warp-world',title:'Enemy Warp World activated',detail:'Reversed scoring.',result:'LOWEST TOTAL SCORE WINS',cost:6},{document:doc,motion:false,onComplete:()=>callbacks++});
+ const scene=doc.body.children[0];assert.equal(scene.dataset.motion,'off');assert.equal(scene.attributes['aria-live'],'polite');
+ const button=scene.children[0].children.at(-1);assert.equal(button.textContent,'Continue');button.handlers.click();
+ assert.equal(callbacks,1);assert.equal(doc.body.children.length,0);cancel();button.handlers.click();assert.equal(callbacks,1);
+ const stop=mountAbilityAction({side:0,kind:'annex',title:'Your Annex',detail:'Cards swapped.'},{document:doc,onComplete:()=>callbacks++});stop();
+ assert.equal(doc.body.children.length,0);assert.equal(callbacks,1);
+});

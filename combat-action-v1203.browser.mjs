@@ -26,13 +26,13 @@ try{
   const anchor='</script></body></html>';assert.ok(h.includes(anchor));
   h=h.replace(anchor,`
  window.__reactionTest=(cp=6,removed=14,enemy=false,partial=false,resolveNow=false)=>{
-  cancelReactionAction?.();cancelReactionAction=null;clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;soloClock.clear();lastScreen=null;
+  cancelAbilityAction?.();cancelReactionAction?.();cancelReactionAction=null;clearTimeout(timer);epoch++;home=false;mode='career';fx=null;banner=false;flight=false;drawing=false;confirming=false;rewardRunning=false;reverseSlot=null;soloClock.clear();lastScreen=null;
   document.documentElement.classList.remove('suits-booting');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   $('home').hidden=true;$('game').hidden=false;$('game').inert=false;$('session-status').hidden=true;
   s=start(['Diamonds','Boffin'],{...standardRules(),life:100,universal:true,combatReactions:true,deckAbilities:[['ghost','reverse'],null]},()=>.3);
   s.round=1;s.leader=1;s.turn=1;s.phase='play';Object.assign(s.players[0],{cp,played:[removed,6,5],hand:[4,3],discard:[],deck:[]});Object.assign(s.players[1],{played:[13,7,2],hand:[8,9],discard:[],deck:[],ability:'boomerang'});
-  if(enemy){s.players.reverse();s.cfg.deckAbilities=[null,['ghost','reverse']];s.players[1].cp=5;s.players[0].played=[8,7,2];s.players[1].played=[8,6,5];s.players[1].ability=null;s.players[0].ability='boomerang';s.universalPending={side:0,kind:'boomerang'};chooseUniversal(s,0,null,0);render();advanceBot();}
-  else {if(partial)s.players[1].played=[13,7,2];if(resolveNow){s.round=1;s.players[1].ability='advanced';s.sabotagePending={actor:1,target:0};s.turn=0;chooseSabotageDiscard(s,0,0);}else{s.universalPending={side:1,kind:'boomerang'};chooseUniversal(s,1,null,0);}render();}
+  if(enemy){s.players.reverse();s.cfg.deckAbilities=[null,['ghost','reverse']];s.players[1].cp=5;s.players[0].played=[8,7,2];s.players[1].played=[8,6,5];s.players[1].ability=null;s.players[0].ability='boomerang';s.universalPending={side:0,kind:'boomerang'};chooseUniversal(s,0,null,0);collectAbilityActions(s);render();advanceBot();}
+  else {if(partial)s.players[1].played=[13,7,2];if(resolveNow){s.round=1;s.players[1].ability='advanced';s.sabotagePending={actor:1,target:0};s.turn=0;chooseSabotageDiscard(s,0,0);}else{s.universalPending={side:1,kind:'boomerang'};chooseUniversal(s,1,null,0);}collectAbilityActions(s);render();}
  
  };
  window.__reactionState=()=>JSON.parse(JSON.stringify(s));
