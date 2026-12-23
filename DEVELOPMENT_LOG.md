@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 443**
+**Development commits: 444**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.8 | 2026-12-22 | SUITS v1.2.8 playtest — stable card sizing, deduplicated announcements, Reverse damage clarity | [8988dcad](https://github.com/TimSargent/SUITS-MOBILE-/commit/8988dcada34ce6b7b1b3129b11f05f472ee9c969) |
 | 1.2.7 | 2026-12-22 | Release SUITS v1.2.7 — uniform CP ability status and multiplayer secrecy | [513444a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/513444a7eea9b169cac85d0b2bf18c135225cb18) |
 | 1.2.6 | 2026-12-22 | Release SUITS v1.2.6 — Tactical secrecy and public ability status | [33166859](https://github.com/TimSargent/SUITS-MOBILE-/commit/3316685971417615195b9929358b404b877830e8) |
 | 1.2.5 | 2026-12-22 | SUITS v1.2.5: queue visible combat ability announcements | [a6c008a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/a6c008a19fa078061f2861156959433b33f13754) |
@@ -212,6 +213,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-22
 
+- [8988dcad](https://github.com/TimSargent/SUITS-MOBILE-/commit/8988dcada34ce6b7b1b3129b11f05f472ee9c969) — SUITS v1.2.8 playtest — stable card sizing, deduplicated announcements, Reverse damage clarity
 - [513444a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/513444a7eea9b169cac85d0b2bf18c135225cb18) — Release SUITS v1.2.7 — uniform CP ability status and multiplayer secrecy
 - [33166859](https://github.com/TimSargent/SUITS-MOBILE-/commit/3316685971417615195b9929358b404b877830e8) — Release SUITS v1.2.6 — Tactical secrecy and public ability status
 - [a6c008a1](https://github.com/TimSargent/SUITS-MOBILE-/commit/a6c008a19fa078061f2861156959433b33f13754) — SUITS v1.2.5: queue visible combat ability announcements
