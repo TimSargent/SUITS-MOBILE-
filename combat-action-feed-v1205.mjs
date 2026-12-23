@@ -153,8 +153,8 @@ export function createActionQueue({motion=()=>true,accent=()=>null,mount=(story,
    }});if(pending.length)shorten();
   });
  }
- function enqueue(next,stories){sync(next);if(!stories.length)return;pending.push(...stories);if(active&&pending.length)shorten();pump()}
- function settle(next){sync(next);pending=pending.filter(x=>!x.returnSlot&&x.kind!=='boomerang');if(active)shorten()}
+ function enqueue(next,stories){sync(next);if(!stories.length)return;pending.push(...stories);if(pending.length>3){const warp=pending.find(x=>x.kind==='warp-world');pending=pending.slice(-3);if(warp&&!pending.includes(warp))pending=[warp,...pending.slice(-2)]}if(active&&pending.length)shorten();pump()}
+ function settle(next){sync(next);pending=pending.filter(x=>x.returnSlot==null&&x.kind!=='boomerang');if(active)shorten()}
  function phase(next,value){sync(next);if(value!==lastPhase&&['resolve','end','reveal','finished'].includes(value))settle(next);lastPhase=value}
  return {sync,enqueue,clear,settle,phase};
 }

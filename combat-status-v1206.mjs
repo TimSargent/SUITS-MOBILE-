@@ -11,8 +11,8 @@ export function statusRowsMarkup(rows,{opponentName,fresh=new Set()}={}){
  // Keep the highest-priority effect fully readable. Additional statuses
  // are accessible in a disclosure instead of a clipped horizontal carousel.
  const ordered=[...active,...completed],first=ordered[0],rest=ordered.slice(1);
- return (warp?'<p class="warp-banner" role="status" data-fresh="'+(fresh.has(statusKey(warp))?'true':'false')+'">'+escape(warp.title)+' · '+escape(warp.detail)+'</p>':'')+
- (first?'<div class="cp-status-rail" role="region" aria-label="Public CP ability status">'+chip(first)+(rest.length?'<details class="cp-status-disclosure"><summary aria-label="View '+rest.length+' additional CP effects">+'+rest.length+' effects</summary><div class="cp-status-completed" role="group" aria-label="Additional CP effects">'+rest.map(chip).join('')+'</div></details>':'')+'</div>':'');
+ return (warp&&first?'<div class="cp-status-stack">':'')+(warp?'<p class="warp-banner" role="status" data-fresh="'+(fresh.has(statusKey(warp))?'true':'false')+'">'+escape(warp.title)+' · '+escape(warp.detail)+'</p>':'')+
+ (first?'<div class="cp-status-rail" role="region" aria-label="Public CP ability status">'+chip(first)+(rest.length?'<details class="cp-status-disclosure"><summary aria-label="View '+rest.length+' additional CP effects">+'+rest.length+' effects</summary><div class="cp-status-completed" role="group" aria-label="Additional CP effects">'+rest.map(chip).join('')+'</div></details>':'')+'</div>':'')+(warp&&first?'</div>':'');
 }
 export function statusMarkup(s){return statusRowsMarkup(publicAbilityStatuses(s))}
 // The player-facing advisor sees only public info.

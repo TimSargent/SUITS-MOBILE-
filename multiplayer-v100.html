@@ -128,7 +128,7 @@ function hasPrep(p){return !!(p.remaining&&p.hand?.length&&(p.ability!=='recall'
 function sabotageReport(r,m){return (r.sabotage||[]).map(x=>'<div class="sabotage-guide" role="status"><b>Systems Sabotage</b> · '+(x.refunded?'No eligible card; '+x.cost+' CP refunded.':(x.target===m.me?'You sacrificed ':'Opponent sacrificed ')+esc(label(x.rank))+' before scoring.')+'</div>').join('');}
 function breakdownMarkup(s,m){
  const r=s.result;if(!r?.details?.length)return '';
- const i=m.me,j=1-i,own=r.scores[i],opp=r.scores[j],title=own===opp?'Engagement tied':own>opp?'Engagement won':'Engagement lost';
+ const i=m.me,j=1-i,own=r.scores[i],opp=r.scores[j],title=r.life?.every(x=>x===0)?'Double knockout':own===opp?'Engagement tied':(r.warp?own<opp:own>opp)?'Engagement won':'Engagement lost';
  const rows=[['Card values','base'],['Faction bonus','faction'],['CP bonus','upgrade'],['Small Straight','smallStraight'],['Total score','total']].filter(([name,key])=>key!=='smallStraight'||r.details.some(d=>d.smallStraight));
  const cells=rows.map(([name,key])=>'<tr'+(key==='total'?' class="resolve-total"':'')+'><th scope="row">'+name+'</th><td>'+Number(r.details[i][key]??0)+'</td><td>'+Number(r.details[j][key]??0)+'</td></tr>').join('');
  const delta=r.damage[i]?'−'+r.damage[i]+' HP to you':r.damage[j]?'−'+r.damage[j]+' HP to opponent':'No damage';

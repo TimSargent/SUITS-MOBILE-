@@ -1,15 +1,15 @@
-## 1.2.13 — Battlefield fit and tactical clarity
-
-- Compact mobile combat chrome and keep card dimensions unchanged; hand and action controls stay in reach.
-- Concise, transparent action feedback and more readable altered combat values.
-- Conceal enemy command CP spend until public activation; distinguish a double knockout from a round-limit draw.
-- STRATOS evaluates faction scoring and legal card sequences in Warp World. No changes to CP prices or combat rules.
-
 # SUITS changelog
 
 Player-facing release notes. Historical entries are reconstructed from commit descriptions; they do not certify deployment.
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
+
+## v1.2.13 — Battlefield fit and tactical clarity (2026-12-23)
+
+- Compact mobile combat chrome and keep card dimensions unchanged; hand and action controls stay in reach.
+- Concise, transparent action feedback and more readable altered combat values.
+- Conceal enemy command CP spend until public activation; distinguish a double knockout from a round-limit draw.
+- STRATOS evaluates faction scoring and legal card sequences in Warp World. No changes to CP prices or combat rules.
 
 ## v1.2.12 — Battlefield-first CP feedback (2026-12-23)
 
@@ -17,6 +17,12 @@ Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 - Boomerang updates the battlefield before its announcement and animates the returning card. Reverse and Ghost prompts pulse in the faction color; the CP balance reflects the live game state.
 - Advanced Recon highlights the chosen card, even among identical ranks. Intelligence remains visible in the compact rail instead of a battlefield-covering popup.
 - CP costs, scoring, ownership and opponent ability secrecy remain unchanged.
+
+## v1.2.11 — Combat HUD and action notifications (2026-12-23)
+
+- Smaller, transparent combat action strips fade in and out without obscuring the battlefield or requiring a Continue tap.
+- The player CP balance is larger and faction-colored. Ghost and Reverse prompts ease into the faction color and pulse; the CP counter updates immediately upon activation, before the animation completes.
+- Battlefield dimensions, hidden opponent selections, combat rules, CP costs and card ownership are unchanged.
 
 ## v1.2.10 — Translucent combat action notifications (2026-12-23)
 

@@ -356,3 +356,24 @@ body.suits-v11 .v11-stat.suits-team-player .row.v11-vitals .cp-value:has(small:n
     effective value in one separate badge. Other effect labels stay readable. */
  .card:has(>.effective-combat-value)>.field-effect-number{display:none}
 }
+/* When the scoring rule and another CP effect are both active, reserve
+   one status row rather than giving each a separate full-height banner. */
+.cp-status-stack{display:flex;align-items:stretch;gap:4px;min-width:0;flex:none;position:relative;margin:2px 0}
+.cp-status-stack>.warp-banner{flex:0 1 36%;display:grid;place-items:center;min-width:0;margin:0;padding:3px 5px;font-size:10px;line-height:1.12}
+.cp-status-stack>.cp-status-rail{flex:1 1 0;min-width:0;margin:0}
+.cp-status-stack>.cp-status-rail>.cp-status-banner{padding:3px 4px}
+.cp-status-stack>.cp-status-rail>.cp-status-banner :is(b,span){font-size:10px;line-height:1.12}
+.cp-status-stack .cp-status-disclosure>.cp-status-completed{left:auto;right:0;min-width:min(310px,80vw)}
+body.suits-v11 .combat-round-line{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:nowrap}
+body.suits-v11 .combat-round-line>.combat-mode-label{font-size:10px;line-height:1;color:#b1b5be;white-space:nowrap}
+body.suits-v11 .combat-round-line>.turn-chip{margin-left:auto;white-space:nowrap}
+@media(max-width:649px){
+ body.suits-v11[data-screen=combat] #game.v1172-active-hand>.table-layout>.v11-stat,
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand>.table-layout>.v11-stat{padding:3px 6px;gap:1px}
+ body.suits-v11 .v1172-active-hand .v11-hud-name small{line-height:1.1}
+ body.suits-v11 .v1172-active-hand .v11-hud-name b{font-size:12px;line-height:1.1}
+ body.suits-v11 .v1172-active-hand .v11-stat>.economy .pile-btn{padding:0;min-height:0}
+ body.suits-v11 .v1172-active-hand .v11-zoned .alien-signal{margin:0;padding:0 2px;font-size:10px;line-height:1.15}
+ body.suits-v11 .v1172-active-hand .v11-zoned .arena-side{gap:2px}
+ body.suits-v11 .v1172-active-hand>.table-layout>.arena.v11-zoned{scrollbar-width:none}
+}

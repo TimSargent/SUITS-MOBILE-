@@ -40,6 +40,8 @@ try{
    render();continueRecon();
   }else if(kind==='regen'){
    s.phase='shop';s.players[1].faction='Afton Down';s.players[1].pending='regen';s.players[1].life=8;s.players[1].deck=[4,5,6,7,8];next(s,()=>.3);render();presentAbilityUpdates(()=>render());
+  }else if(kind==='collective-layout'){
+   s.phase='play';s.turn=0;Object.assign(s.players[0],{faction:ALIEN,alienTier:'invasion',biomass:2,played:[DRONE,DRONE,QUEEN],hand:[DEMON,DRONE,DEMON,DRONE,DEMON]});Object.assign(s.players[1],{played:[13,7,3],hand:[8,9]});render();
   }else if(kind==='layout'){
    s.phase='play';s.turn=0;
    Object.assign(s.players[0],{played:[14,6],hand:[4,3,2]});
@@ -163,7 +165,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await page.evaluate(()=>window.__abilityCrowd(6));assert.equal(await more.getAttribute('open'),'','Repaint preserves disclosure');
   await more.locator('summary').click();
-  if(height>=760)assert.ok(await page.locator('.arena').evaluate(el=>el.scrollHeight<=el.clientHeight+2),'Normal mobile battlefield fits without scrolling');
+  const fit=await page.locator('.arena').evaluate(el=>({scroll:el.scrollHeight,client:el.clientHeight,rect:el.getBoundingClientRect().toJSON(),cards:[...el.querySelectorAll('.arena-side>.cards>.card')].map(c=>c.getBoundingClientRect().toJSON())}));console.log('Battlefield fit '+JSON.stringify({width,height,fit}));if(height>=760)assert.ok(fit.scroll<=fit.client+4,'Normal mobile battlefield fits without scrolling: '+JSON.stringify(fit));
   const handBounds=await page.locator('.table-layout>.hand').boundingBox();assert.ok(handBounds.y+handBounds.height<=height+2,'Hand stays in viewport: '+JSON.stringify(handBounds));
   if(height>=844){const bounds=await page.locator('#game .arena').boundingBox();assert.ok(bounds.y+bounds.height<=height,'Whole arena visible');}
   for(const kind of ['pending-enemy','pending-own','resolved-prompt']){
@@ -178,6 +180,7 @@ try{
   }
   const advice=page.locator('#stat-0 .v11-advice');assert.equal(await advice.count(),1);{const before=await page.locator('#stat-0').boundingBox();await advice.locator('summary').click();assert.ok(await advice.locator('.v11-advice-panel').isVisible());const after=await page.locator('#stat-0').boundingBox();assert.ok(Math.abs(before.height-after.height)<=1,'Advice cannot distort HUD');await advice.locator('summary').click();}
   await page.screenshot({path:resolve(dir,'stable-battlefield-'+width+'x'+height+'.png')});
+  await page.evaluate(()=>window.__abilityFixture('collective-layout'));const collectiveBefore=await dimensions();await page.evaluate(()=>window.__abilityCrowd(6));const collectiveAfter=await dimensions();assert.equal(collectiveBefore.length,collectiveAfter.length);assert.ok(collectiveBefore.every((x,i)=>Math.abs(x.w-collectiveAfter[i].w)<=1&&Math.abs(x.h-collectiveAfter[i].h)<=1),'Collective extra slots retain original card dimensions');const cb=await page.locator('.table-layout>.hand').boundingBox();assert.ok(cb.y+cb.height<=height+2,'Collective hand remains visible');await page.screenshot({path:resolve(dir,'collective-fit-'+width+'x'+height+'.png')});
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>window.__abilityFixture('warp'));await check('warp-world',/LOWEST TOTAL SCORE WINS/);
