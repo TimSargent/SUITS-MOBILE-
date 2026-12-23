@@ -35,6 +35,8 @@ try{
   if(kind==='warp'){
    s.phase='prepare';s.players[0].ability='advanced';s.players[0].reconPending=true;s.players[1].ability='warp-world';trace(s,'purchase',1,{ability:'warp-world',cost:6});
    render();continueRecon();
+  }else if(kind==='regen'){
+   s.phase='shop';s.players[1].faction='Afton Down';s.players[1].pending='regen';s.players[1].life=8;s.players[1].deck=[4,5,6,7,8];next(s,()=>.3);render();presentAbilityUpdates(()=>render());
   }else if(kind==='hidden'){
    s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:3});
    render();presentAbilityUpdates(()=>render());
@@ -70,12 +72,16 @@ try{
   assert.doesNotMatch(await page.locator('#stat-1').innerText(),/Boomerang/i);
   assert.equal(await page.locator('.cp-status-rail').count(),0);
   await page.screenshot({path:resolve(dir,'hidden-choice-'+width+'.png')});
+  await page.evaluate(()=>window.__abilityFixture('regen'));
+  await check('regen',/Enemy Regeneration resolved[\s\S]*\+2 HP RESTORED/);
+  await scene.getByRole('button',{name:'Continue'}).click();
+  await scene.waitFor({state:'detached'});
+  assert.match(await page.locator('.cp-status-rail').innerText(),/ENEMY REGENERATION RESOLVED[\s\S]*\+2 HP RESTORED/);
+  await page.screenshot({path:resolve(dir,'regen-status-'+width+'.png')});
   await page.evaluate(()=>window.__abilityFixture('warp'));
   await check('warp-world',/Enemy Warp World activated[\s\S]*6 CP[\s\S]*LOWEST TOTAL SCORE WINS/);
   const seconds=await page.evaluate(()=>window.__abilityClock());await page.waitForTimeout(1100);assert.equal(await page.evaluate(()=>window.__abilityClock()),seconds);
   await page.screenshot({path:resolve(dir,'warp-world-'+width+'.png')});
-  await scene.getByRole('button',{name:'Continue'}).click();
-  await check('ability-armed',/Your Advanced Recon selected/);
   await scene.getByRole('button',{name:'Continue'}).click();
   await scene.waitFor({state:'detached'});
   assert.match(await page.locator('.warp-banner').innerText(),/WARP WORLD ACTIVE/);

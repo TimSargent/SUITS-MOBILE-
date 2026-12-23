@@ -18,8 +18,8 @@ test('no enemy purchase, private prep, targeted hand card, recon refund, or arme
 test('enemy Boomerang stays hidden until the actual public return; enemy Overclock until boosted deployment',()=>{
  const s=fixture(),b=s.players[1],feed=createActionFeed();b.ability='boomerang';assert.deepEqual(feed(s),[]);s.phase='play';s.universalPending={side:1,kind:'boomerang'};assert.deepEqual(feed(s),[]);
  s.universalEvents=[{kind:'boomerang',side:1,target:0,rank:14}];assert.match(feed(s)[0].title,/Enemy Boomerang activated/);
- delete s.universalPending;b.ability='overclock';b.target=14;b.played=[9];assert.deepEqual(feed(s),[]);assert.deepEqual(publicAbilityStatuses(s),[]);
- b.played.push(14);assert.match(feed(s)[0].title,/Enemy Overclock activated/);assert.equal(publicAbilityStatuses(s)[0].detail,'+4 SCORE');assert.deepEqual(feed(s),[]);
+ delete s.universalPending;b.ability='overclock';b.target=14;b.played=[9];assert.deepEqual(feed(s),[]);assert.ok(!publicAbilityStatuses(s).some(x=>x.id==='overclock'));
+ b.played.push(14);assert.match(feed(s)[0].title,/Enemy Overclock activated/);assert.equal(publicAbilityStatuses(s).find(x=>x.id==='overclock').detail,'+4 SCORE');assert.deepEqual(feed(s),[]);
 });
 test('Warp is public before play, resolved on final result and cleared on next command',()=>{
  const s=fixture();s.players[1].ability='warp-world';

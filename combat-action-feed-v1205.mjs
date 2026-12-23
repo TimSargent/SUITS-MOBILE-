@@ -1,5 +1,6 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
+import {duelAbilityStatuses,cpName} from './cp-status-model-v1207.mjs?v=1207';
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
 import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
 
@@ -13,7 +14,7 @@ export function createActionFeed({label=String,abilityName}={}){
  return function collect(s){
   if(!s?.players)return [];
   let memory=tracked.get(s);
-  if(!memory||memory.round!==s.round){memory={round:s.round,seen:new Set};tracked.set(s,memory)}
+  if(!memory||memory.round!==s.round){memory={round:s.round,seen:new Set,publicSeen:new Set};tracked.set(s,memory)}
   const stories=[];
   const catalog=(id,i)=>UNIVERSAL.find(a=>a.id===id)||shopFor(s.players[i]?.faction,s.cfg).find(a=>a.id===id)||special[id];
   const name=(id,i)=>abilityName?.(s.players[i],id)||catalog(id,i)?.name||titleCase(id);
@@ -33,10 +34,7 @@ export function createActionFeed({label=String,abilityName}={}){
    for(const [i,p] of s.players.entries()){
     const id=p.ability;
     if(p.allInCards&&(i===0||p.allInCards.length))add('all-in:'+i,i,'all-in',who(i)+' All In activated',special['all-in'].desc,'+15 possible score');
-    if(i===1&&['regen','restore','ascend','growth'].includes(id))add('public-draw:'+i,i,'draw-effect',who(i)+' '+name(id,i)+' activated',id==='growth'?'Extra draw resolved.':'Healing resolved during the draw phase.',id==='growth'?p.hand.length+' cards in hand':p.life+' HP remaining');
-    if(i!==0||!id||['warp-world','reckoning'].includes(id))continue; // Reckoning has a dedicated cinematic.
-    const def=catalog(id,i);
-    add('ability:'+i+':'+id,i,'ability-armed',who(i)+' '+name(id,i)+' selected',def?.desc||'This ability is active for the engagement.','',{cost:costFor(i,id)});
+    // Purchases are not actions; your own selected ability remains in the command HUD.
    }
   }
   list('trace',s.trace?.events?.filter(e=>e.round===s.round),(e,k)=>{
@@ -56,7 +54,6 @@ export function createActionFeed({label=String,abilityName}={}){
   });
   for(const [i,p] of s.players.entries()){
    if(i===0&&p.reconRefunded)add('recon-refund:'+i,i,'refund',who(i)+' Advanced Recon refunded','Not enough cards to resolve the ability.','CP returned.');
-   if(i===0&&p.sabotageArmed)add('sabotage-armed:'+i,i,'systems-sabotage',who(i)+' Systems Sabotage armed','The opponent must sacrifice a deployed card before scoring.','',{cost:costFor(i,'systems-sabotage')});
   }
   list('universal',s.universalEvents,(e,k)=>{
    const i=eventSide(e),n=name(e.kind,i);
@@ -90,11 +87,22 @@ export function createActionFeed({label=String,abilityName}={}){
    for(const [i,id] of (r.abilities||[]).entries()){
     if(!id)continue;
     const d=r.details?.[i];
-    if(r.blocked?.[i]>0)add('block:'+i,i,'damage-blocked',who(i)+' damage protection activated','Incoming combat damage was reduced.',r.blocked[i]+' damage blocked');
     // Exclude Ghost from the CP bonus shown here; its specialized scene is separate.
     const gain=(d?.upgrade??0)-(r.ghostBonus?.[i]??0);
     if(gain>0)add('bonus:'+i,i,'score-bonus',who(i)+' '+name(id,i)+' resolved','Combat score increased.','+'+gain+' score');
    }
+  }
+  // Fill every remaining public CP outcome from the same status projection.
+  // Existing richer card and reaction scenes keep priority and are never replayed.
+  for(const row of duelAbilityStatuses(s,0)){
+   if(row.actor===null||['ghost','reverse','reckoning'].includes(row.id))continue;
+   const key=row.actor+':'+row.id;
+   if(memory.publicSeen.has(key))continue;
+   memory.publicSeen.add(key);
+   const canonical=cpName(row.id).toLowerCase();
+   if(stories.some(x=>x.side===row.side&&!/selected| armed/i.test(x.title)&&(x.title.toLowerCase().includes(canonical)||x.kind===row.id)))continue;
+   const suffix=row.state==='active'?'activated':row.state==='missed'?'— no effect':row.state;
+   add('public:'+key,row.side,row.id,who(row.side)+' '+cpName(row.id)+' '+suffix,row.detail,'',{cost:costFor(row.side,row.id)});
   }
   return stories;
  };

@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.7",
+    "title": "Uniform CP ability status",
+    "date": "2026-12-22",
+    "changes": [
+      "All 40 equipped CP ability IDs across the six factions share the same activation and status presentation. Opponent command choices stay sealed until their effects become public.",
+      "Resolved effects report actual outcomes; active effects show their current status, including Warp World and Ghost. Private refunds and unrevealed targets are not broadcast.",
+      "Career, Competitive, Warfare and Tables use one banner style; network play uses non-blocking activation highlights. Combat costs, rules, artwork, ownership and balance season are unchanged."
+    ]
+  },
+  {
     "version": "1.2.6",
     "title": "Tactical secrecy and public ability status",
     "date": "2026-12-22",

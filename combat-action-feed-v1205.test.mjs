@@ -13,7 +13,7 @@ test('Warp World is the first story, announced before combat; actual CP and no h
  const feed=createActionFeed({label});let stories=feed(s);
  assert.equal(stories[0].kind,'warp-world');assert.equal(stories[0].cost,6);
  assert.equal(stories[0].title,'Enemy Warp World activated');assert.equal(stories[0].result,'LOWEST TOTAL SCORE WINS');
- assert.equal(stories[1].title,'Your Advanced Recon selected');
+ assert.equal(stories.length,1); // selection alone is not an activation
  assert.ok(!JSON.stringify(stories).includes('14'));assert.deepEqual(feed(s),[]);
  s.phase='play';assert.deepEqual(feed(s),[]);
  s.round++;assert.equal(feed(s)[0].kind,'warp-world');
@@ -36,7 +36,7 @@ test('Boomerang reports the actual card return before a Ghost reaction',()=>{
 test('Recon reveals only discarded cards; Second Chance follows without duplicate Recon',()=>{
  const s=fixture();s.phase='prepare';s.players[0].ability='advanced';let feed=createActionFeed({label});feed(s);
  s.reconLog=[{side:0,ownRank:2,opposingRank:10,recovered:false}];s.players[0].sabotageArmed=true;
- let scenes=feed(s);assert.deepEqual(scenes.map(x=>x.kind),['advanced-recon','systems-sabotage']);
+ let scenes=feed(s);assert.deepEqual(scenes.map(x=>x.kind),['advanced-recon']);
  s.reconLog[0].recovered=true;scenes=feed(s);assert.equal(scenes.length,1);assert.equal(scenes[0].title,'Enemy Second Chance activated');
  s.sabotageLog=[{actor:0,target:1,rank:3,cost:2}];scenes=feed(s);
  assert.equal(scenes[0].title,'Your Systems Sabotage activated');assert.match(scenes[0].detail,/Enemy 3 was sacrificed/);assert.equal(scenes[0].result,'Removed · no replacement');

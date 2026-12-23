@@ -1,3 +1,4 @@
+import {recordCpEffect,tableAbilityStatuses} from './cp-status-model-v1207.mjs';
 import {factions, value, bonus, shuffle, ALIEN, DRONE, DEMON, QUEEN, alienBonuses} from './suits-core.mjs';
 import {universalCatalog,chooseDiscard,printed,mapPrinted,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive,scoreMargin,discardChoices} from './universal-abilities-v1155.mjs';
 import {straightRuns,expandedStraightLegal} from './afton-straight-v1118.mjs';
@@ -119,7 +120,7 @@ function startSpecial(s,now){
    else event(s,{kind:'reckoning',actor:p.id,target:q.id,hit:false,damage:0});
   }else if(p.ability==='assassin'&&q.hand.length){const rank=[...q.hand].sort((a,b)=>modifiedValue(b,baseCardValue)-modifiedValue(a,baseCardValue)||b-a)[0];q.hand.splice(q.hand.indexOf(rank),1);(q.removed??=[]).push(rank);event(s,{kind:'assassin',actor:p.id,target:q.id,rank})}
   else if(p.ability==='advanced')queue(s,{kind:'advanced',actor:p.id,chooser:p.id,target:q.id});
-  else if(['surveil','analysis'].includes(p.ability)){const count=p.ability==='surveil'?1:3;p.intel={target:q.id,ranks:q.hand.slice(0,count)}}
+  else if(['surveil','analysis'].includes(p.ability)){const count=p.ability==='surveil'?1:3;p.intel={target:q.id,ranks:q.hand.slice(0,count)};recordCpEffect(s,p.id,p.ability,p.intel.ranks.length?'resolved':'missed',p.intel.ranks.length?p.intel.ranks.length+' OPPONENT CARD(S) REVEALED':'NO CARDS REVEALED')}
  }
  nextReaction(s,now);
 }
@@ -168,7 +169,7 @@ function afterDeployment(s,id,now){
 }
 function putCard(s,p,r,owner=p.id){
  p.played.push(r);(p.owners??=[]).push(owner);(p.originalPlayed??=[]).push(r);
- if(['overclock','mutation'].includes(p.ability)&&p.boostRank===r&&!p.boostCancelled&&tableCounter(s,p,p.ability,r))p.boostCancelled=true;
+ if(['overclock','mutation'].includes(p.ability)&&p.boostRank===r&&!p.boostCancelled){if(tableCounter(s,p,p.ability,r))p.boostCancelled=true;else recordCpEffect(s,p.id,p.ability,'active',p.ability==='overclock'?'+4 SCORE':'+2 SCORE')}
  if(isAlien(p)&&printed(r)===QUEEN){if(tableCounter(s,p,'queen',r))p.cancelledQueen=true;else if(p.deck.length)p.hand.push(p.deck.pop())}
  if(isAlien(p)&&printed(r)===DRONE&&p.originalPlayed.map(printed).filter(x=>x===DRONE).length===3&&tableCounter(s,p,'drone',r))p.cancelledDrone=true;
  const last={id:p.id,slot:p.played.length-1};s.lastDeployment=last;if(s.parallelCombat)combatGroup(s,p.id).lastDeployment=last
@@ -182,20 +183,20 @@ function specialDeploy(s,id,a,now){
 }
 
 function beginCommand(s,now){
- delete s.combatGroups;s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE&&!s.crystalCP)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
+ s.cpEffectEvents=[];delete s.combatGroups;s.phase='command';s.active=activePlayers(s).map(p=>p.id);s.targets={};s.turn=null;s.result=null;s.commands={};for(const p of activePlayers(s))if(p.faction===CRYSTALLINE&&!s.crystalCP)s.commands[p.id]=true;s.deadline=now+TABLE_TIMERS.command;if(s.active.every(id=>Object.hasOwn(s.commands,id)))beginTargeting(s,now);
 }
 function chooseCommand(s,id,ability,rank,now,other,slots){
  check(s.phase==='command'&&s.active.includes(id)&&!Object.hasOwn(s.commands,id),'Command already locked or unavailable');
  const p=player(s,id);
  if(ability!==null){const a=commandOptions(p,s).find(x=>x.id===ability);check(a?.available,'Ability unavailable or insufficient CP');
   if(['overclock','mutation','retreat','recall'].includes(ability))check(Number.isInteger(rank)&&p.hand.includes(rank),'Choose a card in your hand');
-  if(['zombify','illegal-upgrade'].includes(ability))check(chooseDiscard(s,p,p.spent,ability,slots),'Choose eligible discarded cards');
+  if(['zombify','illegal-upgrade'].includes(ability)){check(chooseDiscard(s,p,p.spent,ability,slots),'Choose eligible discarded cards');recordCpEffect(s,id,ability,'resolved',ability==='zombify'?'1 DISCARDED CARD RECOVERED · −2 ATTACK':'2 DISCARDED CARDS UPGRADED · +2 ATTACK EACH')}
   p.cp-=a.cost;p.ability=ability;if(a.length)p.offensiveLength=a.length;
   if(['overclock','mutation'].includes(ability))p.boostRank=rank;
-  if(ability==='retreat'){discardHand(p,rank);p.hand.push(p.deck.pop())}
-  if(ability==='recall'){check(p.spent.includes(other),'Choose a discarded card');discardHand(p,rank);p.spent.splice(p.spent.indexOf(other),1);p.hand.push(other)}
-  if(ability==='growth'&&p.deck.length)p.hand.push(p.deck.pop());
-  if(ability==='regen'||ability==='restore')p.life=Math.min(s.startingHp,p.life+(ability==='regen'?2:6));
+  if(ability==='retreat'){discardHand(p,rank);p.hand.push(p.deck.pop());recordCpEffect(s,id,ability,'resolved','HAND CARD EXCHANGED')}
+  if(ability==='recall'){check(p.spent.includes(other),'Choose a discarded card');discardHand(p,rank);p.spent.splice(p.spent.indexOf(other),1);p.hand.push(other);recordCpEffect(s,id,ability,'resolved','1 DISCARDED CARD RECOVERED')}
+  if(ability==='growth'){const available=p.deck.length>0;if(available)p.hand.push(p.deck.pop());recordCpEffect(s,id,ability,available?'resolved':'missed',available?'1 EXTRA CARD DRAWN':'NO EXTRA CARD DRAWN')}
+  if(ability==='regen'||ability==='restore'){const before=p.life;p.life=Math.min(s.startingHp,p.life+(ability==='regen'?2:6));recordCpEffect(s,id,ability,p.life>before?'resolved':'missed',p.life>before?'+'+(p.life-before)+' HP RESTORED':'ALREADY AT MAXIMUM HP')}
  }
  s.commands[id]=true;
  if(s.active.every(x=>Object.hasOwn(s.commands,x)))beginTargeting(s,now);
@@ -207,11 +208,12 @@ const activePlayers=s=>s.players.filter(p=>!p.eliminated);
 const player=(s,id)=>s.players.find(p=>p.id===id);
 const cardsLeft=p=>p.hand.length+p.deck.length;
 const refill=p=>{while(p.hand.length<5&&p.deck.length)p.hand.push(p.deck.pop())};
-const score=(p,target)=>{
+const scoreParts=(p,target)=>{
  const base=p.played.reduce((sum,r,i)=>sum+cardValue(p,r,i),0),f=isAlien(p)?alienBonuses(p.played.map(printed),'swarm',0).total:bonus(p.faction,p.played.map(printed),target.played.map(printed),{aftonStraight:true,aftonExpanded:!!p.offensiveLength});
  const extra=p.ability==='elite'?5:p.ability==='overgrowth'?f:p.ability==='predatory'?6:p.ability==='apex'?3*p.played.length:p.ability==='harmony'&&f>0?3:['overclock','mutation'].includes(p.ability)&&!p.boostCancelled&&p.played.includes(p.boostRank)?(p.ability==='mutation'?2:4):p.ability==='singularity'&&!p.singularityCancelled?Math.max(0,...p.played.map((r,i)=>cardValue(p,r,i))):0;
- return base+f+extra;
+ return {base,f,extra,total:base+f+extra};
 };
+const score=(p,target)=>scoreParts(p,target).total;
 function nextSeat(s,from,eligible){
  for(let k=1;k<=s.players.length;k++){
   const p=s.players[(from+k)%s.players.length];if(eligible(p))return p;
@@ -244,6 +246,11 @@ function resolveEngagement(s,now){
  }
  const players=s.players.map(p=>({...p,attackTarget:s.targets[p.id],cardsLeft:cardsLeft(p),shield:p.ability==='shield'?3:p.ability==='iron'?10:0}));
  const out=resolveTableRound(players,score,p=>s.specialized?p.played.length:p.played.length?Math.min(limit(p),Math.max(3,p.played.length)):3,{round:s.round,startingHp:s.startingHp,fog:s.fog,warp:s.universal&&warpActive(s.players),...(s.specialized?{minimumRemaining:3}:{})});
+ for(const p of players.filter(x=>!x.eliminated&&x.life>0)){
+  const target=players.find(x=>x.id===p.attackTarget),extra=target?scoreParts(p,target).extra:0;
+  if(extra>0&&['elite','overgrowth','predatory','apex','harmony','singularity','overclock','mutation'].includes(p.ability))recordCpEffect(s,p.id,p.ability,'resolved','+'+extra+' SCORE');
+  if(['shield','iron'].includes(p.ability)){const blocked=Math.max(0,(out.rawDamage[p.id]??0)-(out.fog.absorbed[p.id]??0)-(out.damage[p.id]??0));if(blocked>0)recordCpEffect(s,p.id,p.ability,'resolved',blocked+' DAMAGE BLOCKED')}
+ }
  // Only copy safe settlement fields back; targets and private deck state never enter public results.
  s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated&&(p.faction!==CRYSTALLINE||s.crystalCP))p.cp+=5});
  const result={round:s.round,warp:!!(s.universal&&warpActive(s.players)),attacks:out.attacks,scores:out.scores,rawDamage:out.rawDamage,damage:out.damage,fog:out.fog,players:s.players.map(p=>({id:p.id,life:p.life,eliminated:p.eliminated,eliminationReason:p.eliminationReason,cards:[...p.played],ability:p.ability??null,cardsLeft:cardsLeft(p)})),finished:out.finished,winner:out.winner,draw:out.draw};
@@ -336,9 +343,10 @@ export function tableMatchView(s,viewer){
  const localTurn=s.parallelCombat&&s.phase==='combat'?(group?.turn??null):s.turn;
  const localDeadline=s.parallelCombat&&s.phase==='combat'?(group?.deadline??null):s.deadline;
  const last=lastDeployment(s,viewer);
- return {engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
+ const cpStatuses=tableAbilityStatuses(s,viewer);
+ return {cpStatuses,engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
  fog:{active:s.round===1,cap:denseFogCap(s.round,s.startingHp,s.fog)},
- players:s.players.map(p=>({id:p.id,faction:p.faction,life:p.life,cardsLeft:cardsLeft(p),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.spent.length,played:[...p.played],cardValues:p.played.map((r,i)=>cardValue(p,r,i)),eliminated:p.eliminated,eliminationReason:p.eliminationReason,targetLocked:Object.hasOwn(s.targets,p.id),...(s.arsenal?{cp:p.cp,commandLocked:Object.hasOwn(s.commands??{},p.id),ability:p.ability,limit:limit(p)}:{})})),
+ players:s.players.map(p=>({id:p.id,faction:p.faction,life:p.life,cardsLeft:cardsLeft(p),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.spent.length,played:[...p.played],cardValues:p.played.map((r,i)=>cardValue(p,r,i)),eliminated:p.eliminated,eliminationReason:p.eliminationReason,targetLocked:Object.hasOwn(s.targets,p.id),...(s.arsenal?{cp:p.cp,commandLocked:Object.hasOwn(s.commands??{},p.id),ability:p.id===viewer?p.ability:null,limit:p.id!==viewer&&!isAlien(p)&&p.played.length<=3?Math.min(3,limit(p)):limit(p)}:{})})),
  ...(s.arsenal?{arsenal:true,ownAbilities:s.phase==='command'&&!own.eliminated&&!Object.hasOwn(s.commands,viewer)?commandOptions(own,s):[],ownLegal:mappedLegal(own)}:{}),
  ...(s.specialized?{specialized:true,ownDiscard:[...own.spent],ownReaction:reactionView(s,viewer),ownIntel:own.intel??null,abilityEvents:(s.abilityEvents??[]).filter(e=>revealed||e.actor===viewer||e.target===viewer),ownSpecial:s.phase==='combat'&&localTurn===viewer?{fuse:own.ability==='symbiosis'&&!own.fused?[...new Set(own.spent)]:[],infiltrate:own.ability==='infiltration'&&!own.infiltrated&&own.hand.some(r=>printed(r)===2)&&last?.id===s.targets[viewer]&&player(s,s.targets[viewer])?.played[last?.slot]<20000,reserve:own.ability==='synaptic-network'&&!own.reserved&&reserveOpponent(s,own)}:null}:{}),
  ownHand:own.eliminated?[]:[...own.hand],ownTarget:s.targets[viewer]??null,

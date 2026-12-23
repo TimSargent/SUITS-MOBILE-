@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.7 — Uniform CP ability status (2026-12-22)
+
+- All 40 equipped CP ability IDs across the six factions share the same activation and status presentation. Opponent command choices stay sealed until their effects become public.
+- Resolved effects report actual outcomes; active effects show their current status, including Warp World and Ghost. Private refunds and unrevealed targets are not broadcast.
+- Career, Competitive, Warfare and Tables use one banner style; network play uses non-blocking activation highlights. Combat costs, rules, artwork, ownership and balance season are unchanged.
+
 ## v1.2.6 — Tactical secrecy and public ability status (2026-12-22)
 
 - Enemy CP choices and private preparation remain hidden until a public effect occurs; Warp World still announces before combat. Resolved action scenes show what actually happened.

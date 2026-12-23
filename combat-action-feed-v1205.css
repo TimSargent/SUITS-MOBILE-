@@ -11,7 +11,13 @@ body[data-screen="combat"]:has(.warp-banner) .arena{border-color:#a280ce!importa
 @media(prefers-reduced-motion:reduce){.ability-action-scene *, .ability-action-scene *::after{animation:none!important;transition:none!important}}
 /* Public ability status uses the same high-contrast visual language as Warp World. */
 .cp-status-rail{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;min-width:0}
-.cp-status-banner{flex:1 1 142px;display:grid;gap:2px;padding:7px 8px;background:#29231c;border:1px solid #c3925b;border-radius:7px;text-align:center;color:#ffe0b7;min-width:0;overflow-wrap:anywhere;font:650 10px/1.25 system-ui,sans-serif;letter-spacing:.02em}
+.cp-status-banner{flex:1 1 142px;display:grid;gap:2px;padding:7px 8px;background:#29231c;border:1px solid #c3925b;border-radius:7px;text-align:center;color:#ffe0b7;min-width:0;overflow-wrap:anywhere;font:650 12px/1.3 system-ui,sans-serif;letter-spacing:.02em}
 .cp-status-banner[data-tone="own"]{background:#163328;border-color:#69c49b;color:#baf4d5}
-.cp-status-banner b{font:800 11px/1.25 system-ui,sans-serif}
+.cp-status-banner b{font:800 12px/1.3 system-ui,sans-serif}
 .cp-status-banner span{opacity:.95}
+/* Online activation feedback is non-blocking: server clocks keep running. */
+.cp-status-banner[data-state="resolved"]{border-style:solid}
+.cp-status-banner[data-state="missed"],.cp-status-banner[data-state="refunded"]{opacity:.85;border-style:dashed}
+.cp-status-banner[data-fresh="true"],.warp-banner[data-fresh="true"]{animation:cp-status-reveal .62s ease-out both}
+@keyframes cp-status-reveal{0%{opacity:.35;transform:translateY(-5px);filter:brightness(1.7)}100%{opacity:1;transform:translateY(0);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.cp-status-banner[data-fresh="true"],.warp-banner[data-fresh="true"]{animation:none}}
