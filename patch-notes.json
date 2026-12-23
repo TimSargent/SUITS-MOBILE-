@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.6",
+    "title": "Tactical secrecy and public ability status",
+    "date": "2026-12-22",
+    "changes": [
+      "Enemy CP choices and private preparation remain hidden until a public effect occurs; Warp World still announces before combat. Resolved action scenes show what actually happened.",
+      "A compact status rail shows public ongoing abilities and remaining Ghost engagements; the Warp World warning stays visible through resolution.",
+      "Warp World rewards, combat medals, and engagement-based daily objectives use reversed scoring. Existing match records and card ownership are unchanged. Solo combat presentation only; multiplayer game rules are unchanged."
+    ]
+  },
+  {
     "version": "1.2.5",
     "title": "Clearer combat action announcements",
     "date": "2026-12-22",

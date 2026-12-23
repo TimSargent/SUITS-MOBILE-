@@ -35,6 +35,9 @@ try{
   if(kind==='warp'){
    s.phase='prepare';s.players[0].ability='advanced';s.players[0].reconPending=true;s.players[1].ability='warp-world';trace(s,'purchase',1,{ability:'warp-world',cost:6});
    render();continueRecon();
+  }else if(kind==='hidden'){
+   s.phase='prepare';s.players[1].ability='boomerang';trace(s,'purchase',1,{ability:'boomerang',cost:3});
+   render();presentAbilityUpdates(()=>render());
   }else{
    s.phase='play';s.turn=1;Object.assign(s.players[0],{played:[14,6,5],hand:[4,2]});Object.assign(s.players[1],{played:[13,7,3],hand:[8,9],ability:'boomerang'});
    s.universalPending={side:1,kind:'boomerang'};
@@ -62,6 +65,11 @@ try{
  }
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>window.__abilityFixture('hidden'));
+  assert.equal(await scene.count(),0);
+  assert.doesNotMatch(await page.locator('#stat-1').innerText(),/Boomerang/i);
+  assert.equal(await page.locator('.cp-status-rail').count(),0);
+  await page.screenshot({path:resolve(dir,'hidden-choice-'+width+'.png')});
   await page.evaluate(()=>window.__abilityFixture('warp'));
   await check('warp-world',/Enemy Warp World activated[\s\S]*6 CP[\s\S]*LOWEST TOTAL SCORE WINS/);
   const seconds=await page.evaluate(()=>window.__abilityClock());await page.waitForTimeout(1100);assert.equal(await page.evaluate(()=>window.__abilityClock()),seconds);
@@ -82,6 +90,8 @@ try{
   assert.match(await reaction.innerText(),/Your Ghost activated[\s\S]*\+2/);
   await reaction.waitFor({state:'detached'});
   assert.equal((await page.evaluate(()=>window.__abilityState())).players[0].ghostRemaining,3);
+  assert.match(await page.locator('.cp-status-rail').innerText(),/YOUR GHOST ACTIVE[\s\S]*3 ENGAGEMENTS LEFT/);
+  await page.screenshot({path:resolve(dir,'ghost-status-'+width+'.png')});
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>window.__abilityFixture('warp'));await check('warp-world',/LOWEST TOTAL SCORE WINS/);

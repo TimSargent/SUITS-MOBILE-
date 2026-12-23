@@ -9,3 +9,9 @@
 body .warp-banner{position:relative;padding:10px 8px;font:750 12px/1.3 system-ui,sans-serif;letter-spacing:.035em;text-align:center;background:#35254b;color:#f2e6ff;border:1px solid #ba9ae7;border-radius:7px}
 body[data-screen="combat"]:has(.warp-banner) .arena{border-color:#a280ce!important;box-shadow:inset 0 0 0 1px #a280ce66}
 @media(prefers-reduced-motion:reduce){.ability-action-scene *, .ability-action-scene *::after{animation:none!important;transition:none!important}}
+/* Public ability status uses the same high-contrast visual language as Warp World. */
+.cp-status-rail{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;min-width:0}
+.cp-status-banner{flex:1 1 142px;display:grid;gap:2px;padding:7px 8px;background:#29231c;border:1px solid #c3925b;border-radius:7px;text-align:center;color:#ffe0b7;min-width:0;overflow-wrap:anywhere;font:650 10px/1.25 system-ui,sans-serif;letter-spacing:.02em}
+.cp-status-banner[data-tone="own"]{background:#163328;border-color:#69c49b;color:#baf4d5}
+.cp-status-banner b{font:800 11px/1.25 system-ui,sans-serif}
+.cp-status-banner span{opacity:.95}

@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.6 — Tactical secrecy and public ability status (2026-12-22)
+
+- Enemy CP choices and private preparation remain hidden until a public effect occurs; Warp World still announces before combat. Resolved action scenes show what actually happened.
+- A compact status rail shows public ongoing abilities and remaining Ghost engagements; the Warp World warning stays visible through resolution.
+- Warp World rewards, combat medals, and engagement-based daily objectives use reversed scoring. Existing match records and card ownership are unchanged. Solo combat presentation only; multiplayer game rules are unchanged.
+
 ## v1.2.5 — Clearer combat action announcements (2026-12-22)
 
 - Short, sequential announcements explain which player selected or activated an ability, its actual visible effect, and recorded CP cost when applicable. Scenes auto-advance or can be dismissed with Continue.

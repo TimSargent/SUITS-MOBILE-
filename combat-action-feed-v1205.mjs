@@ -1,7 +1,7 @@
 // Presentation only. These stories are read from actual public game effects,
 // not from guessed changes to hidden hands or deck order.
 import {printed,zombie,UNIVERSAL} from './universal-abilities-v1155.mjs';
-import {shopFor,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
+import {shopFor,DRONE,FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,VERD_DISCARD_ABILITIES} from './engine-v1109.mjs';
 
 const special=Object.fromEntries([FULL_OFFENSIVE,INFILTRATION,UNDYING_ROOTS,SHARE_THE_WEALTH,...VERD_DISCARD_ABILITIES,{id:'all-in',name:'All In',desc:'Three low-value cards gain +15 score; if the opponent survives, you lose the match.'},{id:'systems-sabotage',name:'Systems Sabotage',desc:'The opponent must sacrifice a deployed card before scoring.'}].map(a=>[a.id,a]));
 const titleCase=id=>String(id??'').split('-').map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' ');
@@ -32,15 +32,16 @@ export function createActionFeed({label=String,abilityName}={}){
    if(warp.length)add('warp',warp[0],'warp-world',warp.length===2?'Both players activated Warp World':who(warp[0])+' Warp World activated','The scoring rule is reversed this engagement.','LOWEST TOTAL SCORE WINS',{cost:warp.length===1?costFor(warp[0],'warp-world'):undefined,hold:2500});
    for(const [i,p] of s.players.entries()){
     const id=p.ability;
-    if(p.allInCards)add('all-in:'+i,i,'all-in',who(i)+' All In activated',special['all-in'].desc,'+15 possible score');
-    if(!id||['warp-world','reckoning'].includes(id))continue; // Reckoning has a dedicated cinematic.
+    if(p.allInCards&&(i===0||p.allInCards.length))add('all-in:'+i,i,'all-in',who(i)+' All In activated',special['all-in'].desc,'+15 possible score');
+    if(i===1&&['regen','restore','ascend','growth'].includes(id))add('public-draw:'+i,i,'draw-effect',who(i)+' '+name(id,i)+' activated',id==='growth'?'Extra draw resolved.':'Healing resolved during the draw phase.',id==='growth'?p.hand.length+' cards in hand':p.life+' HP remaining');
+    if(i!==0||!id||['warp-world','reckoning'].includes(id))continue; // Reckoning has a dedicated cinematic.
     const def=catalog(id,i);
     add('ability:'+i+':'+id,i,'ability-armed',who(i)+' '+name(id,i)+' selected',def?.desc||'This ability is active for the engagement.','',{cost:costFor(i,id)});
    }
   }
   list('trace',s.trace?.events?.filter(e=>e.round===s.round),(e,k)=>{
-   if(e.kind==='ability-refund')add(k,e.side,'refund',who(e.side)+' '+name(e.ability,e.side)+' refunded','The ability could not legally resolve.',Number.isFinite(e.cost)?e.cost+' CP returned':'CP returned.');
-   if(e.kind==='prepare'){
+   if(e.side===0&&e.kind==='ability-refund')add(k,e.side,'refund',who(e.side)+' '+name(e.ability,e.side)+' refunded','The ability could not legally resolve.',Number.isFinite(e.cost)?e.cost+' CP returned':'CP returned.');
+   if(e.side===0&&e.kind==='prepare'){
     const detail=({retreat:'Exchanged a card before combat.',resource:'Exchanged a card before combat.',recall:'Recovered a discarded card in exchange for a hand card.',mutation:'A card was selected for a +2 score bonus if deployed.',overclock:'A card was selected for a +4 score bonus if deployed.'})[e.ability];
     if(detail)add(k,e.side,'prepare-effect',who(e.side)+' '+name(e.ability,e.side)+' prepared',detail,'');
    }
@@ -54,8 +55,8 @@ export function createActionFeed({label=String,abilityName}={}){
    if(e.recovered)add(k+':recovered',1-e.side,'second-chance',who(1-e.side)+' Second Chance activated','Traded a 2 to recover '+card(e.opposingRank)+'.','Card returned to hand.');
   });
   for(const [i,p] of s.players.entries()){
-   if(p.reconRefunded)add('recon-refund:'+i,i,'refund',who(i)+' Advanced Recon refunded','Not enough cards to resolve the ability.','CP returned.');
-   if(p.sabotageArmed)add('sabotage-armed:'+i,i,'systems-sabotage',who(i)+' Systems Sabotage armed','The opponent must sacrifice a deployed card before scoring.','',{cost:costFor(i,'systems-sabotage')});
+   if(i===0&&p.reconRefunded)add('recon-refund:'+i,i,'refund',who(i)+' Advanced Recon refunded','Not enough cards to resolve the ability.','CP returned.');
+   if(i===0&&p.sabotageArmed)add('sabotage-armed:'+i,i,'systems-sabotage',who(i)+' Systems Sabotage armed','The opponent must sacrifice a deployed card before scoring.','',{cost:costFor(i,'systems-sabotage')});
   }
   list('universal',s.universalEvents,(e,k)=>{
    const i=eventSide(e),n=name(e.kind,i);
@@ -74,6 +75,14 @@ export function createActionFeed({label=String,abilityName}={}){
   // Only reveal the actual boost once deployed; never expose an enemy's
   // selected hand card during preparation.
   const r=s.result?.round===s.round?s.result:null;
+  if(!r&&s.phase==='play')for(const [i,p] of s.players.entries()){
+   if(['overclock','mutation'].includes(p.ability)&&p.played.includes(p.target)){
+    const gain=p.ability==='overclock'?4:2;
+    add('bonus:'+i,i,'score-bonus',who(i)+' '+name(p.ability,i)+' activated',card(p.target)+' was deployed with a combat score boost.','+'+gain+' score');
+   }
+   if(p.ability==='swarm-ascendancy'&&p.played.some(x=>printed(x)===DRONE))add('swarm:'+i,i,'swarm-ascendancy',who(i)+' Swarm Ascendancy activated','Deployed Drones gain combat value.','7 points per Drone');
+   if(p.ability===FULL_OFFENSIVE.id&&p.played.length>3)add('full-offensive:'+i,i,'full-offensive',who(i)+' Full Offensive activated','Additional deployments this engagement.',(p.offensiveLength??5)+'-card straight');
+  }
   if(r){
    list('mass',r.massExtinction,(e,k)=>add(k,e.side,'mass-extinction',who(e.side)+' Mass Extinction activated','Direct damage to the opponent.','−'+e.damage+' HP'));
    list('wealth',r.shareTheWealth,(e,k)=>add(k,1-e.target,'share-the-wealth','Share the Wealth resolved',owner(e.target)+' hand drew '+e.drawn+' extra card(s).',e.removed+' cards permanently removed'));
