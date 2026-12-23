@@ -65,6 +65,9 @@ try{
   await page.locator('[data-action="reaction-target:0"]').click();
   await page.locator('[data-action="reaction-card"]').click();
   await check('reverse-card',/10 → 0[\s\S]*Removed · no replacement[\s\S]*6 → 2/);
+  assert.equal(await page.locator('#cp-value-0').innerText(),'2','Reverse debit must display before the action fades');
+  assert.match(await dock.innerText(),/REVERSE ACTIVATED[\s\S]*2 CP remaining/);
+  assert.equal(await dock.locator('button:enabled').count(),0);
   let state=await page.evaluate(()=>window.__reactionState());assert.equal(state.players[0].cp,2);assert.deepEqual(state.players[1].played,[7,2]);
   await page.waitForTimeout(700);
   await page.screenshot({path:resolve(dir,'reverse-card-'+width+'.png')});
@@ -73,6 +76,8 @@ try{
   await page.evaluate(()=>window.__reactionTest(3));
   await page.locator('[data-action="reaction-ghost"]').click();
   await check('ghost',/\+2[\s\S]*This engagement \+ next two[\s\S]*3 → 1/);
+  assert.equal(await page.locator('#cp-value-0').innerText(),'1','Ghost debit must display before the action fades');
+  assert.match(await dock.innerText(),/GHOST ACTIVATED[\s\S]*1 CP remaining/);
   assert.equal(await page.evaluate(()=>window.__reactionState().players[0].ghostRemaining),3);
   await page.waitForTimeout(350);
   await page.screenshot({path:resolve(dir,'ghost-'+width+'.png')});
@@ -80,6 +85,7 @@ try{
   await page.evaluate(()=>window.__reactionTest(6,14,false,false,true));
   await page.locator('[data-action="reaction-hp"]').click();
   await check('reverse-hp',/(Your|Enemy) HP · (?:up to|actual)[\s\S]*−6[\s\S]*(?:Up to 6 direct damage at resolution|6 HP applied of 6 potential)/);
+  assert.equal(await page.locator('#cp-value-0').innerText(),'2','HP Reverse displays debit before round-end reward');
   assert.equal(await page.locator('#engagement-dialog').evaluate(x=>x.open),false);
   await page.waitForTimeout(350);
   await page.screenshot({path:resolve(dir,'reverse-hp-'+width+'.png')});
@@ -88,12 +94,14 @@ try{
   await page.evaluate(()=>window.__reactionTest(6,14,true));
   await check('reverse-card',/Enemy Reverse activated[\s\S]*Your 8[\s\S]*8 → 0[\s\S]*5 → 1/);
   assert.equal(await scene.getAttribute('data-side'),'1');
+  assert.equal(await page.locator('#cp-value-1').innerText(),'1','Enemy Reverse debit updates only the enemy CP badge');
   await page.waitForTimeout(350);
   await page.screenshot({path:resolve(dir,'enemy-reverse-'+width+'.png')});
   await scene.waitFor({state:'detached'});
   await page.evaluate(()=>window.__reactionTest());
   await page.locator('[data-action="reaction-pass"]').click();
   assert.equal(await scene.count(),0);assert.equal(await page.evaluate(()=>window.__reactionState().players[0].cp),6);
+  assert.equal(await page.locator('#cp-value-0').innerText(),'6','Passing does not spend CP');
  }
  // Replacing the match during a scene cancels its delayed continuation.
  await page.evaluate(()=>window.__reactionTest());
@@ -109,6 +117,7 @@ try{
  await page.locator('[data-action="reaction-target:0"]').click();
  await page.locator('[data-action="reaction-card"]').click();
  await check('reverse-card',/10 → 6[\s\S]*Combat value reduced/);
+ assert.equal(await page.locator('#cp-value-0').innerText(),'2','Reduced motion uses the same immediate debit');
  assert.equal(await scene.getAttribute('data-motion'),'off');assert.equal(await scene.getAttribute('data-removed'),'false');
  await scene.waitFor({state:'detached'});
  assert.deepEqual(errors,[]);console.log(engine+' combat actions: 390px / 320px, player/AI, removal/partial/HP/Ghost, pass, reduced motion and debrief ordering verified');
