@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.10 — Translucent combat action notifications (2026-12-23)
+
+- CP action announcements no longer dim the whole battlefield. Translucent panels keep the deployed cards visible behind the notification.
+- Every solo ability and reaction scene gently fades in and out; ordinary announcements are shorter and dismiss automatically or with Continue. Reduced-motion settings are respected.
+- Public ability status banners, hidden enemy selections, combat timing rules, CP costs and card ownership are unchanged.
+
 ## v1.2.9 — Battlefield-first combat (2026-12-22)
 
 - Keep both battlefield rows visible during solo combat reactions. Select ability targets directly on deployed cards; cards remain fixed size.

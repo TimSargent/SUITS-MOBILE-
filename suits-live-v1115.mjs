@@ -1,5 +1,5 @@
 import {aiMark} from './stratos-brand-v1107.mjs';
-import {mountCommandCenter} from './command-center-v1115.mjs?v=1209';
+import {mountCommandCenter} from './command-center-v1115.mjs?v=1210';
 import {difficultyMultiplier} from './progression-v1104.mjs?v=1158';
 import {intelAdvice,retainIntelToast} from './boffin-intel-v1115.mjs';
 import {factionColor} from './battle-ui-v1029.mjs';

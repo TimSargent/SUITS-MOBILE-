@@ -86,3 +86,19 @@ test('prior round Boomerang, Recon and Sabotage scenes never replay in the next 
  s.phase='play';s.universalEvents=[{kind:'boomerang',side:1,target:0,rank:14}];const next=feed(s);
  assert.equal(next.length,1);assert.match(next[0].detail,/Your 14 returned to hand/);assert.deepEqual(feed(s),[]);
 });
+
+test('shared action lifecycle fades before auto/Continue dismissal and cancels instantly without completing',async()=>{
+ const {showActionScene,ACTION_FADE_OUT_MS}=await import('./combat-action-v1203.mjs');
+ const delay=ms=>new Promise(r=>setTimeout(r,ms));
+ let visible=false,completions=0;
+ const scene={dataset:{},remove(){visible=false}};
+ const doc={body:{append(){visible=true}}};
+ const options={document:doc,motion:true,hold:ACTION_FADE_OUT_MS+35,onComplete:()=>completions++};
+ let lifecycle=showActionScene(scene,options);
+ assert.equal(visible,true);assert.equal(scene.dataset.phase,'showing');
+ await delay(60);assert.equal(scene.dataset.phase,'leaving');assert.equal(visible,true);assert.equal(completions,0);
+ lifecycle.dismiss();await delay(ACTION_FADE_OUT_MS);assert.equal(visible,false);assert.equal(completions,1);
+ lifecycle=showActionScene(scene,options);lifecycle.dismiss();assert.equal(scene.dataset.phase,'leaving');assert.equal(visible,true);
+ lifecycle.cancel();assert.equal(visible,false);await delay(ACTION_FADE_OUT_MS+30);assert.equal(completions,1);
+ lifecycle=showActionScene(scene,{...options,motion:false});lifecycle.dismiss();assert.equal(visible,false);assert.equal(completions,2);
+});

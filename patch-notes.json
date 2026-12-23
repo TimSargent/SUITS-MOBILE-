@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.10",
+    "title": "Translucent combat action notifications",
+    "date": "2026-12-23",
+    "changes": [
+      "CP action announcements no longer dim the whole battlefield. Translucent panels keep the deployed cards visible behind the notification.",
+      "Every solo ability and reaction scene gently fades in and out; ordinary announcements are shorter and dismiss automatically or with Continue. Reduced-motion settings are respected.",
+      "Public ability status banners, hidden enemy selections, combat timing rules, CP costs and card ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.2.9",
     "title": "Battlefield-first combat",
     "date": "2026-12-22",

@@ -60,6 +60,7 @@ try{
   let state=await page.evaluate(()=>window.__reactionState());assert.equal(state.players[0].cp,2);assert.deepEqual(state.players[1].played,[7,2]);
   await page.waitForTimeout(700);
   await page.screenshot({path:resolve(dir,'reverse-card-'+width+'.png')});
+  assert.equal(await scene.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
   await scene.waitFor({state:'detached'});
   await page.evaluate(()=>window.__reactionTest(3));
   await page.locator('[data-action="reaction-ghost"]').click();

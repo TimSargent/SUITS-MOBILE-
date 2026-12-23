@@ -111,8 +111,14 @@ try{
   await page.evaluate(()=>window.__abilityFixture('boomerang'));
   await check('boomerang',/Enemy Boomerang activated[\s\S]*Your A returned to hand[\s\S]*A different card must be deployed/);
   assert.equal(await reaction.count(),0);
+  await page.waitForTimeout(300);
+  const visual=await scene.evaluate(el=>({background:getComputedStyle(el).backgroundColor,opacity:getComputedStyle(el).opacity,panel:getComputedStyle(el.firstElementChild).backgroundImage,arena:!!document.querySelector('.arena .card')}));
+  assert.equal(visual.background,'rgba(0, 0, 0, 0)','No full-screen blackout');assert.equal(visual.opacity,'1');assert.ok(visual.arena);assert.match(visual.panel,/rgba\(/,'Translucent glass, not an opaque panel');
   await page.screenshot({path:resolve(dir,'boomerang-'+width+'.png')});
   await scene.getByRole('button',{name:'Continue'}).click();
+  assert.equal(await scene.getAttribute('data-phase'),'leaving');
+  await page.waitForTimeout(90);
+  const fading=Number(await scene.evaluate(el=>getComputedStyle(el).opacity));assert.ok(fading>0&&fading<1,'Continue fades smoothly instead of disappearing');
   await scene.waitFor({state:'detached'});
   await page.locator('[data-action="reaction-ghost"]').click();
   await reaction.waitFor({state:'visible'});

@@ -18,6 +18,30 @@ export function reactionStory(event, cpBefore, label=String) {
   };
 }
 
+// Shared lifetime for every combat announcement. The fade occupies part of
+// the existing display time, rather than adding another pause to gameplay.
+// Navigation cancellation is immediate and never advances the story queue.
+export const ACTION_FADE_OUT_MS=220;
+export function showActionScene(scene,{document:doc,motion=true,hold,onComplete=()=>{}}){
+  let phase='showing',timer;
+  const finish=()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove();onComplete()};
+  const dismiss=()=>{
+    if(phase!=='showing')return;
+    clearTimeout(timer);
+    if(!motion){finish();return}
+    phase='leaving';
+    // A very early Continue tap should fade from the current entrance opacity.
+    const opacity=doc.defaultView?.getComputedStyle(scene).opacity;
+    if(opacity!=null)scene.style.setProperty('--action-exit-opacity',opacity);
+    scene.dataset.phase='leaving';
+    timer=setTimeout(finish,ACTION_FADE_OUT_MS);
+  };
+  scene.dataset.phase='showing';
+  doc.body.append(scene);
+  timer=setTimeout(dismiss,Math.max(0,hold-(motion?ACTION_FADE_OUT_MS:0)));
+  return {dismiss,cancel:()=>{if(phase==='finished')return;phase='finished';clearTimeout(timer);scene.remove()}};
+}
+
 // Mount a short, non-interactive scene outside the battle renderer so that
 // repainting the board cannot reset it. The caller owns combat/clock locking.
 export function mountReactionAction(story,{targetCard='',motion=true,document:doc=globalThis.document,onComplete=()=>{}}={}){
@@ -37,8 +61,5 @@ export function mountReactionAction(story,{targetCard='',motion=true,document:do
   add(to,'small','combat-action-label',story.targetLabel);add(to,'strong','combat-action-number',story.targetValue);
   add(panel,'p','combat-action-outcome',story.outcome);
   add(panel,'p','combat-action-bank',(story.side===0?'Your':'Enemy')+' CP: '+story.cpBefore+' → '+story.cpAfter);
-  doc.body.append(scene);
-  let complete=false;
-  const timer=setTimeout(()=>{if(complete)return;complete=true;scene.remove();onComplete()},motion?1450:900);
-  return ()=>{if(complete)return;complete=true;clearTimeout(timer);scene.remove()};
+  return showActionScene(scene,{document:doc,motion,hold:motion?1450:900,onComplete}).cancel;
 }
