@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 485**
+**Development commits: 487**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.18 | 2026-12-23 | v1.2.18: simplify account registration and resume verified setup | [18fe1f0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/18fe1f0a18ba54cbd4139ced75d328764d1c88ff) |
 | 1.2.17 | 2026-12-23 | v1.2.17: draw a new random Career opponent after each match | [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) |
 | 1.2.16 | 2026-12-23 | v1.2.16: suspend player chat and improve release history | [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) |
 | 1.2.16 | 2026-12-23 | SUITS v1.2.16: unify Warfare presentation with Career and declutter Play | [2ea3c9be](https://github.com/TimSargent/SUITS-MOBILE-/commit/2ea3c9be130dcda7f85c4b23abc805ec0942c3c6) |
@@ -229,6 +230,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [3ec2c7c5](https://github.com/TimSargent/SUITS-MOBILE-/commit/3ec2c7c5318499af85605a47c30f76bfd89fa509) — Polish signup field controls and clear corrected validation errors
+- [18fe1f0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/18fe1f0a18ba54cbd4139ced75d328764d1c88ff) — v1.2.18: simplify account registration and resume verified setup
 - [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) — v1.2.17: draw a new random Career opponent after each match
 - [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) — v1.2.16: suspend player chat and improve release history
 - [6416a0ec](https://github.com/TimSargent/SUITS-MOBILE-/commit/6416a0ec8eb10899ae13e6a5bbcb50155f56c17c) — Polish Warfare debrief details and clear acknowledged action status
