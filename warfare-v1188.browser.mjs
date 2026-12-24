@@ -353,6 +353,8 @@ try{
  }
  // Real-device regression from the Boffin vs Afton Down playtest: a
  // multi-effect combat hand must be reachable by user scrolling, not DOM focus.
+ const scrollCDP=engine==='chromium'?await page.context().newCDPSession(page):null;
+ if(scrollCDP)await scrollCDP.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
  for(const [width,height] of [[390,844],[375,667],[320,568],[768,850],[1024,700]]){
   await page.setViewportSize({width,height});
   await capture('armed-sabotage-scroll-'+width+'x'+height,async()=>{
@@ -368,11 +370,27 @@ try{
    await board.evaluate(el=>{el.scrollTop=0});
    const before=await board.evaluate(el=>({top:el.scrollTop,range:el.scrollHeight-el.clientHeight,rect:el.getBoundingClientRect().toJSON()}));
    if(width<600&&before.range>2){
-    // A wheel gesture, not scrollIntoView or keyboard focus, must move the
-    // real scroll container. WebKit exercises its native scroll implementation.
-    await page.mouse.move(before.rect.x+before.rect.width/2,before.rect.y+Math.min(160,before.rect.height/2));
-    await page.mouse.wheel(0,1200);
-    await page.waitForFunction(()=>document.querySelector('#board').scrollTop>0);
+    // Require a complete native scroll to the bottom. Chromium uses touch
+    // gestures; WebKit uses native keyboard paging in the Linux test harness.
+    if(scrollCDP){
+     const x=Math.round(before.rect.x+before.rect.width*.5),a=Math.round(before.rect.y+before.rect.height*.78),b=Math.round(before.rect.y+before.rect.height*.25);
+     for(let swipe=0;swipe<4;swipe++){
+      await scrollCDP.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:a,id:1}]});
+      for(let i=1;i<=8;i++){await scrollCDP.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(a+(b-a)*i/8),id:1}]});await page.waitForTimeout(18)}
+      await scrollCDP.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(250);
+      if(await board.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop<=4))break;
+     }
+    }else{
+     // WebKit's Linux automation cannot send native iOS swipe input. Exercise
+     // its native scroll with keyboard paging; the board is focusable only in
+     // the harness to keep this test independent of browser focus heuristics.
+     await board.evaluate(e=>{e.tabIndex=-1;e.focus({preventScroll:true})});
+     for(let i=0;i<6;i++){
+      await page.keyboard.press('PageDown');await page.waitForTimeout(250);
+      if(await board.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop<=4))break;
+     }
+    }
+    await page.waitForFunction(()=>{const e=document.querySelector('#board');return e.scrollHeight-e.clientHeight-e.scrollTop<=5&&e.scrollTop>0});
    }
    // On wide displays the hand may have its own scroll range by design.
    if(width>=600)await hand.scrollIntoViewIfNeeded();
@@ -385,6 +403,7 @@ try{
    return {width,height,before,visible,after:await board.evaluate(e=>e.scrollTop)};
   });
  }
+ if(scrollCDP){await scrollCDP.send('Emulation.setTouchEmulationEnabled',{enabled:false});await scrollCDP.detach()}
  // Patch Notes is usable even when remote history cannot be loaded.
  await capture('patch-notes',async()=>{
   await page.setViewportSize({width:390,height:844});

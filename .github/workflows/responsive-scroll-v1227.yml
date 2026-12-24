@@ -58,6 +58,18 @@ jobs:
         if: always()
         env:
           VISUAL_OUTPUT: responsive-visuals/intro
+      - run: node player-profile-v1225.browser.mjs
+        if: always()
+        env:
+          VISUAL_OUTPUT: responsive-visuals/profile
+      - run: node collection-v1188.browser.mjs
+        if: always()
+        env:
+          VISUAL_OUTPUT: responsive-visuals/collection
+      - run: node responsive-routes-v1227.browser.mjs
+        if: always()
+        env:
+          VISUAL_OUTPUT: responsive-visuals/routes
       - uses: actions/upload-artifact@v4
         if: always()
         with:

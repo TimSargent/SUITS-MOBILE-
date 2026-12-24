@@ -5,7 +5,9 @@ import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
 import {startTableMatch,tableMatchView,applyTableAction,advanceTableClock} from './supabase/functions/suits-pvp/tables-engine.mjs';
 import {crystal} from './new-races-v1109.mjs';
-const {chromium}=createRequire(import.meta.url)('playwright');
+const {chromium,webkit}=createRequire(import.meta.url)('playwright');
+const browserEngine=process.env.VISUAL_ENGINE||'chromium';
+const visualOutput=resolve(process.env.VISUAL_OUTPUT||'tables-review',browserEngine);
 const root=resolve('.');
 const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 const html=readFileSync('tables-lab.html','utf8');
@@ -29,7 +31,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+const browser=await (browserEngine==='webkit'?webkit:chromium).launch({headless:true,...(browserEngine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -80,7 +82,7 @@ try{
  await page.close();
 
  // True two-player Tables battlefield on tablet, desktop and controller handheld.
- for(const [kind,width,height,touch] of [['tablet',768,1024,true],['desktop',1600,900,false],['handheld',1280,800,true]]){
+ for(const [kind,width,height,touch] of [['tablet',768,1024,true],['tablet',1024,768,true],['desktop',1600,900,false],['handheld',1280,800,true]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'}),faults=[];
   p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   if(kind==='handheld')await p.addInitScript(()=>Object.defineProperty(navigator,'getGamepads',{value:()=>[{connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]}]}));
@@ -93,7 +95,7 @@ try{
   assert.ok(cards.length>=11&&cards.every(r=>r.w>=20&&r.h>=25&&r.x>=-1&&r.y>=-1&&r.x+r.w<=width+1&&r.bottom<=height+1),JSON.stringify({kind,cards}));
   assert.equal(await p.locator('.platform-history .platform-match-row').count(),4);
   if(kind==='handheld'){const footer=await p.locator('.platform-controller').boundingBox();assert.ok(footer&&footer.y+footer.height<=height+1,JSON.stringify({kind,footer}));assert.ok(cards.every(r=>r.bottom<=footer.y+1),JSON.stringify({kind,cards,footer}));}
-  mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/SUITS-Tables-'+kind+'.png'});
+  mkdirSync(visualOutput,{recursive:true});await p.screenshot({path:resolve(visualOutput,'SUITS-Tables-'+kind+'-'+width+'x'+height+'.png')});
   const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},1001);
   await p.evaluate(s=>window.nextSnapshot=s,view());await p.locator('.table-hand-fixed button.card:enabled').first().click();
   await p.waitForFunction(()=>window.actions.some(x=>x.action==='play'));assert.equal(await p.locator('.duel-layout .table-slot .card').count(),1);assert.deepEqual(faults,[]);await p.close();

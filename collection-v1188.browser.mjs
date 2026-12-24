@@ -192,6 +192,21 @@ try{
    await page.locator('.card-inspect-close').click();
   });
  }
+ // Tablet collection should use the whole readable canvas and retain
+ // inspect/flip actions at the end of a scrollable faction group.
+ for(const [width,height,columns] of [[768,850,5],[1024,700,6]]){
+  await page.setViewportSize({width,height});await open();
+  await capture('tablet-collection-'+width+'x'+height,async()=>{
+   await page.selectOption('#faction','Diamonds');await checkCards(13);
+   const geometry=await page.locator('#gallery').evaluate(e=>({cols:getComputedStyle(e).gridTemplateColumns.split(' ').length,w:e.getBoundingClientRect().width}));
+   assert.equal(geometry.cols,columns);assert.ok(geometry.w>width*.85,JSON.stringify(geometry));
+   await page.locator('#gallery .card').last().scrollIntoViewIfNeeded();
+   await page.locator('#gallery .card').last().click();
+   const d=page.locator('dialog.card-inspector[open]');await d.waitFor({state:'visible'});
+   await d.locator('.card-inspect-stage').click();await d.locator('.card-inspect-close').click();
+  });
+ }
+ await page.setViewportSize({width:390,height:844});
  await open(sample(false,true));
  await capture('no-owned-cards',async()=>{
   assert.equal(await page.locator('#gallery .card').count(),39);

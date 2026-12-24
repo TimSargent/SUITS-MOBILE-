@@ -87,7 +87,7 @@ html[data-suits-page] :is(#game,#board,.duel-layout,.table-battle){scroll-paddin
  html[data-suits-page=warfare] #lobby :is(.lobby-setup,.invite-card,.player-row,.active-card,#service-record){padding:18px}
  html[data-suits-page=collection] #gallery{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
  html[data-suits-page=collection] main{padding-inline:var(--suits-tablet-gutter)}
- html[data-suits-page=academy] main .suits-academy .card{width:76px;min-height:0;aspect-ratio:18/25}
+ html[data-suits-page=academy].suits-academy main .card{width:76px;min-height:0;aspect-ratio:18/25}
  html[data-suits-page=academy] main :is(details,section.panel){padding:20px}
  html[data-suits-page=trading] .trade-art,html[data-suits-page=trading] .trade-placeholder{max-width:210px}
  html[data-suits-page=trading] .offer-row :is(.trade-art,.trade-placeholder){max-width:160px}
