@@ -78,6 +78,24 @@ try{
  assert.deepEqual(errors,[]);
  console.log('Tables duel: real renderer, fog, deployment, all three growth transitions, no replay, reduced motion all pass.');
  await page.close();
+
+ // True two-player Tables battlefield on tablet, desktop and controller handheld.
+ for(const [kind,width,height,touch] of [['tablet',768,1024,true],['desktop',1600,900,false],['handheld',1280,800,true]]){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'}),faults=[];
+  p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  if(kind==='handheld')await p.addInitScript(()=>Object.defineProperty(navigator,'getGamepads',{value:()=>[{connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]}]}));
+  await p.goto(origin+'/fixture.html');await p.waitForFunction(()=>typeof window.draw==='function');
+  const seats=['Diamonds','Verd'].map((f,i)=>({id:'p'+i,player:'p'+i,name:'Player '+i,faction:f,active:true,ready:true}));
+  let state=startTableMatch(seats,{now:1000,rng:()=>.1,arsenal:true,careerFlow:true,specialized:true,universal:true});
+  const view=()=>({room:{id:'table-'+kind,name:'Fixture',host:'p0',status:'locked'},me:'p0',seats,match:{id:'table-'+kind,...tableMatchView(state,'p0')}});
+  await p.evaluate(s=>window.draw(s),view());assert.equal(await p.locator('body').getAttribute('data-suits-layout'),kind);
+  const cards=await p.locator('.duel-layout .table-slot,.table-hand-fixed .card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}}));
+  assert.ok(cards.length>=11&&cards.every(r=>r.w>=20&&r.h>=25&&r.x>=-1&&r.y>=-1&&r.x+r.w<=width+1&&r.bottom<=height+1),JSON.stringify({kind,cards}));
+  mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/SUITS-Tables-'+kind+'.png'});
+  const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},1001);
+  await p.evaluate(s=>window.nextSnapshot=s,view());await p.locator('.table-hand-fixed button.card:enabled').first().click();
+  await p.waitForFunction(()=>window.actions.some(x=>x.action==='play'));assert.equal(await p.locator('.duel-layout .table-slot .card').count(),1);assert.deepEqual(faults,[]);await p.close();
+ }
  // Real engine, three different table sizes and phone/tablet dimensions.
  for(const [count,width,height] of [[3,390,844],[4,375,812],[5,320,568],[5,768,1024],[4,844,390]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});

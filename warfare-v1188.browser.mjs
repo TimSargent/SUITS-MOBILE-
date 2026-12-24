@@ -142,8 +142,9 @@ try{
   else await page.locator('.panel.hand [data-action="play:6"]').scrollIntoViewIfNeeded();
   return metrics;
  };
- for(const [width,height] of [[390,844],[360,780],[430,932],[768,1024],[320,568]]){
+ for(const [width,height] of [[390,844],[360,780],[430,932],[768,1024],[1600,900],[1280,800],[320,568]]){
   await page.setViewportSize({width,height});
+  await page.evaluate(enabled=>{Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>enabled?[{connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]}]:[]});window.dispatchEvent(new Event('resize'))},width===1280);
   await capture('combat-'+width+'x'+height,async()=>{await render(fixture());return testGeometry(height,{normal:height>=780})});
   if(height===568)await capture('combat-320x568-top',async()=>{
    await page.evaluate(()=>{window.scrollTo(0,0);const battle=document.querySelector('#battle');battle.scrollTop=0;const board=document.querySelector('#board');board.scrollTop=0;for(const el of board.querySelectorAll('*'))if(el.scrollTop)el.scrollTop=0});
@@ -359,7 +360,7 @@ try{
   });
   const dialog=page.locator('.patch-notes-dialog');
   await dialog.locator('.patch-latest summary').waitFor();
-  assert.match(await dialog.locator('.patch-latest').innerText(),/v1.2.18/);
+  assert.match(await dialog.locator('.patch-latest').innerText(),/v1\.2\.21/);
   assert.match(await dialog.locator('.patch-latest').innerText(),/Email sign-in/);
   const bounds=await dialog.locator('.patch-scroll').evaluate(e=>({height:e.clientHeight,total:e.scrollHeight}));
   assert.ok(bounds.height>120&&bounds.total>bounds.height,JSON.stringify(bounds));

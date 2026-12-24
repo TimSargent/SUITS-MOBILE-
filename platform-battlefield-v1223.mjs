@@ -25,12 +25,12 @@ export function pressedEdges(previous,current){return current.map((v,i)=>!!v&&!p
 const states=new WeakMap();
 const make=(tag,cls='',text='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=='')e.textContent=text;return e};
 const show=e=>!!e&&e.isConnected&&e.getClientRects().length>0&&!e.closest('[hidden],[inert]')&&getComputedStyle(e).visibility!=='hidden';
-const dialogOpen=()=>[...document.querySelectorAll('dialog[open]')].at(-1);
+const dialogOpen=()=>[...document.querySelectorAll('dialog[open]')].filter(show).at(-1);
 const actionable=e=>show(e)&&!e.disabled&&e.getAttribute('aria-disabled')!=='true';
 function connectedPads(){try{return Array.from(navigator.getGamepads?.()??[]).filter(p=>p?.connected)}catch{return []}}
 function setLayout(){
  const value=platformLayout({width:innerWidth,height:innerHeight,touch:matchMedia('(pointer:coarse)').matches,gamepad:connectedPads().length>0,handheld:/Steam Deck|SteamDeck/i.test(navigator.userAgent)});
- document.body.dataset.suitsLayout=value;return value;
+ document.body.dataset.suitsLayout=value;document.body.dataset.suitsOrientation=innerWidth>innerHeight?'landscape':'portrait';return value;
 }
 let installed=false;
 function installEnvironment(){
@@ -54,14 +54,15 @@ function ensureState(root){
   const candidates=nodes.filter(e=>e!==from).map(e=>{const r=e.getBoundingClientRect(),a=r.x+r.width/2-x,b=r.y+r.height/2-y,forward=dx?a*dx:b*dy,cross=dx?Math.abs(b):Math.abs(a);return {e,forward,d:Math.hypot(a,b)+cross*1.7}}).filter(v=>v.forward>3).sort((a,b)=>a.d-b.d);
   choose(candidates[0]?.e||from);
  }
+ st.restore=()=>{if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&connectedPads().length&&!dialogOpen()&&(!st.selected?.isConnected||!actionable(st.selected)))choose(current())};
  function activate(){const e=current();if(e&&actionable(e)){choose(e);e.click()}}
  function back(){const d=dialogOpen();if(d){const close=d.querySelector('.card-inspect-close,[data-action="cancelprep"],[data-action="cancel-prep"],button[aria-label="Close"]');if(actionable(close))close.click();else if(typeof d.requestClose==='function')d.requestClose();else d.dispatchEvent(new Event('cancel',{cancelable:true}));return}
   st.selected?.classList.remove('platform-controller-focus');st.selected=null;st.focusedKey=null;
  }
  function inspect(){const e=current();if(e?.dataset.inspectKey&&typeof st.inspect==='function')st.inspect(e.dataset.inspectKey)}
  function onKey(e){
-  if(!st.active||document.body.dataset.suitsLayout!=='handheld'||!show(root)||e.repeat||e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
-  if(dialogOpen()&&!dialogOpen().contains(e.target)&&!['Escape'].includes(e.key))return;
+  if(!st.active||document.body.dataset.suitsLayout!=='handheld'||!show(root)||e.repeat||(e.target?.closest?.('input,textarea,select,[contenteditable="true"]')&&show(e.target)))return;
+  if(dialogOpen()&&!dialogOpen().contains(e.target)&&e.key!=='Escape')return;
   const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(dirs[e.key]){e.preventDefault();navigate(...dirs[e.key])}else if(e.key==='Escape'&&dialogOpen()){e.preventDefault();back()}else if(e.key==='i'||e.key==='I'){e.preventDefault();inspect()}
  }
  function poll(){
@@ -74,7 +75,7 @@ function ensureState(root){
   }else st.padPrevious=[];
   st.raf=requestAnimationFrame(poll);
  }
- addEventListener('keydown',onKey);st.cleanup=()=>{removeEventListener('keydown',onKey);cancelAnimationFrame(st.raf)};states.set(root,st);st.raf=requestAnimationFrame(poll);return st;
+ addEventListener('keydown',onKey,true);st.cleanup=()=>{removeEventListener('keydown',onKey,true);cancelAnimationFrame(st.raf)};states.set(root,st);st.raf=requestAnimationFrame(poll);return st;
 }
 export function destroyPlatformBattle(root){const st=states.get(root);if(st){st.cleanup();states.delete(root)}}
 function panelHeading(panel,label,value){const head=make('div','platform-panel-heading');head.append(make('h2','',label));if(value)head.append(make('strong','',value));panel.append(head)}
@@ -87,7 +88,7 @@ function addAbilities(panel,st,info){
   for(const a of opts){const row=make('div','platform-ability'),line=make('div','platform-ability-line');line.append(make('b','',a.name),make('strong','',finite(a.cost)?a.cost+' CP':''));row.append(line);const desc=deckAbilityDescription(a.id)||a.desc||'';if(desc)row.append(make('p','',desc));panel.append(row)}
  };
  group(false,'COMMAND / PREPARATION');group(true,'COMBAT REACTIONS');
- panel.append(make('p','platform-note','Use abilities in their permitted phase. Reactions require a trigger.'));
+ panel.append(make('p','platform-note platform-reaction-note','Use abilities in their permitted phase. Reactions require a trigger.'));
 }
 function addHistory(panel,st,info){
  panelHeading(panel,'Engagements');
@@ -131,5 +132,5 @@ export function syncPlatformBattle(root,info={}){
    updatePanel(layout,'platform-history',n=>addHistory(n,st,label),JSON.stringify([label.round,label.rounds,st.history,label.ownScore,label.enemyScore]));
   }else layout.querySelectorAll(':scope > .platform-arsenal,:scope > .platform-history').forEach(e=>e.remove());
  }
- controllerBar(root,st.active);
+ controllerBar(root,st.active);st.restore?.();
 }
