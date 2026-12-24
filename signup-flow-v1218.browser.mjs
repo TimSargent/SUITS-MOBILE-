@@ -12,12 +12,12 @@ const handler=source.slice(source.indexOf('function initOnboarding()'),source.in
 assert.match(handler,/void resumeSession\(\)/);
 const fixturePage=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/battle-ui-v1029.css"><link rel="stylesheet" href="/signup-flow-v1218.css"></head><body style="background:#101114;color:white;font-family:system-ui"><main id="home"><h1>SUITS main menu</h1></main><div id="session-status"><span id="session-message"></span><button id="session-retry">Retry</button></div><button id="confirm-sign-out">Sign out</button><button id="cancel-sign-out">Cancel</button><div id="sign-out-status"></div><input id="nickname"><select id="f"><option>Diamonds</option></select><div id="dev-room-menu"></div>${dialog}<script type="module">
 import {mountPasswordControls,validSignupEmail,authErrorMessage} from '/signup-form-v1187.mjs';
-import {accountView,resendSeconds,callsignError,validCallsign} from '/signup-flow-v1218.mjs';
+import {accountView,resendSeconds,callsignError,validCallsign,mailWait,rememberMailWait,forgetMailWait,rememberRecovery,recoveryPending,forgetRecovery,emailThrottled,mailDeliveryUncertain} from '/signup-flow-v1218.mjs';
 const $=id=>document.getElementById(id),factions=['Diamonds','Verd','Afton Down','Boffin'],neon=['red','green','gold','blue'],symbols=['♦','♣','♥','♠'],factionLabel=f=>f;
 let accountReady=false,accountMode='email-login',upgradePending=false,recoverySession=false,profile={nickname:'Guest'},liveRankedSkill=null,rankReady=false,persisted=null,referralOwner=null,referralUnlocked=false;
 const storage=localStorage, blank=()=>({id:'fixture-profile',nickname:'Guest',history:[],xp:0}),save=p=>p,rankBook={clear(){}},decks={ready:true,active:{faction:'Diamonds'}},diamondCollection={state:'ready'};
 const getVerified=()=>({id:'fixture-user',email:'fixture@example.com',email_confirmed_at:'2026-12-23',is_anonymous:false,user_metadata:{}});
-const fixture=window.__fixture={verified:false,session:false,claimed:null,requests:[],failSetup:false};
+const fixture=window.__fixture={verified:location.search.includes('case=recovery-resume'),session:location.search.includes('case=recovery-resume'),claimed:null,requests:[],failSetup:false,failPassword:false,failCallback:location.search.includes('case=callback-retry'),failMail:false};
 const syncCloud={
  async user(){return fixture.session?getVerified():null},
  async signup(email,password,name,faction){fixture.requests.push(['signup',email,name,faction]);assertNeverPassword(password)},
@@ -25,10 +25,10 @@ const syncCloud={
  async login(name,password){fixture.requests.push(['callsign-login',name]);assertNeverPassword(password);fixture.session=true;fixture.verified=true;fixture.claimed=name},
  async restore(name,local,user){fixture.requests.push(['restore',name]);if(!fixture.verified&&!fixture.session)throw Error('Not verified');if(!fixture.claimed&&!name)throw Object.assign(Error('Choose a callsign'),{status:400,accountStep:'claim'});if(name==='Taken'&&!fixture.claimed)throw Object.assign(Error('Screen name unavailable'),{status:409,accountStep:'claim'});fixture.claimed ||= name;return {...local,nickname:fixture.claimed,accountUid:'fixture-user'}},
  async resend(email){fixture.requests.push(['resend',email])},
- async reset(email){fixture.requests.push(['reset',email])},
+ async reset(email){fixture.requests.push(['reset',email]);if(fixture.failMail)throw Object.assign(Error('Rate limit'),{status:429,code:'over_email_send_rate_limit',retryAfterSeconds:120})},
  async verify(email,code,type){fixture.requests.push(['verify',type]);fixture.verified=true;fixture.session=true},
- async acceptRecovery(){fixture.verified=true;fixture.session=true;return getVerified()},
- async changePassword(){fixture.requests.push(['password-changed'])},async logout(){fixture.session=false;fixture.verified=false;fixture.claimed=null},sync(){},
+ async acceptRecovery(){fixture.requests.push(['accept-link']);if(fixture.failCallback){fixture.failCallback=false;throw Object.assign(Error('Temporary connection failure'),{network:true})}fixture.verified=true;fixture.session=true;return getVerified()},
+ async changePassword(){fixture.requests.push(['password-changed']);if(fixture.failPassword)throw Object.assign(Error('Temporary connection failure'),{network:true})},async logout(){fixture.session=false;fixture.verified=false;fixture.claimed=null},sync(){},
  async devRoom(){return {allowed:false}}
 };
 function assertNeverPassword(p){if(!p)throw Error('Empty fixture password')}
@@ -45,7 +45,7 @@ const types={'.css':'text/css','.mjs':'application/javascript','.ttf':'font/ttf'
 const server=createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/fixture'){res.setHeader('Content-Type','text/html');return res.end(fixturePage)}
  const p=resolve('.','.'+url.pathname);if(!p.startsWith(resolve('.')+'/')||!existsSync(p)||!statSync(p).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');res.end(readFileSync(p))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
-const engine=process.env.VISUAL_ENGINE||'chromium',browser=await (engine==='webkit'?webkit:chromium).launch({headless:true});
+const engine=process.env.VISUAL_ENGINE||'chromium',browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(process.env.SUITS_BROWSER_EXECUTABLE?{executablePath:process.env.SUITS_BROWSER_EXECUTABLE}:{})});
 const directory=resolve(process.env.VISUAL_OUTPUT||'signup-visual-results',engine);mkdirSync(directory,{recursive:true});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];
@@ -59,6 +59,11 @@ try{
  await page.locator('#account-confirm').fill('fixture123');assert.equal(await page.locator('#onboard-status').innerText(),'');await shot('create-account');await page.locator('#onboard-submit').click();await mode('await-link');
  assert.equal(await page.locator('#account-password').inputValue(),'');assert.equal(await page.locator('#account-resend').isDisabled(),true);assert.match(await page.locator('#account-destination').innerText(),/fixture@example.com/);await shot('verify-email');
  assert.deepEqual(await page.evaluate(()=>window.__fixture.requests[0]),['signup','fixture@example.com','','Diamonds']);
+ await page.reload();await mode('await-link');assert.match(await page.locator('#account-destination').innerText(),/fixture@example.com/);
+ assert.equal(await page.locator('#account-resend').isDisabled(),true);
+ assert.equal(await page.locator('#account-password').inputValue(),'');
+ assert.ok(!JSON.stringify(await page.evaluate(()=>Object.values(sessionStorage))).includes('fixture123'));
+ 
  await page.locator('#onboard-submit').click();await mode('email-login');await page.locator('#account-password').fill('fixture123');await page.locator('#onboard-submit').click();await mode('await-link');assert.match(await page.locator('#onboard-status').innerText(),/verify your email/);
  await page.evaluate(()=>window.__fixture.verified=true);
  await page.locator('#onboard-submit').click();await mode('email-login');await page.locator('#account-password').fill('fixture123');await page.locator('#onboard-submit').click();await mode('claim');
@@ -68,7 +73,27 @@ try{
  // Independent returning-player sessions keep screen-name login and recovery available.
  await page.goto(base+'/fixture');await mode('email-login');await page.locator('#account-email-login').click();await mode('login');await page.locator('#onboard-name').fill('Existing Commander');await page.locator('#account-password').fill('fixture123');await page.locator('#onboard-submit').click();await page.waitForFunction(()=>!document.getElementById('onboarding').open);
  await page.goto(base+'/fixture');await mode('email-login');await page.locator('#account-reset').click();await mode('reset');await page.locator('#account-email').fill('fixture@example.com');await page.locator('#onboard-submit').click();await mode('reset-sent');await shot('recovery-email');
+ assert.equal(await page.locator('#account-resend').isDisabled(),true);
+ await page.reload();await mode('reset-sent');assert.match(await page.locator('#account-destination').innerText(),/fixture@example.com/);
+ // Advance only the synthetic fixture cooldown, not the production rate limit.
+ await page.evaluate(()=>{const key='suits.email.wait.v1219',p=JSON.parse(sessionStorage.getItem(key));p.at-=121000;p.retryUntil-=121000;sessionStorage.setItem(key,JSON.stringify(p))});
+ await page.reload();await mode('reset-sent');assert.match(await page.locator('#account-resend').innerText(),/Resend recovery/);
+ await page.evaluate(()=>window.__fixture.failMail=true);await page.locator('#account-resend').click();
+ await page.waitForFunction(()=>document.getElementById('onboard-status').textContent.includes('2 minutes'));
+ assert.equal(await page.locator('#account-resend').isDisabled(),true);
+ assert.deepEqual(await page.evaluate(()=>window.__fixture.requests),[['reset','fixture@example.com']]);
  await page.locator('#account-use-code').click();await mode('recovery');assert.equal(await page.locator('#account-code').isVisible(),true);
+ await page.evaluate(()=>window.__fixture.failPassword=true);
+ await page.locator('#account-code').fill('123456');await page.locator('#account-password').fill('fixture123');await page.locator('#account-confirm').fill('fixture123');
+ await page.locator('#onboard-submit').click();await mode('new-password');
+ await page.waitForFunction(()=>document.getElementById('onboard-status').textContent.includes('recovery session is still active'));
+ assert.equal(await page.evaluate(()=>window.__fixture.requests.filter(r=>r[0]==='verify').length),1);
+ await page.goto(base+'/fixture?case=recovery-resume');await mode('new-password');
+ await page.goto(base+'/fixture?case=callback-retry#type=recovery&access_token=fixture&refresh_token=fixture');
+ await page.locator('#session-retry').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>location.hash),'');
+ await page.locator('#session-retry').click();await mode('new-password');
+ assert.equal(await page.evaluate(()=>window.__fixture.requests.filter(r=>r[0]==='accept-link').length),2);
+ 
  await page.goto(base+'/fixture?case=recovery#type=recovery&access_token=fixture&refresh_token=fixture');await mode('new-password');await shot('new-password');
  await page.goto(base+'/fixture?case=signup#type=signup&access_token=fixture&refresh_token=fixture');await mode('claim');assert.equal(await page.locator('#account-password').isVisible(),false);
  await page.goto(base+'/fixture?case=expired#error=access_denied&error_code=otp_expired');await mode('email-login');assert.match(await page.locator('#onboard-status').innerText(),/expired/);

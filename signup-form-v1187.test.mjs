@@ -45,9 +45,9 @@ test('production form wires accessible toggles, live feedback and preserves fail
  assert.match(html,/type="button" class="password-toggle" aria-label="Show password"/);
  assert.match(html,/aria-controls="account-confirm"/);
  assert.match(html,/id="password-match-status" role="status" aria-live="polite"/);
- assert.match(html,/requireEmail\(\);validPass\(\);await syncCloud\.signup/);
+ assert.match(html,/requireEmail\(\);validPass\(\);await requestMail\(\x27signup\x27,em,\(\)=>syncCloud\.signup/);
  assert.match(html,/if\(completed\)passwordControls\.clear\(\);else\{passwordControls\.conceal\(\);passwordControls\.update\(\)\}/);
- assert.match(html,/guardResend\(em\);await syncCloud\.resend/);
+ assert.match(html,/guardResend\(address\);[\s\S]*?await request\(\)/);
  assert.match(html,/data-version="\d+\.\d+\.\d+"/);
 });
 

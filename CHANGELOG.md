@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.19 — Reliable account email recovery (2026-12-23)
+
+- Verification and recovery waiting screens resume after a refresh. They offer a clear resend action and respect server retry limits without automatically sending duplicate emails.
+- Expired links and interrupted email callbacks can be retried safely. A recovery session can finish setting a new password without repeating a consumed email code.
+- All verified players now receive their matching serialized Verd starter deck; Josh’s existing Joshua Relic deck and foils are preserved. Tutorial and gameplay rules are unchanged.
+
 ## v1.2.18 — Simpler SUITS accounts (2026-12-23)
 
 - Email sign-in is the default, with separate create-account, verification, callsign and recovery screens. Existing callsign logins and original playtest profile recovery remain available.

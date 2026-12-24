@@ -1,7 +1,7 @@
 name: SUITS signup regression
 on:
   push:
-    branches: [main, signup-milestone-v1218-playtest]
+    branches: [main, signup-milestone-v1218-playtest, signup-email-reliability-v1219]
     paths: ['accounts-v070.html','accounts-v070.mjs','signup-form-v1187.mjs','signup-form-v1187.test.mjs','signup-flow-v1218*','.github/workflows/signup-form-v1187.yml']
   pull_request:
     paths: ['accounts-v070.html','accounts-v070.mjs','signup-form-v1187.mjs','signup-form-v1187.test.mjs','signup-flow-v1218*','.github/workflows/signup-form-v1187.yml']

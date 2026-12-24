@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.19",
+    "title": "Reliable account email recovery",
+    "date": "2026-12-23",
+    "changes": [
+      "Verification and recovery waiting screens resume after a refresh. They offer a clear resend action and respect server retry limits without automatically sending duplicate emails.",
+      "Expired links and interrupted email callbacks can be retried safely. A recovery session can finish setting a new password without repeating a consumed email code.",
+      "All verified players now receive their matching serialized Verd starter deck; Josh’s existing Joshua Relic deck and foils are preserved. Tutorial and gameplay rules are unchanged."
+    ]
+  },
+  {
     "version": "1.2.18",
     "title": "Simpler SUITS accounts",
     "date": "2026-12-23",

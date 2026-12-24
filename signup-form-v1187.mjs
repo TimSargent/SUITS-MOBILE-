@@ -18,7 +18,10 @@ export function assertEmailSignup(result){
  if(!user?.id||user.is_anonymous===true||!user.email)throw Error('Email registration was not confirmed by the server. Check your address and try again.');
 }
 export function authErrorMessage(error){
- if(error?.code==='over_email_send_rate_limit'||error?.code==='over_request_rate_limit'||error?.status===429)return 'Too many requests. Wait a minute before trying again.';
+ if(error?.code==='over_email_send_rate_limit'||error?.code==='over_request_rate_limit'||error?.status===429){const seconds=Number(error.retryAfterSeconds);return Number.isFinite(seconds)&&seconds>60?'Too many email requests. Wait '+Math.ceil(seconds/60)+' minutes before trying again.':'Too many requests. Wait a minute before trying again.';}
+ if(['otp_expired','otp_disabled','invalid_otp','flow_state_expired','flow_state_not_found'].includes(error?.code))return 'This email code or link is invalid or expired. Request a new email and use the latest message.';
+ if(error?.code==='email_address_not_authorized'||error?.code==='email_provider_disabled'||/error sending (?:confirmation|recovery|email)|smtp|unable to send email|failed to send (?:email|confirmation|recovery)/i.test(error?.message||''))return 'SUITS could not send the email. Check your address and try again later. If the problem continues, contact SUITS support.';
+ if(error?.network===true)return 'Could not confirm the request. Check your connection. If you requested an email, check your inbox and spam before retrying.';
  if(['user_already_exists','email_exists'].includes(error?.code)||/email (?:is )?already (?:claimed|registered|exists)|user already registered/i.test(error?.message||''))return 'If you registered this email before, use Resend verification email or Forgot password instead of creating another account.';
  if(error?.code==='email_not_confirmed')return 'Your email is not verified yet. Request a new verification link if you did not receive it.';
  return error?.message||'Account operation failed. Please try again.';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {accountView,resendSeconds,callsignError,validCallsign} from './signup-flow-v1218.mjs';
+import {accountView,resendSeconds,callsignError,validCallsign,mailWait,rememberMailWait,forgetMailWait,rememberRecovery,recoveryPending,forgetRecovery,retryAfterSeconds,mailDeliveryUncertain} from './signup-flow-v1218.mjs';
 import {accounts} from './accounts-v070.mjs';
 const KEY='suits.cloud.session.v1';
 const verified={id:'test-verified-user',email:'test@example.com',email_confirmed_at:'2026-12-23',is_anonymous:false};
@@ -90,4 +90,48 @@ test('Production form routes existing accounts through server verification and p
  assert.match(html,/e.preventDefault\(\);if\(accountBusy\)return;setAccountBusy\(true\)/);
  assert.match(html,/function mode\(m\)/);assert.match(html,/mode\('setup-retry'\)/);
  assert.doesNotMatch(html,/mode\('tutorial'\)/);
+});
+
+test('tab-scoped waiting survives reload and stores no credential, OTP or callback data',()=>{
+ const storage=mem(),now=1000000000,raw=rememberMailWait(storage,'signup',' Fixture@example.com ',{now,accepted:true,retryAfter:120,password:'never',token:'never'});
+ assert.deepEqual(Object.keys(raw).sort(),['accepted','address','at','kind','retryUntil']);
+ const restored=mailWait(storage,now+1000);
+ assert.equal(restored.address,'Fixture@example.com');assert.equal(restored.accepted,true);
+ assert.equal(resendSeconds(restored,'fixture@example.com',now+1000),119);
+ assert.equal(resendSeconds(restored,'other@example.com',now+1000),0);
+ assert.equal(mailWait(storage,now+86400000),null);
+ rememberMailWait(storage,'recovery','fixture@example.com',{now,accepted:false});
+ assert.equal(mailWait(storage,now+1000).accepted,false);
+ forgetMailWait(storage);assert.equal(mailWait(storage,now),null);
+});
+test('recovery marker is time-limited and bound to the authenticated account',()=>{
+ const storage=mem(),now=1000000;
+ rememberRecovery(storage,'first',now);assert.equal(recoveryPending(storage,'first',now+1000),true);
+ assert.equal(recoveryPending(storage,'second',now+1000),false);
+ rememberRecovery(storage,'first',now);assert.equal(recoveryPending(storage,'first',now+3600000),false);
+ rememberRecovery(storage,'first',now);forgetRecovery(storage);assert.equal(recoveryPending(storage,'first',now),false);
+});
+test('resend and recovery share cooldown guard but use correct auth API and server Retry-After',async()=>{
+ const requests=[],api=accounts(mem(),()=>{},async(url,opt)=>{
+ requests.push({url,body:JSON.parse(opt.body)});
+ return Response.json({error_code:'over_email_send_rate_limit',msg:'Too many requests'},{status:429,headers:{'Retry-After':'120'}});
+ });
+ for(const call of [()=>api.resend('fixture@example.com'),()=>api.reset('fixture@example.com')]){
+ await assert.rejects(call,e=>e.status===429&&e.retryAfterSeconds===120&&mailDeliveryUncertain(e));
+ }
+ assert.match(requests[0].url,/\/resend\?/);assert.equal(requests[0].body.type,'signup');
+ assert.match(requests[1].url,/\/recover\?/);assert.equal(requests[1].body.email,'fixture@example.com');
+ assert.equal(retryAfterSeconds('120'),120);
+ assert.equal(retryAfterSeconds('invalid-date'),undefined);
+ assert.equal(retryAfterSeconds('Thu, 01 Jan 1970 00:02:00 GMT',0),120);
+});
+test('network uncertainty is reported without a false success or automatic second email',async()=>{
+ let calls=0;const api=accounts(mem(),()=>{},async()=>{calls++;throw new TypeError('Network failed')});
+ await assert.rejects(()=>api.resend('fixture@example.com'),e=>e.network===true&&mailDeliveryUncertain(e));
+ assert.equal(calls,1);
+});
+test('recovery wait has a resend action and no credential collection until the player chooses',()=>{
+ assert.equal(accountView('reset-sent').resend,true);
+ assert.equal(accountView('recovery').resend,true);
+ assert.deepEqual(accountView('reset-sent').fields,[]);
 });
