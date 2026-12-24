@@ -106,3 +106,21 @@ html[data-suits-page] :is(#game,#board,.duel-layout,.table-battle){scroll-paddin
  html[data-suits-page] :is(.sabotage-guide,.swap-note){overflow-wrap:anywhere}
  html[data-suits-page] .hand>.sabotage-guide{font-size:11px;line-height:1.25;padding:6px 8px;margin:3px 0}
 }
+
+/* In Safari landscape the browser chrome leaves a shorter status column.
+   Compress the labels/gaps (not the card dimensions), and keep each HUD
+   within its allocated grid row so it cannot sit underneath the hand. */
+@media(min-width:900px) and (min-height:580px) and (max-height:760px) and (orientation:landscape){
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] :is(#game,#board,.table-battle).platform-active>.platform-board>.v11-stat{
+  align-self:stretch;justify-content:center;gap:4px!important;padding:6px!important;overflow:auto;scrollbar-width:thin
+ }
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .v11-hud-name{gap:2px}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .v11-hud-name>b{font-size:12px}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .v11-hud-name>small{font-size:10px;line-height:1.1}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat>.v11-vitals{gap:3px;grid-template-columns:minmax(0,1fr) auto}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .hp{font-size:18px!important;white-space:nowrap}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .hp small{font-size:9px}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .cp-value{font-size:16px;white-space:nowrap;padding:2px 4px}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat>.economy{font-size:9px;line-height:1.1;gap:2px 4px!important}
+ body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .v11-advice>summary{min-height:25px;padding:3px 5px}
+}

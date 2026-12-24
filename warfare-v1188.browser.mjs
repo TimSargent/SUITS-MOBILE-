@@ -396,6 +396,13 @@ try{
    if(width>=600)await hand.scrollIntoViewIfNeeded();
    const visible=await hand.evaluate(e=>{const b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;return {full:b.top>=0&&b.bottom<=innerHeight+1,hit:!!document.elementFromPoint(x,y)?.closest('button[data-action="play:13"]'),width:b.width}});
    assert.ok(visible.full&&visible.hit&&visible.width>=42,JSON.stringify({visible,before}));
+   if(width>=900&&height<=760){
+    const hud=await page.locator('#board .platform-board').evaluate(e=>{
+     const h=e.querySelector('.platform-own'),en=e.querySelector('.platform-enemy'),hand=e.querySelector('.hand');
+     return {playerBottom:h.getBoundingClientRect().bottom,enemyBottom:en.getBoundingClientRect().bottom,playerTop:h.getBoundingClientRect().top,handTop:hand.getBoundingClientRect().top,playerOverflow:h.scrollHeight-h.clientHeight}
+    });
+    assert.ok(hud.playerBottom<=hud.handTop+1&&hud.enemyBottom<=hud.playerTop+1,JSON.stringify(hud));
+   }
    const actionCount=await page.evaluate(()=>window.__submittedActions?.length||0);
    await hand.click();
    await page.waitForFunction(n=>(window.__submittedActions?.length||0)>n,actionCount);
