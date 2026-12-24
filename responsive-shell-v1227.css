@@ -125,10 +125,12 @@ html[data-suits-page] :is(#game,#board,.duel-layout,.table-battle){scroll-paddin
  body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-board>.v11-stat .v11-advice>summary{min-height:25px;padding:3px 5px}
 }
 
-/* Recall is a card-sized action, never an extra row or a CP ability. */
-.card.recall-deployment-card{background:rgba(16,28,48,.8)!important;border:1px dashed var(--accent,#8ebce3)!important;box-shadow:inset 0 0 16px #0004!important;color:var(--accent,#b7d9f3)!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px!important;text-align:center;cursor:pointer;touch-action:manipulation;overflow:hidden;min-width:0}
-.card.recall-deployment-card span{font-size:clamp(18px,4vw,30px);line-height:1;color:inherit}
-.card.recall-deployment-card strong{font-family:inherit;font-size:clamp(9px,1.8vw,13px);line-height:1.05;text-transform:uppercase;max-width:100%;white-space:normal;color:inherit}
+/* Recall is a card-sized action, never an extra row or a CP ability.
+   Outrank the Tables face-card skin without affecting any actual artwork. */
+body.suits-v11 :is(.panel.hand .cards,.table-battle .table-hand-fixed)>.card.recall-deployment-card,
+body.suits-v11 .table-battle .duel-layout .hand .card.recall-deployment-card{background:rgba(16,28,48,.8)!important;border:1px dashed var(--accent,#8ebce3)!important;box-shadow:inset 0 0 16px #0004!important;color:var(--accent,#b7d9f3)!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px!important;text-align:center;cursor:pointer;touch-action:manipulation;overflow:hidden;min-width:0;font-family:system-ui,-apple-system,sans-serif!important}
+body.suits-v11 :is(.panel.hand .cards,.table-battle .table-hand-fixed)>.card.recall-deployment-card>span{font:700 clamp(18px,4vw,30px)/1 system-ui,sans-serif!important;color:inherit!important}
+body.suits-v11 :is(.panel.hand .cards,.table-battle .table-hand-fixed)>.card.recall-deployment-card>strong{font:700 clamp(10px,1.8vw,14px)/1.1 system-ui,-apple-system,sans-serif!important;text-transform:uppercase;max-width:100%;white-space:normal;color:inherit!important;letter-spacing:0!important}
 .card.recall-deployment-card:disabled{opacity:.5;cursor:default}
 .card.recall-deployment-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .recall-flight{animation:none!important;transition:none!important}
