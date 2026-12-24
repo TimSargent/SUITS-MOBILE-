@@ -351,6 +351,40 @@ try{
    assert.ok(await page.locator('.pvp-end button[data-action="return-lobby"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
   });
  }
+ // Real-device regression from the Boffin vs Afton Down playtest: a
+ // multi-effect combat hand must be reachable by user scrolling, not DOM focus.
+ for(const [width,height] of [[390,844],[375,667],[320,568],[768,850],[1024,700]]){
+  await page.setViewportSize({width,height});
+  await capture('armed-sabotage-scroll-'+width+'x'+height,async()=>{
+   const p={...own,faction:'Boffin',hand:[3,11,12,13],legalRanks:[3,11,12,13],handCount:4,played:[6],sabotageArmed:true};
+   const opp={...enemy,faction:'Afton Down',played:[2],handCount:3};
+   await render(fixture('combat',{players:[p,opp],cpStatuses:[
+    {id:'warp-world',state:'active',side:1,title:'WARP WORLD ACTIVE',detail:'LOWEST SCORE WINS'},
+    {id:'advanced-recon',state:'resolved',side:0,title:'YOUR ADVANCED RECON RESOLVED',detail:'ONE CARD DISCARDED FROM EACH HAND'}]}));
+   const hand=page.locator('#board .hand button[data-action="play:13"]');
+   await hand.waitFor({state:'attached'});
+   assert.match(await page.locator('#board .hand .sabotage-guide').innerText(),/Systems Sabotage armed/);
+   const board=page.locator('#board');
+   await board.evaluate(el=>{el.scrollTop=0});
+   const before=await board.evaluate(el=>({top:el.scrollTop,range:el.scrollHeight-el.clientHeight,rect:el.getBoundingClientRect().toJSON()}));
+   if(width<600&&before.range>2){
+    // A wheel gesture, not scrollIntoView or keyboard focus, must move the
+    // real scroll container. WebKit exercises its native scroll implementation.
+    await page.mouse.move(before.rect.x+before.rect.width/2,before.rect.y+Math.min(160,before.rect.height/2));
+    await page.mouse.wheel(0,1200);
+    await page.waitForFunction(()=>document.querySelector('#board').scrollTop>0);
+   }
+   // On wide displays the hand may have its own scroll range by design.
+   if(width>=600)await hand.scrollIntoViewIfNeeded();
+   const visible=await hand.evaluate(e=>{const b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;return {full:b.top>=0&&b.bottom<=innerHeight+1,hit:!!document.elementFromPoint(x,y)?.closest('button[data-action="play:13"]'),width:b.width}});
+   assert.ok(visible.full&&visible.hit&&visible.width>=42,JSON.stringify({visible,before}));
+   const actionCount=await page.evaluate(()=>window.__submittedActions?.length||0);
+   await hand.click();
+   await page.waitForFunction(n=>(window.__submittedActions?.length||0)>n,actionCount);
+   await page.waitForFunction(()=>document.getElementById("notice").textContent==="Connected");
+   return {width,height,before,visible,after:await board.evaluate(e=>e.scrollTop)};
+  });
+ }
  // Patch Notes is usable even when remote history cannot be loaded.
  await capture('patch-notes',async()=>{
   await page.setViewportSize({width:390,height:844});

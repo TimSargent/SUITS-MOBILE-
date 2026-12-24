@@ -1,0 +1,108 @@
+/* Shared mobile/tablet shell. Loaded after the screen-specific styles.
+   Keep the width-based card sizing; make overflow reachable instead of
+   clipping it or dropping a card row. No game state or ability changes. */
+:root{--suits-tablet-content:1080px;--suits-tablet-gutter:clamp(16px,3vw,32px)}
+html[data-suits-page] main{min-width:0}
+html[data-suits-page] :is(dialog[open],.arsenal-scroll,.command-scroll,.prepare-scroll,.recon-scroll,.patch-scroll,.rules-scroll){overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+html[data-suits-page] dialog[open]{box-sizing:border-box;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+html[data-suits-page] :is(#game,#board,.duel-layout,.table-battle){scroll-padding-bottom:max(12px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+/* Phone/split-view fallback: one natural-height battlefield AND hand, with
+   the board as its only vertical scroller. Never rely on document rubber-band
+   or a nested arena scroll to make the hand/confirmation reachable. */
+@media(max-width:599px),(max-height:579px){
+ body.suits-v11[data-pvp=battle] #battle,
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #pull-surface{
+  min-height:0;min-width:0;overflow:hidden
+ }
+ body.suits-v11[data-pvp=battle] #board:is(.v1172-active-hand,.warfare-finished):not(.warfare-targeting),
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand{
+  flex:1 1 0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  min-height:0!important;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom
+ }
+ body.suits-v11[data-pvp=battle] #board:is(.v1172-active-hand,.warfare-finished):not(.warfare-targeting)>:not(.table-layout),
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand>:not(.table-layout){flex-shrink:0}
+ body.suits-v11[data-pvp=battle] #board:is(.v1172-active-hand,.warfare-finished):not(.warfare-targeting)>.table-layout,
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand>.table-layout{
+  flex:1 0 auto!important;min-height:max-content!important;overflow:visible!important;
+  grid-template-rows:auto minmax(min-content,1fr) auto auto!important;align-content:start;align-items:stretch
+ }
+ body.suits-v11[data-pvp=battle] #board:is(.v1172-active-hand,.warfare-finished):not(.warfare-targeting)>.table-layout>.arena.v11-zoned,
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand>.table-layout>.arena.v11-zoned{
+  grid-template-rows:max-content auto max-content!important;min-height:max-content!important;
+  overflow:visible!important;align-content:space-around
+ }
+ body.suits-v11[data-pvp=battle] #board:is(.v1172-active-hand,.warfare-finished):not(.warfare-targeting)>.table-layout>.arena .arena-side>.cards,
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand>.table-layout>.arena .arena-side>.cards{
+  container-type:inline-size!important;min-height:min-content;flex:none;overflow:visible
+ }
+ body.suits-v11[data-pvp=battle] #board:is(.v1172-active-hand,.warfare-finished)>.table-layout>.hand,
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand>.table-layout>.hand{
+  position:relative!important;bottom:auto!important;min-height:max-content!important;overflow:visible!important
+ }
+ /* No size containment when the hand is wider than the viewport is tall. */
+ body.suits-v11 :is(#game,#board).v1172-active-hand>.table-layout>.hand .cards{min-height:max-content;overflow:visible}
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand>.table-layout>.arena .arena-side>.cards>.card{
+  width:min(var(--showcase-card-cap,108px),calc((100cqw - (var(--v11-count,3) - 1)*var(--showcase-card-gap,6px))/var(--v11-count,3)))!important;
+  height:auto!important;aspect-ratio:18/25
+ }
+ /* The focused Tables duel uses its own, single natural-height scroll area.
+    The independent action dock remains outside it. */
+ body.suits-v11 .table-battle[data-unified=true][data-focus=true]:not(.platform-active)>.duel-layout{
+  overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y pinch-zoom;overscroll-behavior-y:contain;
+  grid-template-rows:auto auto minmax(min-content,1fr) auto auto!important;align-content:start
+ }
+ body.suits-v11 .table-battle[data-unified=true][data-focus=true]:not(.platform-active)>.duel-layout>.arena.v11-zoned{
+  min-height:max-content!important;grid-template-rows:max-content 18px max-content!important;overflow:visible!important
+ }
+ body.suits-v11 .table-battle[data-unified=true][data-focus=true]:not(.platform-active)>.duel-layout>.arena .arena-side{
+  min-height:max-content!important;overflow:visible!important;grid-template-rows:auto max-content!important
+ }
+ body.suits-v11 .table-battle[data-unified=true][data-focus=true]:not(.platform-active)>.duel-layout>.arena .arena-side>.cards{
+  container-type:inline-size!important;height:auto!important;min-height:min-content!important;overflow:visible!important
+ }
+ body.suits-v11 .table-battle[data-unified=true][data-focus=true]:not(.platform-active)>.duel-layout>.arena .cards>:is(.card,.table-slot){
+  width:min(var(--showcase-card-cap,108px),calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)))!important;height:auto!important;aspect-ratio:18/25
+ }
+}
+/* Tablet non-combat screens previously fell back to 480-500px phone shells.
+   Use the same tablet gutter for all actual routes; keep existing wide
+   battlefield, home, profile and intro controllers intact. */
+@media(min-width:600px) and (min-height:580px){
+ html[data-suits-page=warfare] body.suits-premium-online:not([data-pvp=battle]) main,
+ html[data-suits-page=warfare] body[data-pvp=battle] main:not(:has(#board.platform-active)),
+ html[data-suits-page=career] body.suits-v11:not([data-screen=home]):not([data-tutorial=basics]) main:not(:has(#game.platform-active)),
+ html[data-suits-page=tables] body.suits-premium-tables:not(.tables-in-match),
+ html[data-suits-page=academy] main,
+ html[data-suits-page=trading] main{
+  width:100%!important;max-width:var(--suits-tablet-content)!important;box-sizing:border-box;
+  margin-inline:auto!important;padding-inline:var(--suits-tablet-gutter)!important
+ }
+ html[data-suits-page=tables] body.tables-in-match .table-battle:not(.platform-active){
+  width:100%;max-width:var(--suits-tablet-content)!important;padding-inline:var(--suits-tablet-gutter)!important
+ }
+ html[data-suits-page=warfare] #board.warfare-picker,
+ html[data-suits-page=warfare] #board.warfare-finished,
+ html[data-suits-page=career] #game:not(.platform-active):not(.platform-training){min-width:0;overflow-y:auto}
+ html[data-suits-page=warfare] #lobby .lobby-setup label{gap:16px}
+ html[data-suits-page=warfare] #lobby :is(.lobby-setup,.invite-card,.player-row,.active-card,#service-record){padding:18px}
+ html[data-suits-page=collection] #gallery{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+ html[data-suits-page=collection] main{padding-inline:var(--suits-tablet-gutter)}
+ html[data-suits-page=academy] main .suits-academy .card{width:76px;min-height:0;aspect-ratio:18/25}
+ html[data-suits-page=academy] main :is(details,section.panel){padding:20px}
+ html[data-suits-page=trading] .trade-art,html[data-suits-page=trading] .trade-placeholder{max-width:210px}
+ html[data-suits-page=trading] .offer-row :is(.trade-art,.trade-placeholder){max-width:160px}
+ html[data-suits-page] :is(#ability-store[open],#engagement-dialog[open],#pvp-debrief[open],.table-command-dialog[open],.tables-rulebook[open],#cloud-dialog[open]){
+  width:min(calc(100vw - 40px),700px)!important;max-width:calc(100vw - 40px)
+ }
+ html[data-suits-page] #ability-store[open] .arsenal-scroll{padding-inline:22px}
+ html[data-suits-page=career] #home #ability-store .arsenal-progression{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:900px) and (min-height:580px) and (orientation:landscape){
+ html[data-suits-page=collection] #gallery{grid-template-columns:repeat(6,minmax(0,1fr))}
+ html[data-suits-page=career] #home #ability-store .arsenal-progression{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* All screens keep a visible native scroll range when a long panel overflows. */
+@media(max-width:599px){
+ html[data-suits-page] :is(.sabotage-guide,.swap-note){overflow-wrap:anywhere}
+ html[data-suits-page] .hand>.sabotage-guide{font-size:11px;line-height:1.25;padding:6px 8px;margin:3px 0}
+}
