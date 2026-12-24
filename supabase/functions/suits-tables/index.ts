@@ -1,3 +1,4 @@
+import {factionPlayable} from '../suits-pvp/faction-progression-v1221.mjs';
 import {selectedDeck,modeAbilities} from '../suits-pvp/deck-loadouts-v1156.mjs';
 import { startTableMatch,applyTableAction,advanceTableClock,tableMatchView,rebaseTableAction } from '../suits-pvp/tables-engine.mjs';
 
@@ -42,9 +43,15 @@ Deno.serve(async(req:Request)=>{
    }
    const roster=lobby.seats.map((p:any)=>({id:p.player,faction:p.faction}));
    if(roster.length<2||!lobby.seats.every((p:any)=>p.active&&p.ready&&p.faction))return reply({error:'At least two active, ready seats required'},409);
-   const deckRows=b.deckLoadouts===true?await db('suits_deck_loadouts?user_id=in.('+roster.map((p:any)=>p.id).join(',')+')&select=user_id,data'):[];const profiles=b.deckLoadouts===true?await db('suits_profiles?user_id=in.('+roster.map((p:any)=>p.id).join(',')+')&select=user_id,snapshot'):[];const matchRoster=b.deckLoadouts===true?roster.map((p:any)=>({...p,deckAbilities:modeAbilities(selectedDeck(deckRows.find((x:any)=>x.user_id===p.id)?.data,p.faction,null,profiles.find((x:any)=>x.user_id===p.id)?.snapshot),'tables')})):roster;
+   // Every newly started table receives server-resolved, frozen entitlements;
+   // client capability flags cannot bypass progression.
+   const deckRows=await db('suits_deck_loadouts?user_id=in.('+roster.map((p:any)=>p.id).join(',')+')&select=user_id,data');
+   const profiles=await Promise.all(roster.map(async(p:any)=>({progression:await db('rpc/suits_progression_for','POST',{p_user:p.id})})));
+   if(roster.some((p:any,i:number)=>!factionPlayable(profiles[i],p.faction)))return reply({error:'A player has selected locked Crystalline. Choose an unlocked faction before starting.'},403);
+   const loadouts=roster.map((p:any,i:number)=>selectedDeck(deckRows.find((x:any)=>x.user_id===p.id)?.data,p.faction,null,profiles[i]));
+   const matchRoster=roster.map((p:any,i:number)=>({...p,deckAbilities:modeAbilities(loadouts[i],'tables')}));
    const s=startTableMatch(matchRoster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true,specialized:b.specialized===true,aftonExpanded:b.aftonExpanded===true,universal:b.universal===true,parallelCombat:b.parallelCombat===true});
-   (s as any).rewardCustomDeck=Object.fromEntries(roster.map((p:any)=>[p.id,b.deckLoadouts===true&&!selectedDeck(deckRows.find((x:any)=>x.user_id===p.id)?.data,p.faction,null,profiles.find((x:any)=>x.user_id===p.id)?.snapshot).id.startsWith('starter:')]));
+   (s as any).rewardCustomDeck=Object.fromEntries(roster.map((p:any,i:number)=>[p.id,!loadouts[i].id.startsWith('starter:')]));
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }

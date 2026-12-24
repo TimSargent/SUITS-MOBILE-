@@ -13,7 +13,7 @@ const loadouts=[
  {id:'ved',name:'Verd test',faction:'Verd',abilities:['boomerang','apex']},
  {id:'dia',name:'Diamonds test',faction:'Diamonds',abilities:['shield-breaker']},
 ];
-const profiles=[{},{}]; // no paid faction ability unlocks
+const profiles=[{xp:4000},{xp:4000}]; // universal XP earned, no faction XP
 const options={universal:true,aftonExpanded:true,loadouts,profiles};
 const start=adapter=>adapter.startOnline(['Verd','Diamonds'],options,rng,now);
 function targeting(adapter){
