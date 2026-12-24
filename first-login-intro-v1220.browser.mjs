@@ -49,10 +49,12 @@ try{
    const d=await page.evaluate(()=>{
     const get=e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
     const a=document.querySelector('#suits-intro'),body=a.querySelector('.intro-body'),footer=a.querySelector('.intro-foot');
-    return {viewport:innerHeight,vw:innerWidth,dialog:get(a),footer:get(footer),body:get(body),scroll:body.scrollHeight-body.clientHeight,horiz:body.scrollWidth-body.clientWidth,art:[...a.querySelectorAll('.card')].map(get),font:document.fonts.check('16px "Suits Stencil"'),controls:[...footer.querySelectorAll('button:not([hidden])')].map(get),progress:a.querySelectorAll('.intro-track span').length};
+    return {viewport:innerHeight,vw:innerWidth,dialog:get(a),footer:get(footer),body:get(body),scroll:body.scrollHeight-body.clientHeight,horiz:body.scrollWidth-body.clientWidth,art:[...a.querySelectorAll('.card')].map(get),collector:a.querySelector('.intro-collector')?get(a.querySelector('.intro-collector')):null,muted:[...a.querySelectorAll('.intro-copy-muted')].map(e=>getComputedStyle(e).backgroundColor),font:document.fonts.check('16px "Suits Stencil"'),controls:[...footer.querySelectorAll('button:not([hidden])')].map(get),progress:a.querySelectorAll('.intro-track span').length};
    });
    assert.equal(d.progress,6);assert.equal(d.font,true);assert.ok(d.horiz<=2,JSON.stringify(d));assert.ok(d.footer.bottom<=d.viewport+1&&d.controls.every(r=>r.height>=44&&r.bottom<=d.viewport+1),JSON.stringify(d));
    assert.ok(d.art.every(r=>r.width>=30&&r.left>=-2&&r.right<=d.vw+2),JSON.stringify(d));
+   assert.ok(d.muted.every(x=>x==='rgba(0, 0, 0, 0)'||x==='transparent'),JSON.stringify(d));
+   if(d.collector)assert.ok(d.art.every(r=>r.left>=d.collector.left-1&&r.right<=d.collector.right+1),JSON.stringify(d));
    if(size.height>=844)assert.ok(d.scroll<=2,JSON.stringify({size,n,problem:'content scrolls on full-size phone',d}));
    // Compact phones may scroll vertically but can always reach the final content
    // while the bottom buttons remain in view.
