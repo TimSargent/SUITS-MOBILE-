@@ -35,7 +35,7 @@ select public.suits_record_funnel('training_completed');
 do $$begin
  begin perform public.suits_dev_funnel();raise exception 'Unauthorised developer query passed';exception when insufficient_privilege then null;end;
  begin perform public.suits_record_funnel('arbitrary');raise exception 'Invalid stage accepted';exception when insufficient_privilege then null;end;
- if has_table_privilege(current_user,'suits_funnel_private.events','SELECT') then raise exception 'Raw events exposed';end if;
+ if has_schema_privilege(current_user,'suits_funnel_private','USAGE') then raise exception 'Raw events exposed';end if;
 end$$;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 do $$begin begin perform public.suits_record_funnel('account_active');raise exception 'Unverified user recorded';exception when insufficient_privilege then null;end;end$$;

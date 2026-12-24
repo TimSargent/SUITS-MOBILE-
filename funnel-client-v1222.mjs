@@ -2,7 +2,7 @@
 // Link a new account to a browser only when that browser actually submitted its signup.
 export const BROWSER='suits.visit.browser.v1', OPT='suits.visit.optout.v1', PENDING='suits.funnel.signup.v1';
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
-export const STAGES=['account_active','intro_started','intro_completed','intro_skipped','training_started','training_completed'];
+export const STAGES=['account_active','intro_started','intro_completed','intro_skipped','training_started','training_completed','training_exited'];
 export function funnelAllowed(win=globalThis.window){
  try{return !!win&&win.location.hostname==='playsuits.app'&&!new URLSearchParams(win.location.search).has('playtest')&&!win.document.hidden&&win.navigator.doNotTrack!=='1'&&!win.navigator.globalPrivacyControl&&win.localStorage.getItem(OPT)!=='1'}catch{return false}
 }

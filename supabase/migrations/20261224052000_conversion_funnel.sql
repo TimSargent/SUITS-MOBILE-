@@ -5,7 +5,7 @@ create table if not exists suits_funnel_private.config(singleton boolean primary
 insert into suits_funnel_private.config values(true,now()) on conflict do nothing;
 create table if not exists suits_funnel_private.events(
  user_id uuid not null references auth.users(id) on delete cascade,
- stage text not null check(stage in ('account_active','intro_started','intro_completed','intro_skipped','training_started','training_completed')),
+ stage text not null check(stage in ('account_active','intro_started','intro_completed','intro_skipped','training_started','training_completed','training_exited')),
  day date not null, occurred_at timestamptz not null,
  primary key(user_id,stage,day)
 );
@@ -24,7 +24,7 @@ create or replace function public.suits_record_funnel(p_stage text,p_browser uui
 language plpgsql security definer set search_path='' as $$
 declare uid uuid:=auth.uid(); t timestamptz:=clock_timestamp(); registered timestamptz;
 begin
- if uid is null or p_stage is null or p_stage not in ('account_active','intro_started','intro_completed','intro_skipped','training_started','training_completed') then
+ if uid is null or p_stage is null or p_stage not in ('account_active','intro_started','intro_completed','intro_skipped','training_started','training_completed','training_exited') then
   raise exception 'Invalid funnel event' using errcode='42501';
  end if;
  select created_at into registered from auth.users where id=uid and email_confirmed_at is not null and not is_anonymous;
@@ -61,6 +61,7 @@ cohort as (
  exists(select 1 from suits_funnel_private.events e where e.user_id=c.id and e.stage='intro_skipped') intro_skipped,
  exists(select 1 from suits_funnel_private.events e where e.user_id=c.id and e.stage='training_started') training_started,
  exists(select 1 from suits_funnel_private.events e where e.user_id=c.id and e.stage='training_completed') training_completed,
+ exists(select 1 from suits_funnel_private.events e where e.user_id=c.id and e.stage='training_exited') training_exited,
  (exists(select 1 from public.suits_matches m where m.user_id=c.id and m.played_at>=c.created_at and m.outcome in ('win','loss','draw'))
  or exists(select 1 from public.suits_online_rewards o where o.user_id=c.id and o.played_at>=c.created_at)) first_match,
  (exists(select 1 from suits_funnel_private.events e,bounds b where e.user_id=c.id and e.stage='account_active' and e.day=b.day+1)
@@ -75,7 +76,7 @@ select jsonb_build_object('day',p_day,'trackingSince',(select tracking_since fro
  'attributedBrowsers',(select count(distinct a.browser_id) from suits_funnel_private.attribution a join visitors v using(browser_id)),
  'signups',count(*),'verified',count(*) filter(where verified),'setup',count(*) filter(where verified and setup),
  'introOpened',count(*) filter(where intro_opened),'introCompleted',count(*) filter(where intro_completed),'introSkipped',count(*) filter(where intro_skipped),
- 'trainingStarted',count(*) filter(where training_started),'trainingCompleted',count(*) filter(where training_completed),
+ 'trainingStarted',count(*) filter(where training_started),'trainingCompleted',count(*) filter(where training_completed),'trainingExited',count(*) filter(where training_exited),
  'firstMatch',count(*) filter(where first_match),'dayOneReturned',count(*) filter(where returned)) from facts;
 $$;
 revoke all on function suits_funnel_private.stats(date) from public,anon,authenticated;

@@ -881,7 +881,7 @@ function startBasicTraining(){
  $('home-back').onclick=exitBasicTraining;
  renderBasicTraining();window.scrollTo(0,0);
 }
-function exitBasicTraining(){clearTimeout(timer);epoch++;cardEffects.end();location.assign(introTrainingReturn?'./accounts-v070.html?v=1220':'./academy-v080.html?v=1220')}
+function exitBasicTraining(){if(basicTraining?.stage!=='done')void syncCloud.recordFunnel?.('training_exited');clearTimeout(timer);epoch++;cardEffects.end();location.assign(introTrainingReturn?'./accounts-v070.html?v=1220':'./academy-v080.html?v=1220')}
 function renderBasicTraining(){
  const t=basicTraining,[a,b]=s.players,c=trainingCoach(t),target=guidedRank(t);
  const top='<div class="row combat-round-line"><small class="combat-mode-label">TRAINING · BASICS</small><b>ENGAGEMENT '+s.round+' / 2</b><span class="turn-chip '+(t.stage==='play'&&s.turn===0?'live':'')+'">'+(t.stage==='play'?(s.turn===0?'Your turn':'Opponent thinking…'):'Practice')+'</span></div>';

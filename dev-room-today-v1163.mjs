@@ -2,7 +2,7 @@ import {displayFaction} from './faction-display-v1113.mjs';
 export const todayFields=['pageVisits','uniqueVisitors','returningVisitors','newPlayers','activePlayers','onlineNow','matches','conversion','xp','dailyChallenges','soloMatches','careerMatches','warfareMatches','rankedMatches','tablesMatches','topPlayer','topFaction','bestSoloFaction','meanSeconds'];
 const fmt=new Intl.NumberFormat('en-US'),n=v=>fmt.format(Number(v)||0);
 export function todayValues(d){const best=d.bestSoloFaction,mean=d.meanSeconds;return {...Object.fromEntries(todayFields.filter(k=>typeof d[k]==='number').map(k=>[k,n(d[k])])),matches:n(d.soloMatches+d.warfareMatches+d.tablesMatches),conversion:d.uniqueVisitors>0?(100*d.newPlayers/d.uniqueVisitors).toFixed(1)+'%':'—',topPlayer:d.topPlayer?d.topPlayer.screen_name+' · '+n(d.topPlayer.games)+' games':'—',topFaction:d.topFaction?displayFaction(d.topFaction.faction)+' · '+n(d.topFaction.games)+' plays':'—',bestSoloFaction:best?displayFaction(best.faction)+' · '+(100*best.wins/best.games).toFixed(1)+'% ('+best.wins+'/'+best.games+')':'—',meanSeconds:mean==null?'—':Math.floor(mean/60)+'m '+mean%60+'s ('+d.timedMatches+' timed)'};}
-export const funnelFields=['signups','verified','setup','introOpened','introCompleted','introSkipped','trainingStarted','trainingCompleted','firstMatch'];
+export const funnelFields=['signups','verified','setup','introOpened','introCompleted','introSkipped','trainingStarted','trainingCompleted','trainingExited','firstMatch'];
 export function funnelValues(data){
  const t=data.today,y=data.yesterday,prior=data.prior;
  const tracked=c=>c?.cohortCovered===true;
