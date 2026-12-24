@@ -18,6 +18,13 @@
  const top='<div class="row combat-round-line"><small class="combat-mode-label">CAREER</small><b>ROUND 3 / 5</b><span class="turn-chip live">Your turn</span></div>'+phaseTracker(3)+'<div class="combat-advisor-line"><button type="button" class="stratos-inline-toggle" data-advisor-toggle aria-pressed="false">'+aiMark+' · OFF</button></div><div class="shared-phase-clock"><span>COMBAT</span><strong>00:42</strong></div>';
  const hand='<div class="panel hand"><h2>Your hand · '+a.hand.length+' cards</h2><div class="cards">'+a.hand.map(r=>card(r,a.faction,'play:'+r)).join('')+'</div></div>';
  paintBattle($('game'),top+combatTable(a,b,'<span>ENGAGEMENT</span>',hand));
+ // The reference state has STRATOS switched off.
+ $('game').querySelectorAll('.v11-advice').forEach(el=>el.remove());
+ if(['desktop','handheld'].includes(previewKind)){
+  const sides=$('game').querySelectorAll('.arena-side');
+  sides[0].prepend($('stat-1'));
+  sides[1].prepend($('stat-0'));
+ }
  const abilities=catalog('Diamonds').filter(x=>loadout.includes(x.id)).sort((x,y)=>loadout.indexOf(x.id)-loadout.indexOf(y.id));
  const entry=x=>'<div class="preview-ability"><div><b>'+esc(x.name)+'</b><strong>'+x.cost+' <small>CP</small></strong></div><p>'+esc(deckAbilityDescription(x.id))+'</p></div>';
  const arsenal='<aside class="preview-arsenal panel"><div class="preview-panel-heading"><h2>Equipped abilities</h2><strong>8 CP</strong></div><div class="preview-section-label">COMMAND · NEXT ROUND</div>'+abilities.filter(x=>!['ghost','reverse'].includes(x.id)).map(entry).join('')+'<div class="preview-section-label">COMBAT REACTIONS</div>'+abilities.filter(x=>['ghost','reverse'].includes(x.id)).map(entry).join('')+'<p class="preview-note">Reactions become available when triggered.</p></aside>';

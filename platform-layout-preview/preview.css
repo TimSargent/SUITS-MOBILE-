@@ -69,3 +69,75 @@ body[data-platform-preview=handheld] .preview-controller span{display:flex;align
 body[data-platform-preview=handheld] .preview-controller i{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;border:1px solid #9ca3aa;color:#eee;font:700 11px system-ui;font-style:normal}
 body[data-platform-preview=handheld] .preview-controller-focus{outline:3px solid #f4dfae;outline-offset:3px;box-shadow:0 0 0 6px #d6bd8544!important}
 body[data-platform-preview=compact] :is(.preview-arsenal,.preview-history){display:none!important}
+/* Refinement: in landscape, put actual combat HUDs alongside their own deployment.
+   Two vertical card rows remain intact with substantially more room for artwork. */
+body.suits-v11[data-platform-preview=tablet] #game.v1172-active-hand>.table-layout{
+ grid-template-rows:auto minmax(0,1.12fr) minmax(0,1fr) auto auto;
+}
+body.suits-v11[data-platform-preview=tablet] #game.v1172-active-hand>.table-layout>.preview-history{
+ margin:0!important;
+}
+body.suits-v11[data-platform-preview=tablet] #game.v1172-active-hand>.table-layout>.preview-arsenal{margin:0!important}
+body.suits-v11[data-platform-preview=tablet] .preview-history .preview-match-row{padding:5px 0;min-height:0}
+body.suits-v11[data-platform-preview=tablet] .preview-history .preview-current{padding:6px 5px}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game.v1172-active-hand>.table-layout{
+ grid-template-rows:minmax(0,1fr) auto;
+ grid-template-areas:"arsenal arena history" "arsenal hand history";
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game.v1172-active-hand>.table-layout>.arena.v11-zoned{
+ grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)!important;
+ padding:12px!important;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game.v1172-active-hand>.table-layout>.arena .arena-side{
+ display:grid;grid-template-columns:var(--preview-hud-width,210px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:16px;row-gap:7px;align-items:center;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game.v1172-active-hand>.table-layout>.arena .arena-side>:is(.zone-head,h2){
+ grid-row:1;grid-column:1/-1;align-self:start;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game.v1172-active-hand>.table-layout>.arena .arena-side>.cards{
+ grid-row:2;grid-column:2;height:100%;margin:0!important;align-self:stretch;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game.v1172-active-hand>.table-layout>.arena .arena-side>.v11-stat{
+ grid-row:2;grid-column:1;align-self:center;display:flex;flex-direction:column;gap:12px;padding:12px!important;margin:0!important;min-width:0;min-height:0;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat>.v11-hud-head{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-hud-name{display:flex;flex-direction:column;gap:4px}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-hud-name>b{font-size:16px}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-hud-name>small{font-size:11px;white-space:normal}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-deployed>b{font-size:24px}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat>.v11-vitals{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 7px;gap:6px 4px;
+}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-vitals>.hp{grid-column:1;grid-row:1;font-size:25px}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-vitals>.cp-value{grid-column:2;grid-row:1;font-size:15px!important}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat .v11-vitals>.bar{grid-column:1/-1;grid-row:2;width:100%;height:6px}
+body.suits-v11:is([data-platform-preview=desktop],[data-platform-preview=handheld]) #game .arena .v11-stat>.economy{display:flex;flex-wrap:wrap;gap:5px 7px;font-size:10px}
+body.suits-v11[data-platform-preview=desktop] #game.v1172-active-hand>.table-layout{
+ --preview-field:174px;--preview-hand:114px;--preview-hud-width:215px;
+ grid-template-columns:250px minmax(0,1fr) 250px;gap:12px;
+}
+body.suits-v11[data-platform-preview=desktop] #game .arena .zone-head h2,
+body.suits-v11[data-platform-preview=desktop] #game .arena .arena-side>h2{font-size:13px}
+body.suits-v11[data-platform-preview=handheld] #pull-surface{padding:9px 12px 8px!important}
+body.suits-v11[data-platform-preview=handheld] #game.v1172-active-hand{
+ position:relative;padding-bottom:38px!important;box-sizing:border-box;overflow:hidden!important;
+}
+body.suits-v11[data-platform-preview=handheld] #game.v1172-active-hand>.table-layout{
+ --preview-field:145px;--preview-hand:93px;--preview-hud-width:170px;
+ grid-template-columns:200px minmax(0,1fr) 190px;
+}
+body.suits-v11[data-platform-preview=handheld] #game .arena .arena-side{column-gap:8px}
+body.suits-v11[data-platform-preview=handheld] #game .arena .v11-stat{padding:8px!important;gap:8px!important}
+body.suits-v11[data-platform-preview=handheld] #game .arena .v11-stat .v11-hud-name>b{font-size:14px}
+body.suits-v11[data-platform-preview=handheld] #game .arena .v11-stat .v11-deployed>b{font-size:22px}
+body.suits-v11[data-platform-preview=handheld] #game .arena .v11-stat .v11-vitals>.hp{font-size:23px}
+body.suits-v11[data-platform-preview=handheld] #game .arena .v11-stat .economy{gap:2px 4px}
+body.suits-v11[data-platform-preview=handheld] #game .preview-controller{
+ position:absolute;bottom:0;left:0;right:0;height:32px;background:#15171a;z-index:3;margin:0;
+}
+body[data-platform-preview=handheld] .preview-history .preview-future{display:none}
+body[data-platform-preview=handheld] .preview-history .preview-score{display:none}
+body[data-platform-preview=handheld] .preview-arsenal .preview-panel-heading h2{font-size:11px}
+body[data-platform-preview=handheld] .preview-arsenal .preview-ability>div{font-size:13px}

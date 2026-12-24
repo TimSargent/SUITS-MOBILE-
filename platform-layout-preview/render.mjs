@@ -38,7 +38,7 @@ try{
   await page.screenshot({path:output+'/'+file,animations:'disabled'});
   const d=await page.evaluate(()=>{
    const r=e=>{const a=e.getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,bottom:a.bottom}};
-   return {viewport:{width:innerWidth,height:innerHeight},arena:r(document.querySelector('.arena')),arenaScroll:document.querySelector('.arena').scrollHeight-document.querySelector('.arena').clientHeight,board:[...document.querySelectorAll('.arena .card')].map(r),hand:[...document.querySelectorAll('.hand .card')].map(r),panels:[...document.querySelectorAll('.table-layout>aside')].map(e=>({name:e.className,rect:r(e),scroll:e.scrollHeight-e.clientHeight})),font:document.fonts.check('16px "Suits Stencil"'),images:[...document.querySelectorAll('#game img')].map(i=>i.src)};
+   return {viewport:{width:innerWidth,height:innerHeight},arena:r(document.querySelector('.arena')),arenaScroll:document.querySelector('.arena').scrollHeight-document.querySelector('.arena').clientHeight,board:[...document.querySelectorAll('.arena .card')].map(r),hand:[...document.querySelectorAll('.hand .card')].map(r),panels:[...document.querySelectorAll('.table-layout>aside')].map(e=>({name:e.className,rect:r(e),scroll:e.scrollHeight-e.clientHeight})),controller:document.querySelector('.preview-controller')?r(document.querySelector('.preview-controller')):null,font:document.fonts.check('16px "Suits Stencil"'),images:[...document.querySelectorAll('#game img')].map(i=>i.src)};
   });
   report.push({kind,errors,...d});
   console.log(JSON.stringify(report.at(-1)));
@@ -48,6 +48,8 @@ try{
  for(const d of report){
   assert.equal(d.board.length,6);assert.equal(d.hand.length,3);assert.equal(d.font,true);assert.deepEqual(d.errors,[]);
   assert.ok([...d.board,...d.hand].every(r=>r.w>30&&r.h>48&&r.x>=-1&&r.y>=0&&r.x+r.w<=d.viewport.width+1&&r.bottom<=d.viewport.height+1),JSON.stringify(d));
+  assert.ok(d.panels.every(p=>p.rect.h===0||(p.rect.bottom<=d.viewport.height+1&&p.scroll<=2)),JSON.stringify(d));
+  if(d.kind==='handheld')assert.ok(d.controller&&d.controller.bottom<=d.viewport.height&&d.hand.every(r=>r.bottom<d.controller.y),JSON.stringify(d));
   assert.ok(d.board.every(r=>r.y>=d.arena.y-1&&r.bottom<=d.arena.bottom+1),JSON.stringify(d));
  }
 }finally{await browser.close();server.close()}
