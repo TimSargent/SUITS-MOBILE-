@@ -1,0 +1,35 @@
+name: Verd First Edition serialization
+on:
+  push:
+    branches: [main, verd-serialization-playtest]
+    paths: ['scripts/verd-*','supabase/migrations/*verd*','.github/workflows/verd-serialization.yml','verd-collector-v1191.test.mjs']
+  pull_request:
+    paths: ['scripts/verd-*','supabase/migrations/*verd*','.github/workflows/verd-serialization.yml','verd-collector-v1191.test.mjs']
+permissions:
+  contents: read
+jobs:
+  issuance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: verd_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres -d verd_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run exact Verd artwork, identity and equipment tests
+        run: node --test verd-collector-v1191.test.mjs diamonds-collector-v1165.test.mjs
+      - name: Run real database issuance, preserved relic, transfers, repeat and future signup
+        run: |
+          set -o pipefail
+          node scripts/verd-database-fixture.mjs | docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d verd_fixture
