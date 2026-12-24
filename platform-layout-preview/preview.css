@@ -141,3 +141,15 @@ body[data-platform-preview=handheld] .preview-history .preview-future{display:no
 body[data-platform-preview=handheld] .preview-history .preview-score{display:none}
 body[data-platform-preview=handheld] .preview-arsenal .preview-panel-heading h2{font-size:11px}
 body[data-platform-preview=handheld] .preview-arsenal .preview-ability>div{font-size:13px}
+/* Showcase art at the actual preview viewport; don't inherit the mobile cap. */
+body.suits-v11[data-platform-preview=tablet] #game.v1172-active-hand>.table-layout>.arena.v11-zoned>.arena-side>.cards>.card{
+ width:min(130px,calc((100% - 24px)/3))!important;max-width:none!important;max-height:none!important;height:auto!important;
+}
+body.suits-v11[data-platform-preview=desktop] #game.v1172-active-hand>.table-layout>.arena.v11-zoned>.arena-side>.cards>.card{
+ width:min(152px,calc((100% - 24px)/3))!important;max-width:none!important;max-height:none!important;height:auto!important;
+}
+body.suits-v11[data-platform-preview=handheld] #game.v1172-active-hand>.table-layout>.arena.v11-zoned>.arena-side>.cards>.card{
+ width:min(126px,calc((100% - 24px)/3))!important;max-width:none!important;max-height:none!important;height:auto!important;
+}
+body.suits-v11[data-platform-preview=desktop] #game .arena .arena-side>.cards{gap:18px!important}
+body.suits-v11[data-platform-preview=handheld] #game .arena .arena-side>.cards{gap:12px!important}

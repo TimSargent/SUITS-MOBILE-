@@ -20,6 +20,7 @@
  paintBattle($('game'),top+combatTable(a,b,'<span>ENGAGEMENT</span>',hand));
  // The reference state has STRATOS switched off.
  $('game').querySelectorAll('.v11-advice').forEach(el=>el.remove());
+ $('stat-0').querySelectorAll('.v11-hud-name small').forEach(el=>{if(el.textContent.includes('Commander'))el.textContent='Commander'});
  if(['desktop','handheld'].includes(previewKind)){
   const sides=$('game').querySelectorAll('.arena-side');
   sides[0].prepend($('stat-1'));
