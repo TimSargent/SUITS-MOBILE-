@@ -48,7 +48,7 @@ grant execute on function public.suits_record_funnel(text,uuid) to authenticated
 create or replace function suits_funnel_private.stats(p_day date) returns jsonb
 language sql stable security definer set search_path='' as $$
 with bounds as (
- select p_day day,p_day::timestamp at time zone 'America/Los_Angeles' lo,(p_day+1)::timestamp at time zone 'America/Los_Angeles' hi,(p_day+2)::timestamp at time zone 'America/Los_Angeles' next_hi
+ select p_day as cohort_day,p_day::timestamp at time zone 'America/Los_Angeles' lo,(p_day+1)::timestamp at time zone 'America/Los_Angeles' hi,(p_day+2)::timestamp at time zone 'America/Los_Angeles' next_hi
 ), config as (select tracking_since from suits_funnel_private.config where singleton),
 cohort as (
  select u.id,u.created_at,u.email_confirmed_at from auth.users u,bounds b,config c
@@ -64,7 +64,7 @@ cohort as (
  exists(select 1 from suits_funnel_private.events e where e.user_id=c.id and e.stage='training_exited') training_exited,
  (exists(select 1 from public.suits_matches m where m.user_id=c.id and m.played_at>=c.created_at and m.outcome in ('win','loss','draw'))
  or exists(select 1 from public.suits_online_rewards o where o.user_id=c.id and o.played_at>=c.created_at)) first_match,
- (exists(select 1 from suits_funnel_private.events e,bounds b where e.user_id=c.id and e.stage='account_active' and e.day=b.day+1)
+ (exists(select 1 from suits_funnel_private.events e,bounds b where e.user_id=c.id and e.stage='account_active' and e.day=b.cohort_day+1)
  or exists(select 1 from public.suits_matches m,bounds b where m.user_id=c.id and m.played_at>=b.hi and m.played_at<b.next_hi)
  or exists(select 1 from public.suits_online_rewards o,bounds b where o.user_id=c.id and o.played_at>=b.hi and o.played_at<b.next_hi)) returned
  from cohort c
