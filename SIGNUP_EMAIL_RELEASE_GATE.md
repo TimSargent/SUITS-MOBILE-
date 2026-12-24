@@ -33,4 +33,4 @@ Use addresses controlled by the SUITS team. Do not send test messages to other p
 Do not mark provider delivery or this live acceptance gate passed solely because the simulated regression suite passes.
 
 ## 2026-12-23 live smoke test
-One expressly approved recovery request through the production v1.2.18 form resulted in a SUITS-branded email arriving in the designated Gmail inbox (not spam). No link was opened, password changed, or new account created. This confirms recovery email delivery to that mailbox, not the new-user confirmation flow, other providers, current SMTP configuration, or SPF/DKIM/DMARC alignment.
+One expressly approved recovery request through the production v1.2.18 form resulted in a SUITS-branded email arriving in the designated Gmail inbox (not spam). No link was opened, password changed, or new account created. Gmail's Authentication-Results reported SPF, DKIM and DMARC all passing on that message. This confirms recovery email delivery and sender authentication for that specific mailbox and message, not the new-user confirmation flow, other providers, or the complete SMTP dashboard configuration.
