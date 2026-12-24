@@ -23,7 +23,9 @@ try{
   await page.getByRole('link',{name:'Start guided training'}).click();
   await page.locator('.training-coach').waitFor({timeout:15000});
   const check=async(stage)=>{
-   await page.evaluate(()=>document.fonts.ready);
+   // Wait for the real artwork, webfont and finite deployment flights to settle.
+   await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#game img')].map(img=>img.decode()))});
+   await page.waitForTimeout(300);
    const d=await page.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};return {vh:innerHeight,arena:rect(document.querySelector('.arena')),arenaScroll:document.querySelector('.arena').scrollHeight-document.querySelector('.arena').clientHeight,board:[...document.querySelectorAll('#game .arena .card')].map(rect),hand:[...document.querySelectorAll('#game .hand .card')].map(rect),coach:rect(document.querySelector('.training-coach')),button:document.querySelector('.training-coach button')?rect(document.querySelector('.training-coach button')):null,cp:[...document.querySelectorAll('.cp-value')].some(e=>e.getBoundingClientRect().height>0),font:document.fonts.check('16px "Suits Stencil"')}});
    assert.equal(d.cp,false,'CP visible');assert.equal(d.board.length,6,'six production battlefield slots');
    assert.ok(['result','result2','done'].includes(stage)?d.hand.length===0:d.hand.length>=2,'correct hand visibility');
@@ -32,7 +34,7 @@ try{
    assert.ok(d.board.every(r=>r.y>=d.arena.y-1&&r.bottom<=d.arena.bottom+1&&r.x>=d.arena.x-1&&r.x+r.w<=d.arena.x+d.arena.w+1),JSON.stringify({stage,size,problem:'card clipped by arena',d}));
    assert.ok(d.arenaScroll<=2,JSON.stringify({stage,size,problem:'arena scroll',d}));
    assert.equal(d.font,true,'official stencil font loaded');
-   await page.screenshot({path:output+'/'+engine+'-'+size.width+'-'+stage+'.png'});
+   await page.screenshot({path:output+'/'+engine+'-'+size.width+'-'+stage+'.png',animations:'disabled'});
   };
   await check('intro');await page.getByRole('button',{name:'Next',exact:true}).click();await check('values');
   await page.getByRole('button',{name:'Begin',exact:true}).click();await check('play');
