@@ -60,7 +60,7 @@ try{
     const pulse=async button=>{await page.evaluate(b=>{window.fakeButtons[b]=true},button);await page.waitForTimeout(250);await page.evaluate(b=>{window.fakeButtons[b]=false},button);await page.waitForTimeout(120)};
     await pulse(12);await page.locator('.arena .platform-controller-focus[data-inspect-key]').waitFor({state:'visible',timeout:2500});
     await pulse(4);await page.locator('dialog.card-inspector[open]').waitFor({state:'visible',timeout:2500});
-    await pulse(1);await page.locator('dialog.card-inspector[open]').waitFor({state:'hidden',timeout:2500});
+    await pulse(1);await page.locator('dialog.card-inspector[open]').waitFor({state:'hidden',timeout:2500}).catch(async e=>{console.error('Controller modal diagnostics',await page.evaluate(()=>({focused:document.hasFocus(),hidden:document.hidden,active:document.activeElement?.outerHTML?.slice(0,180),dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.className),layout:document.body.dataset.suitsLayout,root:document.querySelector('#game')?.className,pad:navigator.getGamepads()[0]?.buttons[1]})));throw e});
     await pulse(13);await page.locator('.hand .platform-controller-focus[data-action^="play:"]').waitFor({state:'visible',timeout:2500});
     await pulse(0);}
    else await page.locator('.hand button[data-action^="play:"]:enabled').first().click();

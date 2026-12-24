@@ -56,7 +56,7 @@ function ensureState(root){
  }
  st.restore=()=>{if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&connectedPads().length&&!dialogOpen()&&(!st.selected?.isConnected||!actionable(st.selected)))choose(current())};
  function activate(){const e=current();if(e&&actionable(e)){choose(e);e.click()}}
- function back(){const d=dialogOpen();if(d){const close=d.querySelector('.card-inspect-close,[data-action="cancelprep"],[data-action="cancel-prep"],button[aria-label="Close"]');if(actionable(close))close.click();else if(typeof d.requestClose==='function')d.requestClose();else d.dispatchEvent(new Event('cancel',{cancelable:true}));return}
+ function back(){const inspector=document.querySelector('dialog.card-inspector[open]');if(inspector){inspector.dispatchEvent(new Event('cancel',{cancelable:true}));return}const d=dialogOpen();if(d){const close=d.querySelector('.card-inspect-close,[data-action="cancelprep"],[data-action="cancel-prep"],button[aria-label="Close"]');if(actionable(close))close.click();else if(typeof d.requestClose==='function')d.requestClose();else d.dispatchEvent(new Event('cancel',{cancelable:true}));return}
   st.selected?.classList.remove('platform-controller-focus');st.selected=null;st.focusedKey=null;
  }
  function inspect(){const e=current();if(e?.dataset.inspectKey&&typeof st.inspect==='function')st.inspect(e.dataset.inspectKey)}
@@ -70,16 +70,15 @@ function ensureState(root){
   const p=connectedPads()[0];if(p){const values=p.buttons.map(b=>b.pressed||b.value>.6);values.push(p.axes[0]<-.65,p.axes[0]>.65,p.axes[1]<-.65,p.axes[1]>.65);const edges=pressedEdges(st.padPrevious,values);st.padPrevious=values;
    // WebKit can report an unfocused document while a native modal owns focus.
    // Permit a visible modal's safe Back action, but never background deployment.
-   const modal=dialogOpen();
-   if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&!document.hidden&&!document.hasFocus()&&modal&&edges[1])back();
+   const modal=document.querySelector('dialog.card-inspector[open]')||dialogOpen();
+   if(st.active&&document.body.dataset.suitsLayout==='handheld'&&!document.hidden&&modal&&edges[1])back();
    else if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&document.hasFocus()){
     const n=p.buttons.length;if(edges[14]||edges[n])navigate(-1,0);else if(edges[15]||edges[n+1])navigate(1,0);else if(edges[12]||edges[n+2])navigate(0,-1);else if(edges[13]||edges[n+3])navigate(0,1);
     if(edges[0])activate();else if(edges[1])back();else if(edges[4])inspect();
    }
   }else st.padPrevious=[];
-  st.raf=requestAnimationFrame(poll);
  }
- addEventListener('keydown',onKey,true);st.cleanup=()=>{removeEventListener('keydown',onKey,true);cancelAnimationFrame(st.raf)};states.set(root,st);st.raf=requestAnimationFrame(poll);return st;
+ addEventListener('keydown',onKey,true);st.cleanup=()=>{removeEventListener('keydown',onKey,true);clearInterval(st.raf)};states.set(root,st);st.raf=setInterval(poll,40);return st;
 }
 export function destroyPlatformBattle(root){const st=states.get(root);if(st){st.cleanup();states.delete(root)}}
 function panelHeading(panel,label,value){const head=make('div','platform-panel-heading');head.append(make('h2','',label));if(value)head.append(make('strong','',value));panel.append(head)}
