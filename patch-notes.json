@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.26",
+    "title": "Responsive Player Profile",
+    "date": "2026-12-24",
+    "changes": [
+      "A compact commander card shows rank, level, XP and progress to the next level.",
+      "The profile uses a two-column dashboard on tablets, with career and ranked statistics beside match history and cloud tools. On phones, details remain scrollable.",
+      "Combat medals and account details stay accessible. No progression, account or gameplay rules changed."
+    ]
+  },
+  {
     "version": "1.2.25",
     "title": "Unified Player Profile",
     "date": "2026-12-24",

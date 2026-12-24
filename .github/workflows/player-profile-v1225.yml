@@ -1,7 +1,7 @@
-name: Unified Player Profile
+name: Responsive Player Profile
 on:
   push:
-    branches: [player-profile-v1225-test]
+    branches: [profile-layout-v1226-test]
   workflow_dispatch:
 permissions:
   contents: read

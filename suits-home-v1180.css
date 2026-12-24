@@ -113,3 +113,61 @@ body[data-screen=home].suits-v11 #home[data-v1180]{padding:0}
 #home[data-v1180] #profile-menu .v1225-cloud-actions button{width:100%;margin:0;min-height:44px;white-space:normal}
 #home[data-v1180] #profile-menu #open-store{min-height:44px}
 @media(min-width:600px){#home[data-v1180] #profile-menu #medal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Responsive commander dossier. Phone uses a compact reading order; tablets
+   put the record alongside account tools instead of stretching phone rows. */
+#home[data-v1180] #profile-menu>.panel{gap:10px;align-items:start}
+#home[data-v1180] #profile-menu .v1225-profile-identity{display:grid;gap:14px;background:linear-gradient(135deg,#302b21,#1e2024 65%);border:1px solid #625640;border-radius:14px;padding:13px;color:#f4f2ee;min-width:0}
+#home[data-v1180] #profile-menu .profile-hero-person{display:flex;align-items:center;gap:11px;min-width:0}
+#home[data-v1180] #profile-menu .profile-hero-person>div{min-width:0}
+#home[data-v1180] #profile-menu .profile-hero-person .v11-emblem{flex:none;width:44px;height:48px;color:var(--home-gold);background:#302a21;border-color:#64563d}
+#home[data-v1180] #profile-hero-name{color:#f7f4ed;font:700 19px/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+#home[data-v1180] #profile-hero-rank{font-size:12px;color:var(--home-gold);margin-top:3px}
+#home[data-v1180] #profile-menu .profile-hero-progress{display:grid;gap:5px;min-width:0}
+#home[data-v1180] #profile-menu .profile-hero-progress .row{margin:0;justify-content:space-between;align-items:baseline}
+#home[data-v1180] #profile-hero-level{font-size:14px;color:#f3efe6}
+#home[data-v1180] #profile-hero-total{font-size:13px;color:var(--home-gold)}
+#home[data-v1180] #profile-hero-next{font-size:12px;color:#b6bac0}
+#home[data-v1180] #profile-menu .profile-hero-progress .xp-track{background:#383a3d;margin:2px 0;height:7px}
+#home[data-v1180] #profile-menu .profile-hero-progress .xp-track i{background:var(--home-gold);box-shadow:none}
+#home[data-v1180] #profile-menu #profile-stats{min-width:0;background:#202226;border:1px solid #34373d;border-radius:14px;padding:12px}
+#home[data-v1180] #profile-menu .v11-record-head small{font:600 12px/1.3 system-ui,sans-serif;color:#b8bbc0}
+#home[data-v1180] #profile-menu .v11-record-head b{font-size:14px;overflow-wrap:anywhere}
+#home[data-v1180] #profile-menu .v11-record-grid b{font-size:clamp(15px,5vw,23px);overflow-wrap:anywhere}
+#home[data-v1180] #profile-menu .v11-record-grid small{font-size:11px}
+#home[data-v1180] #profile-menu .v11-record-grid>div{min-width:0;padding:11px 2px}
+#home[data-v1180] #profile-menu .v11-ranked{padding:12px;background:#2b2822}
+#home[data-v1180] #profile-menu .v11-ranked b{font-size:17px}
+#home[data-v1180] #profile-menu .v11-profile-detail{font-size:12px;margin:10px 0 4px;line-height:1.45}
+#home[data-v1180] #profile-menu .v11-mastery{padding:7px 0 0}
+#home[data-v1180] #profile-menu .v11-mastery summary{min-height:40px;display:list-item;align-content:center;font-size:13px}
+#home[data-v1180] #profile-menu .v11-mastery p{margin:4px 0 8px;line-height:1.45}
+#home[data-v1180] #profile-menu .profile-secondary{display:grid;gap:10px;min-width:0}
+#home[data-v1180] #profile-menu .profile-secondary>p.muted{margin:0;font-size:12px;line-height:1.45}
+#home[data-v1180] #profile-menu #cloud-dialog{display:grid;gap:10px}
+#home[data-v1180] #profile-menu #cloud-status{font-size:13px;margin:0}
+#home[data-v1180] #profile-menu #cloud-dialog h2{color:#f1f2f3}
+#home[data-v1180] #profile-menu .profile-cloud-info>summary{min-height:32px;align-content:center;color:#b6bac0;cursor:pointer;font-size:12px}
+#home[data-v1180] #profile-menu #profile-passives{margin:0;padding:11px;background:#202226;border:1px solid #34373d;border-radius:12px}
+#home[data-v1180] #profile-menu #profile-passives p{margin:4px 0 0;line-height:1.4}
+#home[data-v1180] #profile-menu .profile-account-details{border:1px solid #34373d;padding:0 12px 8px;border-radius:12px;min-width:0}
+#home[data-v1180] #profile-menu .profile-account-details>summary{font-size:14px;font-weight:650;cursor:pointer;color:#f1f2f3;min-height:44px;align-content:center}
+#home[data-v1180] #profile-menu .profile-account-details>label{display:block;margin-bottom:6px}
+#home[data-v1180] #profile-menu .profile-account-details>.row{margin-bottom:5px;gap:8px}
+@media(max-width:699px){
+ #home[data-v1180] #profile-menu .v1225-medal-details{grid-row:3}
+}
+@media(min-width:700px){
+ #home[data-v1180] #profile-menu>.panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+ #home[data-v1180] #profile-menu .v1225-profile-identity{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:18px;gap:24px}
+ #home[data-v1180] #profile-menu #profile-hero-name{font-size:24px}
+ #home[data-v1180] #profile-menu #profile-hero-rank{font-size:14px}
+ #home[data-v1180] #profile-menu #profile-stats{padding:16px}
+ #home[data-v1180] #profile-menu .v11-record-grid b{font-size:23px}
+ #home[data-v1180] #profile-menu .v11-record-grid small{font-size:12px}
+ #home[data-v1180] #profile-menu .v11-record-head b,#home[data-v1180] #profile-menu .v11-ranked b{font-size:16px}
+ #home[data-v1180] #profile-menu .profile-secondary{gap:12px}
+ #home[data-v1180] #profile-menu .v1225-medal-details,#home[data-v1180] #profile-menu .profile-account-details{grid-column:1/-1}
+ #home[data-v1180] #profile-menu #medal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1000px){#home[data-v1180] #profile-menu #medal-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}

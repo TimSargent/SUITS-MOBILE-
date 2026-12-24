@@ -1,5 +1,5 @@
 import {aiMark} from './stratos-brand-v1107.mjs';
-import {mountCommandCenter,commandItems} from './command-center-v1115.mjs?v=1225';
+import {mountCommandCenter,commandItems} from './command-center-v1115.mjs?v=1226';
 import {difficultyMultiplier} from './progression-v1104.mjs?v=1158';
 import {intelAdvice,retainIntelToast} from './boffin-intel-v1115.mjs';
 import {factionColor} from './battle-ui-v1029.mjs';
@@ -85,17 +85,21 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  // Consolidate the original progression controls into the one live Player Profile.
  // Preserve the actual nodes (including cloud sync, backup and medal IDs).
  const profilePanel=$('profile-menu').querySelector(':scope > .panel');
- const profileLabel=$('profile-label'),identity=document.createElement('p');
- identity.id=profileLabel.id;identity.className='v1225-profile-identity';identity.textContent=profileLabel.textContent;profileLabel.removeAttribute('id');profileLabel.textContent='Player Profile';profilePanel.prepend(identity);
- const history=document.createElement('a');history.className='v11-row-link v1225-history';history.href='./multiplayer-v100.html?v=1225#history';history.innerHTML=icon('users')+'<span><b>Multiplayer match history</b><small>Ranked skill and recent online matches</small></span>'+icon('chev');
+ const profileLabel=$('profile-label'),identity=document.createElement('section');
+ identity.id=profileLabel.id;identity.className='v1225-profile-identity';identity.innerHTML='<div class="profile-hero-person"><span class="v11-emblem">'+icon('user')+'</span><div><div id="profile-hero-name"></div><div id="profile-hero-rank"></div></div></div><div class="profile-hero-progress"><div class="row"><b id="profile-hero-level"></b><small id="profile-hero-total"></small></div><div class="xp-track" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100"><i></i></div><small id="profile-hero-next"></small></div>';profileLabel.removeAttribute('id');profileLabel.textContent='Player Profile';profilePanel.prepend(identity);
+ const history=document.createElement('a');history.className='v11-row-link v1225-history';history.href='./multiplayer-v100.html?v=1226#history';history.innerHTML=icon('users')+'<span><b>Multiplayer match history</b><small>Ranked skill and recent online matches</small></span>'+icon('chev');
  const medalGallery=$('medal-gallery'),medalDetails=document.createElement('details');
  medalDetails.className='v1225-medal-details';medalDetails.innerHTML='<summary>Combat medals</summary>';medalGallery.querySelector(':scope > .row').remove();medalGallery.classList.remove('menu-content');medalDetails.append(medalGallery);
  const cloud=$('cloud-dialog');cloud.classList.remove('menu-content');
  // Reuse the actual export button beside Sync now, not a second backup or sync handler.
  const exportButton=$('export-profile'),arsenalButton=$('open-store'),oldActions=exportButton.parentElement;
  const cloudActions=document.createElement('div');cloudActions.className='v1225-cloud-actions';cloudActions.append($('cloud-retry'),exportButton);cloud.append(cloudActions);oldActions.before(arsenalButton);oldActions.remove();
- profilePanel.querySelector(':scope > p.muted').textContent='Standard 15 HP matches earn XP; custom HP is practice.';
- profilePanel.append(history,medalDetails,cloud);
+ const practiceNote=profilePanel.querySelector(':scope > p.muted');practiceNote.textContent='Standard 15 HP matches earn XP; custom HP is practice.';
+ const accountDetails=document.createElement('details');accountDetails.className='profile-account-details';accountDetails.innerHTML='<summary>Account details</summary>';
+ accountDetails.append(profilePanel.querySelector('label[for=nickname]'),$('nickname').parentElement);
+ const cloudInfo=document.createElement('details');cloudInfo.className='profile-cloud-info';cloudInfo.innerHTML='<summary>About cloud saves</summary>';cloudInfo.append(cloud.querySelector('p:not([id])'));cloud.append(cloudInfo);
+ const secondary=document.createElement('div');secondary.className='profile-secondary';secondary.append(history,cloud,$('profile-passives'),arsenalButton,practiceNote);
+ profilePanel.append($('profile-stats'),secondary,medalDetails,accountDetails);
  // Retired rows do not participate in routing, focus or the accessibility tree.
  for(const id of ['medal-nav','cloud-nav','customization-nav'])$(id).closest('.match-menu').remove();
  const prefs=document.createElement('div');for(const [key,label] of [['motion','Menu animations'],['haptics','Haptic feedback']]){const row=document.createElement('div');row.className='row v11-pref-row';const text=document.createElement('span');text.textContent=label;const b=document.createElement('button');b.type='button';const update=()=>{b.setAttribute('aria-pressed',String(pref(key)));b.textContent=pref(key)?'On':'Off'};update();b.onclick=()=>{try{localStorage.setItem('suits.ui.'+key,pref(key)?'off':'on')}catch{}document.body.classList.toggle('no-ui-motion',!pref('motion'));update()};row.append(text,b);prefs.append(row)}$('gameplay-settings').insertBefore(prefs,$('test-sound-effects'));
@@ -125,7 +129,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
    const img=career.querySelector(selector);img.hidden=true;img.onload=null;img.onerror=null;if(art[i]){const src=art[i];img.onload=()=>{if(lastArtKey===artKey&&img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src;if(img.complete&&img.naturalWidth>0)img.hidden=false}else img.removeAttribute('src');
   }
  }
- decorate('multiplayer-nav','users','Multiplayer','');const presence=$('active-players');presence.classList.add('v1182-presence');$('multiplayer-nav').querySelector('.v11-menu-copy').append(presence);decorate('competitive','target','Competitive','Test your strategy');decorate('rules-nav','training','Training Academy');decorate('profile-nav','user','Player Profile','Rank, XP, service record and cloud progression');
+ decorate('multiplayer-nav','users','Multiplayer','');const presence=$('active-players');presence.classList.add('v1182-presence');$('multiplayer-nav').querySelector('.v11-menu-copy').append(presence);decorate('competitive','target','Competitive','Test your strategy');decorate('rules-nav','training','Training Academy');decorate('profile-nav','user','Player Profile','Rank, stats, medals and cloud saves');
  const settingsLabel=$('debrief-setting-label');decorate('settings-nav','settings','Gameplay settings','Audio and display preferences');settingsLabel.hidden=true;$('settings-nav').append(settingsLabel);
  const header=$('pull-surface').firstElementChild;header.classList.add('v11-header','v1180-header');const brand=document.createElement('div');brand.className='v11-brand';brand.append(header.querySelector('h1'),$('game-version'));header.prepend(brand);
  const marks=document.createElement('span');marks.className='v1180-marks';marks.setAttribute('aria-hidden','true');marks.innerHTML='<i>♦</i><i>♣</i><i>♥</i><i>♠</i>';header.append(marks);

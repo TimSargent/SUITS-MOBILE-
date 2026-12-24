@@ -70,15 +70,26 @@ try{
    await page.locator('#profile-nav').click();
    const panel=page.locator('#profile-menu');
    await panel.waitFor();
-   assert.match(await panel.locator('#profile-label').innerText(),/QA Commander.*1024 XP/);
+   assert.match(await panel.locator('#profile-label').innerText(),/QA Commander[\s\S]*1024 XP/);
    assert.match(await panel.locator('#v11-dossier-record').innerText(),/42–27/);
    await page.waitForFunction(()=>document.querySelector('#v11-dossier-record').textContent.includes('1340 rating'),null,{timeout:15000});
    assert.equal(await page.locator('#v11-dossier-record').count(),1);
+   assert.equal(await panel.locator('#profile-hero-level').innerText(),'Level 2');
+   assert.match(await panel.locator('#profile-hero-next').innerText(),/524 \/ 575 XP/);
+   const [stats,tools]=await Promise.all([panel.locator('#profile-stats').boundingBox(),panel.locator('.profile-secondary').boundingBox()]);
+   if(w>=700){assert.ok(tools.x>=stats.x+stats.width+8&&Math.abs(tools.y-stats.y)<3,JSON.stringify({name,stats,tools}))}
+   else assert.ok(tools.y>=stats.y+stats.height,JSON.stringify({name,stats,tools}));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   await pause(page);await page.screenshot({path:out+'/'+name+'-dashboard.png',animations:'disabled'});
    const mastery=panel.locator('.v11-mastery');
    await mastery.locator('summary').click();
    assert.match(await mastery.innerText(),/Diamonds · 500 mastery XP/);
    await panel.locator('.v1225-medal-details summary').click();
    assert.match(await panel.locator('.medal-tile.earned').first().innerText(),/First Strike[\s\S]*8×/);
+   await panel.locator('.v1225-medal-details summary').evaluate(e=>e.scrollIntoView({block:'start'}));
+   await page.screenshot({path:out+'/'+name+'-medals.png',animations:'disabled'});
+   await panel.locator('.v1225-medal-details summary').click();
+   await panel.locator('.profile-account-details summary').click();assert.equal(await panel.locator('#nickname').inputValue(),'QA Commander');await panel.locator('.profile-account-details summary').click();
    assert.match(await panel.locator('.v1225-history').getAttribute('href'),/#history$/);
    assert.equal(await page.locator('#cloud-status,#cloud-retry,#export-profile').count(),3);
    const before=await page.evaluate(()=>window.fixtureSyncCalls||0);

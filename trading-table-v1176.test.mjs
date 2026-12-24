@@ -45,6 +45,6 @@ test('Trading Table lives in the Collection tab with saved decks and owned cards
  assert.equal((home.match(/id="trading-nav"/g)||[]).length,1);
  assert.match(menu,/append\(tradingSummary\)/);
  assert.match(css,/\[data-page=collection\]/);
- assert.match(home,/suits-live-v1180\.mjs\?v=1225/);
- assert.match(home,/suits-home-v1180\.css\?v=1225/);
+ assert.match(home,/suits-live-v1180\.mjs\?v=1226/);
+ assert.match(home,/suits-home-v1180\.css\?v=1226/);
 });

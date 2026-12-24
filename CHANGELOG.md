@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.26 — Responsive Player Profile (2026-12-24)
+
+- A compact commander card shows rank, level, XP and progress to the next level.
+- The profile uses a two-column dashboard on tablets, with career and ranked statistics beside match history and cloud tools. On phones, details remain scrollable.
+- Combat medals and account details stay accessible. No progression, account or gameplay rules changed.
+
 ## v1.2.25 — Unified Player Profile (2026-12-24)
 
 - Player Profile combines rank, XP, faction mastery, career and ranked records, combat medals and multiplayer history.
