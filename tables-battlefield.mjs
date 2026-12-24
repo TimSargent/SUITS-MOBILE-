@@ -1,3 +1,4 @@
+import {captureRecallFlight} from './recall-deployment-ui.mjs';
 import {syncPlatformBattle,destroyPlatformBattle} from './platform-battlefield-v1223.mjs?v=1224';
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1201';
@@ -117,7 +118,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    txt(enemyHeader.querySelector('h2'),nextFocus?screenName(op.id):'Enemy deployment');txt(enemyHidden,nextFocus?'TARGET LOCKED':Number.isInteger(op.handCount)?op.handCount+' cards hidden':op.cardsLeft+' cards remaining');
    const prompt=alerts.find(x=>x.prompt)?.prompt||'';txt(handTitle,(prompt.startsWith('DEPLOY A DIFFERENT')?'DEPLOY A DIFFERENT CARD':prompt||'Your hand')+' · '+m.ownHand.length+' cards');handTitle.classList.toggle('combat-ability-action',!!prompt);
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
-   hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length));
+   hand.style.setProperty('--v11-count',Math.max(1,m.ownHand.length+Number(!!m.recallDeployment)));
    const advice=a.meta.querySelector('#table-duel-advice');if(advice)advice.closest('.v11-advice').hidden=!advisorEnabled();if(advice&&advisorEnabled())txt(advice,m.phase==='reveal'?'Review your engagement result.':m.turn===s.me?'Choose a card to deploy. Consider your faction bonus.':(m.engagementReady?'Your deployments are complete.':m.turn?name(m.turn)+' is deploying.':'Waiting for target locks.'));
    layoutBattle(duel);for(const seat of [a,b])seat.field.style.setProperty('--v11-count',nextFocus?Math.max(a.slots.length,b.slots.length):seat.slots.length);
    if(timer.parentElement!==duelClock)duelClock.append(timer);duelClock.hidden=false;
@@ -226,11 +227,15 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(confirmed){pending.flight?.settle(players.get(s.me).slots[pending.slot].firstElementChild);pending=null}
    else if(m.round!==pending.round||m.phase==='finished'||me.eliminated||(m.version>pending.version&&(!m.parallelCombat||m.turnToken!==pending.turnToken))){pending.flight?.remove();pending=null}
   }
+  hand.querySelector('.recall-deployment-card')?.remove();
   const desired=m.phase==='finished'||me.eliminated?[]:m.ownHand;
   const occurrences={},keys=desired.map(rank=>rank+':'+(occurrences[rank]=(occurrences[rank]||0)+1));
   for(const [key,n] of handCards){if(!keys.includes(key)){n.remove();handCards.delete(key)}}
   for(let i=0;i<desired.length;i++){const rank=desired[i],key=keys[i];let n=handCards.get(key);const style=me.ability==='swarm-ascendancy'?(rank===106?'swarm-boost':rank===108?'swarm-blocked':''):'';if(n&&n.dataset.unitStyle!==style){n.remove();handCards.delete(key);n=null}if(!n){n=card(rank,me.faction,style);n.dataset.unitStyle=style;n.type='button';n.onclick=()=>deploy(rank,n);handCards.set(key,n)}hand.append(n)
    n.classList.toggle('swarm-blocked',me.ability==='swarm-ascendancy'&&rank===108);n.disabled=locked||m.phase!=='combat'||m.turn!==s.me||!!(m.ownLegal&&!m.ownLegal.includes(rank));n.classList.toggle('pending-card',pending?.node===n);
+  }
+  if(m.phase==='combat'&&m.recallDeployment){
+   const r=m.recallDeployment,b=makeButton('',()=>recallCard(r),'card table-rank recall-deployment-card');b.dataset.action='recall-deploy';b.setAttribute('aria-label','Recall Card');b.innerHTML='<span aria-hidden="true">↶</span><strong>Recall Card</strong>';b.disabled=locked;hand.insertBefore(b,hand.children[r.index]??null);
   }
   const text=m.phase==='finished'?(m.draw?drawTitle(m).toUpperCase():name(m.winner)+' WINS'):m.phase==='reveal'?'TARGETS DECLASSIFIED':me.eliminated?'SPECTATING':m.phase==='command'?(me.commandLocked?'COMMAND LOCKED · STANDBY':'SELECT CP ABILITY OR SAVE'):m.phase==='targeting'?(me.targetLocked?'TARGET LOCKED · '+screenName(m.ownTarget):selection?'CONFIRM YOUR TARGET':'TAP AN OPPONENT TO TARGET'):m.turn===s.me?'YOUR TURN — DEPLOY':m.engagementReady?'ENGAGEMENT READY · WAITING FOR TABLE':m.turn?name(m.turn)+' IS DEPLOYING':'WAITING FOR TABLE';
   const handPrompt=m.phase==='combat'?alerts.find(x=>x.prompt)?.prompt:'';txt(status,board.dataset.unified!=='true'&&handPrompt?handPrompt:text);txt(clockLabel,({command:'COMMAND',targeting:'TARGET',reaction:'ABILITY',combat:'COMBAT',reveal:'RESOLVE',finished:'COMPLETE'}[m.phase]));if(board.dataset.unified==='true'){txt(phase,m.phase==='combat'?(m.turn===s.me?'Your turn':m.engagementReady?'Engagement ready':m.turn?name(m.turn)+' is deploying':'Waiting for table'):m.phase==='reveal'?'Engagement resolved':text);phase.className='turn-chip '+(m.phase==='combat'&&m.turn===s.me?'live':'')}else phase.className='';status.classList.toggle('your-turn',m.phase==='combat'&&m.turn===s.me&&!locked);
@@ -299,6 +304,12 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
  async function dispatch(body){
   if(locked||dead)return;locked=true;update(current);
   try{return await send(body)}finally{locked=false;if(!dead)update(current)}
+ }
+ async function recallCard(r){
+  if(locked||dead||!current.match.recallDeployment)return;
+  const source=players.get(current.me)?.slots[r.slot]?.firstElementChild,animate=captureRecallFlight(source,motion());
+  const ok=await dispatch({action:'recall-deploy'});
+  if(ok&&!dead&&ownPlayer().played.length===r.slot&&current.match.ownHand[r.index]===r.rank)animate(hand.children[r.index]);
  }
  async function deploy(rank,n){
   if(locked||dead||current.match.phase!=='combat'||current.match.turn!==current.me||!current.match.ownHand.includes(rank)||current.match.ownLegal&&!current.match.ownLegal.includes(rank))return;

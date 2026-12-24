@@ -81,6 +81,7 @@ function refreshCombatClock(s){
  s.turn=pending[0]?.turn??null;s.deadline=pending[0]?.deadline??null;
 }
 function beginCombatTurns(s,now){
+ delete s.recallDeployment;
  s.phase='combat';
  if(!s.parallelCombat){
   const alive=activePlayers(s),lead=alive.find(p=>p.id===s.leader&&canDeploy(p))||alive.find(canDeploy);
@@ -257,7 +258,7 @@ function resolveEngagement(s,now){
  if(s.specialized)result.abilityEvents=copy(s.abilityEvents??[]);s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
  s.winner=out.winner;s.draw=out.draw;
 }
-function deploy(s,id,rank,now){
+function deployTableCard(s,id,rank,now){
  check(s.phase==='combat'&&deploymentTurn(s,id),'Not your deployment turn');
  const p=player(s,id);check(p&&!p.eliminated&&canDeploy(p)&&Number.isInteger(rank)&&p.hand.includes(rank)&&allowedRank(p,rank),'Card unavailable');
  p.hand.splice(p.hand.indexOf(rank),1);if(s.specialized){putCard(s,p,rank);releaseReserved(s,id);afterDeployment(s,id,now);return}p.played.push(rank);if(isAlien(p)&&rank===QUEEN&&p.deck.length)p.hand.push(p.deck.pop());
@@ -265,6 +266,34 @@ function deploy(s,id,rank,now){
  if(activePlayers(s).every(q=>!canDeploy(q))){resolveEngagement(s,now);return}
  const next=nextSeat(s,seatIndex(s,id),q=>canDeploy(q));
  check(next,'No eligible deployment seat');s.turn=next.id;s.deadline=now+TABLE_TIMERS.card;
+}
+const recallGroup=(s,id)=>s.parallelCombat?combatGroup(s,id):s;
+const recallMembers=(s,id)=>s.parallelCombat?(combatGroup(s,id)?.ids??[]):s.active;
+const recallPlayers=(s,id)=>s.players.filter(p=>recallMembers(s,id).includes(p.id));
+const recallEffects=s=>JSON.stringify([s.abilityEvents,s.cpEffectEvents,s.reactions]);
+function clearTableRecall(s,id){const g=recallGroup(s,id);if(g)delete g.recallDeployment}
+function deploy(s,id,rank,now,manual=false){
+ const group=recallGroup(s,id),p=player(s,id),index=p?.hand.indexOf(rank),slot=p?.played.length;
+ const previous=structuredClone(p),before=structuredClone(recallPlayers(s,id)),effects=recallEffects(s),oldLast=lastDeployment(s,id),deadline=deploymentDeadline(s,id),round=s.round;
+ clearTableRecall(s,id);deployTableCard(s,id,rank,now);
+ if(!manual||s.phase!=='combat'||s.round!==round||!group||s.parallelCombat&&group.turn===id||!s.parallelCombat&&s.turn===id||!deploymentDeadline(s,id))return;
+ const expected=before.find(q=>q.id===id);expected.hand.splice(index,1);expected.played.push(rank);
+ if(s.specialized){(expected.owners??=[]).push(id);(expected.originalPlayed??=[]).push(rank)}
+ if(JSON.stringify(before)!==JSON.stringify(recallPlayers(s,id))||effects!==recallEffects(s))return;
+ group.recallDeployment={id,index,slot,rank,round,deadline,previous,oldLast,after:JSON.stringify(recallPlayers(s,id)),token:group.token};
+}
+function tableRecallView(s,id,now=null){
+ const group=recallGroup(s,id),m=group?.recallDeployment;
+ if(s.phase!=='combat'||!m||m.id!==id||m.round!==s.round||group.token!==m.token||JSON.stringify(recallPlayers(s,id))!==m.after||now!==null&&now>=m.deadline)return null;
+ return {index:m.index,slot:m.slot,rank:m.rank,token:m.token};
+}
+function recallTableCard(s,id,now){
+ check(tableRecallView(s,id,now),'Recall window closed');
+ const group=recallGroup(s,id),m=group.recallDeployment,deadline=deploymentDeadline(s,id);
+ s.players[s.players.findIndex(p=>p.id===id)]=m.previous;
+ group.lastDeployment=m.oldLast??null;group.turn=id;group.deadline=Math.min(deadline,m.deadline);
+ if(s.parallelCombat){group.token=s.version+1;refreshCombatClock(s)}
+ delete group.recallDeployment;
 }
 function commit(s,now){s.version++;s.updatedAt=now;return s}
 // Rebase concurrent independent choices only within the same round and phase.
@@ -276,6 +305,11 @@ export function rebaseTableAction(state,actor,action){
   if(action.version===state.version&&action.turnToken==null)return action;
   if(action.round!==state.round||action.phase!==state.phase||action.turnToken!==g.token)return null;
   return {...action,version:state.version};
+ }
+ if(action.type==='recall-deploy'){
+  const m=tableRecallView(state,actor);
+  if(!m||action.round!==state.round||action.phase!==state.phase||state.parallelCombat&&action.turnToken!==m.token)return null;
+  return state.parallelCombat?{...action,version:state.version}:action.version===state.version?action:null;
  }
  if(action.version===state.version)return action;
  if(!['target','command'].includes(action.type)||action.round!==state.round||action.phase!==state.phase)return null;
@@ -296,7 +330,7 @@ export function applyTableAction(state,actor,action,now){
   const locked=lockTableTarget(s,actor,action.target);
   s.targets=locked.targets;s.phase=locked.phase;
   if(s.phase==='combat')enterCombat(s,now);
- }else if(action.type==='play'){deploy(s,actor,action.rank,now)}else if(s.specialized&&action.type==='react'){react(s,actor,action,now)}else if(s.specialized&&['fuse','infiltrate','reserve'].includes(action.type)){specialDeploy(s,actor,action,now)}
+ }else if(action.type==='recall-deploy'){recallTableCard(s,actor,now)}else if(action.type==='play'){deploy(s,actor,action.rank,now,true)}else if(s.specialized&&action.type==='react'){react(s,actor,action,now)}else if(s.specialized&&['fuse','infiltrate','reserve'].includes(action.type)){clearTableRecall(s,actor);specialDeploy(s,actor,action,now)}
  else throw Error('Unsupported match action');
  if(typeof action.requestId==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(action.requestId)){s.receipts=(s.receipts??[]).filter(x=>x.actor!==actor||x.id!==action.requestId).slice(-39);s.receipts.push({actor,id:action.requestId})}
  return commit(s,now);
@@ -320,7 +354,7 @@ export function advanceTableClock(state,now,rng){
   s.phase='combat';enterCombat(s,now);
  }else if(s.phase==='reaction'){const q=s.reactions[0],v=reactionView(s,q.chooser);react(s,q.chooser,{rank:v.ranks?.[0],other:v.enemySlots?.[0]?.slot??v.enemyRanks?.[0],slot:v.slots?.[0]?.slot},now)
  }else if(s.phase==='combat'){
-  const due=s.parallelCombat?s.combatGroups.find(g=>g.turn&&g.deadline<=now)?.turn:s.turn;const p=player(s,due);check(p,'No timeout card available');if(s.specialized&&!p.hand.some(r=>allowedRank(p,r))&&p.ability==='symbiosis'){const ranks=[...new Set(p.spent)];specialDeploy(s,p.id,{type:'fuse',rank:ranks[0],other:ranks[1]},now);return commit(s,now)}
+  const due=s.parallelCombat?s.combatGroups.find(g=>g.turn&&g.deadline<=now)?.turn:s.turn;const p=player(s,due);check(p,'No timeout card available');if(s.specialized&&!p.hand.some(r=>allowedRank(p,r))&&p.ability==='symbiosis'){const ranks=[...new Set(p.spent)];clearTableRecall(s,p.id);specialDeploy(s,p.id,{type:'fuse',rank:ranks[0],other:ranks[1]},now);return commit(s,now)}
   const rank=p.hand.filter(r=>allowedRank(p,r)).sort((a,b)=>cardValue(p,a)-cardValue(p,b)||a-b)[0];deploy(s,p.id,rank,now);
  }else if(s.phase==='reveal'){
   if(s.result.finished){s.phase='finished';s.deadline=null}
@@ -344,7 +378,7 @@ export function tableMatchView(s,viewer){
  const localDeadline=s.parallelCombat&&s.phase==='combat'?(group?.deadline??null):s.deadline;
  const last=lastDeployment(s,viewer);
  const cpStatuses=tableAbilityStatuses(s,viewer);
- return {cpStatuses,engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
+ return {...(tableRecallView(s,viewer)?{recallDeployment:tableRecallView(s,viewer)}:{}),cpStatuses,engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
  fog:{active:s.round===1,cap:denseFogCap(s.round,s.startingHp,s.fog)},
  players:s.players.map(p=>({id:p.id,faction:p.faction,life:p.life,cardsLeft:cardsLeft(p),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.spent.length,played:[...p.played],cardValues:p.played.map((r,i)=>cardValue(p,r,i)),eliminated:p.eliminated,eliminationReason:p.eliminationReason,targetLocked:Object.hasOwn(s.targets,p.id),...(s.arsenal?{cp:visibleCp(s,p,p.id,viewer,cpStatuses),commandLocked:Object.hasOwn(s.commands??{},p.id),ability:p.id===viewer?p.ability:null,limit:p.id!==viewer&&!isAlien(p)&&p.played.length<=3?Math.min(3,limit(p)):limit(p)}:{})})),
  ...(s.arsenal?{arsenal:true,ownAbilities:s.phase==='command'&&!own.eliminated&&!Object.hasOwn(s.commands,viewer)?commandOptions(own,s):[],ownLegal:mappedLegal(own)}:{}),

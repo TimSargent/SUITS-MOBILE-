@@ -219,7 +219,7 @@ function applyDeployment(s,i,r,rng,deployed=r){
 
  return queen&&!p.cancelledQueen;
 }
-export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
+function deployCore(s,i,r,rng,deployed){
  if(s.reactionPending||s.universalPending||s.symbiosisPending||s.sabotagePending||s.undyingRootsPending||!s.players[i]||!canDeployRank(s.players[i],r))return false;
  if(!s.cfg.universal&&!asymmetricMatch(s)&&!shortEngagement(s)&&!s.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability)))return playClassic(s,i,r,deployed);
  if(s.phase!=='play'||s.turn!==i)return false;
@@ -228,6 +228,45 @@ export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
  p.hand.splice(k,1);
  const queen=applyDeployment(s,i,r,rng,deployed);
  advanceAlienTurn(s,queen?i:1-i);
+ return true;
+}
+// An ordinary deployment may be recalled until another committed combat action.
+ // Snapshots remain server-side; only hand and field indices are projected to the owner.
+const recallState=s=>{const {recallDeployment,clock,trace,...state}=s;return JSON.stringify(state)};
+export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
+ if(!s.cfg.recallDeployment)return deployCore(s,i,r,rng,deployed);
+ const p=s.players[i],index=p?.hand.indexOf(r)??-1,slot=p?.played.length??-1;
+ const before=structuredClone(s),events=before.trace?.events.length;
+ const ok=deployCore(s,i,r,rng,deployed);
+ if(!ok)return false;
+ delete s.recallDeployment;
+ if(index<0||deployed!==r||s.phase!=='play'||s.round!==before.round||s.turn===i||s.reactionPending||s.universalPending||s.symbiosisPending||s.sabotagePending||s.undyingRootsPending)return true;
+ const expected=structuredClone(before),q=expected.players[i];
+ q.hand.splice(index,1);q.played.push(r);
+ if(q.allInCards)q.allInCards.push(r);
+ recordSignaturePlay(q,printed(r),expected.cfg);
+ if(expected.cfg.infiltration)expected.lastDeployment={side:i};
+ const opponent=expected.players[1-i];
+ if(!q.hand.includes(r)||!expected.cfg.universal&&!asymmetricMatch(expected)&&!shortEngagement(before)&&!before.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability)))opponent.revealed=opponent.revealed.filter(x=>x!==r);
+ else{const k=opponent.revealed.indexOf(r);if(k>=0)opponent.revealed.splice(k,1)}
+ expected.turn=s.turn;
+ const traceOK=events===undefined||s.trace?.events.length===events&&events>=160||s.trace?.events.length===events+1&&s.trace.events.at(-1)?.kind==='deploy';
+ if(!traceOK||recallState(expected)!==recallState(s))return true;
+ s.recallDeployment={side:i,index,slot,rank:r,round:s.round,previousPlayers:before.players,previousLast:before.lastDeployment,traceLength:events,after:recallState(s),afterTrace:s.trace?.events.length};
+ return true;
+}
+export function recallDeploymentView(s,i){
+ const m=s.recallDeployment;
+ if(!m||m.side!==i||s.phase!=='play'||s.round!==m.round||s.turn===i||recallState(s)!==m.after||s.trace?.events.length!==m.afterTrace)return null;
+ return {index:m.index,slot:m.slot,rank:m.rank};
+}
+export function recallDeployedCard(s,i){
+ if(!recallDeploymentView(s,i))return false;
+ const m=s.recallDeployment;
+ s.players=m.previousPlayers;
+ if(m.previousLast===undefined)delete s.lastDeployment;else s.lastDeployment=m.previousLast;
+ if(m.traceLength!==undefined)s.trace.events.length=m.traceLength;
+ s.turn=i;delete s.recallDeployment;
  return true;
 }
 export function canArmSabotage(s,side,ownRank){

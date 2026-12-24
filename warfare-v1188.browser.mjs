@@ -49,6 +49,11 @@ try{
     multiplayer:async payload=>{
      window.__submittedActions??=[];window.__submittedActions.push(payload);
      // A target accepted by the authoritative server returns a new match view.
+     if(payload.action==='recall-deploy'){
+      const m=window.__visualMatch,updated=structuredClone(m),r=updated.state.recallDeployment,p=updated.state.players[m.me];
+      if(!r)throw Error('Recall window closed');p.played.splice(r.slot,1);p.hand.splice(r.index,0,r.rank);p.handCount=p.hand.length;p.legalRanks=[...p.hand];
+      updated.version++;updated.state.turn=m.me;updated.state.actionRequired=true;delete updated.state.recallDeployment;window.__visualMatch=updated;return {match:updated};
+     }
      if(payload.action==='universal-choice'){
       const m=window.__visualMatch;
       const updated={...m,version:m.version+1,state:{...m.state,universalReaction:null,clock:{...m.state.clock,stage:'combat'}}};
@@ -210,6 +215,19 @@ try{
   assert.match(await page.locator('.card-inspector .crystal-face img').getAttribute('src'),/\/10\.webp$/);
   await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
  });
+ for(const [width,height] of [[390,844],[768,1024],[1024,768]]){
+  await page.setViewportSize({width,height});
+  await capture('deployment-recall-'+width+'x'+height,async()=>{
+   const m=fixture('combat',{turn:1,actionRequired:false,recallDeployment:{index:1,slot:1,rank:13},players:[{...own,hand:[2,6,9],legalRanks:[],handCount:3},enemy]});
+   await render(m);const row=page.locator('.panel.hand .cards').last(),b=row.locator('.recall-deployment-card');await b.waitFor({state:'visible'});
+   assert.equal(await b.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await row.locator('.card').count(),4);const r=await b.boundingBox();assert.ok(r.width>=32&&r.height>=42&&r.x>=0&&r.x+r.width<=width+1);
+   await page.screenshot({path:resolve(captureDir,'recall-available-'+width+'x'+height+'.png'),animations:'disabled'});
+   await b.click();await row.locator('[data-action="play:13"]').waitFor({state:'visible'});assert.equal(await row.locator('[data-action="play:13"]').evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await b.count(),0);
+   assert.equal(await page.evaluate(()=>window.__submittedActions.at(-1).action),'recall-deploy');
+   return {slot:1,returned:true};
+  });
+ }
+ await page.setViewportSize({width:390,height:844});
  await capture('boomerang-replacement',async()=>{
   await render(fixture('combat',{universalEvents:[{kind:'boomerang',actor:1,target:0,rank:-1032392}],cpStatuses:[{id:'boomerang',state:'resolved',side:1,title:'ENEMY BOOMERANG ACTIVATED',detail:'CARD RETURNED'}]}));
   assert.equal(await page.locator('.combat-ability-next').count(),0);assert.match(await page.locator('.hand h2').innerText(),/DEPLOY A DIFFERENT CARD/);

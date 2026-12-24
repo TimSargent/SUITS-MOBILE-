@@ -55,7 +55,7 @@ Deno.serve(async(req:Request)=>{
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }
-  if(!['view','target','play','command','react','fuse','infiltrate','reserve'].includes(b.action))return reply({error:'Unsupported action'},400);
+  if(!['view','target','play','recall-deploy','command','react','fuse','infiltrate','reserve'].includes(b.action))return reply({error:'Unsupported action'},400);
   let m=await getMatch(room);if(!member(m,uid))return reply({error:'Match unavailable'},404);
   // Refresh overdue state on any authenticated request. A concurrent write wins exactly once.
   for(let attempt=0;attempt<3;attempt++){

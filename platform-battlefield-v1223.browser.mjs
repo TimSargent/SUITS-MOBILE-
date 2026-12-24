@@ -17,6 +17,7 @@ const hook=`
  s.round=3;s.phase='play';s.turn=0;s.leader=0;const [a,b]=s.players;
  Object.assign(a,{played:[13,9],hand:[14,11,4],life:11,cp:8,discard:[2,3,5,6,7,8],deck:[10,12]});
  Object.assign(b,{played:[12,8],hand:[14,10,11],life:10,cp:5,discard:[2,3,4,5,6,7],deck:[9,13]});
+ if(new URL(location.href).searchParams.has('recallFixture')){s.cfg.recallDeployment=true;a.played=[13];a.hand=[14,11,4,8];b.played=[12];b.hand=[14,10,11,7];window.freezeRecall=()=>clearTimeout(timer);window.recallOpponent=()=>{clearTimeout(timer);roundPlay(1,b.hand[0]);render();clearTimeout(timer)}}
  s.log=[{round:1,scores:[27,22],damage:[0,5],life:[15,10]},{round:2,scores:[22,26],damage:[4,0],life:[11,10]}];
  matchId='platform-match-fixture';beginTrace(s,'test');matchCards=[];profile.nickname='Commander';home=false;
  document.body.classList.add('suits-v11');delete document.body.dataset.tutorial;document.body.dataset.screen='combat';
@@ -67,6 +68,22 @@ try{
    await page.waitForFunction(()=>window.platformState().played===3||window.platformState().result!==null,null,{timeout:5000});
    assert.deepEqual(errors,[]);
    await page.screenshot({path:output+'/'+kind+'-played.png',animations:'disabled'});
+   if(['compact','tablet','tablet-landscape'].includes(kind)){
+    await page.goto(base+'/accounts-v070.html?tutorial=basics&platformFixture=1&recallFixture=1');
+    await page.waitForFunction(()=>window.platformFixtureReady===true);
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#game img')].map(i=>i.decode().catch(()=>{})))});
+    const row=page.locator('.panel.hand .cards').last(),card=row.locator('button[data-action="play:11"]'),before=await card.boundingBox();
+    await card.click();const recall=row.locator('.recall-deployment-card');await recall.waitFor({state:'visible'});await page.evaluate(()=>window.freezeRecall());
+    assert.equal(await recall.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await row.locator('.card').count(),4);
+    const box=await recall.boundingBox();assert.ok(Math.abs(box.width-before.width)<3&&Math.abs(box.height-before.height)<3,JSON.stringify({box,before}));
+    await page.screenshot({path:output+'/'+kind+'-recall-available.png',animations:'disabled'});
+    await recall.click();await card.waitFor({state:'visible'});assert.equal(await row.locator('.recall-deployment-card').count(),0);assert.equal(await card.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);
+    assert.equal(await page.evaluate(()=>window.platformState().played),1);
+    await page.screenshot({path:output+'/'+kind+'-recall-returned.png',animations:'disabled'});
+    await card.click();await recall.waitFor({state:'visible'});await page.evaluate(()=>{window.freezeRecall();window.recallOpponent()});assert.equal(await recall.count(),0);
+    assert.deepEqual(errors,[]);
+   }
+
   }catch(e){failures.push({kind,error:String(e),errors});await page.screenshot({path:output+'/'+kind+'-failure.png',animations:'disabled'}).catch(()=>{});console.error(kind,e)}
   await page.close();
  }

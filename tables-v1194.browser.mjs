@@ -55,6 +55,16 @@ try{
  await page.locator('.table-hand-fixed button.card:enabled').first().click();
  await page.waitForFunction(()=>window.actions.some(x=>x.action==='play'));
  assert.equal(await page.locator('.table-battle .duel-layout .table-slot .card').count(),1);
+ const rec=tableMatchView(engine,'p0').recallDeployment;assert.ok(rec);const button=page.locator('.table-hand-fixed .recall-deployment-card');
+ await button.waitFor({state:'visible'});assert.equal(await button.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),rec.index);
+ mkdirSync(visualOutput,{recursive:true});
+ for(const [w,h] of [[390,844],[768,1024],[1024,768]]){await page.setViewportSize({width:w,height:h});await button.scrollIntoViewIfNeeded();const r=await button.boundingBox();assert.ok(r.width>=32&&r.height>=42&&r.x>=0&&r.x+r.width<=w+1);await page.screenshot({path:resolve(visualOutput,'recall-available-'+w+'x'+h+'.png'),animations:'disabled'})}
+ engine=applyTableAction(engine,'p0',{type:'recall-deploy',version:engine.version},1002);
+ await page.evaluate(s=>{window.nextSnapshot=s},snap());await button.click();
+ await page.waitForFunction(()=>window.actions.some(x=>x.action==='recall-deploy'));assert.equal(await button.count(),0);assert.equal(await page.locator('.table-hand-fixed button.card:enabled').count(),5);
+ await page.screenshot({path:resolve(visualOutput,'recall-returned-1024x768.png'),animations:'disabled'});
+ await page.setViewportSize({width:390,height:844});
+
  // Real growth atlases on the actual UI, across every threshold.
  const growth=snap();growth.match.round=2;growth.match.turn='p0';growth.match.fog.active=false;growth.match.ownHand=[crystal(7,1),crystal(8,1),crystal(10,1)];growth.match.ownLegal=[...growth.match.ownHand];
  await page.evaluate(async()=>{
