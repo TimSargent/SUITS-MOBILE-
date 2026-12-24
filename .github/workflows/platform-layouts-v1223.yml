@@ -29,7 +29,12 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node results-arsenal-v1223.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: platform-visuals/scrolling
       - run: node platform-battlefield-v1223.browser.mjs
+        if: always()
         env:
           VISUAL_ENGINE: ${{ matrix.engine }}
           VISUAL_OUTPUT: platform-visuals
