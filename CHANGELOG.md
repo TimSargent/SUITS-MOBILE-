@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.21 — Earn Your Arsenal (2026-12-23)
+
+- Faction CP abilities unlock automatically from lifetime XP earned with their faction; universal abilities use total account XP. XP is never spent.
+- Crystalline becomes playable after 10,000 XP or 35 qualifying victories, plus four play sessions with at least three completed matches each.
+- Existing earned unlocks and founder ability access are preserved. Decks show locked milestones without modifying their saved card selections.
+
 ## v1.2.19 — Reliable account email recovery (2026-12-23)
 
 - Verification and recovery waiting screens resume after a refresh. They offer a clear resend action and respect server retry limits without automatically sending duplicate emails.

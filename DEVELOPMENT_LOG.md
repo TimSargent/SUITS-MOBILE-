@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 491**
+**Development commits: 498**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.21 | 2026-12-23 | Release SUITS v1.2.21 — Earn Your Arsenal and guided onboarding | [b4df9b19](https://github.com/TimSargent/SUITS-MOBILE-/commit/b4df9b1996a53451cd0d7cc61f1003e4df70ccc0) |
 | 1.2.19 | 2026-12-23 | v1.2.19 Harden account email retries and recovery continuity | [c37ad53f](https://github.com/TimSargent/SUITS-MOBILE-/commit/c37ad53f3ee9f8c0fd740ea4de8f71441b2ff5b1) |
 | 1.2.18 | 2026-12-23 | v1.2.18: simplify account registration and resume verified setup | [18fe1f0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/18fe1f0a18ba54cbd4139ced75d328764d1c88ff) |
 | 1.2.17 | 2026-12-23 | v1.2.17: draw a new random Career opponent after each match | [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) |
@@ -231,6 +232,13 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [b4df9b19](https://github.com/TimSargent/SUITS-MOBILE-/commit/b4df9b1996a53451cd0d7cc61f1003e4df70ccc0) — Release SUITS v1.2.21 — Earn Your Arsenal and guided onboarding
+- [716aefad](https://github.com/TimSargent/SUITS-MOBILE-/commit/716aefad818ca794364dd8878c8b1dca673c04e3) — Implement permanent faction XP ability milestones and Crystalline unlock gate
+- [abb48431](https://github.com/TimSargent/SUITS-MOBILE-/commit/abb48431d8cbb67d722113d7981966f6e4bfdb8a) — Polish mobile welcome card fan and clarify planned alloy economy
+- [96077ba5](https://github.com/TimSargent/SUITS-MOBILE-/commit/96077ba55dcb2896ccc56a71055621591147d057) — Show six-slide welcome once per verified SUITS account
+- [df621378](https://github.com/TimSargent/SUITS-MOBILE-/commit/df6213781b1c66b3f2f5ec450eb1cd87a3af1605) — Capture settled card artwork in mobile visual checks
+- [6d0ce9f3](https://github.com/TimSargent/SUITS-MOBILE-/commit/6d0ce9f33f161eee5f14f3d949039244924adb47) — Keep tutorial deployments fully visible on compact phones
+- [ffdae9ca](https://github.com/TimSargent/SUITS-MOBILE-/commit/ffdae9ca835c1ad0307672d1cf591a6fd2d90352) — Build basic guided training on the production battlefield
 - [976a9ef3](https://github.com/TimSargent/SUITS-MOBILE-/commit/976a9ef3ffaf33632c4c5080f7cd40e039a05d4b) — Record controlled Gmail recovery delivery and SPF/DKIM/DMARC verification
 - [c37ad53f](https://github.com/TimSargent/SUITS-MOBILE-/commit/c37ad53f3ee9f8c0fd740ea4de8f71441b2ff5b1) — v1.2.19 Harden account email retries and recovery continuity
 - [edb33eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/edb33eb7ac7fbcd60affb2cc5ca8367a64e051bb) — Record applied Verd First Edition serialization migration
