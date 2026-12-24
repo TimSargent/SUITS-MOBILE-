@@ -16,5 +16,5 @@ test('every active game entrypoint resolves the new CP-status export to the same
  }
  assert.match(read('cp-status-model-v1207.mjs'),/export function visibleCp/);
  for(const name of ['combat-status-v1206.mjs','combat-action-feed-v1205.mjs']) assert.ok(read(name).includes('cp-status-model-v1207.mjs?v='+token),name);
- assert.ok(read('index.html').includes("set('v','1221')"));
+ assert.ok(read('index.html').includes("set('v','1223')"));
 });

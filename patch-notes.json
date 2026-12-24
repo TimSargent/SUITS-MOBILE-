@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.23",
+    "title": "Flexible battlefields and smoother mobile navigation",
+    "date": "2026-12-24",
+    "changes": [
+      "Career, Warfare and two-player Tables adapt to phone, tablet and wide-screen layouts. Handheld controller navigation supports selecting, deploying and inspecting cards.",
+      "Match results scroll with Main Menu and Next Opponent controls kept accessible. Arsenal keeps Close visible and clarifies faction and account XP milestones.",
+      "Multiple-opponent Tables retain their specialized targeting layout. Game rules, CP costs, XP requirements and card ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.2.21",
     "title": "Earn Your Arsenal",
     "date": "2026-12-23",
