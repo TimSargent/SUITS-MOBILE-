@@ -1,0 +1,141 @@
+/* Tablet application shell. Phone and narrow split-view styles stay unchanged.
+   Keep real menu controls, production card faces and the exact training actions. */
+@media (min-width:600px) and (min-height:580px){
+ body[data-screen=home].suits-v11 #pull-surface:has(#home[data-v1180]){
+  --tablet-shell-width:min(100%,1080px);
+  width:var(--tablet-shell-width);max-width:1080px!important;
+  padding:calc(22px + env(safe-area-inset-top)) clamp(20px,4vw,40px) calc(102px + env(safe-area-inset-bottom));
+ }
+ body[data-screen=home].suits-v11 #home[data-v1180] .v11-nav{
+  width:min(100%,1080px);max-width:1080px;
+  padding-inline:clamp(20px,4vw,40px);
+ }
+ #home[data-v1180] .v11-nav button{min-height:62px;font-size:13px}
+ #home[data-v1180] .v11-nav svg{width:24px;height:24px}
+ body[data-screen=home].suits-v11 .v1180-header{margin-bottom:22px}
+ body[data-screen=home].suits-v11 .v1180-header .v11-brand h1{font-size:38px}
+ body[data-screen=home].suits-v11 .v1180-header .v11-brand>#game-version{font-size:12px}
+ body[data-screen=home].suits-v11 .v1180-header #v11-gear{width:48px;height:48px}
+ #home[data-v1180] .v11-page{gap:15px}
+ #home[data-v1180] .v1180-profile-quick{padding-bottom:16px;gap:16px}
+ #home[data-v1180] .v1180-profile-quick .v11-emblem{width:56px;height:58px}
+ #home[data-v1180] .v1180-player-line strong{font-size:20px}
+ #home[data-v1180] .v1180-player-line small,#home[data-v1180] .v1180-player-rank,#home[data-v1180] .v1180-player-xp small{font-size:13px}
+ #home[data-v1180] .v11-section-head h2{font-size:28px}
+ #home[data-v1180] #career{height:clamp(248px,31dvh,330px);padding:22px 24px}
+ #home[data-v1180] .v1180-hero-title{font-size:clamp(34px,5vw,46px)}
+ #home[data-v1180] .v1180-hero-copy .v1180-hero-loadout{font-size:13px}
+ #home[data-v1180] .v1180-hero-copy small{font-size:16px}
+ #home[data-v1180] .v1180-deploy{min-height:50px;font-size:16px;padding:13px 18px}
+ #home[data-v1180] .v1180-hero-art img{width:auto;height:83%;max-width:43%;right:9%;top:9%}
+ #home[data-v1180] .v1180-hero-art .v1180-art-back{width:auto;height:80%;max-width:40%;right:3%;top:6%}
+ #home[data-v1180] .v11-play-tiles .match-menu>button{min-height:115px!important;padding:18px!important}
+ #home[data-v1180] :is(.match-menu>button,.match-menu>a.home-nav) .v11-menu-copy b{font-size:17px}
+ #home[data-v1180] :is(.match-menu>button,.match-menu>a.home-nav) .v11-menu-copy small{font-size:14px}
+ #home[data-v1180] .v1180-tables>a.home-nav{min-height:70px}
+ #home[data-v1180] .v1180-daily{min-height:68px;margin:0}
+ #home[data-v1180] .v1180-daily-copy b,#home[data-v1180] #rules-nav .v11-menu-copy b{font-size:16px}
+ #home[data-v1180] .v1180-daily-copy small{font-size:14px}
+ #home[data-v1180] #rules-nav{min-height:50px}
+ #home[data-v1180] .v1180-briefings>summary{font-size:15px;min-height:50px}
+ #home[data-v1180] #setup .setup-screen{gap:12px}
+ #home[data-v1180] #setup .setup-field{padding:12px 14px}
+ #home[data-v1180] #setup .v11-choice{min-height:84px}
+
+ /* Training gets a wide board as well, without the CP or history sidebars.
+    Safari older than container units gets a bounded viewport fallback. */
+ body.suits-v11[data-tutorial=basics] #pull-surface{
+  width:100%!important;max-width:1120px!important;padding-inline:clamp(12px,2.8vw,28px)!important
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training{
+  width:100%!important;max-width:none!important
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout{
+  gap:8px!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.arena.v11-zoned{
+  min-height:0!important;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)!important;padding:9px 12px!important
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.arena .arena-side>.cards{
+  container-type:size;min-height:0!important;gap:12px!important;flex:1 1 0!important
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.arena .arena-side>.cards>.card{
+  width:min(132px,28%,12vh)!important;
+  width:min(132px,calc((100cqw - 24px)/3),calc(100cqh * .72))!important;
+  aspect-ratio:18/25!important;height:auto!important;max-width:none!important;min-width:0!important
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.hand{
+  padding:6px 8px!important;
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.hand .cards{
+  gap:10px!important;justify-content:center;flex-wrap:nowrap
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.hand .cards>.card{
+  width:min(116px,calc((100% - 40px)/5),12.8vh)!important;
+  max-width:none!important;height:auto!important;aspect-ratio:18/25!important
+ }
+ body.suits-v11[data-tutorial=basics] #game .training-coach{padding:10px 12px;gap:12px}
+ body.suits-v11[data-tutorial=basics] #game .training-coach b{font-size:17px}
+ body.suits-v11[data-tutorial=basics] #game .training-coach p{font-size:15px;line-height:1.4}
+ body.suits-v11[data-tutorial=basics] #game .training-coach button{min-height:48px;max-width:150px;font-size:15px;padding:9px 14px}
+ body.suits-v11[data-tutorial=basics] #game .arena h2,body.suits-v11[data-tutorial=basics] #game .hand h2{font-size:12px}
+ body.suits-v11[data-tutorial=basics] #game .v11-stat .v11-hud-name>b{font-size:16px}
+ body.suits-v11[data-tutorial=basics] #game .v11-stat .economy b{font-size:12px}
+
+ /* Welcome: sized for a tablet instead of an enlarged phone-width sheet. */
+ #suits-intro{width:min(calc(100vw - 32px),700px);height:min(calc(100dvh - 24px),980px);max-height:calc(100dvh - 24px);border-radius:18px}
+ #suits-intro .intro-head{padding:22px 28px 0}
+ #suits-intro .intro-body{padding:20px 28px 16px}
+ #suits-intro h2{font-size:38px;margin-bottom:20px}
+ #suits-intro .intro-copy,#suits-intro .intro-copy.intro-copy-muted{font-size:18px;line-height:1.5}
+ #suits-intro .intro-foot{margin-inline:28px}
+ #suits-intro .intro-foot button{min-height:52px;font-size:17px}
+ #suits-intro .intro-fan .card{--intro-card-w:min(26vw,195px)}
+ #suits-intro .intro-fan .card:nth-child(1),#suits-intro .intro-fan .card:nth-child(3){--intro-card-w:min(20vw,150px)}
+ #suits-intro .intro-engagement-cards .card{--intro-card-w:min(11vw,88px)}
+ #suits-intro .intro-mode-cards .card{--intro-card-w:min(9vw,62px)}
+ #suits-intro .intro-table .card{--intro-card-w:min(8vw,54px)}
+ #suits-intro .intro-mode p,#suits-intro .intro-callout p{font-size:16px}
+ #suits-intro .intro-solo-card .card,#suits-intro .intro-pair .card{--intro-card-w:min(23vw,175px)}
+ #suits-intro .intro-flow p,#suits-intro .intro-ability p{font-size:14px}
+ #suits-intro .intro-legend{font-size:12px}
+}
+@media (min-width:900px) and (min-height:580px) and (orientation:landscape){
+ body[data-screen=home].suits-v11 #pull-surface:has(#home[data-v1180]){max-width:1220px!important;width:min(100%,1220px)}
+ body[data-screen=home].suits-v11 #home[data-v1180] .v11-nav{width:min(100%,1220px);max-width:1220px}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]{
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;column-gap:18px
+ }
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>:is(.v1180-profile-quick,.v11-section-head,.v1180-briefings){grid-column:1/-1}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.match-menu:has(#career){grid-column:1;grid-row:3/6}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>:is(.v11-play-tiles,.v1180-tables,.v1180-daily,.match-menu:has(#rules-nav)){grid-column:2}
+ #home[data-v1180] #career{height:clamp(250px,39dvh,360px)}
+ #home[data-v1180] .v11-play-tiles .match-menu>button{min-height:100px!important}
+ #home[data-v1180] .v1180-hero-art img{height:72%;max-width:45%;right:7%;top:15%}
+ #home[data-v1180] .v1180-hero-art .v1180-art-back{height:70%;top:12%;right:1%}
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout{
+  grid-template-columns:minmax(0,1fr) minmax(280px,38%)!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  grid-template-areas:"enemy hand" "arena hand" "player hand"!important;
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.v11-stat:first-child{grid-area:enemy}
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.v11-stat:nth-last-child(2){grid-area:player}
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.arena{grid-area:arena}
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.hand{
+  grid-area:hand;display:flex!important;flex-direction:column;justify-content:center;
+  align-self:stretch;overflow:auto!important;min-height:0;border:1px solid #39414a;border-radius:12px;
+  background:#141619;gap:8px;
+ }
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.hand .cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
+ body.suits-v11[data-tutorial=basics] #game.platform-training>.table-layout>.hand .cards>.card{width:min(100%,112px)!important}
+ body.suits-v11[data-tutorial=basics] #game .training-coach{grid-template-columns:minmax(0,1fr)!important}
+ #suits-intro{width:min(calc(100vw - 40px),900px);height:calc(100dvh - 24px)}
+ #suits-intro .intro-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;align-items:start;gap:16px 22px}
+ #suits-intro .intro-body>h2{grid-column:1/-1;margin:0}
+ #suits-intro .intro-body>:is(.intro-panel,.intro-modes){grid-column:1;grid-row:2/span 3}
+ #suits-intro .intro-body>:is(.intro-copy,.intro-callout){grid-column:2;margin:0}
+ #suits-intro .intro-fan .card{--intro-card-w:min(16vw,157px)}
+ #suits-intro .intro-fan .card:nth-child(1),#suits-intro .intro-fan .card:nth-child(3){--intro-card-w:min(12vw,115px)}
+ #suits-intro .intro-engagement-cards .card{--intro-card-w:min(8vw,66px)}
+ #suits-intro .intro-solo-card .card,#suits-intro .intro-pair .card{--intro-card-w:min(15vw,130px)}
+}

@@ -1,0 +1,56 @@
+name: iPad menu, welcome and training
+on:
+  push:
+    branches: [ipad-welcome-v1224-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node ipad-welcome-v1224.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: ipad-welcome-visuals
+      - run: node first-login-intro-v1220.browser.mjs
+        if: always()
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: ipad-welcome-visuals/intro-regression
+      - run: node basic-training-v1220.browser.mjs
+        if: always()
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: ipad-welcome-visuals/training-regression
+      - run: node platform-battlefield-v1223.browser.mjs
+        if: always()
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: ipad-welcome-visuals/battlefield-regression
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipad-welcome-visuals-${{ matrix.engine }}
+          path: ipad-welcome-visuals/
+          if-no-files-found: warn

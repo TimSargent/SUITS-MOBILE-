@@ -8,7 +8,7 @@ const source=readFileSync('accounts-v070.html','utf8');
 const dialog=source.match(/<dialog id="suits-intro"[\s\S]*?<\/dialog>/)[0];
 const hook=source.slice(source.indexOf('let welcomeIntro=null;'),source.indexOf('\nfunction openOnboarding()'));
 const css=[...source.matchAll(/<style(?:\s[^>]*)?>[\s\S]*?<\/style>|<link\s[^>]*rel="stylesheet"[^>]*>/g)].map(x=>x[0]).join('\n');
-const fixture='<!doctype html><html class="suits-stencil"><head><meta name="viewport" content="width=device-width,initial-scale=1">'+css+'</head><body data-screen="home" class="suits-v11"><main id="home" data-account-view="pending" inert><h1>SUITS main menu</h1><button id="home-control">Main menu action</button></main>'+dialog+'<script type="module">'+
+const fixture='<!doctype html><html class="suits-stencil"><head><meta name="viewport" content="width=device-width,initial-scale=1">'+css+'</head><body data-screen="home" class="suits-v11"><main id="home" data-account-view="pending" inert><h1>SUITS main menu</h1><button id="home-control">Main menu action</button><dialog id="ability-store" open hidden>Inline Arsenal</dialog></main><dialog id="real-modal"><button id="close-real-modal">Close</button></dialog>'+dialog+'<script type="module">'+
 `import {mountFirstLoginIntro} from '/first-login-intro-v1220.mjs';
 import {introSeen,markIntroSeen,mergeIntroSeen,shouldOpenIntro} from '/first-login-intro-state-v1220.mjs';
 const $=id=>document.getElementById(id),storage=localStorage;
@@ -42,7 +42,9 @@ try{
   assert.equal(await modal.isVisible(),false);
   await ready('new',{ready:false});assert.equal(await modal.isVisible(),false);
   await ready('new',{home:false});assert.equal(await modal.isVisible(),false);
-  await ready('new');await modal.waitFor();
+  await page.locator('#real-modal').evaluate(d=>d.showModal());
+  await ready('new');assert.equal(await modal.isVisible(),false,'genuine modal defers welcome');
+  await page.locator('#real-modal').evaluate(d=>d.close());await modal.waitFor();
   const check=async n=>{
    assert.equal(await modal.getAttribute('data-step'),String(n));
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#suits-intro img')].map(img=>img.decode()));});

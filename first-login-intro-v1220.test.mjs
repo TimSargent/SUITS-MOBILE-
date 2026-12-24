@@ -49,3 +49,11 @@ test('production verifies account readiness before welcome; training returns to 
  const sql=readFileSync('supabase/migrations/20261223184000_suits_preserve_intro_seen.sql','utf8');
  assert.match(sql,/old\.snapshot->'introSeenV1' = 'true'::jsonb/);
 });
+
+test('inline Arsenal is not a blocking modal and genuine modal close retries the welcome',()=>{
+ const html=readFileSync('accounts-v070.html','utf8');
+ assert.match(html,/<dialog id="ability-store"[^>]* open>/);
+ assert.match(html,/try\{return !!document.querySelector\('dialog:modal'\)\}/);
+ assert.match(html,/modalOpen:hasBlockingWelcomeDialog\(\)/);
+ assert.match(html,/queueMicrotask\(showFirstLoginIntro\)/);
+});
