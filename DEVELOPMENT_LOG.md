@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 498**
+**Development commits: 507**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.23 | 2026-12-24 | Prepare SUITS 1.2.23 platform layouts and mobile scrolling release | [b2d5a516](https://github.com/TimSargent/SUITS-MOBILE-/commit/b2d5a516a4be35aff3277b0e08d62ebd99bb06dd) |
 | 1.2.21 | 2026-12-23 | Release SUITS v1.2.21 — Earn Your Arsenal and guided onboarding | [b4df9b19](https://github.com/TimSargent/SUITS-MOBILE-/commit/b4df9b1996a53451cd0d7cc61f1003e4df70ccc0) |
 | 1.2.19 | 2026-12-23 | v1.2.19 Harden account email retries and recovery continuity | [c37ad53f](https://github.com/TimSargent/SUITS-MOBILE-/commit/c37ad53f3ee9f8c0fd740ea4de8f71441b2ff5b1) |
 | 1.2.18 | 2026-12-23 | v1.2.18: simplify account registration and resume verified setup | [18fe1f0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/18fe1f0a18ba54cbd4139ced75d328764d1c88ff) |
@@ -230,8 +231,20 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 ## Complete commit history
 
 
+### 2026-12-24
+
+- [c271b850](https://github.com/TimSargent/SUITS-MOBILE-/commit/c271b850d8791df24a2ca02f1a83377cbe83d845) — Verify Academy replay uses the 1.2.23 release cache key
+- [b2d5a516](https://github.com/TimSargent/SUITS-MOBILE-/commit/b2d5a516a4be35aff3277b0e08d62ebd99bb06dd) — Prepare SUITS 1.2.23 platform layouts and mobile scrolling release
+- [1dd08e36](https://github.com/TimSargent/SUITS-MOBILE-/commit/1dd08e36c4c80cd33fe23c0affeb2bca26a33d3e) — Test expanded history overflow and mobile WebKit native scroll input
+- [dc9a614e](https://github.com/TimSargent/SUITS-MOBILE-/commit/dc9a614e5bf4ce69e6548dec66f3fd024a8b1b7b) — Fix mobile results and Arsenal scroll regions; correct XP unlock guidance
+
 ### 2026-12-23
 
+- [0d8e32c8](https://github.com/TimSargent/SUITS-MOBILE-/commit/0d8e32c83bcda75bf823fe4de65fde6c23594444) — Handle controller modal cancel independently of animation frame focus
+- [7eb3503f](https://github.com/TimSargent/SUITS-MOBILE-/commit/7eb3503f3449ee498af1c4ddf0e0f7d5fdf8e75e) — Resolve handheld modal and Tables footer geometry; verify four actual rounds
+- [4d485501](https://github.com/TimSargent/SUITS-MOBILE-/commit/4d4855014d1691ca7aa156a21722d789e4e7b48d) — Validate current patch notes, orientation changes, and controller inspection
+- [de419e9b](https://github.com/TimSargent/SUITS-MOBILE-/commit/de419e9bd01fddbf3a282469809b8892c16b9fcf) — Refine tablet landscape and initialize controller focus; expand gameplay browser coverage
+- [33ec2d41](https://github.com/TimSargent/SUITS-MOBILE-/commit/33ec2d41a446e7cdfbb8535ad67a8a5e6eb6c7d7) — Implement adaptive battlefield layouts and controller navigation on isolated test branch
 - [b4df9b19](https://github.com/TimSargent/SUITS-MOBILE-/commit/b4df9b1996a53451cd0d7cc61f1003e4df70ccc0) — Release SUITS v1.2.21 — Earn Your Arsenal and guided onboarding
 - [716aefad](https://github.com/TimSargent/SUITS-MOBILE-/commit/716aefad818ca794364dd8878c8b1dca673c04e3) — Implement permanent faction XP ability milestones and Crystalline unlock gate
 - [abb48431](https://github.com/TimSargent/SUITS-MOBILE-/commit/abb48431d8cbb67d722113d7981966f6e4bfdb8a) — Polish mobile welcome card fan and clarify planned alloy economy

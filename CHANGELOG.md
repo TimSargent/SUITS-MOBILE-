@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.23 — Flexible battlefields and smoother mobile navigation (2026-12-24)
+
+- Career, Warfare and two-player Tables adapt to phone, tablet and wide-screen layouts. Handheld controller navigation supports selecting, deploying and inspecting cards.
+- Match results scroll with Main Menu and Next Opponent controls kept accessible. Arsenal keeps Close visible and clarifies faction and account XP milestones.
+- Multiple-opponent Tables retain their specialized targeting layout. Game rules, CP costs, XP requirements and card ownership are unchanged.
+
 ## v1.2.21 — Earn Your Arsenal (2026-12-23)
 
 - Faction CP abilities unlock automatically from lifetime XP earned with their faction; universal abilities use total account XP. XP is never spent.
