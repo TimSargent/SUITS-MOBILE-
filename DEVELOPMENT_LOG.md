@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 487**
+**Development commits: 489**
 
 ## Version index
 
@@ -230,6 +230,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [edb33eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/edb33eb7ac7fbcd60affb2cc5ca8367a64e051bb) — Record applied Verd First Edition serialization migration
+- [5e49f0dd](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e49f0ddae0eb29edc7865dcd1b416ce76c0bbf7) — Test insert-only Verd serialization backfill and future starter issuance
 - [3ec2c7c5](https://github.com/TimSargent/SUITS-MOBILE-/commit/3ec2c7c5318499af85605a47c30f76bfd89fa509) — Polish signup field controls and clear corrected validation errors
 - [18fe1f0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/18fe1f0a18ba54cbd4139ced75d328764d1c88ff) — v1.2.18: simplify account registration and resume verified setup
 - [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) — v1.2.17: draw a new random Career opponent after each match
