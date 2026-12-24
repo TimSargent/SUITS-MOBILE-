@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.25",
+    "title": "Unified Player Profile",
+    "date": "2026-12-24",
+    "changes": [
+      "Player Profile combines rank, XP, faction mastery, career and ranked records, combat medals and multiplayer history.",
+      "Cloud status, manual sync and backup are in Player Profile. Removed the separate Service record, Cloud progression and unfinished Customization entries.",
+      "Existing player data, match rules, card ownership and XP requirements are unchanged."
+    ]
+  },
+  {
     "version": "1.2.24",
     "title": "iPad layout and first-login welcome",
     "date": "2026-12-24",

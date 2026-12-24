@@ -27,6 +27,7 @@ try{
   const profile={wins:42,losses:27,draws:0,preferredFaction:'Diamonds',history:[],xp:1024};
   let deck=null,active=null,menu;
   for(const id of ['f','e']) $(id).innerHTML=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Predator'].map(f=>'<option value="'+f+'">'+f+'</option>').join('');
+  $('profile-stats').innerHTML='<div id="v11-dossier-record"></div>';
   $('home-profile-copy').innerHTML='<div class="row v1180-player-line"><strong>QA Commander</strong><small>LVL 2</small></div><small class="v1180-player-rank">Recruit</small><div class="v1180-player-xp"><div class="xp-track"><i style="width:40%"></i></div><small>200 / 500 XP</small></div>';
   function close(){if(active){const id=active;active=null;$(id+'-drawer').dataset.open='false';$(id+'-drawer').inert=true;$(id).setAttribute('aria-expanded','false');menu?.closed(id)}}
   function open(id){if(active===id){close();return}close();active=id;if(id==='career'||id==='competitive')$(id+'-slot').append($('setup'));if(id==='profile-nav')$(id+'-slot').append($('profile-menu'));menu.showFor(id);$(id+'-drawer').dataset.open='true';$(id+'-drawer').inert=false;$(id).setAttribute('aria-expanded','true')}
@@ -82,8 +83,8 @@ try{
  await nav.locator('[data-page=play]').click();assert.equal((await page.locator('.v1180-hero-loadout').textContent()).toUpperCase(),'BOFFIN TEST');assert.ok(!(await page.locator('.v1180-art-front').isVisible()));assert.ok(await page.locator('.v1180-hero-emblem').isVisible());
  await page.locator('.v1180-profile-quick').click();assert.equal(await page.locator('#home').getAttribute('data-page'),'profile');assert.ok(await page.locator('.version-tools').isVisible());
  await page.locator('#settings-nav').click();assert.equal(await page.locator('#settings-nav-drawer').getAttribute('data-open'),'true');
- await page.locator('.v11-profile-service .release-toggle').click();assert.match(await page.locator('#v11-profile-record').innerText(),/42–27/);
- await page.locator('#v11-full-service').click();assert.equal(await nav.locator('[data-page=profile]').getAttribute('aria-current'),'page');assert.ok(await page.locator('#medal-nav-drawer').isVisible());
+ await page.locator('#profile-nav').click();assert.match(await page.locator('#v11-dossier-record').innerText(),/42–27/);
+ await page.locator('.v1225-medal-details summary').click();assert.equal(await nav.locator('[data-page=profile]').getAttribute('aria-current'),'page');assert.ok(await page.locator('#medal-gallery').isVisible());assert.equal(await page.locator('#medal-nav,#cloud-nav,#customization-nav').count(),0);
  await nav.locator('[data-page=arsenal]').click();assert.equal(await page.locator('#arsenal-drawer').getAttribute('data-open'),'true');
  await nav.locator('[data-page=play]').click();await page.evaluate(()=>window.setDeck('Diamonds','Diamonds'));
  for(const width of [320,390,768]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width)}

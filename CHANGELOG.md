@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.25 — Unified Player Profile (2026-12-24)
+
+- Player Profile combines rank, XP, faction mastery, career and ranked records, combat medals and multiplayer history.
+- Cloud status, manual sync and backup are in Player Profile. Removed the separate Service record, Cloud progression and unfinished Customization entries.
+- Existing player data, match rules, card ownership and XP requirements are unchanged.
+
 ## v1.2.23 — Flexible battlefields and smoother mobile navigation (2026-12-24)
 
 - Career, Warfare and two-player Tables adapt to phone, tablet and wide-screen layouts. Handheld controller navigation supports selecting, deploying and inspecting cards.
