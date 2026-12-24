@@ -10,6 +10,12 @@ Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 - Cloud status, manual sync and backup are in Player Profile. Removed the separate Service record, Cloud progression and unfinished Customization entries.
 - Existing player data, match rules, card ownership and XP requirements are unchanged.
 
+## v1.2.24 — iPad layout and first-login welcome (2026-12-24)
+
+- New players automatically see the six-slide SUITS introduction on their first completed account setup. Skip or finish is remembered separately for each verified account.
+- The main menu, guided basic training, Academy and introduction now adapt to tablet portrait and landscape viewports, with larger cards and readable controls.
+- No changes to match rules, CP costs, XP requirements or card ownership.
+
 ## v1.2.23 — Flexible battlefields and smoother mobile navigation (2026-12-24)
 
 - Career, Warfare and two-player Tables adapt to phone, tablet and wide-screen layouts. Handheld controller navigation supports selecting, deploying and inspecting cards.

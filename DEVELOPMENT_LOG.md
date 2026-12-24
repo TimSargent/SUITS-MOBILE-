@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 507**
+**Development commits: 511**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.25 | 2026-12-24 | SUITS v1.2.25: consolidate player profile, service record and cloud progression | [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) |
+| 1.2.24 | 2026-12-24 | Prepare v1.2.24; fit tablet menu and slides and distinguish iPads from controller handhelds | [99e648f7](https://github.com/TimSargent/SUITS-MOBILE-/commit/99e648f75e005e71463eef325556a402492c3239) |
 | 1.2.23 | 2026-12-24 | Prepare SUITS 1.2.23 platform layouts and mobile scrolling release | [b2d5a516](https://github.com/TimSargent/SUITS-MOBILE-/commit/b2d5a516a4be35aff3277b0e08d62ebd99bb06dd) |
 | 1.2.21 | 2026-12-23 | Release SUITS v1.2.21 — Earn Your Arsenal and guided onboarding | [b4df9b19](https://github.com/TimSargent/SUITS-MOBILE-/commit/b4df9b1996a53451cd0d7cc61f1003e4df70ccc0) |
 | 1.2.19 | 2026-12-23 | v1.2.19 Harden account email retries and recovery continuity | [c37ad53f](https://github.com/TimSargent/SUITS-MOBILE-/commit/c37ad53f3ee9f8c0fd740ea4de8f71441b2ff5b1) |
@@ -233,6 +235,10 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-24
 
+- [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) — SUITS v1.2.25: consolidate player profile, service record and cloud progression
+- [99e648f7](https://github.com/TimSargent/SUITS-MOBILE-/commit/99e648f75e005e71463eef325556a402492c3239) — Prepare v1.2.24; fit tablet menu and slides and distinguish iPads from controller handhelds
+- [98cc302d](https://github.com/TimSargent/SUITS-MOBILE-/commit/98cc302de62f7afab3c85fc5caf49055c7e7ef99) — Allow existing phone side gutters and report every tablet viewport independently
+- [6656cbf9](https://github.com/TimSargent/SUITS-MOBILE-/commit/6656cbf921aee5c26bdc423026c9684ab581e922) — Fix verified-login introduction and add responsive iPad menu and training shell
 - [c271b850](https://github.com/TimSargent/SUITS-MOBILE-/commit/c271b850d8791df24a2ca02f1a83377cbe83d845) — Verify Academy replay uses the 1.2.23 release cache key
 - [b2d5a516](https://github.com/TimSargent/SUITS-MOBILE-/commit/b2d5a516a4be35aff3277b0e08d62ebd99bb06dd) — Prepare SUITS 1.2.23 platform layouts and mobile scrolling release
 - [1dd08e36](https://github.com/TimSargent/SUITS-MOBILE-/commit/1dd08e36c4c80cd33fe23c0affeb2bca26a33d3e) — Test expanded history overflow and mobile WebKit native scroll input
