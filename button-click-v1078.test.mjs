@@ -63,7 +63,8 @@ test('active game pages share the default and use the adjusted mix, preserving t
  for(const html of [home,pvp,file('academy-v080.html'),file('dev-room.html')]) {
   assert.match(html,/installButtonClicks\(/);
  }
- for(const html of [home,pvp,file('academy-v080.html')]) assert.match(html,/card-sfx-v1111\.mjs/);
+ for(const html of [home,pvp]) assert.match(html,/card-sfx-v1111\.mjs/);
+ assert.match(file('academy-v080.html'),/tutorial=basics/);
  assert.match(home,/id="new" data-own-sfx/);
  assert.match(home,/id="test-sound-effects" data-own-sfx/);
  assert.doesNotMatch(home,/menuSound\.play\(\)/);

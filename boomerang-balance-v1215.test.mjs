@@ -29,7 +29,7 @@ for(const [name,engine] of [['Career and Competitive',core],['shared authoritati
 });
 test('Warfare public server authorizes against 6 CP, never against a client-supplied price',()=>{
  for(const ranked of [false,true])for(const faction of (ranked?core.factions:DECK_FACTIONS)){
-  const s=online.startOnline([faction,'Diamonds'],{ranked,universal:true,loadouts:[loadout(faction),loadout('Diamonds')],profiles:[{},{}]},rng,now);
+  const s=online.startOnline([faction,'Diamonds'],{ranked,universal:true,loadouts:[loadout(faction),loadout('Diamonds')],profiles:[{xp:1000},{xp:1000}]},rng,now);
   s.phase='shop';s.round=3;s.choices=[false,false];s.clock.stage='command';s.players[0].cp=5;
   assert.equal(item(online.onlineView(s,0).players[0].shop).cost,6);
   const action={action:'shop',ability:id,cost:3};

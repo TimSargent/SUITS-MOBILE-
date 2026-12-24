@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {ALL_FACTIONS} from './suits-core.mjs';import {onlineView,forfeitOnline,startOnline,advanceOnlineClock} from './pvp-core-adapter-v1115.mjs';
 import {beginTrace} from './match-replay-v1075.mjs';
-const p1='00000000-0000-4000-8000-000000000001',p2='00000000-0000-4000-8000-000000000002',id='00000000-0000-4000-8000-000000000003';let row,handler;
+const p1='00000000-0000-4000-8000-000000000001',p2='00000000-0000-4000-8000-000000000002',id='00000000-0000-4000-8000-000000000003';let row,handler;const progression=new Map();const mastered={accountXp:10000,factionXp:{},wins:35,sessions:4,crystallineUnlocked:true,legacyUnlocks:{},founderCpPlaytest:false};
 globalThis.Deno={env:{get:()=> 'https://example.test'},serve:f=>{handler=f;}};
 const original=globalThis.fetch;
 const resp=x=>new Response(JSON.stringify(x),{status:200});
@@ -8,6 +8,7 @@ globalThis.fetch=async (url,opt={})=>{const u=new URL(url),q=u.searchParams,path
  if(path==='/auth/v1/user')return resp({id:opt.headers.Authorization.slice(7),email_confirmed_at:'now'});
  if(path.endsWith('/suits_accounts'))return resp([{screen_name:'Test'}]);
  if(path.endsWith('/suits_pvp_presence'))return resp([{user_id:p2}]);
+ if(path.endsWith('/rpc/suits_progression_for'))return resp(progression.get(b.p_user)??mastered);
  if(path.endsWith('/suits_profiles'))return resp([p1,p2].map(user_id=>({user_id,snapshot:{founderCpPlaytest:true}})));
  if(path.endsWith('/suits_skill_results'))return resp([]);
  if(path.endsWith('/suits_deck_loadouts'))return resp([
@@ -47,5 +48,15 @@ test('current HTTP route respects equipped CP loadouts and private universal tar
  const returned=replacement.body.match.state.players[1].hand.find(x=>x!==10);
  assert.equal((await call(p2,{...modern,action:'play',id,version:row.version,rank:returned})).status,409);
  assert.equal((await call(p2,{...modern,action:'play',id,version:row.version,rank:10})).status,200);
+});
+test('locked Crystalline is rejected on challenge and acceptance; eligibility must include four sessions',async()=>{
+ row=null;progression.set(p1,{...mastered,accountXp:10000,wins:35,sessions:3,crystallineUnlocked:false});
+ assert.equal((await call(p1,{...v,action:'challenge',target:p2,faction:'Crystalline'})).status,403);
+ progression.delete(p1);assert.equal((await call(p1,{...v,action:'challenge',target:p2,faction:'Diamonds'})).status,200);
+ progression.set(p2,{...mastered,accountXp:0,wins:0,sessions:4,crystallineUnlocked:false});
+ assert.equal((await call(p2,{...v,action:'accept',id,version:0,faction:'Crystalline'})).status,403);
+ assert.equal(row.status,'pending');progression.set(p2,{...mastered,accountXp:0,wins:35,sessions:4,crystallineUnlocked:true});
+ assert.equal((await call(p2,{...v,action:'accept',id,version:0,faction:'Crystalline'})).status,200);
+ progression.clear();
 });
 test.after(()=>{globalThis.fetch=original;delete globalThis.Deno;});

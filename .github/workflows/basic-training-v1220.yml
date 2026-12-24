@@ -1,0 +1,41 @@
+name: Basic training playtest
+on:
+  push:
+    branches: [guided-basic-training-v1220]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test basic-training-v1220.test.mjs first-login-intro-v1220.test.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node basic-training-v1220.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: visual-results
+      - run: node first-login-intro-v1220.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: visual-results/intro
+      - run: node signup-flow-v1218.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: visual-results/signup
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: basic-training-${{ matrix.engine }}
+          path: visual-results/
+          if-no-files-found: warn

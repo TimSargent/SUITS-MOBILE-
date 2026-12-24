@@ -1,3 +1,4 @@
+import {xpMilestone,abilityUnlocked,legacyPurchaseId,factionPlayable} from './faction-progression-v1221.mjs';
 // Account-scoped loadouts. Starter decks do not occupy saved slots.
 export const DECK_LIMIT=10,ABILITY_LIMIT=5;
 export const DECK_FACTIONS=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline'];
@@ -15,23 +16,10 @@ const faction={
 };
 export function catalog(f){if(!DECK_FACTIONS.includes(f))return [];return [...faction[f].map(([id,name,cost,modes])=>({id,name,cost,modes:modes??'all',universal:false})),...universal.map(([id,name,cost])=>({id,name,cost,modes:'all',universal:true})),...REACTIONS.map(a=>({...a,modes:'solo',universal:true})),...(['Diamonds','Verd','Boffin'].includes(f)?[{id:'full-offensive',name:'Full Offensive',cost:8,modes:'all',universal:false}]:[])];}
 const starterIds={Diamonds:['retreat','shield','recall','zombify','shield-breaker'],Verd:['mutation','growth','overgrowth','illegal-upgrade','boomerang'],'Afton Down':['regen','harmony','infiltration','zombify','warp-world'],Boffin:['surveil','analysis','overclock','zombify','shield-breaker'],'Alien Collective':['swarm-ascendancy','zombify','illegal-upgrade','boomerang','shield-breaker'],Crystalline:['zombify','illegal-upgrade','boomerang','warp-world','shield-breaker']};
-// Existing XP price tiers and legacy unlock aliases are preserved. New beta abilities remain free.
-const paid={
- Diamonds:['retreat','shield','recall','elite','iron','full-offensive'],
- Verd:['mutation','growth','overgrowth','predatory','apex','full-offensive'],
- 'Afton Down':['regen','countermeasure','harmony','restore','assassin','full-offensive'],
- Boffin:['surveil','analysis','overclock','advanced','singularity','full-offensive']
-};
-const prices=[500,1000,2000,4000,7500,2000];
-export function purchaseId(id){return id==='afton-straight-4'||id==='afton-straight-5'?'full-offensive':id}
-export function xpPrice(f,id){const index=(paid[f]??[]).indexOf(purchaseId(id));return index<0?0:prices[index]}
-export function deckOwns(profile,f,id){
- if(!catalog(f).some(a=>a.id===id))return false;
- if(!xpPrice(f,id)||profile?.founderCpPlaytest===true)return true;
- const ids=Array.isArray(profile?.unlocks?.[f])?profile.unlocks[f]:[];
- const key=purchaseId(id),alias=f==='Afton Down'?({countermeasure:'resource',assassin:'ascend'}[key]):null;
- return ids.includes(key)||ids.includes(id)||!!(alias&&ids.includes(alias));
-}
+// Historical API names retained for old callers; values now indicate cumulative thresholds.
+export const purchaseId=legacyPurchaseId;
+export const xpPrice=(f,id)=>xpMilestone(f,id)??0;
+export function deckOwns(profile,f,id){return catalog(f).some(a=>a.id===id)&&abilityUnlocked(profile,f,id);}
 export function entitledDeck(d,profile){return {...d,abilities:d.abilities.filter(id=>deckOwns(profile,d.faction,id)).slice(0,ABILITY_LIMIT)}}
 export function starter(f,profile){if(!DECK_FACTIONS.includes(f))f='Diamonds';return {id:'starter:'+f,name:f+' Starter',faction:f,abilities:[...new Set([...starterIds[f],...catalog(f).map(a=>a.id)])].filter(id=>deckOwns(profile,f,id)).slice(0,ABILITY_LIMIT)};}
 export function validateDeck(d){if(!d||typeof d.id!=='string'||!/^[-a-zA-Z0-9_]{1,64}$/.test(d.id)||typeof d.name!=='string'||!d.name.trim()||d.name.trim().length>32||!DECK_FACTIONS.includes(d.faction)||!Array.isArray(d.abilities)||d.abilities.length>ABILITY_LIMIT||new Set(d.abilities).size!==d.abilities.length)return null;const allowed=new Set(catalog(d.faction).map(a=>a.id));if(d.abilities.some(id=>!allowed.has(id)))return null;
@@ -49,7 +37,7 @@ export function storageDecks(data){
  return {...normalized,decks:normalized.decks.map(d=>d.abilities.some(id=>reactionIds.has(id))?{...d,abilities:d.abilities.filter(id=>!reactionIds.has(id)),soloAbilities:[...d.abilities]}:d)};
 }
 export const allDecks=(data,profile)=>[...normalizeDecks(data).decks.map(d=>entitledDeck(d,profile)),...DECK_FACTIONS.map(f=>starter(f,profile))];
-export function selectedDeck(data,faction=null,id=null,profile){const v=normalizeDecks(data),d=allDecks(v,profile).find(x=>x.id===(id??v.active));return d&&(!faction||d.faction===faction)?d:starter(faction??'Diamonds',profile);}
+export function selectedDeck(data,faction=null,id=null,profile){const v=normalizeDecks(data),d=allDecks(v,profile).find(x=>x.id===(id??v.active));return d&&(!faction||d.faction===faction)&&factionPlayable(profile,d.faction)?d:starter(faction&&factionPlayable(profile,faction)?faction:'Diamonds',profile);}
 export function modeAbilities(d,mode){const supported=catalog(d.faction).filter(x=>x.modes==='all'||x.modes==='duel'&&mode!=='tables'||x.modes==='solo'&&mode==='solo'||x.modes==='solo-tables'&&mode!=='warfare'||x.modes==='tables'&&mode==='tables');return d.abilities.filter(id=>supported.some(a=>a.id===id));}
 export function equipped(s,i,id){const list=s?.cfg?.deckAbilities?.[i];return !Array.isArray(list)||list.includes(id);}
 export function deckId(){return globalThis.crypto?.randomUUID?.()??'deck-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}

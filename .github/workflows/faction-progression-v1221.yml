@@ -1,0 +1,58 @@
+name: Faction XP progression isolated validation
+on:
+  push:
+    branches: [faction-xp-progression-v1221]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test *.test.mjs supabase/functions/suits-pvp/*.test.mjs supabase/functions/suits-tables/*.test.mjs
+  database-fixture:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: progression_test
+          POSTGRES_PASSWORD: progression_fixture
+          POSTGRES_DB: progression_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U progression_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql "postgresql://progression_test:progression_fixture@127.0.0.1:5432/progression_test" -v ON_ERROR_STOP=1 -f supabase/tests/faction_progression_v1221.sql
+  mobile:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node faction-progression-v1221.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: progression-visual-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faction-progression-${{ matrix.engine }}
+          path: progression-visual-results/
