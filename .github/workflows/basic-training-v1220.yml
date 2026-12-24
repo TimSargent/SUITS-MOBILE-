@@ -18,13 +18,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test basic-training-v1220.test.mjs
+      - run: node --test basic-training-v1220.test.mjs first-login-intro-v1220.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node basic-training-v1220.browser.mjs
         env:
           VISUAL_ENGINE: ${{ matrix.engine }}
           VISUAL_OUTPUT: visual-results
+      - run: node first-login-intro-v1220.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: visual-results/intro
+      - run: node signup-flow-v1218.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: visual-results/signup
       - uses: actions/upload-artifact@v4
         if: always()
         with:

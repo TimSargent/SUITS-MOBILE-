@@ -38,6 +38,7 @@ async function loadAccountDecks(){decks.ready=!fixture.failSetup}
 const advisor={async load(){}},playtestSettings={accountChanged(){}},soloAttempts={flush(){}},matchOutbox={flush(){}};
 async function refreshProgress(){}async function refreshReferralEntitlement(){}async function refreshPresence(){}
 function updateProfile(){document.body.dataset.ready='true'}
+function showFirstLoginIntro(){}function closeFirstLoginIntro(){}
 ${handler}
 initOnboarding();
 </script></body></html>`;
