@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8'),menu=read('suits-live-v1180.mjs'),home=read('accounts-v070.html');
 test('Player Profile is the single route for account progression and the unfinished customization row is removed',()=>{
@@ -23,4 +24,10 @@ test('the new menu, patch notes, and Tables UI are version aligned',()=>{
  assert.match(home,/suits-home-v1180\.css\?v=1226/);
  assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1.2.26'/);
  assert.equal(JSON.parse(read('patch-notes.json'))[0].version,'1.2.26');
+});
+
+test('the actual inline home module parses as JavaScript before visual testing',()=>{
+ const script=home.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];assert.ok(script);
+ const checked=spawnSync(process.execPath,['--check','--input-type=module'],{input:script,encoding:'utf8'});
+ assert.equal(checked.status,0,checked.stderr);
 });
