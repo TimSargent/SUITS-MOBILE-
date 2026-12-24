@@ -37,7 +37,8 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}: {})});
 const checked=[],failures=[];
 const boxes=async (page,scroll,anchor)=>page.evaluate(({scroll,anchor})=>{const s=document.querySelector(scroll),f=document.querySelector(anchor);const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right}};return {scroll:box(s),anchor:box(f),scrollTop:s.scrollTop,max:s.scrollHeight-s.clientHeight,overflowX:document.documentElement.scrollWidth-innerWidth,view:innerHeight}}, {scroll,anchor});
-// Chromium uses genuine browser-level touch swipes, WebKit uses its native wheel input.
+// Chromium uses genuine browser-level touch swipes. Mobile WebKit does not
+// accept wheel events, so use its native PageDown/PageUp on the focusable region.
 // Neither sets scrollTop to manufacture a pass.
 async function scrollBy(page,selector,delta,cdp){
  const el=page.locator(selector),box=await el.boundingBox();assert.ok(box?.height>80,JSON.stringify({selector,box}));
@@ -47,7 +48,7 @@ async function scrollBy(page,selector,delta,cdp){
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:a,id:1}]});
   for(let i=1;i<=8;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(a+(b-a)*i/8),id:1}]});await page.waitForTimeout(18)}
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- }else{await page.mouse.move(x,y);await page.mouse.wheel(0,delta)}
+ }else{await el.evaluate(e=>e.focus({preventScroll:true}));await page.keyboard.press(delta>0?'PageDown':'PageUp')}
  await page.waitForTimeout(220);
 }
 async function bottom(page,sel,cdp){
@@ -70,6 +71,8 @@ try{
    await p.evaluate(()=>document.fonts.ready);
    const results='.v1182-match-summary',dock='.v1182-result-dock',arsenal='#arsenal-scroll',header='.arsenal-header';
    assert.equal(await p.locator('.round-review').count(),5);
+   const compact=await boxes(p,results,dock);assert.ok(compact.overflowX<=1&&compact.anchor.bottom<=h+1,JSON.stringify({name,compact}));
+   if(compact.max<=30){await p.locator('.round-review').first().locator('summary').click();}
    const start=await boxes(p,results,dock);assert.ok(start.max>30&&start.overflowX<=1&&start.anchor.bottom<=h+1&&start.scroll.bottom<=start.anchor.y+1,JSON.stringify({name,start}));
    await p.screenshot({path:out+'/'+name+'-results-top.png',animations:'disabled'});
    await scrollBy(p,results,350,cdp);
@@ -111,7 +114,7 @@ try{
    await p.locator('#arsenal-slot #ability-store[open]').waitFor({state:'attached'});
    assert.equal(await p.locator('#arsenal-scroll').evaluate(e=>getComputedStyle(e).overflowY),'visible');
    assert.deepEqual(errors,[]);
-   checked.push({viewport:name,results:start.max,arsenal:a.max,input:cdp?'touch swipe':'wheel',fiveRounds:true,scrollPreserved:true});
+   checked.push({viewport:name,results:start.max,arsenal:a.max,input:cdp?'touch swipe':'native keyboard scroll',fiveRounds:true,scrollPreserved:true});
    console.log(engine,name,'passed result scroll, pinned navigation, render preservation, Arsenal wording, locks, full scroll, close/reopen and home inline');
   }catch(e){failures.push({name,error:String(e),errors});console.error(name,e);await p.screenshot({path:out+'/'+name+'-failure.png',animations:'disabled'}).catch(()=>{})}
   await p.close();
