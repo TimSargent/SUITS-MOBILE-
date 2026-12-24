@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 489**
+**Development commits: 491**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.19 | 2026-12-23 | v1.2.19 Harden account email retries and recovery continuity | [c37ad53f](https://github.com/TimSargent/SUITS-MOBILE-/commit/c37ad53f3ee9f8c0fd740ea4de8f71441b2ff5b1) |
 | 1.2.18 | 2026-12-23 | v1.2.18: simplify account registration and resume verified setup | [18fe1f0a](https://github.com/TimSargent/SUITS-MOBILE-/commit/18fe1f0a18ba54cbd4139ced75d328764d1c88ff) |
 | 1.2.17 | 2026-12-23 | v1.2.17: draw a new random Career opponent after each match | [71359dd2](https://github.com/TimSargent/SUITS-MOBILE-/commit/71359dd2058becee0df897db4deaa5f1a00565f3) |
 | 1.2.16 | 2026-12-23 | v1.2.16: suspend player chat and improve release history | [20105242](https://github.com/TimSargent/SUITS-MOBILE-/commit/2010524215c66ab86b17fc33eaa0cef349f41e10) |
@@ -230,6 +231,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-23
 
+- [976a9ef3](https://github.com/TimSargent/SUITS-MOBILE-/commit/976a9ef3ffaf33632c4c5080f7cd40e039a05d4b) — Record controlled Gmail recovery delivery and SPF/DKIM/DMARC verification
+- [c37ad53f](https://github.com/TimSargent/SUITS-MOBILE-/commit/c37ad53f3ee9f8c0fd740ea4de8f71441b2ff5b1) — v1.2.19 Harden account email retries and recovery continuity
 - [edb33eb7](https://github.com/TimSargent/SUITS-MOBILE-/commit/edb33eb7ac7fbcd60affb2cc5ca8367a64e051bb) — Record applied Verd First Edition serialization migration
 - [5e49f0dd](https://github.com/TimSargent/SUITS-MOBILE-/commit/5e49f0ddae0eb29edc7865dcd1b416ce76c0bbf7) — Test insert-only Verd serialization backfill and future starter issuance
 - [3ec2c7c5](https://github.com/TimSargent/SUITS-MOBILE-/commit/3ec2c7c5318499af85605a47c30f76bfd89fa509) — Polish signup field controls and clear corrected validation errors
