@@ -49,11 +49,20 @@ try{
    assert.ok([...d.board,...d.hand].every(x=>x.w>=30&&x.h>=42&&x.x>=-1&&x.y>=0&&x.x+x.w<=width+1&&x.bottom<=height+1),JSON.stringify(d));
    assert.ok(d.board.every(x=>x.y>=d.arena.y-1&&x.bottom<=d.arena.bottom+1),JSON.stringify(d));
    if(kind!=='compact'){assert.ok(await page.locator('.platform-arsenal').isVisible());assert.match(await page.locator('.platform-arsenal').innerText(),/Tactical Retreat/);assert.match(await page.locator('.platform-history').innerText(),/27 — 22/)}
+   if(kind==='tablet'){
+    const before=await page.evaluate(()=>window.platformState());await page.setViewportSize({width:1024,height:768});
+    await page.waitForFunction(()=>document.body.dataset.suitsOrientation==='landscape');assert.deepEqual(await page.evaluate(()=>window.platformState()),before);
+    await page.setViewportSize({width,height});await page.waitForFunction(()=>document.body.dataset.suitsOrientation==='portrait');
+   }
    if(kind==='handheld'){assert.ok(d.controller.h>0&&d.controller.bottom<=height&&d.hand.every(x=>x.bottom<=d.controller.y+1),JSON.stringify(d));await page.bringToFront();await page.locator('.hand button[data-action^="play:"]:enabled').first().focus();
     await page.keyboard.press('ArrowRight');await page.locator('.platform-controller-focus').first().waitFor({state:'visible',timeout:2500});
     // Actual standard gamepad rising edge through the live polling path.
-    await page.evaluate(()=>{window.fakeButtons[0]=true});
-    await page.waitForTimeout(120);await page.evaluate(()=>{window.fakeButtons[0]=false});}
+    const pulse=async button=>{await page.evaluate(b=>{window.fakeButtons[b]=true},button);await page.waitForTimeout(100);await page.evaluate(b=>{window.fakeButtons[b]=false},button);await page.waitForTimeout(70)};
+    await pulse(12);await page.locator('.arena .platform-controller-focus[data-inspect-key]').waitFor({state:'visible',timeout:2500});
+    await pulse(4);await page.locator('dialog.card-inspector[open]').waitFor({state:'visible',timeout:2500});
+    await pulse(1);await page.locator('dialog.card-inspector[open]').waitFor({state:'hidden',timeout:2500});
+    await pulse(13);await page.locator('.hand .platform-controller-focus[data-action^="play:"]').waitFor({state:'visible',timeout:2500});
+    await pulse(0);}
    else await page.locator('.hand button[data-action^="play:"]:enabled').first().click();
    await page.waitForFunction(()=>window.platformState().played===3||window.platformState().result!==null,null,{timeout:5000});
    assert.deepEqual(errors,[]);

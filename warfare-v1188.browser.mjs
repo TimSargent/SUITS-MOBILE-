@@ -360,8 +360,10 @@ try{
   });
   const dialog=page.locator('.patch-notes-dialog');
   await dialog.locator('.patch-latest summary').waitFor();
-  assert.match(await dialog.locator('.patch-latest').innerText(),/v1\.2\.21/);
-  assert.match(await dialog.locator('.patch-latest').innerText(),/Email sign-in/);
+  const latest=JSON.parse(readFileSync('patch-notes.json','utf8'))[0];
+  const latestText=await dialog.locator('.patch-latest').innerText();
+  assert.ok(latestText.includes('v'+latest.version+' · '+latest.title),latestText);
+  assert.ok(latestText.includes(latest.changes[0]),latestText);
   const bounds=await dialog.locator('.patch-scroll').evaluate(e=>({height:e.clientHeight,total:e.scrollHeight}));
   assert.ok(bounds.height>120&&bounds.total>bounds.height,JSON.stringify(bounds));
   assert.ok(await dialog.locator('.patch-close').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
