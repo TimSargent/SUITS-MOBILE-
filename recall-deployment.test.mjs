@@ -75,3 +75,15 @@ test('duplicate-ranked units use the exact clicked slot, not the first matching 
  assert.throws(()=>applyTableAction(t,i,{type:'play',rank:2,handIndex:1,version:t.version},t.updatedAt+1),/Card slot unavailable/);
  t=applyTableAction(t,i,{type:'play',rank:2,handIndex:2,version:t.version},t.updatedAt+1);assert.equal(tableMatchView(t,i).recallDeployment.index,2);t=applyTableAction(t,i,request(t,i),t.updatedAt+1);assert.deepEqual(tableMatchView(t,i).ownHand,[2,3,2,4,5]);
 });
+
+test('second and third ordinary deployments are recallable; final resolution and resolved Mimic copies are not',()=>{
+ let s=solo();
+ for(let n=0;n<3;n++){
+  const hand=[...s.players[0].hand],rank=hand[0],before=structuredClone(s.players);
+  assert.ok(core.play(s,0,rank,rng));assert.ok(core.recallDeploymentView(s,0),'deployment '+(n+1));assert.ok(core.recallDeployedCard(s,0));assert.deepEqual(s.players,before);
+  assert.ok(core.play(s,0,rank,rng));assert.ok(core.play(s,1,s.players[1].hand[0],rng));
+ }
+ assert.notEqual(s.phase,'play');assert.equal(core.recallDeploymentView(s,1),null);
+ s=solo(['Diamonds','Mimics']);s.players[0].played=[3];s.players[1].played=[core.M4];s.players[1].pendingCopies=[0];
+ assert.ok(core.play(s,0,s.players[0].hand[0],rng));assert.equal(core.recallDeploymentView(s,0),null);
+});

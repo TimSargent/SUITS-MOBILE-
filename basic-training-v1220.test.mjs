@@ -37,7 +37,7 @@ test('tutorial is replayable from Academy and shares live board, HUD, card and f
  assert.match(home,/paintBattle\(\$\('game'\),top\+combatTable\(a,b,/);
  assert.match(home,/if\(canTrainPlay\(basicTraining,r\)\)deployAnimated\(r,source\)/);
  assert.match(home,/if\(basicTrainingRequested\)\{startBasicTraining\(\);window\.suitsLaunchReady\(\)\}else\{/);
- assert.match(home,/function roundPlay\(i,r,swap=false\)\{if\(basicTraining\)/);
+ assert.match(home,/function roundPlay\(i,r,swap=false,handIndex\)\{if\(basicTraining\)/);
  assert.match(home,/function tickSoloClock\(\)\{if\(basicTraining\)return/);
  assert.match(home,/if\(basicTraining\)\{handleBasicTraining\(action,source\);return;/);
 });

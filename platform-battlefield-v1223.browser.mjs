@@ -73,14 +73,19 @@ try{
     await page.waitForFunction(()=>window.platformFixtureReady===true);
     await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#game img')].map(i=>i.decode().catch(()=>{})))});
     const row=page.locator('.panel.hand .cards').last(),card=row.locator('button[data-action="play:11"]'),before=await card.boundingBox();
-    await card.click();const recall=row.locator('.recall-deployment-card');await recall.waitFor({state:'visible'});await page.evaluate(()=>window.freezeRecall());
+    await card.click();const recall=row.locator('.recall-deployment-card');await recall.waitFor({state:'visible',timeout:5000});await page.evaluate(()=>window.freezeRecall());
     assert.equal(await recall.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await row.locator('.card').count(),4);
     const box=await recall.boundingBox();assert.ok(Math.abs(box.width-before.width)<3&&Math.abs(box.height-before.height)<3,JSON.stringify({box,before}));
     await page.screenshot({path:output+'/'+kind+'-recall-available.png',animations:'disabled'});
-    await recall.click();await card.waitFor({state:'visible'});assert.equal(await row.locator('.recall-deployment-card').count(),0);assert.equal(await card.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);
+    if(kind==='compact'){
+     await page.emulateMedia({reducedMotion:'no-preference'});
+     await page.evaluate(()=>{window.recallAnimationSeen=false;new MutationObserver(records=>{for(const rec of records)for(const n of rec.addedNodes)if(n.nodeType===1&&n.classList.contains('recall-flight'))window.recallAnimationSeen=true}).observe(document.body,{childList:true})});
+    }
+    await recall.click();await card.waitFor({state:'visible',timeout:5000});assert.equal(await row.locator('.recall-deployment-card').count(),0);assert.equal(await card.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);
     assert.equal(await page.evaluate(()=>window.platformState().played),1);
+    if(kind==='compact'){assert.equal(await page.evaluate(()=>window.recallAnimationSeen),true);await page.emulateMedia({reducedMotion:'reduce'});}
     await page.screenshot({path:output+'/'+kind+'-recall-returned.png',animations:'disabled'});
-    await card.click();await recall.waitFor({state:'visible'});await page.evaluate(()=>{window.freezeRecall();window.recallOpponent()});assert.equal(await recall.count(),0);
+    await card.click();await recall.waitFor({state:'visible',timeout:5000});await page.evaluate(()=>{window.freezeRecall();window.recallOpponent()});assert.equal(await recall.count(),0);
     assert.deepEqual(errors,[]);
    }
 

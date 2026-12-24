@@ -13,7 +13,7 @@ async function db(path:string,method='GET',body?:unknown,auth?:string){
 }
 const getMatch=async(room:string)=>(await db('suits_table_matches?room=eq.'+room+'&limit=1'))[0];
 const member=(m:any,uid:string)=>!!m?.state?.players?.some((p:any)=>p.id===uid);
-const project=(m:any,uid:string)=>({id:m.id,room:m.room,serverNow:Date.now(),...tableMatchView(m.state,uid)});
+const project=(m:any,uid:string)=>({id:m.id,room:m.room,serverNow:Date.now(),...tableMatchView(m.state,uid,Date.now())});
 async function cas(m:any,s:any){
  const rows=await db('suits_table_matches?id=eq.'+m.id+'&version=eq.'+m.version+'&status=eq.active','PATCH',{state:s,version:s.version,status:s.phase==='finished'?'finished':'active',updated_at:new Date(s.updatedAt).toISOString()});
  return rows[0]||null;

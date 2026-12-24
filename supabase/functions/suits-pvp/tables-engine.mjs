@@ -371,7 +371,7 @@ export function advanceTableClock(state,now,rng){
 }
 // Only this projection may be sent to a client. Never expose the raw state.
 const mappedLegal=p=>p.hand.filter(r=>allowedRank(p,r));
-export function tableMatchView(s,viewer){
+export function tableMatchView(s,viewer,now=null){
  const own=player(s,viewer);check(own,'Not seated at this match');
  const revealed=s.phase==='reveal'||s.phase==='finished';
  const group=s.parallelCombat&&s.phase==='combat'?combatGroup(s,viewer):null;
@@ -379,7 +379,7 @@ export function tableMatchView(s,viewer){
  const localDeadline=s.parallelCombat&&s.phase==='combat'?(group?.deadline??null):s.deadline;
  const last=lastDeployment(s,viewer);
  const cpStatuses=tableAbilityStatuses(s,viewer);
- return {...(tableRecallView(s,viewer)?{recallDeployment:tableRecallView(s,viewer)}:{}),cpStatuses,engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
+ return {...(tableRecallView(s,viewer,now)?{recallDeployment:tableRecallView(s,viewer,now)}:{}),cpStatuses,engineVersion:s.engineVersion,version:s.version,careerFlow:!!s.careerFlow,universal:!!s.universal,warp:!!(s.universal&&warpActive(s.players)&&s.phase!=='command'),round:s.round,startingHp:s.startingHp,phase:s.phase,leader:s.leader,turn:localTurn,deadline:localDeadline,...(s.parallelCombat?{parallelCombat:true,...(s.phase==='combat'?{turnToken:group?.turn===viewer?group.token:null,engagementReady:!!group&&!group.turn}:{})}:{}),
  fog:{active:s.round===1,cap:denseFogCap(s.round,s.startingHp,s.fog)},
  players:s.players.map(p=>({id:p.id,faction:p.faction,life:p.life,cardsLeft:cardsLeft(p),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.spent.length,played:[...p.played],cardValues:p.played.map((r,i)=>cardValue(p,r,i)),eliminated:p.eliminated,eliminationReason:p.eliminationReason,targetLocked:Object.hasOwn(s.targets,p.id),...(s.arsenal?{cp:visibleCp(s,p,p.id,viewer,cpStatuses),commandLocked:Object.hasOwn(s.commands??{},p.id),ability:p.id===viewer?p.ability:null,limit:p.id!==viewer&&!isAlien(p)&&p.played.length<=3?Math.min(3,limit(p)):limit(p)}:{})})),
  ...(s.arsenal?{arsenal:true,ownAbilities:s.phase==='command'&&!own.eliminated&&!Object.hasOwn(s.commands,viewer)?commandOptions(own,s):[],ownLegal:mappedLegal(own)}:{}),

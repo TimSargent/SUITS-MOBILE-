@@ -250,7 +250,13 @@ export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r,handIn
  recordSignaturePlay(q,printed(r),expected.cfg);
  if(expected.cfg.infiltration)expected.lastDeployment={side:i};
  const opponent=expected.players[1-i];
- if(!q.hand.includes(r)||!expected.cfg.universal&&!asymmetricMatch(expected)&&!shortEngagement(before)&&!before.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability)))opponent.revealed=opponent.revealed.filter(x=>x!==r);
+ const classic=!before.cfg.universal&&!asymmetricMatch(before)&&!shortEngagement(before)&&!before.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability));
+ // The second-value cache is a reversible bookkeeping update unless a Mimic
+ // actually copies it (that changes an effect/event and fails the guard).
+ if(!classic&&q.played.length===2&&q.secondDeploymentValue==null&&!(opponent.pendingCopies?.length)){
+  q.secondDeploymentValue=fieldValue(q,q.played.length-1,value);opponent.pendingCopies=[];
+ }
+ if(!q.hand.includes(r)||classic)opponent.revealed=opponent.revealed.filter(x=>x!==r);
  else{const k=opponent.revealed.indexOf(r);if(k>=0)opponent.revealed.splice(k,1)}
  expected.turn=s.turn;
  const traceOK=events===undefined||s.trace?.events.length===events&&events>=160||s.trace?.events.length===events+1&&s.trace.events.at(-1)?.kind==='deploy';
