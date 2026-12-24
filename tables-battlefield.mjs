@@ -317,7 +317,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   selectionHaptic(pref('haptics'));effects.selected(me.faction);effects.deployed(me.faction,rank);
   pending={rank,node:n,slot:me.played.length,round:m.round,version:m.version,turnToken:m.turnToken,flight:flight(n,slot)};
   n.classList.add('pending-card');
-  try{await dispatch({action:'play',rank})}finally{
+  try{await dispatch({action:'play',rank,handIndex:Array.from(hand.children).indexOf(n)})}finally{
    if(pending?.rank===rank){const failed=pending;locked=true;await failed.flight?.rollback();if(pending===failed)pending=null;locked=false;n.classList.remove('pending-card')}
    if(!dead)update(current);
   }

@@ -258,10 +258,10 @@ function resolveEngagement(s,now){
  if(s.specialized)result.abilityEvents=copy(s.abilityEvents??[]);s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
  s.winner=out.winner;s.draw=out.draw;
 }
-function deployTableCard(s,id,rank,now){
+function deployTableCard(s,id,rank,now,handIndex){
  check(s.phase==='combat'&&deploymentTurn(s,id),'Not your deployment turn');
  const p=player(s,id);check(p&&!p.eliminated&&canDeploy(p)&&Number.isInteger(rank)&&p.hand.includes(rank)&&allowedRank(p,rank),'Card unavailable');
- p.hand.splice(p.hand.indexOf(rank),1);if(s.specialized){putCard(s,p,rank);releaseReserved(s,id);afterDeployment(s,id,now);return}p.played.push(rank);if(isAlien(p)&&rank===QUEEN&&p.deck.length)p.hand.push(p.deck.pop());
+ const index=handIndex??p.hand.indexOf(rank);check(Number.isInteger(index)&&p.hand[index]===rank,'Card slot unavailable');p.hand.splice(index,1);if(s.specialized){putCard(s,p,rank);releaseReserved(s,id);afterDeployment(s,id,now);return}p.played.push(rank);if(isAlien(p)&&rank===QUEEN&&p.deck.length)p.hand.push(p.deck.pop());
  if(s.parallelCombat){afterDeployment(s,id,now);return}
  if(activePlayers(s).every(q=>!canDeploy(q))){resolveEngagement(s,now);return}
  const next=nextSeat(s,seatIndex(s,id),q=>canDeploy(q));
@@ -270,21 +270,22 @@ function deployTableCard(s,id,rank,now){
 const recallGroup=(s,id)=>s.parallelCombat?combatGroup(s,id):s;
 const recallMembers=(s,id)=>s.parallelCombat?(combatGroup(s,id)?.ids??[]):s.active;
 const recallPlayers=(s,id)=>s.players.filter(p=>recallMembers(s,id).includes(p.id));
-const recallEffects=s=>JSON.stringify([s.abilityEvents,s.cpEffectEvents,s.reactions]);
+const recallFingerprint=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+const recallEffects=s=>recallFingerprint([s.abilityEvents,s.cpEffectEvents,s.reactions]);
 function clearTableRecall(s,id){const g=recallGroup(s,id);if(g)delete g.recallDeployment}
-function deploy(s,id,rank,now,manual=false){
- const group=recallGroup(s,id),p=player(s,id),index=p?.hand.indexOf(rank),slot=p?.played.length;
+function deploy(s,id,rank,now,manual=false,handIndex){
+ const group=recallGroup(s,id),p=player(s,id),index=handIndex??p?.hand.indexOf(rank),slot=p?.played.length;
  const previous=structuredClone(p),before=structuredClone(recallPlayers(s,id)),effects=recallEffects(s),oldLast=lastDeployment(s,id),deadline=deploymentDeadline(s,id),round=s.round;
- clearTableRecall(s,id);deployTableCard(s,id,rank,now);
+ clearTableRecall(s,id);deployTableCard(s,id,rank,now,handIndex);
  if(!manual||s.phase!=='combat'||s.round!==round||!group||s.parallelCombat&&group.turn===id||!s.parallelCombat&&s.turn===id||!deploymentDeadline(s,id))return;
  const expected=before.find(q=>q.id===id);expected.hand.splice(index,1);expected.played.push(rank);
  if(s.specialized){(expected.owners??=[]).push(id);(expected.originalPlayed??=[]).push(rank)}
- if(JSON.stringify(before)!==JSON.stringify(recallPlayers(s,id))||effects!==recallEffects(s))return;
- group.recallDeployment={id,index,slot,rank,round,deadline,previous,oldLast,after:JSON.stringify(recallPlayers(s,id)),token:group.token};
+ if(recallFingerprint(before)!==recallFingerprint(recallPlayers(s,id))||effects!==recallEffects(s))return;
+ group.recallDeployment={id,index,slot,rank,round,deadline,previous,oldLast,after:recallFingerprint(recallPlayers(s,id)),token:group.token};
 }
 function tableRecallView(s,id,now=null){
  const group=recallGroup(s,id),m=group?.recallDeployment;
- if(s.phase!=='combat'||!m||m.id!==id||m.round!==s.round||group.token!==m.token||JSON.stringify(recallPlayers(s,id))!==m.after||now!==null&&now>=m.deadline)return null;
+ if(s.phase!=='combat'||!m||m.id!==id||m.round!==s.round||group.token!==m.token||recallFingerprint(recallPlayers(s,id))!==m.after||now!==null&&now>=m.deadline)return null;
  return {index:m.index,slot:m.slot,rank:m.rank,token:m.token};
 }
 function recallTableCard(s,id,now){
@@ -330,7 +331,7 @@ export function applyTableAction(state,actor,action,now){
   const locked=lockTableTarget(s,actor,action.target);
   s.targets=locked.targets;s.phase=locked.phase;
   if(s.phase==='combat')enterCombat(s,now);
- }else if(action.type==='recall-deploy'){recallTableCard(s,actor,now)}else if(action.type==='play'){deploy(s,actor,action.rank,now,true)}else if(s.specialized&&action.type==='react'){react(s,actor,action,now)}else if(s.specialized&&['fuse','infiltrate','reserve'].includes(action.type)){clearTableRecall(s,actor);specialDeploy(s,actor,action,now)}
+ }else if(action.type==='recall-deploy'){recallTableCard(s,actor,now)}else if(action.type==='play'){deploy(s,actor,action.rank,now,true,action.handIndex)}else if(s.specialized&&action.type==='react'){react(s,actor,action,now)}else if(s.specialized&&['fuse','infiltrate','reserve'].includes(action.type)){clearTableRecall(s,actor);specialDeploy(s,actor,action,now)}
  else throw Error('Unsupported match action');
  if(typeof action.requestId==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(action.requestId)){s.receipts=(s.receipts??[]).filter(x=>x.actor!==actor||x.id!==action.requestId).slice(-39);s.receipts.push({actor,id:action.requestId})}
  return commit(s,now);

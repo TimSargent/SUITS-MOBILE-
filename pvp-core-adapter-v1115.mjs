@@ -75,7 +75,7 @@ export function applyOnlineAction(s,i,b,rng=Math.random,now=Date.now()){
  else if(st==='prepare'&&b.action==='prepare'&&rankOK(b.rank)){ok=core.prepare(s,i,b.rank,b.other,rng)}
  else if(st==='prepare'&&b.action==='full-offensive'){ok=core.activateFullOffensive(s,i,b.length)}
  else if(st==='prepare'&&b.action==='ready'){s.prepared[i]=true;trace(s,'ready',i);ok=true;finishPrepared(s,rng)}
- else if(st==='combat'&&b.action==='play'&&rankOK(b.rank)){ok=core.play(s,i,b.rank,rng);if(ok&&s.recallDeployment?.side===i)s.recallDeployment.originalDeadline=s.clock.deadline}
+ else if(st==='combat'&&b.action==='play'&&rankOK(b.rank)){ok=core.play(s,i,b.rank,rng,b.rank,b.handIndex);if(ok&&s.recallDeployment?.side===i)s.recallDeployment.originalDeadline=s.clock.deadline}
  else if(st==='combat'&&b.action==='swap2'){ok=core.useInfiltration(s,i)}
  else if(st==='combat'&&b.action==='all-in'){ok=activateAllIn(s,i)}
  else if(st==='universal'&&b.action==='universal-choice'){ok=core.chooseUniversal(s,i,b.slot,b.other)}

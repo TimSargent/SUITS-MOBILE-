@@ -70,7 +70,7 @@ Deno.serve(async(req:Request)=>{
   // Match IDs prevent delayed requests from a previous match. Independent decisions
   // may rebase safely. Deployments require the same unconsumed group turn token; stale turns never replay.
   if(b.match!==m.id)return reply({error:'This match has changed'},409);
-  const request={type:b.action,version:b.version,round:b.round,phase:b.phase,turnToken:b.turnToken,target:b.target,rank:b.rank,other:b.other,slot:b.slot,slots:b.slots,sabotage:b.sabotage===true,ability:b.ability,requestId:b.requestId};
+  const request={type:b.action,version:b.version,round:b.round,phase:b.phase,turnToken:b.turnToken,target:b.target,rank:b.rank,handIndex:b.handIndex,other:b.other,slot:b.slot,slots:b.slots,sabotage:b.sabotage===true,ability:b.ability,requestId:b.requestId};
   const rejected=(message:string)=>b.clientFlow===true?reply({...project(m,uid),actionRejected:message}):reply({error:message},409);
   for(let attempt=0;attempt<4;attempt++){
    if(!member(m,uid)||b.match!==m.id)return reply({error:'Match unavailable'},404);

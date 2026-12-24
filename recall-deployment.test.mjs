@@ -57,3 +57,21 @@ test('Tables shared target lock, deadline and auto-deployment prevent invalid re
  assert.throws(()=>applyTableAction(s,i,request(s,i),deadline),/Recall window closed/);
  s=advanceTableClock(s,tableMatchView(s,i).deadline,rng);assert.ok(!tableMatchView(s,i).recallDeployment);
 });
+
+// Supabase JSONB can reorder every object's keys, not just the root.
+const persisted=value=>JSON.parse(JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort((a,b)=>a.length-b.length||a.localeCompare(b)).map(k=>[k,v[k]])):v));
+test('Warfare and Tables recall survive JSONB persistence and restore exact cards',()=>{
+ let s=startOnline(['Diamonds','Verd'],{recallDeployment:true},rng,1000),i=s.turn,hand=[...s.players[i].hand];
+ assert.ok(applyOnlineAction(s,i,{action:'play',rank:hand[1]},rng,1001));s=persisted(s);
+ assert.ok(onlineView(s,i).recallDeployment);assert.ok(applyOnlineAction(s,i,{action:'recall-deploy'},rng,1002));assert.deepEqual(s.players[i].hand,hand);
+ let t=table({a:'b',b:'a'});i=t.turn;hand=[...tableMatchView(t,i).ownHand];t=persisted(act(t,i,hand[1]));assert.ok(tableMatchView(t,i).recallDeployment);t=applyTableAction(t,i,request(t,i),t.updatedAt+1);assert.deepEqual(tableMatchView(t,i).ownHand,hand);
+});
+
+test('duplicate-ranked units use the exact clicked slot, not the first matching rank',()=>{
+ const s=solo(['Alien Collective','Verd']);s.players[0].hand=[core.DRONE,core.DEMON,core.DRONE,core.DEMON,core.DRONE];
+ const before=[...s.players[0].hand];assert.equal(core.play(s,0,core.DRONE,rng,core.DRONE,1),false);assert.ok(core.play(s,0,core.DRONE,rng,core.DRONE,2));
+ assert.deepEqual(s.players[0].hand,[core.DRONE,core.DEMON,core.DEMON,core.DRONE]);assert.equal(core.recallDeploymentView(s,0).index,2);assert.ok(core.recallDeployedCard(s,0));assert.deepEqual(s.players[0].hand,before);
+ let t=table({a:'b',b:'a'}),i=t.turn,player=t.players.find(p=>p.id===i);player.hand=[2,3,2,4,5];
+ assert.throws(()=>applyTableAction(t,i,{type:'play',rank:2,handIndex:1,version:t.version},t.updatedAt+1),/Card slot unavailable/);
+ t=applyTableAction(t,i,{type:'play',rank:2,handIndex:2,version:t.version},t.updatedAt+1);assert.equal(tableMatchView(t,i).recallDeployment.index,2);t=applyTableAction(t,i,request(t,i),t.updatedAt+1);assert.deepEqual(tableMatchView(t,i).ownHand,[2,3,2,4,5]);
+});

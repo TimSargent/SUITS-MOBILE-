@@ -178,7 +178,7 @@ function advanceAlienTurn(s,preferred){
  else if(canDeploy(s.players[1-preferred],s,1-preferred))s.turn=1-preferred;
  else resolve(s);
 }
-function playClassic(s,i,r,deployed=r){if(s.phase!=="play"||s.turn!==i)return false;let p=s.players[i],k=p.hand.indexOf(r);if(k<0||p.played.length===3)return false;p.hand.splice(k,1);p.played.push(deployed);trace(s,"deploy",i,{rank:deployed,slot:p.played.length-1});checkCardBoost(s,i,r);if(p.allInCards)p.allInCards.push(r);recordSignaturePlay(p,printed(r),s.cfg);if(s.cfg.infiltration)s.lastDeployment={side:i};s.players[1-i].revealed=s.players[1-i].revealed.filter(x=>x!==r);if(s.players.every(p=>p.played.length===3))resolve(s);else s.turn=1-i;return true}
+function playClassic(s,i,r,deployed=r,handIndex){if(s.phase!=="play"||s.turn!==i)return false;let p=s.players[i],k=handIndex??p.hand.indexOf(r);if(k<0||p.hand[k]!==r||p.played.length===3)return false;p.hand.splice(k,1);p.played.push(deployed);trace(s,"deploy",i,{rank:deployed,slot:p.played.length-1});checkCardBoost(s,i,r);if(p.allInCards)p.allInCards.push(r);recordSignaturePlay(p,printed(r),s.cfg);if(s.cfg.infiltration)s.lastDeployment={side:i};s.players[1-i].revealed=s.players[1-i].revealed.filter(x=>x!==r);if(s.players.every(p=>p.played.length===3))resolve(s);else s.turn=1-i;return true}
 function checkCardBoost(s,i,rank){
  const p=s.players[i];
  if(rank===p.target&&["mutation","overclock"].includes(p.ability)){
@@ -219,12 +219,13 @@ function applyDeployment(s,i,r,rng,deployed=r){
 
  return queen&&!p.cancelledQueen;
 }
-function deployCore(s,i,r,rng,deployed){
+function deployCore(s,i,r,rng,deployed,handIndex){
+ if(handIndex!==undefined&&(!Number.isInteger(handIndex)||s.players[i]?.hand[handIndex]!==r))return false;
  if(s.reactionPending||s.universalPending||s.symbiosisPending||s.sabotagePending||s.undyingRootsPending||!s.players[i]||!canDeployRank(s.players[i],r))return false;
- if(!s.cfg.universal&&!asymmetricMatch(s)&&!shortEngagement(s)&&!s.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability)))return playClassic(s,i,r,deployed);
+ if(!s.cfg.universal&&!asymmetricMatch(s)&&!shortEngagement(s)&&!s.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability)))return playClassic(s,i,r,deployed,handIndex);
  if(s.phase!=='play'||s.turn!==i)return false;
- const p=s.players[i],k=p.hand.indexOf(r);
- if(k<0||!canDeploy(p))return false;
+ const p=s.players[i],k=handIndex??p.hand.indexOf(r);
+ if(k<0||p.hand[k]!==r||!canDeploy(p))return false;
  p.hand.splice(k,1);
  const queen=applyDeployment(s,i,r,rng,deployed);
  advanceAlienTurn(s,queen?i:1-i);
@@ -232,12 +233,14 @@ function deployCore(s,i,r,rng,deployed){
 }
 // An ordinary deployment may be recalled until another committed combat action.
  // Snapshots remain server-side; only hand and field indices are projected to the owner.
-const recallState=s=>{const {recallDeployment,clock,trace,...state}=s;return JSON.stringify(state)};
-export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r){
- if(!s.cfg.recallDeployment)return deployCore(s,i,r,rng,deployed);
- const p=s.players[i],index=p?.hand.indexOf(r)??-1,slot=p?.played.length??-1;
+// JSONB may reorder object keys when a match is fetched again.
+const recallFingerprint=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+const recallState=s=>{const {recallDeployment,clock,trace,...state}=s;return recallFingerprint(state)};
+export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r,handIndex){
+ if(!s.cfg.recallDeployment)return deployCore(s,i,r,rng,deployed,handIndex);
+ const p=s.players[i],index=handIndex??p?.hand.indexOf(r)??-1,slot=p?.played.length??-1;
  const before=structuredClone(s),events=before.trace?.events.length;
- const ok=deployCore(s,i,r,rng,deployed);
+ const ok=deployCore(s,i,r,rng,deployed,handIndex);
  if(!ok)return false;
  delete s.recallDeployment;
  if(index<0||deployed!==r||s.phase!=='play'||s.round!==before.round||s.turn===i||s.reactionPending||s.universalPending||s.symbiosisPending||s.sabotagePending||s.undyingRootsPending)return true;
