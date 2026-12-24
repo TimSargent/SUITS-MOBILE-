@@ -1,10 +1,10 @@
 import {installBalanceSeason} from './dev-room-balance-v1204.mjs';
-import {installToday} from './dev-room-today-v1163.mjs';
+import {installToday} from './dev-room-today-v1163.mjs?v=1222';
 import {installEngagement} from './dev-room-engagement-v1082.mjs';
 import {installPlayerSnapshots} from './dev-room-player-snapshots-v1113.mjs';
 import {installReplayRoom} from './dev-room-replay-v1113.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
-import {accounts} from './accounts-v070.mjs?v=1163';
+import {accounts} from './accounts-v070.mjs?v=1222';
 const $=id=>document.getElementById(id);
 let api=accounts(localStorage,()=>{});const today=installToday({getApi:()=>api,isOpen:()=>!$('room').hidden});
 const fmt=new Intl.NumberFormat();

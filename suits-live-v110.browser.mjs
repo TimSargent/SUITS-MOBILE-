@@ -86,7 +86,7 @@ try{
  await page.locator('#v11-full-service').click();assert.equal(await nav.locator('[data-page=profile]').getAttribute('aria-current'),'page');assert.ok(await page.locator('#medal-nav-drawer').isVisible());
  await nav.locator('[data-page=arsenal]').click();assert.equal(await page.locator('#arsenal-drawer').getAttribute('data-open'),'true');
  await nav.locator('[data-page=play]').click();await page.evaluate(()=>window.setDeck('Diamonds','Diamonds'));
- for(const width of [320,390,768]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width)}
+ for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width)}
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));const academy=await page.locator('#rules-nav').boundingBox(),dock=await nav.boundingBox();assert.ok(academy&&dock&&academy.y+academy.height<=dock.y+1,'Training Academy should fit above bottom navigation at 390×844');
  await page.evaluate(()=>window.fixtureCombat());
  for(const height of [844,740]){await page.setViewportSize({width:390,height});const geom=await page.evaluate(()=>{const r=sel=>document.querySelector(sel).getBoundingClientRect();const root=r('#game'),player=r('#fixture-player'),vitals=r('#fixture-player .v11-vitals'),hand=r('.table-layout>.hand');return {rootBottom:root.bottom,playerBottom:player.bottom,vitalsTop:vitals.top,vitalsBottom:vitals.bottom,handTop:hand.top,handBottom:hand.bottom,viewport:innerHeight}});assert.ok(geom.playerBottom<=geom.handTop+1,'player panel overlaps hand '+JSON.stringify(geom));assert.ok(geom.vitalsBottom<=geom.handTop&&geom.vitalsTop>=0,'HP/CP obscured '+JSON.stringify(geom));assert.ok(geom.handBottom<=Math.min(geom.viewport,geom.rootBottom)+2,'hand clipped '+JSON.stringify(geom))}
@@ -103,7 +103,7 @@ try{
   }));
   assert.deepEqual(failures,[],'Card typography geometry');
  };
- for(const [width,height] of [[320,660],[360,740],[390,844],[412,800],[768,1024]]){
+ for(const [width,height] of [[320,660],[360,740],[390,844],[412,800],[768,1024],[1024,768],[1440,900]]){
   await page.setViewportSize({width,height});
   await verifyCards('.arena-side:first-child .card');
   await verifyCards('.hand .card');

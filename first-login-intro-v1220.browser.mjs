@@ -32,8 +32,8 @@ let browser;
 try{
  browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
  mkdirSync(out,{recursive:true});
- for(const size of [{width:390,height:844},{width:375,height:667},{width:430,height:932}]){
-  const page=await browser.newPage({viewport:size,isMobile:true,hasTouch:true,reducedMotion:'reduce'}),errors=[],external=[];
+ for(const size of [{width:390,height:844},{width:375,height:667},{width:430,height:932},{width:768,height:1024},{width:1024,height:768},{width:1440,height:900}]){
+  const page=await browser.newPage({viewport:size,isMobile:size.width<1200,hasTouch:size.width<1200,reducedMotion:'reduce'}),errors=[],external=[];
   page.on('pageerror',err=>errors.push(err.message));
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():(external.push(r.request().url()),r.abort()));
   await page.goto(base+'/fixture');await page.waitForFunction(()=>!!window.__introFixture);

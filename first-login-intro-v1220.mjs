@@ -37,7 +37,7 @@ export function mountFirstLoginIntro({dialog,onFinish=()=>{},onTrain=()=>{}}){
  function close({finished=false,train=false}={}){
   if(!dialog.open)return;
   const uid=owner;owner=null;dialog.close();
-  if(finished)onFinish(uid);
+  if(finished)onFinish(uid,{completed:train});
   if(train)onTrain(uid);else if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   returnFocus=null;
  }

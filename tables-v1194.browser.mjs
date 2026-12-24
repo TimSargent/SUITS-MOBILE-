@@ -79,7 +79,7 @@ try{
  console.log('Tables duel: real renderer, fog, deployment, all three growth transitions, no replay, reduced motion all pass.');
  await page.close();
  // Real engine, three different table sizes and phone/tablet dimensions.
- for(const [count,width,height] of [[3,390,844],[4,375,812],[5,320,568],[5,768,1024],[4,844,390]]){
+ for(const [count,width,height] of [[3,390,844],[4,375,812],[5,320,568],[5,768,1024],[5,1024,768],[5,1440,900],[4,844,390]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
   p.setDefaultTimeout(7000);const faults=[];p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await p.goto(origin+'/fixture.html');await p.waitForFunction(()=>typeof window.draw==='function');

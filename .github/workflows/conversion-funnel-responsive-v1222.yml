@@ -1,0 +1,69 @@
+name: Conversion funnel and cross-platform validation
+on:
+  push:
+    branches: [conversion-funnel-responsive-v1222]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test *.test.mjs supabase/functions/suits-pvp/*.test.mjs supabase/functions/suits-tables/*.test.mjs
+  database-fixture:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: funnel_test
+          POSTGRES_PASSWORD: funnel_fixture
+          POSTGRES_DB: funnel_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U funnel_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql "postgresql://funnel_test:funnel_fixture@127.0.0.1:5432/funnel_test" -v ON_ERROR_STOP=1 -f supabase/tests/conversion_funnel_v1222.sql
+  responsive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node first-login-intro-v1220.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: cross-platform/intro
+      - run: node basic-training-v1220.browser.mjs
+        if: always()
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: cross-platform/training
+      - run: node warfare-v1188.browser.mjs
+        if: always()
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+          VISUAL_OUTPUT: cross-platform/warfare
+      - run: node suits-live-v110.browser.mjs && node tables-v1194.browser.mjs
+        if: always() && matrix.engine == 'chromium'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-platform-${{ matrix.engine }}
+          path: cross-platform/

@@ -15,8 +15,8 @@ let browser;
 try{
  browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
  mkdirSync(output,{recursive:true});
- for(const size of [{width:390,height:844},{width:375,height:667},{width:430,height:932}]){
-  const page=await browser.newPage({viewport:size,reducedMotion:size.width===390?'no-preference':'reduce',isMobile:true,hasTouch:true});
+ for(const size of [{width:390,height:844},{width:375,height:667},{width:430,height:932},{width:768,height:1024},{width:1024,height:768},{width:1440,height:900}]){
+  const page=await browser.newPage({viewport:size,reducedMotion:size.width===390?'no-preference':'reduce',isMobile:size.width<1200,hasTouch:size.width<1200});
   const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const u=r.request().url();if(u.startsWith(base))return r.continue();external.push({method:r.request().method(),url:u});return r.abort()});
   await page.goto(base+'/academy-v080.html');

@@ -142,7 +142,7 @@ try{
   else await page.locator('.panel.hand [data-action="play:6"]').scrollIntoViewIfNeeded();
   return metrics;
  };
- for(const [width,height] of [[390,844],[360,780],[430,932],[768,1024],[320,568]]){
+ for(const [width,height] of [[390,844],[360,780],[430,932],[768,1024],[1024,768],[1440,900],[320,568]]){
   await page.setViewportSize({width,height});
   await capture('combat-'+width+'x'+height,async()=>{await render(fixture());return testGeometry(height,{normal:height>=780})});
   if(height===568)await capture('combat-320x568-top',async()=>{
