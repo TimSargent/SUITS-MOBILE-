@@ -19,3 +19,13 @@
 #onboarding #account-privacy{font-size:11px;color:#a4a7b2;border-top:1px solid #35383f;padding-top:10px;line-height:1.45}
 #onboarding #account-privacy button{font-size:11px;background:none;border:0;text-decoration:underline;color:#d1d2d6;min-height:28px;padding:3px 0}
 @media(max-height:650px){#onboarding{padding:16px}#onboard-form{gap:8px}#onboarding .onboard-brand{font-size:27px;margin-bottom:2px}#onboarding #onboard-description{margin-bottom:5px}}
+@font-face{font-family:"Suits Stencil";src:url("./suits-stencil-v1032.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
+#onboarding .onboard-brand{font-weight:400}
+#onboarding .password-input{position:relative;width:100%;min-width:0}
+#onboarding .password-toggle{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:8px;background:transparent;color:#c3c5cc;display:grid;place-items:center}
+#onboarding .password-toggle:focus-visible{outline:2px solid #dbc69e;outline-offset:-3px}
+#onboarding .password-toggle[aria-pressed=true]{color:#e3c992}
+#onboarding .password-toggle[aria-pressed=false] .password-eye-slash{display:none}
+#onboarding #password-match-status{font-size:13px;color:#b8bac1}
+#onboarding #password-match-status[data-kind=success]{color:#69df94}
+#onboarding #password-match-status[data-kind=error]{color:#ff9d9d}

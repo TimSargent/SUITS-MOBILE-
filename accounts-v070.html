@@ -897,6 +897,7 @@ const requireEmail=()=>{const address=email.value.trim();if(!validSignupEmail(ad
 const guardResend=address=>{const seconds=resendSeconds(lastEmailRequest,address);if(seconds>0)throw Error('Please wait '+seconds+' seconds before requesting another verification email.')};
 $('onboard-factions').innerHTML=factions.map((f,i)=>'<label class="onboard-choice" style="--faction-color:'+neon[i]+'"><input type="radio" name="onboard-faction" value="'+f+'" '+(i===0?'checked':'')+'><span><b>'+symbols[i]+'</b>'+factionLabel(f)+'</span></label>').join('');
 dialog.oncancel=e=>e.preventDefault();
+for(const el of [input,email,password,confirm,code])el.addEventListener('input',()=>{if(!accountBusy)status.textContent=''});
 function field(id,label,show){const el=$(id);el.hidden=!show;el.disabled=!show;el.required=show;if(label)$(label).hidden=!show}
 function refreshResend(){
  clearTimeout(resendTimer);
