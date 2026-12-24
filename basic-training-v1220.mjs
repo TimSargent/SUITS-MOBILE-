@@ -43,22 +43,22 @@ export function trainContinue(t){
  return false;
 }
 export function trainingCoach(t){
- const s=t.state,p=s.players[0],e=s.players[1];
+ const s=t.state,p=s.players[0];
  switch(t.stage){
- case 'intro-goal':return {title:'Your objective',copy:'Start with 15 HP. Reduce your opponent to 0 HP, or finish a standard five-engagement match with more HP.',button:'Next'};
- case 'intro-cards':return {title:'Know your hand',copy:'Draw five cards. Number cards score their number, J, Q and K score 10, and Ace scores 11. Take turns playing three cards each.',button:'Begin engagement'};
+ case 'intro-goal':return {title:'Your objective',copy:'Start at 15 HP. Win by reducing the enemy to 0 HP or having more HP after 5 engagements.',button:'Next'};
+ case 'intro-cards':return {title:'Know your hand',copy:'Draw 5 cards. 2–10 score their number, J/Q/K score 10, Ace scores 11. Take turns playing 3 cards each.',button:'Begin'};
  case 'play':
-  if(s.turn===1)return {title:'Opponent’s turn',copy:'Watch their deployment. The three open slots on each side are your battlefield.'};
+  if(s.turn===1)return {title:'Opponent’s turn',copy:'Watch the opponent fill their battlefield slots.'};
   if(s.round===1){
-   return [{title:'1 · Open with the 3',copy:'Diamonds gets +3 if its opening rank is lower than the opponent’s. Tap the outlined card.'},{title:'2 · Deploy the 10',copy:'Your first card stays deployed. Tap the 10 to add ten more points.'},{title:'3 · Finish with the Ace',copy:'The Ace is worth 11. Tap it to complete your third deployment.'}][p.played.length];
+   return [{title:'1 · Open with the 3',copy:'Diamonds earns +3 if its opening rank is lower. Tap the outlined 3.'},{title:'2 · Deploy the 10',copy:'Your first card stays deployed. Tap the 10 to add ten more points.'},{title:'3 · Finish with the Ace',copy:'The Ace is worth 11. Tap it to complete your third deployment.'}][p.played.length];
   }
-  return {title:'Your turn · '+(p.played.length+1)+' of 3',copy:p.played.length===0?'The opponent leads this time. Choose any card; remember how Diamonds earns its opening bonus.':'Choose any remaining card. Compare deployed points and save cards if you can.'};
+  return {title:'Your turn · '+(p.played.length+1)+' of 3',copy:p.played.length===0?'The opponent leads. Choose any card; remember the Diamonds opening bonus.':'Choose any card. Compare deployed points and save cards for later.'};
  case 'result':{
   const {scores,details,damage}=s.result,m=Math.abs(scores[0]-scores[1]),winner=scores[0]>scores[1]?'You win the engagement':scores[0]<scores[1]?'Opponent wins the engagement':'Engagement tied';
   return {title:winner+' · '+scores[0]+'–'+scores[1],copy:'You: '+details[0].base+' card points + '+details[0].faction+' faction bonus. Opponent: '+details[1].base+' + '+details[1].faction+'. '+(m===0?'Equal scores deal no damage.':m+'-point difference → '+damage[scores[0]>scores[1]?1:0]+' HP lost by '+(scores[0]>scores[1]?'opponent.':'you.')),button:s.phase==='end'?'Finish lesson':'Draw next hand'};
  }
- case 'refill':return {title:'Refill to five',copy:'Your two unused cards stay in hand. Three new cards replace those you deployed; played cards go to your discard pile.',button:'Your turn to practice'};
- case 'done':return {title:'Basic training complete',copy:'You played two engagements. In a standard match, alternate who leads and continue for up to five engagements; 0 HP ends it early. Replay this lesson anytime.',button:'Back to Training Academy'};
+ case 'refill':return {title:'Refill to five',copy:'Keep your 2 unused cards. Discard the 3 deployed cards and draw 3 new ones.',button:'Play'};
+ case 'done':return {title:'Basic training complete',copy:'You played two engagements. A full match lasts up to five, with alternating leaders. Reach 0 HP to lose; otherwise higher HP wins.',button:'Return'};
  }
  return {title:'Training',copy:''};
 }
