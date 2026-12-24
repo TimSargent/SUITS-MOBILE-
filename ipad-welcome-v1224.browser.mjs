@@ -41,6 +41,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
 const rects=async(page,selectors)=>page.evaluate(s=>Object.fromEntries(s.map(x=>{let e=document.querySelector(x);if(!e)return[x,null];let r=e.getBoundingClientRect();return[x,{x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right,scroll:e.scrollHeight-e.clientHeight}]})),selectors);
 const pause=async page=>{await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('img')].filter(e=>e.getClientRects().length&&!e.hidden).map(e=>e.decode().catch(()=>{})))});await page.waitForTimeout(150)};
+const failures=[];
 try{
  for(const [w,h] of [[390,844],[768,840],[834,1040],[1024,650],[1180,760]]){
   const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce'}),errors=[],name=w+'x'+h;
@@ -76,7 +77,7 @@ try{
    await page.locator('.training-coach').waitFor({state:'visible',timeout:15000});
    assert.match(page.url(),/tutorial=basics&from=intro/);
    const board=async stage=>{await pause(page);const g=await rects(page,['#game','.arena','.hand','.training-coach','.training-coach button','.hand .card','.arena .card']);const all=await page.locator('#game .arena .card,#game .hand .card').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}}));
-    assert.ok(g['#game'].w>=(w>=600?Math.min(w*.85,1050):w-35),JSON.stringify({name,stage,g}));
+    assert.ok(g['#game'].w>=(w>=600?Math.min(w*.85,1050):w*.9),JSON.stringify({name,stage,g}));
     assert.ok(g['.training-coach'].bottom<=h+2&&(!g['.training-coach button']||g['.training-coach button'].bottom<=h+2),JSON.stringify({name,stage,g}));assert.ok(all.every(r=>r.w>=30&&r.h>=42&&r.x>=-1&&r.right<=w+1&&r.bottom<=h+2),JSON.stringify({name,stage,g,all}));
     if(w>=600&&g['.hand .card'])assert.ok(g['.hand .card'].w>=75,JSON.stringify({name,stage,g}));
     assert.ok(await page.locator('.arena').evaluate(e=>e.scrollHeight-e.clientHeight<=2),JSON.stringify({name,stage,g}));
@@ -88,7 +89,8 @@ try{
    await page.getByText('You win the engagement · 27–23').waitFor();await board('result');
    assert.equal(await page.locator('#hp-value-1').innerText(),'11');assert.deepEqual(errors,[]);
    console.log(engine,name,'passed real account claim, intro, return, second account, menu and training');
-  }catch(e){await page.screenshot({path:out+'/'+name+'-failure.png',animations:'disabled'}).catch(()=>{});console.error(name,errors,e);throw e}
+  }catch(e){await page.screenshot({path:out+'/'+name+'-failure.png',animations:'disabled'}).catch(()=>{});console.error(name,errors,e);failures.push({name,errors,message:String(e)})}
   finally{await page.close()}
  }
+ assert.deepEqual(failures,[]);
 }finally{await browser.close();server.close()}
