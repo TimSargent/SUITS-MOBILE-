@@ -1,0 +1,71 @@
+/* Screenshot-only responsive battlefield concept. Actual SUITS cards, HUD and board. */
+body[data-platform-preview]{--preview-bg:#15171a;--preview-border:#363c43}
+body.suits-v11[data-platform-preview] #pull-surface{max-width:none!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box;margin:0 auto!important;overflow:hidden!important}
+body.suits-v11[data-platform-preview] #game.v1172-active-hand{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.suits-v11[data-platform-preview] #game.v1172-active-hand>.table-layout{width:100%;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"enemy" "arena" "player" "hand";gap:5px}
+body[data-platform-preview] #stat-1{grid-area:enemy}
+body[data-platform-preview] #stat-0{grid-area:player}
+body[data-platform-preview] .table-layout>.arena{grid-area:arena}
+body[data-platform-preview] .table-layout>.hand{grid-area:hand}
+body[data-platform-preview] .preview-arsenal{grid-area:arsenal}
+body[data-platform-preview] .preview-history{grid-area:history}
+body[data-platform-preview=compact] :is(.preview-arsenal,.preview-history){display:none}
+body[data-platform-preview] .preview-compact-hint{font:500 10px/1.3 system-ui;color:#9fa4aa;margin-left:auto;letter-spacing:0;text-transform:none}
+body[data-platform-preview=compact] .hand h2{display:flex;align-items:center;justify-content:space-between}
+body.suits-v11[data-platform-preview=compact] #pull-surface{max-width:480px!important}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) #pull-surface{padding:14px 20px 12px!important}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) #game .combat-round-line{margin:0}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) #game.v1172-active-hand>.table-layout>.arena.v11-zoned{padding:10px 15px!important;gap:7px!important;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)!important;overflow:hidden!important;align-content:stretch}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.arena .arena-side{display:flex;flex-direction:column;justify-content:center;min-height:0;gap:3px}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.arena .arena-side>.cards{flex:1 1 0;container-type:size;min-height:0!important;gap:12px!important;align-items:center;justify-content:center;margin:0!important}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.arena .arena-side>.cards>.card{width:min(var(--preview-field,154px),calc((100cqw - (var(--v11-count,3) - 1)*12px)/var(--v11-count,3)),calc(100cqh*.72))!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:18/25}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.arena .arena-side>h2{margin:0!important}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.hand{padding:8px 13px!important;border:1px solid #39414a;border-radius:12px;background:#141619}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.hand .cards{gap:10px!important;justify-content:center;align-items:center}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.hand .cards>.card{width:min(var(--preview-hand,104px),calc((100% - 4*10px)/5))!important;max-width:none!important;height:auto!important;aspect-ratio:18/25}
+body.suits-v11[data-platform-preview]:not([data-platform-preview=compact]) .v1172-active-hand>.table-layout>.v11-stat{padding:7px 12px;gap:4px}
+body[data-platform-preview] :is(.preview-arsenal,.preview-history){min-width:0;min-height:0;align-self:stretch;overflow:hidden;padding:13px;background:linear-gradient(160deg,#1c1f23,#121417);border:1px solid var(--preview-border);border-radius:12px;display:flex;flex-direction:column;gap:9px}
+body[data-platform-preview] .preview-panel-heading{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+body[data-platform-preview] .preview-panel-heading>strong{color:#e3b978;font:700 13px/1.2 system-ui;white-space:nowrap}
+body[data-platform-preview] aside h2{font:700 12px/1.3 system-ui;letter-spacing:1.2px;text-transform:uppercase;color:#d5d5d7;margin:0!important}
+body[data-platform-preview] .preview-section-label{font:600 9px/1.3 system-ui;letter-spacing:.8px;color:#a2a6aa;margin-top:6px}
+body[data-platform-preview] .preview-ability{padding:9px 8px;border:1px solid #373c44;border-radius:7px;background:#23262c}
+body[data-platform-preview] .preview-ability>div{display:flex;align-items:baseline;justify-content:space-between;gap:5px;font:600 13px/1.2 system-ui}
+body[data-platform-preview] .preview-ability strong{color:#e7be83;font:700 14px/1.1 system-ui;white-space:nowrap}
+body[data-platform-preview] .preview-ability strong small{font:700 9px system-ui}
+body[data-platform-preview] .preview-ability p,body[data-platform-preview] .preview-note,body[data-platform-preview] .preview-score small{font:400 11px/1.4 system-ui;color:#b9bdc3;margin:5px 0 0}
+body[data-platform-preview] .preview-match-row{display:flex;align-items:center;gap:10px;border-bottom:1px solid #30363e;padding:12px 0;font:500 12px/1.2 system-ui;color:#bfc4cb}
+body[data-platform-preview] .preview-match-row>span{color:#8e969e;font:600 11px system-ui}
+body[data-platform-preview] .preview-match-row>div{min-width:0;display:flex;flex-direction:column;gap:5px;flex:1}
+body[data-platform-preview] .preview-match-row>div b{font:700 16px system-ui;color:#e8e9ec}
+body[data-platform-preview] .preview-match-row small{font:400 11px system-ui;color:#9fa5ae}
+body[data-platform-preview] .preview-match-row em{font:700 9px system-ui;letter-spacing:.5px;font-style:normal}
+body[data-platform-preview] .preview-win{color:#9ad4aa}body[data-platform-preview] .preview-loss{color:#e89b9b}
+body[data-platform-preview] .preview-current{border-left:2px solid #b4bec6;padding-left:7px;background:#252a30}
+body[data-platform-preview] .preview-future{opacity:.55}
+body[data-platform-preview] .preview-score{margin-top:14px;padding-top:12px;border-top:1px solid #50555b;display:flex;flex-direction:column;gap:7px}
+body[data-platform-preview] .preview-score>div{display:flex;justify-content:space-between;align-items:center;font:500 12px system-ui}
+body[data-platform-preview] .preview-score>div>b{font:700 20px system-ui}
+body[data-platform-preview] .preview-score>div:nth-of-type(1)>b{color:#e79191}body[data-platform-preview] .preview-score>div:nth-of-type(2)>b{color:#a0d5a5}
+body.suits-v11[data-platform-preview=tablet] #game.v1172-active-hand>.table-layout{--preview-field:144px;--preview-hand:112px;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1.3fr) minmax(0,.8fr) auto auto;grid-template-areas:"enemy enemy" "arena arsenal" "arena history" "player player" "hand hand";gap:8px}
+body[data-platform-preview=tablet] :is(.preview-arsenal,.preview-history){gap:5px;padding:10px}
+body[data-platform-preview=tablet] .preview-ability{padding:5px 6px}
+body[data-platform-preview=tablet] .preview-ability p,body[data-platform-preview=tablet] .preview-note,body[data-platform-preview=tablet] .preview-score{display:none}
+body[data-platform-preview=tablet] .preview-future{display:none}
+body[data-platform-preview=tablet] .preview-match-row{padding:6px 0;gap:6px}
+body[data-platform-preview=tablet] .preview-match-row>div b{font-size:13px}
+body.suits-v11[data-platform-preview=desktop] #game.v1172-active-hand>.table-layout{--preview-field:152px;--preview-hand:112px;grid-template-columns:minmax(235px,18%) minmax(0,1fr) minmax(235px,18%);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"arsenal enemy history" "arsenal arena history" "arsenal player history" "arsenal hand history";gap:12px}
+body.suits-v11[data-platform-preview=handheld] #pull-surface{padding:9px 12px 8px!important}
+body.suits-v11[data-platform-preview=handheld] #game.v1172-active-hand>.table-layout{--preview-field:132px;--preview-hand:89px;grid-template-columns:214px minmax(0,1fr) 204px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"arsenal enemy history" "arsenal arena history" "arsenal player history" "arsenal hand history";gap:8px}
+body[data-platform-preview=handheld] :is(.preview-arsenal,.preview-history){gap:7px;padding:10px}
+body[data-platform-preview=handheld] .preview-ability p{display:none}
+body[data-platform-preview=handheld] .preview-ability{padding:11px 7px}
+body[data-platform-preview=handheld] .preview-ability>div{font-size:14px}
+body[data-platform-preview=handheld] .preview-match-row{padding:10px 0;gap:7px}
+body[data-platform-preview=handheld] .preview-match-row>div b{font-size:14px}
+body[data-platform-preview=handheld] .preview-note{font-size:12px}
+body[data-platform-preview=handheld] .preview-controller{flex:none;height:33px;display:flex;justify-content:center;align-items:center;gap:26px;margin-top:4px;border-top:1px solid #343941;color:#cbd0d5;font:600 13px system-ui}
+body[data-platform-preview=handheld] .preview-controller span{display:flex;align-items:center;gap:6px}
+body[data-platform-preview=handheld] .preview-controller i{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;border:1px solid #9ca3aa;color:#eee;font:700 11px system-ui;font-style:normal}
+body[data-platform-preview=handheld] .preview-controller-focus{outline:3px solid #f4dfae;outline-offset:3px;box-shadow:0 0 0 6px #d6bd8544!important}
+body[data-platform-preview=compact] :is(.preview-arsenal,.preview-history){display:none!important}
