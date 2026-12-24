@@ -18,10 +18,10 @@ test('each battle renderer separates live CP effects from final results',()=>{
  assert.match(pvp,/s.phase==='end'&&!resolving\?'':Array.isArray\(s.cpStatuses\)/);assert.match(pvp,/statusRecapMarkup\(s.cpStatuses\)/);
  assert.match(tables,/m.phase!=='finished'&&Array.isArray\(m.cpStatuses\)/);assert.match(tables,/statusRecapMarkup\(m.cpStatuses/);
 });
-test('medals use the engagement scoring divider and Academy has independent lesson scrolling',()=>{
+test('medals use the engagement scoring divider and Academy uses the production battlefield',()=>{
  const solo=read('accounts-v070.html'),css=read('combat-action-feed-v1205.css'),academy=read('academy-v080.html');
  assert.match(solo,/You · Enemy<\/div>'\+medalMarkup\(roundMedals,true\)/);
  assert.doesNotMatch(solo,/\+body\+\(fx\?medalMarkup/);
  assert.match(css,/\.fx-score>\.medal-toast\{\s*position:static/);
- assert.match(academy,/training-active #lesson \.arena \.cards:last-child\{position:static/);
+ assert.match(academy,/tutorial=basics/);assert.match(solo,/function combatTable\(a,b,/);
 });
