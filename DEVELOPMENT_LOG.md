@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 511**
+**Development commits: 513**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.26 | 2026-12-24 | SUITS v1.2.26: responsive commander profile dashboard and device screenshots | [bd4031c6](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd4031c6d813f5b718a44f5fbbf645d7b107da51) |
 | 1.2.25 | 2026-12-24 | SUITS v1.2.25: consolidate player profile, service record and cloud progression | [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) |
 | 1.2.24 | 2026-12-24 | Prepare v1.2.24; fit tablet menu and slides and distinguish iPads from controller handhelds | [99e648f7](https://github.com/TimSargent/SUITS-MOBILE-/commit/99e648f75e005e71463eef325556a402492c3239) |
 | 1.2.23 | 2026-12-24 | Prepare SUITS 1.2.23 platform layouts and mobile scrolling release | [b2d5a516](https://github.com/TimSargent/SUITS-MOBILE-/commit/b2d5a516a4be35aff3277b0e08d62ebd99bb06dd) |
@@ -235,6 +236,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-24
 
+- [f4016cfe](https://github.com/TimSargent/SUITS-MOBILE-/commit/f4016cfe056b0562e54430be4d823c9ba7dd665a) — Fix inline profile script and guard syntax before browser release tests
+- [bd4031c6](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd4031c6d813f5b718a44f5fbbf645d7b107da51) — SUITS v1.2.26: responsive commander profile dashboard and device screenshots
 - [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) — SUITS v1.2.25: consolidate player profile, service record and cloud progression
 - [99e648f7](https://github.com/TimSargent/SUITS-MOBILE-/commit/99e648f75e005e71463eef325556a402492c3239) — Prepare v1.2.24; fit tablet menu and slides and distinguish iPads from controller handhelds
 - [98cc302d](https://github.com/TimSargent/SUITS-MOBILE-/commit/98cc302de62f7afab3c85fc5caf49055c7e7ef99) — Allow existing phone side gutters and report every tablet viewport independently
