@@ -68,7 +68,11 @@ function ensureState(root){
  function poll(){
   if(!root.isConnected){destroyPlatformBattle(root);return}
   const p=connectedPads()[0];if(p){const values=p.buttons.map(b=>b.pressed||b.value>.6);values.push(p.axes[0]<-.65,p.axes[0]>.65,p.axes[1]<-.65,p.axes[1]>.65);const edges=pressedEdges(st.padPrevious,values);st.padPrevious=values;
-   if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&document.hasFocus()){
+   // WebKit can report an unfocused document while a native modal owns focus.
+   // Permit a visible modal's safe Back action, but never background deployment.
+   const modal=dialogOpen();
+   if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&!document.hidden&&!document.hasFocus()&&modal&&edges[1])back();
+   else if(st.active&&show(root)&&document.body.dataset.suitsLayout==='handheld'&&document.hasFocus()){
     const n=p.buttons.length;if(edges[14]||edges[n])navigate(-1,0);else if(edges[15]||edges[n+1])navigate(1,0);else if(edges[12]||edges[n+2])navigate(0,-1);else if(edges[13]||edges[n+3])navigate(0,1);
     if(edges[0])activate();else if(edges[1])back();else if(edges[4])inspect();
    }

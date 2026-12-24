@@ -57,7 +57,7 @@ try{
    if(kind==='handheld'){assert.ok(d.controller.h>0&&d.controller.bottom<=height&&d.hand.every(x=>x.bottom<=d.controller.y+1),JSON.stringify(d));await page.bringToFront();await page.locator('.hand button[data-action^="play:"]:enabled').first().focus();
     await page.keyboard.press('ArrowRight');await page.locator('.platform-controller-focus').first().waitFor({state:'visible',timeout:2500});
     // Actual standard gamepad rising edge through the live polling path.
-    const pulse=async button=>{await page.evaluate(b=>{window.fakeButtons[b]=true},button);await page.waitForTimeout(100);await page.evaluate(b=>{window.fakeButtons[b]=false},button);await page.waitForTimeout(70)};
+    const pulse=async button=>{await page.evaluate(b=>{window.fakeButtons[b]=true},button);await page.waitForTimeout(250);await page.evaluate(b=>{window.fakeButtons[b]=false},button);await page.waitForTimeout(120)};
     await pulse(12);await page.locator('.arena .platform-controller-focus[data-inspect-key]').waitFor({state:'visible',timeout:2500});
     await pulse(4);await page.locator('dialog.card-inspector[open]').waitFor({state:'visible',timeout:2500});
     await pulse(1);await page.locator('dialog.card-inspector[open]').waitFor({state:'hidden',timeout:2500});

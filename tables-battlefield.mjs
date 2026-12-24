@@ -261,7 +261,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   }));
   cardInspector.refresh(inspectionRows,{matchId:m.id,round:m.round,mode:'tables',ownerName:s.seats.find(x=>x.player===s.me)?.name||'Your account',record:m.phase!=='finished',inspect:['combat','reveal'].includes(m.phase)},diamondDeck);
   const opponent=m.players.find(p=>p.id!==s.me&&!p.eliminated);
-  syncPlatformBattle(board,{key:scopeId,round:m.round,rounds:Math.max(5,m.round),cp:me.cp,abilities:m.ownAbilities,results:m.history??(m.result?[m.result]:[]),own:s.me,enemy:opponent?.id,complex:m.players.length!==2||board.dataset.unified!=='true'||m.phase==='reaction',inspect:key=>cardInspector.inspectKey(key)});
+  syncPlatformBattle(board,{key:scopeId,round:m.round,rounds:4,cp:me.cp,abilities:m.ownAbilities,results:m.history??(m.result?[m.result]:[]),own:s.me,enemy:opponent?.id,complex:m.players.length!==2||board.dataset.unified!=='true'||m.phase==='reaction',inspect:key=>cardInspector.inspectKey(key)});
 
   if(['targeting','combat'].includes(m.phase))animateCrystallineGrowth(board,hand,{matchId:m.id,round:m.round,motion:motion()});
   if(drawer.open)drawMenu();

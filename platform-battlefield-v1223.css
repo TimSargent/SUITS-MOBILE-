@@ -119,9 +119,15 @@ body.suits-v11[data-suits-layout=tablet] .platform-reaction-note{display:none}
 body.suits-v11[data-suits-layout=tablet] .platform-panel-heading h2{font-size:11px!important;letter-spacing:.7px}
 body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] :is(#game,#board,.table-battle).platform-active>.platform-board{
  --platform-field-cap:125px;--platform-hand-cap:95px;--platform-slot-gap:8px;
- grid-template-columns:clamp(145px,16%,190px) clamp(122px,14%,170px) minmax(0,1fr) clamp(135px,15%,190px)!important;
+ grid-template-columns:clamp(164px,17%,190px) clamp(122px,14%,170px) minmax(0,1fr) clamp(135px,15%,190px)!important;
  grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto!important;
  grid-template-areas:"arsenal enemy arena history" "arsenal player arena history" "arsenal hand hand history"!important;
 }
 body.suits-v11[data-suits-layout=handheld] .platform-ability-line{font-size:12px}
 body.suits-v11[data-suits-layout=handheld] .platform-match-row b{font-size:13px}
+
+/* The in-match header carries the build number; the lobby label must not consume board height. */
+body.tables-in-match > #tables-build{display:none!important}
+body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-ability-line{font-size:12px;gap:3px;flex-wrap:wrap}
+body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-ability-line>b{overflow-wrap:normal;word-break:normal}
+body.suits-v11[data-suits-layout=tablet][data-suits-orientation=landscape] .platform-ability-line>strong{font-size:11px}

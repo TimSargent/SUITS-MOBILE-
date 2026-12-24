@@ -91,6 +91,8 @@ try{
   await p.evaluate(s=>window.draw(s),view());assert.equal(await p.locator('body').getAttribute('data-suits-layout'),kind);
   const cards=await p.locator('.duel-layout .table-slot,.table-hand-fixed .card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}}));
   assert.ok(cards.length>=11&&cards.every(r=>r.w>=20&&r.h>=25&&r.x>=-1&&r.y>=-1&&r.x+r.w<=width+1&&r.bottom<=height+1),JSON.stringify({kind,cards}));
+  assert.equal(await p.locator('.platform-history .platform-match-row').count(),4);
+  if(kind==='handheld'){const footer=await p.locator('.platform-controller').boundingBox();assert.ok(footer&&footer.y+footer.height<=height+1,JSON.stringify({kind,footer}));assert.ok(cards.every(r=>r.bottom<=footer.y+1),JSON.stringify({kind,cards,footer}));}
   mkdirSync('tables-review',{recursive:true});await p.screenshot({path:'tables-review/SUITS-Tables-'+kind+'.png'});
   const rank=state.players[0].hand[0];state=applyTableAction(state,'p0',{type:'play',rank,version:state.version},1001);
   await p.evaluate(s=>window.nextSnapshot=s,view());await p.locator('.table-hand-fixed button.card:enabled').first().click();
