@@ -58,6 +58,7 @@ try{
     assert.ok(d['#suits-intro'].w >= (w>=600?Math.min(w*.8,690):w-1),JSON.stringify(d));
     assert.ok(d['.intro-next'].bottom<=h+1&&d['.intro-next'].h>=44,JSON.stringify(d));
     assert.equal(await page.locator('.intro-body').evaluate(e=>e.scrollWidth-e.clientWidth<=2),true);
+    if(w>=600)assert.ok(d['.intro-body'].scroll<=2,JSON.stringify({name,n,problem:'tablet intro copy should fit',d}));
     await page.screenshot({path:out+'/'+name+'-intro-'+n+'.png',animations:'disabled'});
     if(n<6)await page.locator('[data-intro-next]').click();
    }
@@ -69,6 +70,7 @@ try{
    assert.ok(d['.v11-nav'].w>=(w>=600?Math.min(w*.88,1080):w-2)&&d['.v11-nav'].bottom<=h+1,JSON.stringify(d));
    assert.ok(d['#career'].w>=(w>=900?390:w>=600?w*.77:300),JSON.stringify(d));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
+   if(w>=600)assert.ok(d['#rules-nav'].bottom<=d['.v11-nav'].y+2,JSON.stringify({name,problem:'Academy should be visible above nav',d}));
    await page.screenshot({path:out+'/'+name+'-menu.png',animations:'disabled'});
    await page.reload();await page.locator('#home[data-account-view=ready]').waitFor();assert.equal(await page.locator('#suits-intro').isVisible(),false);
    // Different account in the same browser must get its own introduction.
@@ -82,6 +84,7 @@ try{
     if(w>=600&&g['.hand .card'])assert.ok(g['.hand .card'].w>=75,JSON.stringify({name,stage,g}));
     assert.ok(await page.locator('.arena').evaluate(e=>e.scrollHeight-e.clientHeight<=2),JSON.stringify({name,stage,g}));
     assert.equal(await page.locator('.cp-value:visible').count(),0);
+    if(w>=600){assert.equal(await page.locator('body').getAttribute('data-suits-layout'),'tablet');assert.equal(await page.locator('.platform-controller').isVisible(),false)}
     await page.screenshot({path:out+'/'+name+'-training-'+stage+'.png',animations:'disabled'});
    };
    await board('objective');await page.getByRole('button',{name:'Next',exact:true}).click();await board('values');await page.getByRole('button',{name:'Begin',exact:true}).click();

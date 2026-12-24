@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.24",
+    "title": "iPad layout and first-login welcome",
+    "date": "2026-12-24",
+    "changes": [
+      "New players automatically see the six-slide SUITS introduction on their first completed account setup. Skip or finish is remembered separately for each verified account.",
+      "The main menu, guided basic training, Academy and introduction now adapt to tablet portrait and landscape viewports, with larger cards and readable controls.",
+      "No changes to match rules, CP costs, XP requirements or card ownership."
+    ]
+  },
+  {
     "version": "1.2.23",
     "title": "Flexible battlefields and smoother mobile navigation",
     "date": "2026-12-24",

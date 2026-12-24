@@ -139,3 +139,52 @@
  #suits-intro .intro-engagement-cards .card{--intro-card-w:min(8vw,66px)}
  #suits-intro .intro-solo-card .card,#suits-intro .intro-pair .card{--intro-card-w:min(15vw,130px)}
 }
+/* With Safari's browser chrome visible, keep all main menu actions and all
+   welcome copy in sight. Taller tablets retain the generous presentation. */
+@media(min-width:600px) and (max-width:899px) and (min-height:580px) and (max-height:900px){
+ body[data-screen=home].suits-v11 #pull-surface:has(#home[data-v1180]){padding-top:calc(12px + env(safe-area-inset-top))}
+ body[data-screen=home].suits-v11 .v1180-header{margin-bottom:12px}
+ body[data-screen=home].suits-v11 .v1180-header .v11-brand h1{font-size:34px}
+ #home[data-v1180] .v11-page{gap:10px}
+ #home[data-v1180] .v1180-profile-quick{padding-bottom:9px;margin-bottom:0}
+ #home[data-v1180] .v11-section-head h2{font-size:25px}
+ #home[data-v1180] #career{height:clamp(183px,25dvh,224px);padding:17px 22px}
+ #home[data-v1180] .v1180-hero-title{font-size:34px}
+ #home[data-v1180] .v11-play-tiles .match-menu>button{min-height:92px!important;padding:13px!important}
+ #home[data-v1180] .v1180-tables>a.home-nav{min-height:59px}
+ #home[data-v1180] .v1180-daily{min-height:57px;padding-block:9px}
+ #home[data-v1180] #rules-nav{min-height:44px}
+ #suits-intro .intro-head{padding:13px 24px 0}
+ #suits-intro .intro-track{margin:9px 0}
+ #suits-intro .intro-body{padding:12px 24px 9px}
+ #suits-intro h2{font-size:31px;margin:0 5px 12px}
+ #suits-intro .intro-panel{padding:9px}
+ #suits-intro .intro-copy,#suits-intro .intro-copy.intro-copy-muted{font-size:16px;line-height:1.4;margin:12px 5px 0}
+ #suits-intro .intro-fan .card{--intro-card-w:min(23vw,158px)}
+ #suits-intro .intro-fan .card:nth-child(1),#suits-intro .intro-fan .card:nth-child(3){--intro-card-w:min(18vw,120px)}
+ #suits-intro .intro-engagement-cards .card{--intro-card-w:min(10vw,69px)}
+ #suits-intro .intro-solo-card .card,#suits-intro .intro-pair .card{--intro-card-w:min(21vw,138px)}
+ #suits-intro .intro-mode-cards .card{--intro-card-w:min(8vw,54px)}
+ #suits-intro .intro-table .card{--intro-card-w:min(7vw,47px)}
+ #suits-intro .intro-mode p,#suits-intro .intro-callout p{font-size:15px}
+ #suits-intro .intro-callout{margin-top:12px;padding:12px 10px}
+ #suits-intro .intro-free h3{font-size:22px}
+}
+@media(min-width:900px) and (min-height:580px) and (max-height:760px) and (orientation:landscape){
+ body[data-screen=home].suits-v11 #pull-surface:has(#home[data-v1180]){padding-top:calc(12px + env(safe-area-inset-top))}
+ body[data-screen=home].suits-v11 .v1180-header{margin-bottom:12px}
+ #home[data-v1180] .v11-page{row-gap:10px}
+ #home[data-v1180] .v1180-profile-quick{padding-bottom:8px;margin-bottom:0}
+ #home[data-v1180] .v11-section-head h2{font-size:25px}
+ #home[data-v1180] #career{height:clamp(230px,39dvh,296px)}
+ #home[data-v1180] .v11-play-tiles .match-menu>button{min-height:92px!important}
+ #home[data-v1180] .v1180-tables>a.home-nav{min-height:60px}
+ #home[data-v1180] .v1180-daily{min-height:58px}
+ #home[data-v1180] #rules-nav{min-height:44px}
+ #suits-intro .intro-head{padding-top:15px}
+ #suits-intro .intro-track{margin:10px 0}
+ #suits-intro .intro-body{padding-top:14px;gap:12px 20px}
+ #suits-intro h2{font-size:32px}
+ #suits-intro .intro-copy,#suits-intro .intro-copy.intro-copy-muted{font-size:17px}
+ #suits-intro .intro-engagement-cards .card{--intro-card-w:min(7vw,62px)}
+}

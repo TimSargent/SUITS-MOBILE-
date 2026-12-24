@@ -1,11 +1,11 @@
 /* Responsive presentation only. No game actions bypass the existing UI handlers. */
 import {deckAbilityDescription} from './deck-ability-descriptions-v1164.mjs?v=1202';
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
-export function platformLayout({width,height,touch=false,gamepad=false,handheld=false}){
+export function platformLayout({width,height,touch=false,gamepad=false,handheld=false,tablet=false}){
  if(width<600||height<580)return 'compact';
  const landscape=width/height>=1.2;
- if(landscape&&width>=900&&width<=1440&&height<=900&&(gamepad||handheld||(touch&&width/height>=1.5)))return 'handheld';
- if(landscape&&width>=1100)return 'desktop';
+ if(landscape&&width>=900&&width<=1440&&height<=900&&!tablet&&(gamepad||handheld))return 'handheld';
+ if(landscape&&width>=1100&&!tablet&&(!touch||width>1440))return 'desktop';
  return 'tablet';
 }
 // Only public results and the local user's equipped/observed options enter this view.
@@ -29,7 +29,7 @@ const dialogOpen=()=>[...document.querySelectorAll('dialog[open]')].filter(show)
 const actionable=e=>show(e)&&!e.disabled&&e.getAttribute('aria-disabled')!=='true';
 function connectedPads(){try{return Array.from(navigator.getGamepads?.()??[]).filter(p=>p?.connected)}catch{return []}}
 function setLayout(){
- const value=platformLayout({width:innerWidth,height:innerHeight,touch:matchMedia('(pointer:coarse)').matches,gamepad:connectedPads().length>0,handheld:/Steam Deck|SteamDeck/i.test(navigator.userAgent)});
+ const value=platformLayout({width:innerWidth,height:innerHeight,touch:matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches,gamepad:connectedPads().length>0,handheld:/Steam Deck|SteamDeck/i.test(navigator.userAgent),tablet:/iPad/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1)});
  document.body.dataset.suitsLayout=value;document.body.dataset.suitsOrientation=innerWidth>innerHeight?'landscape':'portrait';return value;
 }
 let installed=false;

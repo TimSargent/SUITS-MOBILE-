@@ -6,6 +6,9 @@ test('adaptive layout distinguishes phone, tablet, desktop and controller handhe
  assert.equal(platformLayout({width:844,height:390,touch:true}),'compact');
  assert.equal(platformLayout({width:768,height:1024,touch:true}),'tablet');
  assert.equal(platformLayout({width:1024,height:768,touch:true}),'tablet');
+ assert.equal(platformLayout({width:1024,height:650,touch:true}),'tablet');
+ assert.equal(platformLayout({width:1180,height:760,touch:true}),'tablet');
+ assert.equal(platformLayout({width:1366,height:900,touch:true,tablet:true,gamepad:true}),'tablet');
  assert.equal(platformLayout({width:1600,height:900}),'desktop');
  assert.equal(platformLayout({width:1280,height:800}),'desktop');
  assert.equal(platformLayout({width:1280,height:800,gamepad:true}),'handheld');
