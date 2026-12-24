@@ -1,6 +1,7 @@
+import {syncPlatformBattle,destroyPlatformBattle} from './platform-battlefield-v1223.mjs?v=1223';
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1201';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1201';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1223';
 import {selectionHaptic} from './selection-haptic-v110-09.mjs';
 import {installCardEffects} from './card-sfx-v1111.mjs';
 
@@ -259,6 +260,9 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    return element?[{element,publicAppearance:publicAppearance?.get({...m,strict:swapped},p.id,k,r),key:p.id+':'+k,rank:printed(r),name:cardLabel(printed(r)),faction:element.dataset.collectorFaction||(tagged(r)?originFaction(r,p.faction):p.faction),basePoints:value(printed(r)),effectivePoints:p.cardValues?.[k]??modifiedValue(r,value)}]:[];
   }));
   cardInspector.refresh(inspectionRows,{matchId:m.id,round:m.round,mode:'tables',ownerName:s.seats.find(x=>x.player===s.me)?.name||'Your account',record:m.phase!=='finished',inspect:['combat','reveal'].includes(m.phase)},diamondDeck);
+  const opponent=m.players.find(p=>p.id!==s.me&&!p.eliminated);
+  syncPlatformBattle(board,{key:scopeId,round:m.round,rounds:Math.max(5,m.round),cp:me.cp,abilities:m.ownAbilities,results:m.history??(m.result?[m.result]:[]),own:s.me,enemy:opponent?.id,complex:m.players.length!==2||board.dataset.unified!=='true'||m.phase==='reaction',inspect:key=>cardInspector.inspectKey(key)});
+
   if(['targeting','combat'].includes(m.phase))animateCrystallineGrowth(board,hand,{matchId:m.id,round:m.round,motion:motion()});
   if(drawer.open)drawMenu();
   clock();
@@ -307,5 +311,5 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(!dead)update(current);
   }
  }
- return {update,destroy(){dead=true;actionQueue.clear();cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
+ return {update,destroy(){dead=true;destroyPlatformBattle(board);actionQueue.clear();cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
 }

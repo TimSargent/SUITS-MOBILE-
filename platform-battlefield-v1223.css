@@ -1,0 +1,115 @@
+/* Adaptive battlefield: same card nodes/actions, no per-platform game rules. */
+.platform-arsenal,.platform-history,.platform-controller{display:none!important}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board{
+ display:grid!important;min-height:0!important;min-width:0!important;width:100%;flex:1 1 0!important;gap:8px!important;align-content:stretch!important;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.platform-arsenal,
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.platform-history{
+ display:flex!important;flex-direction:column;gap:8px;margin:0!important;padding:12px;border:1px solid #363c43;background:linear-gradient(160deg,#1c1f23,#121417);border-radius:12px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+.platform-panel-heading{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.platform-panel-heading>strong,.platform-ability-line>strong{color:#e7be83;font:700 13px/1.2 system-ui;white-space:nowrap}
+.platform-panel-heading h2,.platform-score h2{font:700 12px/1.3 system-ui!important;letter-spacing:1px;color:#d5d5d7;margin:0!important;text-transform:uppercase}
+.platform-section-label{font:600 10px/1.2 system-ui;letter-spacing:.5px;color:#a5aab0;margin-top:4px}
+.platform-ability{padding:8px;border:1px solid #373c44;border-radius:7px;background:#23262c}
+.platform-ability-line{display:flex;align-items:baseline;justify-content:space-between;gap:5px;font:600 13px/1.25 system-ui}
+.platform-ability-line>b{min-width:0;overflow-wrap:anywhere}
+.platform-ability p,.platform-note,.platform-score small{font:400 12px/1.4 system-ui;color:#b9bdc3;margin:5px 0 0}
+.platform-match-row{display:flex;align-items:center;gap:7px;border-bottom:1px solid #30363e;padding:8px 0;font:500 12px/1.2 system-ui;color:#bfc4cb}
+.platform-match-row>span{color:#969da6;font:600 11px system-ui}
+.platform-match-row>div{min-width:0;display:flex;flex:1;flex-direction:column;gap:4px}
+.platform-match-row b{font:700 14px/1.25 system-ui;color:#e8e9ec}
+.platform-match-row small{font:400 11px/1.3 system-ui;color:#b0b5bd}
+.platform-match-row em{font:700 10px system-ui;font-style:normal}
+.platform-win{color:#9ad4aa}.platform-loss{color:#e89b9b}
+.platform-current{border-left:2px solid #b4bec6;padding-left:6px;background:#252a30}
+.platform-future{opacity:.65}
+.platform-score{padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.platform-score>div{display:flex;justify-content:space-between;align-items:center;font:500 13px system-ui}
+.platform-score>div>b{font:700 20px system-ui}
+.platform-score>div:nth-of-type(1)>b{color:#e79191}.platform-score>div:nth-of-type(2)>b{color:#a0d5a5}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.platform-arsenal{grid-area:arsenal}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.platform-history{grid-area:history}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.platform-enemy{grid-area:enemy;min-width:0}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.platform-own{grid-area:player;min-width:0}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.arena{grid-area:arena}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.hand{grid-area:hand}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.table-background-seats{grid-area:seats}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.arena.v11-zoned{
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)!important;gap:5px!important;padding:8px 10px!important;min-height:0!important;overflow:auto!important;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.arena.v11-zoned>.arena-side{
+ display:flex!important;flex-direction:column;justify-content:center;gap:3px;min-height:0!important;min-width:0;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.arena.v11-zoned>.arena-side>.cards{
+ flex:1 1 0!important;container-type:size!important;min-height:0!important;height:auto!important;width:100%;max-height:none!important;gap:var(--platform-slot-gap,10px)!important;margin:0!important;align-items:center;justify-content:center;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.arena.v11-zoned>.arena-side>.cards>:is(.card,.table-slot){
+ width:min(var(--platform-field-cap,130px),calc((100cqw - (var(--v11-count,3) - 1)*var(--platform-slot-gap,10px))/var(--v11-count,3)),calc(100cqh * .72))!important;max-width:none!important;max-height:none!important;height:auto!important;min-height:0!important;min-width:0!important;aspect-ratio:18/25!important;flex:0 0 auto!important;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board>.hand{
+ padding:6px 10px!important;position:relative!important;bottom:auto!important;min-height:0;overflow:auto;background:#141619;border:1px solid #39414a;border-radius:12px;margin:0!important;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.hand .cards{
+ justify-content:center;align-items:center;gap:7px!important;max-width:100%;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.hand .cards>:is(.card,.draw-card-wrap){
+ width:min(var(--platform-hand-cap,104px),calc((100% - (var(--v11-count,5) - 1)*7px)/var(--v11-count,5)))!important;max-width:none!important;height:auto!important;aspect-ratio:18/25!important;flex:0 0 auto!important;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.hand .cards>.draw-card-wrap>.card{width:100%!important}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .platform-board>.v11-stat{margin:0!important;min-height:0;min-width:0}
+body.suits-v11[data-suits-layout=tablet] :is(#game,#board,.table-battle).platform-active>.platform-board{
+ --platform-field-cap:130px;--platform-hand-cap:105px;grid-template-columns:minmax(0,1fr) clamp(170px,29%,225px)!important;
+ grid-template-rows:auto minmax(0,1.08fr) minmax(0,1fr) auto auto!important;grid-template-areas:"enemy enemy" "arena arsenal" "arena history" "player player" "hand hand"!important;
+}
+body.suits-v11[data-suits-layout=tablet] .platform-board:has(>.table-background-seats:not([hidden])){grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr) auto auto!important;grid-template-areas:"seats seats" "enemy enemy" "arena arsenal" "arena history" "player player" "hand hand"!important}
+body.suits-v11[data-suits-layout=tablet] .platform-ability p,body.suits-v11[data-suits-layout=tablet] .platform-score,body.suits-v11[data-suits-layout=tablet] .platform-future{display:none}
+body.suits-v11[data-suits-layout=tablet] .platform-ability{padding:5px 6px}
+body.suits-v11[data-suits-layout=tablet] .platform-match-row{padding:5px 0}
+body.suits-v11[data-suits-layout=desktop] :is(#game,#board,.table-battle).platform-active>.platform-board{
+ --platform-field-cap:152px;--platform-hand-cap:114px;--platform-slot-gap:12px;grid-template-columns:clamp(190px,16%,250px) clamp(150px,14%,215px) minmax(0,1fr) clamp(180px,16%,250px)!important;
+ grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:"arsenal enemy arena history" "arsenal player arena history" "arsenal hand hand history"!important;
+}
+body.suits-v11[data-suits-layout=handheld] :is(#game,#board,.table-battle).platform-active>.platform-board{
+ --platform-field-cap:126px;--platform-hand-cap:93px;--platform-slot-gap:8px;grid-template-columns:clamp(140px,15%,190px) clamp(115px,13%,170px) minmax(0,1fr) clamp(125px,14%,188px)!important;
+ grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:"arsenal enemy arena history" "arsenal player arena history" "arsenal hand hand history"!important;
+}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board:has(>.table-background-seats:not([hidden])){
+ grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:"arsenal seats seats history" "arsenal enemy arena history" "arsenal player arena history" "arsenal hand hand history"!important;
+}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) :is(#game,#board,.table-battle).platform-active>.platform-board>.v11-stat{
+ align-self:center;display:flex!important;flex-direction:column;gap:9px!important;padding:9px!important;min-height:0;overflow:visible;
+}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat>.v11-hud-head{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:4px!important;align-items:start;
+}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat>.v11-hud-head>.v11-advice{grid-column:1/-1;grid-row:2}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat .v11-deployed{grid-row:1;grid-column:2}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat .v11-hud-name{display:flex!important;flex-direction:column;gap:4px}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat>.v11-vitals{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 6px;gap:5px}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat .hp{grid-area:1/1!important;font-size:22px!important}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat .cp-value{grid-area:1/2!important}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat .bar{grid-area:2/1/3/3!important;width:100%}
+body.suits-v11:is([data-suits-layout=desktop],[data-suits-layout=handheld]) .platform-board>.v11-stat>.economy{display:flex!important;flex-wrap:wrap!important;gap:3px 5px!important}
+body.suits-v11[data-suits-layout=handheld] .platform-ability p,body.suits-v11[data-suits-layout=handheld] .platform-future,body.suits-v11[data-suits-layout=handheld] .platform-score{display:none}
+/* Widen only an active battlefield, never home / collection / onboarding. */
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) main:has(:is(#game,#board).platform-active:not([hidden])){
+ width:100%!important;max-width:none!important;box-sizing:border-box;margin:auto!important;padding-inline:clamp(10px,1.4vw,20px)!important;
+}
+body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) .table-battle.platform-active{width:100%;max-width:none!important}
+body.suits-v11[data-suits-layout=handheld] :is(#game,#board,.table-battle).platform-controls{
+ position:relative!important;box-sizing:border-box;padding-bottom:38px!important;
+}
+body.suits-v11[data-suits-layout=handheld] :is(#game,#board,.table-battle).platform-controls>.platform-controller{
+ display:flex!important;position:absolute;left:0;right:0;bottom:0;height:34px;z-index:5;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);border-top:1px solid #343941;background:#15171a;color:#cbd0d5;font:600 12px system-ui;
+}
+.platform-controller>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.platform-controller i{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 4px;border-radius:6px;border:1px solid #a0a6ad;color:#eee;font:700 11px system-ui;font-style:normal}
+body[data-suits-layout=handheld] .platform-controller-focus{outline:3px solid #f4dfae!important;outline-offset:2px;box-shadow:0 0 0 5px #d6bd8544!important}
+/* Tight landscape and special multi-opponent target/reaction views retain the
+   proven production layout rather than hiding controls or shrinking slots. */
+@media(max-height:680px){
+ body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board .platform-arsenal,
+ body.suits-v11[data-suits-layout]:not([data-suits-layout=compact]) :is(#game,#board,.table-battle).platform-active>.platform-board .platform-history{padding:7px;gap:4px}
+ .platform-ability p,.platform-score,.platform-future{display:none}
+}

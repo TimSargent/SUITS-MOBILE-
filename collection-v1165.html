@@ -6,7 +6,7 @@
 import {accounts} from './accounts-v070.mjs?v=1197';
 import {createDiamondCollection} from './diamonds-collector-v1165.mjs?v=1201';
 import {collectionRows,collectionOptions,filterCollectionRows,collectionCardMarkup} from './collection-base-decks-v1188.mjs?v=1201';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1201';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1223';
 const $=id=>document.getElementById(id),api=accounts(localStorage,()=>{}),collection=createDiamondCollection(api),gallery=$('gallery'),detail=$('detail'),status=$('status'),retry=$('retry');const inspector=mountCardInspector({root:gallery,api,collection:true});
 let allRows=[],previewRows=new Map(),loadGeneration=0;
 function fill(id,values){const select=$(id),previous=select.value;select.replaceChildren(select.options[0]);for(const [v,t] of values){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}if(values.some(([v])=>v===previous))select.value=previous}
