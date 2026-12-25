@@ -139,24 +139,35 @@ export function mountAbilityAction(story,{document:doc=globalThis.document,motio
 // on an animation. Mount on the next paint, after the authoritative DOM update.
 // A fresh round/navigation cancels stale feedback and does not invoke callbacks.
 export function createActionQueue({motion=()=>true,accent=()=>null,mount=(story,options)=>story.reaction?mountReactionAction(story.reaction,options):mountAbilityAction(story,options),schedule=cb=>setTimeout(cb,0),unschedule=clearTimeout}={}){
- let scope=null,pending=[],active=null,scheduled=null,generation=0,activeAt=0,shortenTimer=null,lastPhase=null;
+ let scope=null,pending=[],active=null,activeStory=null,scheduled=null,generation=0,activeAt=0,shortenTimer=null,lastPhase=null,blocked=false;
  function shorten(){if(!active?.dismiss||shortenTimer!==null)return;const token=generation;shortenTimer=setTimeout(()=>{shortenTimer=null;if(token===generation)active?.dismiss?.()},Math.max(0,520-(Date.now()-activeAt)))}
- function clear(){generation++;clearTimeout(shortenTimer);shortenTimer=null;if(scheduled!==null)unschedule(scheduled);scheduled=null;active?.();active=null;pending=[];scope=null;lastPhase=null}
+ function clear(){generation++;clearTimeout(shortenTimer);shortenTimer=null;if(scheduled!==null)unschedule(scheduled);scheduled=null;active?.();active=null;activeStory=null;pending=[];scope=null;lastPhase=null;blocked=false}
  function sync(next){if(scope!==next){clear();scope=next}}
  function pump(){
-  if(active||scheduled!==null||!pending.length)return;
+  if(blocked||active||scheduled!==null||!pending.length)return;
   const token=generation;
   scheduled=schedule(()=>{
-   scheduled=null;if(token!==generation||!pending.length)return;
-   const story=pending.shift();activeAt=Date.now();active=mount(story,{motion:motion(),accent:accent(),onComplete:()=>{
-    if(token!==generation)return;clearTimeout(shortenTimer);shortenTimer=null;active=null;pump();
+   if(token!==generation)return;scheduled=null;if(blocked||!pending.length)return;
+   const story=pending.shift();activeStory=story;activeAt=Date.now();active=mount(story,{motion:motion(),accent:accent(),onComplete:()=>{
+    if(token!==generation)return;clearTimeout(shortenTimer);shortenTimer=null;active=null;activeStory=null;pump();
    }});if(pending.length)shorten();
   });
+ }
+ // The round title owns the center of the screen until its existing banner
+ // ends. Pause presentation only: never wait for feedback to advance a turn.
+ // If a scene is already entering, preserve it for display after the title.
+ function block(next,value){
+  sync(next);if(blocked===!!value)return;blocked=!!value;
+  if(!blocked){pump();return}
+  generation++;clearTimeout(shortenTimer);shortenTimer=null;
+  if(scheduled!==null)unschedule(scheduled);scheduled=null;
+  if(activeStory)pending.unshift(activeStory);
+  active?.();active=null;activeStory=null;
  }
  function enqueue(next,stories){sync(next);if(!stories.length)return;pending.push(...stories);if(pending.length>3){const warp=pending.find(x=>x.kind==='warp-world');pending=pending.slice(-3);if(warp&&!pending.includes(warp))pending=[warp,...pending.slice(-2)]}if(active&&pending.length)shorten();pump()}
  function settle(next){sync(next);pending=pending.filter(x=>x.returnSlot==null&&x.kind!=='boomerang');if(active)shorten()}
  function phase(next,value){sync(next);if(value!==lastPhase&&['resolve','end','reveal','finished'].includes(value))settle(next);lastPhase=value}
- return {sync,enqueue,clear,settle,phase};
+ return {sync,enqueue,clear,settle,phase,block};
 }
 // Multiplayer consumes ONLY the server-sanitized public CP projection.
 // Initial snapshots (resume/reconnect) establish a baseline, not a replay.

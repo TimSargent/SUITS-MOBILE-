@@ -150,3 +150,38 @@ test('Boomerang retains exact source slot for duplicate-ranked public battlefiel
  assert.equal(story.returnSlot,2);assert.equal(story.returnSide,0);
  assert.deepEqual(s.players[0].played,[14,6]);
 });
+
+test('round banner owns the announcement lane, then the queued CP effect displays once',async()=>{
+ const {createActionQueue}=await import('./combat-action-feed-v1205.mjs');
+ let tasks=new Map(),next=0,finish;const mounted=[],cancelled=[];
+ const q=createActionQueue({schedule:cb=>{tasks.set(++next,cb);return next},unschedule:id=>tasks.delete(id),
+  mount:(story,o)=>{mounted.push(story.title);finish=o.onComplete;return ()=>cancelled.push(story.title)}});
+ const tick=()=>{const [id,fn]=tasks.entries().next().value;tasks.delete(id);fn()};
+ // Reproduce the recorded bug: a CP effect queues immediately before
+ // announceRound renders the title in the same event loop turn.
+ q.enqueue('match:2',[{kind:'illegal-upgrade',title:'Enemy Illegal Upgrade resolved'}]);
+ const staleTask=[...tasks.values()][0];
+ q.block('match:2',true);
+ q.enqueue('match:2',[{kind:'warp-world',title:'Warp World activated'}]);
+ assert.equal(tasks.size,0);staleTask();assert.deepEqual(mounted,[]);
+ q.block('match:2',true);assert.equal(tasks.size,0);
+ q.block('match:2',false);assert.equal(tasks.size,1);
+ tick();assert.deepEqual(mounted,['Enemy Illegal Upgrade resolved']);
+ finish();tick();assert.deepEqual(mounted,['Enemy Illegal Upgrade resolved','Warp World activated']);
+ finish();assert.equal(tasks.size,0);assert.deepEqual(cancelled,[]);
+});
+
+test('blocking suspends an already visible effect and navigation discards deferred announcements',async()=>{
+ const {createActionQueue}=await import('./combat-action-feed-v1205.mjs');
+ let tasks=new Map(),next=0,finish;const mounted=[],cancelled=[];
+ const q=createActionQueue({schedule:cb=>{tasks.set(++next,cb);return next},unschedule:id=>tasks.delete(id),
+  mount:(story,o)=>{mounted.push(story.title);finish=o.onComplete;return ()=>cancelled.push(story.title)}});
+ const tick=()=>{const [id,fn]=tasks.entries().next().value;tasks.delete(id);fn()};
+ q.enqueue('match:2',[{title:'CP effect'}]);tick();const staleFinish=finish;
+ q.block('match:2',true);assert.deepEqual(cancelled,['CP effect']);
+ staleFinish();assert.equal(tasks.size,0);
+ q.block('match:2',false);tick();assert.deepEqual(mounted,['CP effect','CP effect']);
+ q.block('match:2',true);q.sync('match:3');q.block('match:3',false);
+ assert.equal(tasks.size,0);
+ q.enqueue('match:3',[{title:'New round effect'}]);tick();assert.equal(mounted.at(-1),'New round effect');finish();
+});

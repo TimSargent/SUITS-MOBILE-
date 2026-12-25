@@ -7,7 +7,7 @@ test('every active game entrypoint resolves the new CP-status export to the same
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','academy-v080.html']){
   const html=read(name),map=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   for(const module of ['cp-status-model-v1207.mjs','engine-v1109.mjs','suits-core.mjs','combat-action-feed-v1205.mjs','combat-status-v1206.mjs','deck-loadouts-v1156.mjs','universal-abilities-v1155.mjs']){
-   assert.equal(map['./'+module],'./'+module+'?v='+(module==='deck-loadouts-v1156.mjs'?'1221':['suits-core.mjs','engine-v1109.mjs'].includes(module)?'1231':token),name+' '+module);
+   assert.equal(map['./'+module],'./'+module+'?v='+(module==='combat-action-feed-v1205.mjs'?'1232':module==='deck-loadouts-v1156.mjs'?'1221':['suits-core.mjs','engine-v1109.mjs'].includes(module)?'1231':token),name+' '+module);
   }
   assert.equal(map['./suits-core.mjs?v=1215'],'./suits-core.mjs?v=1231');
   assert.equal(map['./engine-v1109.mjs?v=1215'],'./engine-v1109.mjs?v=1231');
