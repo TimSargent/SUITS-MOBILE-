@@ -3,6 +3,14 @@ export const recallButtonMarkup=()=>'<button type="button" class="card recall-de
 export function recallHand(cards,recall){
  const items=[...cards];if(recall&&Number.isInteger(recall.index)&&recall.index>=0&&recall.index<=items.length)items.splice(recall.index,0,recallButtonMarkup());return items.join('');
 }
+// Presentation only: never extend the authority window, or delay a turn.
+const recallPresented=new WeakMap();
+export function syncRecallFade(root,scope,recall){
+ const button=root.querySelector('.recall-deployment-card');
+ if(!button||!recall){recallPresented.delete(root);return;}
+ const key=JSON.stringify([scope,recall.index,recall.slot,recall.rank]);
+ if(recallPresented.get(root)!==key){recallPresented.set(root,key);button.classList.add('recall-enter');}
+}
 export function captureRecallFlight(source,motion=true){
  if(!motion||!source?.animate)return ()=>{};
  const rect=source.getBoundingClientRect();if(!rect.width||!rect.height)return ()=>{};
