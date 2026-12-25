@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.30",
+    "title": "A Fair Fight",
+    "date": "2026-12-25",
+    "changes": [
+      "Recruit is the default for new Career, Competitive and practice setups. The Alien Collective starts at Scout. You can still choose tougher difficulty settings.",
+      "STRATOS matches enemy faction ability thresholds to your active faction XP and universal ability thresholds to your account XP at the start of every AI match.",
+      "Recruit sometimes chooses a weaker legal deployment, misses a CP opportunity or passes up an offensive straight. Card deals, combat rules, CP prices and multiplayer balance are unchanged."
+    ]
+  },
+  {
     "version": "1.2.29",
     "title": "Every Move Matters",
     "date": "2026-12-24",

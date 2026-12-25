@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.30 — A Fair Fight (2026-12-25)
+
+- Recruit is the default for new Career, Competitive and practice setups. The Alien Collective starts at Scout. You can still choose tougher difficulty settings.
+- STRATOS matches enemy faction ability thresholds to your active faction XP and universal ability thresholds to your account XP at the start of every AI match.
+- Recruit sometimes chooses a weaker legal deployment, misses a CP opportunity or passes up an offensive straight. Card deals, combat rules, CP prices and multiplayer balance are unchanged.
+
 ## v1.2.29 — Every Move Matters (2026-12-24)
 
 - Ordinary card deployments are final in Career, Competitive, Warfare and Tables. The free Recall Card action has been removed.
