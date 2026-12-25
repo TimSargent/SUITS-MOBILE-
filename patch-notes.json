@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.31",
+    "title": "Veteran Rebalance",
+    "date": "2026-12-25",
+    "changes": [
+      "Veteran STRATOS occasionally chooses a slightly weaker legal card in Career, Competitive and practice, without changing the deal or combat rules.",
+      "CP purchases, intelligent reactions and XP-matched ability access are unchanged. Recruit, OP and higher Collective threat tiers keep their existing behavior.",
+      "Competitive multiplayer rules, CP prices, XP rewards and card ownership are unchanged."
+    ]
+  },
+  {
     "version": "1.2.30",
     "title": "A Fair Fight",
     "date": "2026-12-25",

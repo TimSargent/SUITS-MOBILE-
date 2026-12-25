@@ -1,7 +1,7 @@
 // Explicit rules + AI cohort, independent of cosmetic build numbers.
 // Historical rows are never rewritten. All results are from the player's perspective.
 export const SEASON='reactions-stratos-2026-12';
-export const POLICY='xp-matched-v3';
+export const POLICY='xp-matched-v4';
 const FACTIONS=new Set(['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline','Mimics','Vanguard','Predator','The Vanguards']);
 const MODES=['career','competitive'], DIFFICULTIES=['recruit','veteran','overpowered','adaptive','legendary'];
 const abilities=new Set(['boomerang','warp-world','shield-breaker','annex','zombify','illegal-upgrade','ghost','reverse','systems-sabotage']);

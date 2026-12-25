@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.31 — Veteran Rebalance (2026-12-25)
+
+- Veteran STRATOS occasionally chooses a slightly weaker legal card in Career, Competitive and practice, without changing the deal or combat rules.
+- CP purchases, intelligent reactions and XP-matched ability access are unchanged. Recruit, OP and higher Collective threat tiers keep their existing behavior.
+- Competitive multiplayer rules, CP prices, XP rewards and card ownership are unchanged.
+
 ## v1.2.30 — A Fair Fight (2026-12-25)
 
 - Recruit is the default for new Career, Competitive and practice setups. The Alien Collective starts at Scout. You can still choose tougher difficulty settings.

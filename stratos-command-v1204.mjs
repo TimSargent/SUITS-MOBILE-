@@ -7,7 +7,7 @@ import {abilityAllowed} from './adaptive-arsenal-v1105.mjs';
 import {equipped} from './deck-loadouts-v1156.mjs';
 import {printed,warpActive} from './universal-abilities-v1155.mjs';
 export const BALANCE_SEASON='reactions-stratos-2026-12';
-export const STRATOS_POLICY='xp-matched-v3';
+export const STRATOS_POLICY='xp-matched-v4';
 const rankDeck=f=>f===ALIEN?[...Array(7).fill(DRONE),...Array(5).fill(DEMON),QUEEN]:f===CRYSTALLINE?[...CRYSTAL_DECK]:f===MIMICS?[...MIMIC_DECK]:f===PREDATOR?[...PREDATOR_DECK]:Array.from({length:13},(_,i)=>i+2);
 const mean=a=>a.length?a.reduce((n,x)=>n+x,0)/a.length:0;
 const legal=(s,i,id)=>abilityAllowed(s,i,id)&&equipped(s,i,id);
