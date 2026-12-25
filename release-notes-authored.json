@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.29",
+    "title": "Every Move Matters",
+    "date": "2026-12-24",
+    "changes": [
+      "Ordinary card deployments are final in Career, Competitive, Warfare and Tables. The free Recall Card action has been removed.",
+      "Combat retains its normal response speed and turn timers. All existing CP abilities, including Veteran Recall, Tactical Retreat and Boomerang, remain available.",
+      "Older multiplayer clients cannot undo a committed card; card ownership, XP, CP prices and combat balance are unchanged."
+    ]
+  },
+  {
     "version": "1.2.28",
     "title": "Faster, Passive Card Recall",
     "date": "2026-12-24",

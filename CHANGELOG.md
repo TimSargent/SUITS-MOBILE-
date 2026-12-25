@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.29 — Every Move Matters (2026-12-24)
+
+- Ordinary card deployments are final in Career, Competitive, Warfare and Tables. The free Recall Card action has been removed.
+- Combat retains its normal response speed and turn timers. All existing CP abilities, including Veteran Recall, Tactical Retreat and Boomerang, remain available.
+- Older multiplayer clients cannot undo a committed card; card ownership, XP, CP prices and combat balance are unchanged.
+
 ## v1.2.28 — Faster, Passive Card Recall (2026-12-24)
 
 - Card Recall no longer adds an artificial delay to STRATOS. Solo opponents respond at their normal speed.
