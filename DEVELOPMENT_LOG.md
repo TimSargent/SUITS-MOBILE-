@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 521**
+**Development commits: 532**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.28 | 2026-12-24 | SUITS v1.2.28 — Faster, passive Card Recall | [57156de4](https://github.com/TimSargent/SUITS-MOBILE-/commit/57156de4dbb19639b7f0d9c9eb00dc53dc474bb9) |
 | 1.2.27 | 2026-12-24 | SUITS v1.2.27 — Card Recall and responsive battlefield release | [757879a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/757879a79f77e6093716ff64d6927e738d71eba4) |
 | 1.2.26 | 2026-12-24 | SUITS v1.2.26: responsive commander profile dashboard and device screenshots | [bd4031c6](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd4031c6d813f5b718a44f5fbbf645d7b107da51) |
 | 1.2.25 | 2026-12-24 | SUITS v1.2.25: consolidate player profile, service record and cloud progression | [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) |
@@ -237,6 +238,17 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-24
 
+- [57156de4](https://github.com/TimSargent/SUITS-MOBILE-/commit/57156de4dbb19639b7f0d9c9eb00dc53dc474bb9) — SUITS v1.2.28 — Faster, passive Card Recall
+- [ed3b1cac](https://github.com/TimSargent/SUITS-MOBILE-/commit/ed3b1cace22cfb3eb010b0722fadb8399d123f92) — Run passive recall candidate through full gameplay and browser release gate
+- [58150ede](https://github.com/TimSargent/SUITS-MOBILE-/commit/58150ede4eb342b879391ef8ec436dd2e30aac68) — Passive recall: recall-deployment.test.mjs
+- [fa63abac](https://github.com/TimSargent/SUITS-MOBILE-/commit/fa63abacdcf41cf154c7aaa746385f8f949f55bc) — Passive recall: tables-v1194.browser.mjs
+- [43088f60](https://github.com/TimSargent/SUITS-MOBILE-/commit/43088f60adf21cd2c1a23d15ed63a36a18f92ca5) — Passive recall: warfare-v1188.browser.mjs
+- [b4798ad2](https://github.com/TimSargent/SUITS-MOBILE-/commit/b4798ad2c75d4ca3ee79fd1bce8ffef71a75535c) — Passive recall: platform-battlefield-v1223.browser.mjs
+- [986e7f3a](https://github.com/TimSargent/SUITS-MOBILE-/commit/986e7f3a198b11da90ff0669fcf0d06a57ec3f94) — Passive recall: responsive-shell-v1227.css
+- [a43f5e20](https://github.com/TimSargent/SUITS-MOBILE-/commit/a43f5e20f1f98f623fdb0d4d2b21d075209e81f3) — Passive recall: recall-deployment-ui.mjs
+- [541807e3](https://github.com/TimSargent/SUITS-MOBILE-/commit/541807e3cbc29c51fc558893d4500b0fb8cc4b7e) — Passive recall: tables-battlefield.mjs
+- [45c0b0c1](https://github.com/TimSargent/SUITS-MOBILE-/commit/45c0b0c1ea78283544c38de78b5f25b7960a0b69) — Passive recall: multiplayer-v100.html
+- [c1e8b644](https://github.com/TimSargent/SUITS-MOBILE-/commit/c1e8b64443a8faf6da5afc7f263d9ab6e697b454) — Passive recall: accounts-v070.html
 - [757879a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/757879a79f77e6093716ff64d6927e738d71eba4) — SUITS v1.2.27 — Card Recall and responsive battlefield release
 - [0f820975](https://github.com/TimSargent/SUITS-MOBILE-/commit/0f82097578858b25484634926af88103f1983765) — Keep Tables recall placeholder consistent with Warfare; assert readable typography and dark card slot
 - [a55b07de](https://github.com/TimSargent/SUITS-MOBILE-/commit/a55b07ded2134d3b422d4227cbcfc15566ff0844) — Recall second and third ordinary cards; preserve Mimic effect locks and verify return animation
