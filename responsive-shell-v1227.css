@@ -134,3 +134,9 @@ body.suits-v11 :is(.panel.hand .cards,.table-battle .table-hand-fixed)>.card.rec
 .card.recall-deployment-card:disabled{opacity:.5;cursor:default}
 .card.recall-deployment-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .recall-flight{animation:none!important;transition:none!important}
+
+/* Immediate, tappable reveal; no layout animation and no gameplay wait. */
+@keyframes recall-slot-in { from { opacity: .35 } to { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+ .card.recall-deployment-card.recall-enter:not(:disabled){animation:recall-slot-in 120ms ease-out}
+}
