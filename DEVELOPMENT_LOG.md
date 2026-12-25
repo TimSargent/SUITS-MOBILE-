@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 534**
+**Development commits: 536**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.30 | 2026-12-25 | Release v1.2.30 — A Fair Fight; Recruit default and XP-matched STRATOS | [c97b5706](https://github.com/TimSargent/SUITS-MOBILE-/commit/c97b570629ee35290459f3a4c912241047eb8f59) |
 | 1.2.29 | 2026-12-24 | Release v1.2.29 — Every Move Matters; refresh gameplay cache keys and patch notes | [c2cb92e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2cb92e8a8214082e4c139b2286350ec101a2a32) |
 | 1.2.28 | 2026-12-24 | SUITS v1.2.28 — Faster, passive Card Recall | [57156de4](https://github.com/TimSargent/SUITS-MOBILE-/commit/57156de4dbb19639b7f0d9c9eb00dc53dc474bb9) |
 | 1.2.27 | 2026-12-24 | SUITS v1.2.27 — Card Recall and responsive battlefield release | [757879a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/757879a79f77e6093716ff64d6927e738d71eba4) |
@@ -236,6 +237,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-25
+
+- [c97b5706](https://github.com/TimSargent/SUITS-MOBILE-/commit/c97b570629ee35290459f3a4c912241047eb8f59) — Release v1.2.30 — A Fair Fight; Recruit default and XP-matched STRATOS
+- [6693ba09](https://github.com/TimSargent/SUITS-MOBILE-/commit/6693ba093a02b88a080eab58bc8b7e74f8808450) — Default solo play to Recruit, match STRATOS CP access to earned XP, and introduce legal Recruit misplays
 
 ### 2026-12-24
 
