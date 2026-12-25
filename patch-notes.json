@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.2.27",
+    "title": "Card Recall and Responsive Battlefield",
+    "date": "2026-12-24",
+    "changes": [
+      "Recall a deployed card to its original hand slot before the relevant opponent commits the next card. Recall costs no CP and does not reset the combat timer.",
+      "Recall works in Career, Competitive, Warfare and Tables; irreversible deployments remain locked.",
+      "Refined tablet layouts and scroll behavior across combat, collection, Arsenal, results and training.",
+      "Improved new-player introduction presentation and device-aware layouts."
+    ]
+  },
+  {
     "version": "1.2.26",
     "title": "Responsive Player Profile",
     "date": "2026-12-24",

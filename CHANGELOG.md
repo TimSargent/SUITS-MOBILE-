@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.27 — Card Recall and Responsive Battlefield (2026-12-24)
+
+- Recall a deployed card to its original hand slot before the relevant opponent commits the next card. Recall costs no CP and does not reset the combat timer.
+- Recall works in Career, Competitive, Warfare and Tables; irreversible deployments remain locked.
+- Refined tablet layouts and scroll behavior across combat, collection, Arsenal, results and training.
+- Improved new-player introduction presentation and device-aware layouts.
+
 ## v1.2.26 — Responsive Player Profile (2026-12-24)
 
 - A compact commander card shows rank, level, XP and progress to the next level.

@@ -1,5 +1,5 @@
 import {aiMark} from './stratos-brand-v1107.mjs';
-import {mountCommandCenter,commandItems} from './command-center-v1115.mjs?v=1226';
+import {mountCommandCenter,commandItems} from './command-center-v1115.mjs?v=1227';
 import {difficultyMultiplier} from './progression-v1104.mjs?v=1158';
 import {intelAdvice,retainIntelToast} from './boffin-intel-v1115.mjs';
 import {factionColor} from './battle-ui-v1029.mjs';
@@ -87,7 +87,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  const profilePanel=$('profile-menu').querySelector(':scope > .panel');
  const profileLabel=$('profile-label'),identity=document.createElement('section');
  identity.id=profileLabel.id;identity.className='v1225-profile-identity';identity.innerHTML='<div class="profile-hero-person"><span class="v11-emblem">'+icon('user')+'</span><div><div id="profile-hero-name"></div><div id="profile-hero-rank"></div></div></div><div class="profile-hero-progress"><div class="row"><b id="profile-hero-level"></b><small id="profile-hero-total"></small></div><div class="xp-track" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100"><i></i></div><small id="profile-hero-next"></small></div>';profileLabel.removeAttribute('id');profileLabel.textContent='Player Profile';profilePanel.prepend(identity);
- const history=document.createElement('a');history.className='v11-row-link v1225-history';history.href='./multiplayer-v100.html?v=1226#history';history.innerHTML=icon('users')+'<span><b>Multiplayer match history</b><small>Ranked skill and recent online matches</small></span>'+icon('chev');
+ const history=document.createElement('a');history.className='v11-row-link v1225-history';history.href='./multiplayer-v100.html?v=1227#history';history.innerHTML=icon('users')+'<span><b>Multiplayer match history</b><small>Ranked skill and recent online matches</small></span>'+icon('chev');
  const medalGallery=$('medal-gallery'),medalDetails=document.createElement('details');
  medalDetails.className='v1225-medal-details';medalDetails.innerHTML='<summary>Combat medals</summary>';medalGallery.querySelector(':scope > .row').remove();medalGallery.classList.remove('menu-content');medalDetails.append(medalGallery);
  const cloud=$('cloud-dialog');cloud.classList.remove('menu-content');
