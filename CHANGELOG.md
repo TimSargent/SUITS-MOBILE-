@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.28 — Faster, Passive Card Recall (2026-12-24)
+
+- Card Recall no longer adds an artificial delay to STRATOS. Solo opponents respond at their normal speed.
+- Recall fades into the vacated hand slot without blocking combat and disengages when the relevant opponent commits their next card.
+- Career, Competitive, ranked and social Warfare, and Tables use the same passive recall behavior. Existing CP, XP, combat deadlines, and card ownership are unchanged.
+
 ## v1.2.27 — Card Recall and Responsive Battlefield (2026-12-24)
 
 - Recall a deployed card to its original hand slot before the relevant opponent commits the next card. Recall costs no CP and does not reset the combat timer.

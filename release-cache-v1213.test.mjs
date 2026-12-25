@@ -18,5 +18,22 @@ test('every active game entrypoint resolves the new CP-status export to the same
  }
  assert.match(read('cp-status-model-v1207.mjs'),/export function visibleCp/);
  for(const name of ['combat-status-v1206.mjs','combat-action-feed-v1205.mjs']) assert.ok(read(name).includes('cp-status-model-v1207.mjs?v='+token),name);
- assert.ok(read('index.html').includes("set('v','1227')"));
+ assert.ok(read('index.html').includes("set('v','1228')"));
+});
+
+test('v1.2.28 recall client modules and styles use fresh release cache keys',()=>{
+ for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
+  const html=read(name),map=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  assert.match(html,/responsive-shell-v1227\.css\?v=1228-recall/);
+  assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1228');
+  assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1228');
+  if(name==='tables-lab.html'){
+   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1228');
+   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1228');
+   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1228'/);
+  }else assert.match(html,/from '\.\/recall-deployment-ui\.mjs\?v=1228'/);
+ }
+ assert.match(read('tables-battlefield.mjs'),/from '\.\/recall-deployment-ui\.mjs\?v=1228'/);
+ assert.match(read('accounts-v070.html'),/advanceBot\(\)\},400\)/);
+ assert.doesNotMatch(read('accounts-v070.html'),/recallDeploymentView\(s,0\)\?1600/);
 });
