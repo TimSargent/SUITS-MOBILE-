@@ -87,3 +87,14 @@ test('second and third ordinary deployments are recallable; final resolution and
  s=solo(['Diamonds','Mimics']);s.players[0].played=[3];s.players[1].played=[core.M4];s.players[1].pendingCopies=[0];
  assert.ok(core.play(s,0,s.players[0].hand[0],rng));assert.equal(core.recallDeploymentView(s,0),null);
 });
+
+test('passive recall appearance fades once per opportunity and resets on committed state',async()=>{
+ const {syncRecallFade}=await import('./recall-deployment-ui.mjs');
+ const make=()=>({classList:new Set()});
+ let button=make();const root={querySelector:()=>button},r={index:1,slot:0,rank:8};
+ syncRecallFade(root,'match:1',r);assert.ok(button.classList.has('recall-enter'));
+ button=make();syncRecallFade(root,'match:1',r);assert.ok(!button.classList.has('recall-enter'));
+ button=null;syncRecallFade(root,'match:1',null);
+ button=make();syncRecallFade(root,'match:1',r);assert.ok(button.classList.has('recall-enter'));
+ button=make();syncRecallFade(root,'match:2',r);assert.ok(button.classList.has('recall-enter'));
+});
