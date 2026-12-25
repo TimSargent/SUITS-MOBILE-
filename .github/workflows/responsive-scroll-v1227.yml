@@ -1,7 +1,7 @@
 name: Responsive layout and scroll release gate
 on:
   push:
-    branches: [responsive-scroll-v1227-test]
+    branches: [responsive-scroll-v1227-test, passive-recall-v1228-test]
   workflow_dispatch:
 permissions:
   contents: read
