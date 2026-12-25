@@ -231,53 +231,15 @@ function deployCore(s,i,r,rng,deployed,handIndex){
  advanceAlienTurn(s,queen?i:1-i);
  return true;
 }
-// An ordinary deployment may be recalled until another committed combat action.
- // Snapshots remain server-side; only hand and field indices are projected to the owner.
-// JSONB may reorder object keys when a match is fetched again.
-const recallFingerprint=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
-const recallState=s=>{const {recallDeployment,clock,trace,...state}=s;return recallFingerprint(state)};
+// Ordinary deployments are final. Remove obsolete snapshot data after a valid play.
 export function play(s,i,r,rng=roundRandom.get(s)||Math.random,deployed=r,handIndex){
- if(!s.cfg.recallDeployment)return deployCore(s,i,r,rng,deployed,handIndex);
- const p=s.players[i],index=handIndex??p?.hand.indexOf(r)??-1,slot=p?.played.length??-1;
- const before=structuredClone(s),events=before.trace?.events.length;
  const ok=deployCore(s,i,r,rng,deployed,handIndex);
- if(!ok)return false;
- delete s.recallDeployment;
- if(index<0||deployed!==r||s.phase!=='play'||s.round!==before.round||s.turn===i||s.reactionPending||s.universalPending||s.symbiosisPending||s.sabotagePending||s.undyingRootsPending)return true;
- const expected=structuredClone(before),q=expected.players[i];
- q.hand.splice(index,1);q.played.push(r);
- if(q.allInCards)q.allInCards.push(r);
- recordSignaturePlay(q,printed(r),expected.cfg);
- if(expected.cfg.infiltration)expected.lastDeployment={side:i};
- const opponent=expected.players[1-i];
- const classic=!before.cfg.universal&&!asymmetricMatch(before)&&!shortEngagement(before)&&!before.players.some(p=>p.ability===FULL_OFFENSIVE.id||VERD_DISCARD_IDS.includes(p.ability));
- // The second-value cache is a reversible bookkeeping update unless a Mimic
- // actually copies it (that changes an effect/event and fails the guard).
- if(!classic&&q.played.length===2&&q.secondDeploymentValue==null&&!(opponent.pendingCopies?.length)){
-  q.secondDeploymentValue=fieldValue(q,q.played.length-1,value);opponent.pendingCopies=[];
- }
- if(!q.hand.includes(r)||classic)opponent.revealed=opponent.revealed.filter(x=>x!==r);
- else{const k=opponent.revealed.indexOf(r);if(k>=0)opponent.revealed.splice(k,1)}
- expected.turn=s.turn;
- const traceOK=events===undefined||s.trace?.events.length===events&&events>=160||s.trace?.events.length===events+1&&s.trace.events.at(-1)?.kind==='deploy';
- if(!traceOK||recallState(expected)!==recallState(s))return true;
- s.recallDeployment={side:i,index,slot,rank:r,round:s.round,previousPlayers:before.players,previousLast:before.lastDeployment,traceLength:events,after:recallState(s),afterTrace:s.trace?.events.length};
- return true;
+ if(ok){delete s.recallDeployment;delete s.cfg.recallDeployment}
+ return ok;
 }
-export function recallDeploymentView(s,i){
- const m=s.recallDeployment;
- if(!m||m.side!==i||s.phase!=='play'||s.round!==m.round||s.turn===i||recallState(s)!==m.after||s.trace?.events.length!==m.afterTrace)return null;
- return {index:m.index,slot:m.slot,rank:m.rank};
-}
-export function recallDeployedCard(s,i){
- if(!recallDeploymentView(s,i))return false;
- const m=s.recallDeployment;
- s.players=m.previousPlayers;
- if(m.previousLast===undefined)delete s.lastDeployment;else s.lastDeployment=m.previousLast;
- if(m.traceLength!==undefined)s.trace.events.length=m.traceLength;
- s.turn=i;delete s.recallDeployment;
- return true;
-}
+// Inert exports for cached v1.2.28 pages only; never undo or expose a deployment.
+export function recallDeploymentView(){return null}
+export function recallDeployedCard(){return false}
 export function canArmSabotage(s,side,ownRank){
  const p=s.players[side],op=s.players[1-side];
  return !!(equipped(s,side,'systems-sabotage')&&s.cfg.systemsSabotage?.[side]===true&&p?.faction==='Boffin'&&p.ability==='advanced'&&ownRank===2&&p.hand.includes(2)&&p.cp>=cpPrice(s.cfg,SYSTEMS_SABOTAGE.id,SYSTEMS_SABOTAGE.cost)&&!p.sabotageArmed&&!isPredator(op)&&canResolveRecon(s,side));

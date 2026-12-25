@@ -17,11 +17,10 @@ const hook=`
  s.round=3;s.phase='play';s.turn=0;s.leader=0;const [a,b]=s.players;
  Object.assign(a,{played:[13,9],hand:[14,11,4],life:11,cp:8,discard:[2,3,5,6,7,8],deck:[10,12]});
  Object.assign(b,{played:[12,8],hand:[14,10,11],life:10,cp:5,discard:[2,3,4,5,6,7],deck:[9,13]});
- if(new URL(location.href).searchParams.has('recallFixture')){s.cfg.recallDeployment=true;a.played=[13];a.hand=[14,11,4,8];b.played=[12];b.hand=[14,10,11,7];window.freezeRecall=()=>clearTimeout(timer);window.recallOpponent=()=>{clearTimeout(timer);roundPlay(1,b.hand[0]);render();clearTimeout(timer)};
-  const params=new URL(location.href).searchParams,natural=params.has('realTiming');mode=params.get('soloMode')||'career';window.recallProbes=[];
+ if(new URL(location.href).searchParams.has('commitFixture')){s.cfg.recallDeployment=true;a.played=[13];a.hand=[14,11,4,8];b.played=[12];b.hand=[14,10,11,7];
+  const params=new URL(location.href).searchParams;mode=params.get('soloMode')||'career';window.commitProbes=[];
   const originalAdvance=advanceBot;advanceBot=()=>{const set=window.setTimeout,delays=[];window.setTimeout=(fn,delay,...args)=>{delays.push(delay);return set.call(window,fn,delay,...args)};try{originalAdvance()}finally{window.setTimeout=set;}
-   const available=!!recallDeploymentView(s,0),button=$('game').querySelector('.recall-deployment-card');window.recallProbes.push({available,delays,button:!!button,animation:button?getComputedStyle(button).animationName:null,enabled:button?!button.disabled:null,turn:s.turn});
-   if(available&&!natural)clearTimeout(timer);
+   window.commitProbes.push({delays,button:!!$('game').querySelector('.recall-deployment-card'),turn:s.turn,hand:[...a.hand],played:[...a.played]});
   };}
  s.log=[{round:1,scores:[27,22],damage:[0,5],life:[15,10]},{round:2,scores:[22,26],damage:[4,0],life:[11,10]}];
  matchId='platform-match-fixture';beginTrace(s,'test');matchCards=[];profile.nickname='Commander';home=false;
@@ -74,39 +73,19 @@ try{
    assert.deepEqual(errors,[]);
    await page.screenshot({path:output+'/'+kind+'-played.png',animations:'disabled'});
    if(['compact','tablet','tablet-landscape'].includes(kind)){
-    await page.goto(base+'/accounts-v070.html?tutorial=basics&platformFixture=1&recallFixture=1');
-    await page.waitForFunction(()=>window.platformFixtureReady===true);
-    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#game img')].map(i=>i.decode().catch(()=>{})))});
-    const row=page.locator('.panel.hand .cards').last(),card=row.locator('button[data-action="play:11"]'),before=await card.boundingBox();
-    await card.click();const recall=row.locator('.recall-deployment-card');await recall.waitFor({state:'visible',timeout:5000});await page.evaluate(()=>window.freezeRecall());
-    assert.equal(await recall.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await row.locator('.card').count(),4);
-    const box=await recall.boundingBox();assert.ok(Math.abs(box.width-before.width)<3&&Math.abs(box.height-before.height)<3,JSON.stringify({box,before}));
-    await page.screenshot({path:output+'/'+kind+'-recall-available.png',animations:'disabled'});
-    if(kind==='compact'){
+    for(const soloMode of kind==='compact'?['career','competitive']:['career']){
      await page.emulateMedia({reducedMotion:'no-preference'});
-     await page.evaluate(()=>{window.recallAnimationSeen=false;new MutationObserver(records=>{for(const rec of records)for(const n of rec.addedNodes)if(n.nodeType===1&&n.classList.contains('recall-flight'))window.recallAnimationSeen=true}).observe(document.body,{childList:true})});
-    }
-    await recall.click();await card.waitFor({state:'visible',timeout:5000});assert.equal(await row.locator('.recall-deployment-card').count(),0);assert.equal(await card.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);
-    assert.equal(await page.evaluate(()=>window.platformState().played),1);
-    if(kind==='compact'){assert.equal(await page.evaluate(()=>window.recallAnimationSeen),true);await page.emulateMedia({reducedMotion:'reduce'});}
-    await page.screenshot({path:output+'/'+kind+'-recall-returned.png',animations:'disabled'});
-    await card.click();await recall.waitFor({state:'visible',timeout:5000});await page.evaluate(()=>{window.freezeRecall();window.recallOpponent()});assert.equal(await recall.count(),0);
-    assert.deepEqual(errors,[]);
-    if(kind==='compact'){
-     // Do not freeze the AI: assert the actual scheduled response in both modes.
-     await page.emulateMedia({reducedMotion:'no-preference'});
-     for(const soloMode of ['career','competitive']){
-      await page.goto(base+'/accounts-v070.html?tutorial=basics&platformFixture=1&recallFixture=1&realTiming=1&soloMode='+soloMode);
-      await page.waitForFunction(()=>window.platformFixtureReady===true);
-      await page.evaluate(()=>document.querySelector('.panel.hand [data-action="play:11"]').click());
-      await page.waitForFunction(()=>window.recallProbes.some(x=>x.available),null,{timeout:5000});
-      const probe=await page.evaluate(()=>window.recallProbes.find(x=>x.available));
-      assert.deepEqual(probe.delays,[400],soloMode+' added a recall-specific delay');
-      assert.equal(probe.button,true);assert.equal(probe.enabled,true);assert.equal(probe.animation,'recall-slot-in');
-      await page.waitForFunction(()=>window.platformState().turn===0&&window.recallProbes.some(x=>x.available)&&!document.querySelector('.recall-deployment-card'),null,{timeout:5000});
-      assert.equal(await page.locator('.recall-deployment-card').count(),0);
-      assert.deepEqual(errors,[]);
-     }
+     await page.goto(base+'/accounts-v070.html?tutorial=basics&platformFixture=1&commitFixture=1&soloMode='+soloMode);
+     await page.waitForFunction(()=>window.platformFixtureReady===true);
+     const row=page.locator('.panel.hand .cards').last();
+     await page.evaluate(()=>document.querySelector('.panel.hand [data-action="play:11"]').click());
+     await page.waitForFunction(()=>window.commitProbes.some(x=>x.turn===1&&x.delays.includes(400)),null,{timeout:5000});
+     const probe=await page.evaluate(()=>window.commitProbes.find(x=>x.turn===1&&x.delays.includes(400)));
+     assert.deepEqual(probe.delays,[400]);assert.equal(probe.button,false);assert.deepEqual(probe.hand,[14,4,8]);assert.deepEqual(probe.played,[13,11]);
+     await page.waitForFunction(()=>window.platformState().turn===0,null,{timeout:5000});
+     assert.equal(await row.locator('.card').count(),3);assert.equal(await page.locator('.recall-deployment-card,[data-action="recall-deploy"]').count(),0);
+     assert.equal(await page.evaluate(()=>window.platformState().played),2);assert.deepEqual(errors,[]);
+     await page.screenshot({path:output+'/'+kind+'-'+soloMode+'-committed.png',animations:'disabled'});
      await page.emulateMedia({reducedMotion:'reduce'});
     }
    }

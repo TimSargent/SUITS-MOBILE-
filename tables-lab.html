@@ -92,8 +92,8 @@ function syncLobbyFaction(){
 async function act(body){
  if(busy)return;busy=true;epoch++;error.textContent='';
  try{
-  if(['start','target','play','recall-deploy','command','react','fuse','infiltrate','reserve'].includes(body.action)){
-   const m=await api.tableMatch({...body,clientFlow:true,specialized:true,aftonExpanded:true,universal:true,deckLoadouts:true,parallelCombat:true,room:state.room.id,...(state.match?{match:state.match.id,version:state.match.version,round:state.match.round,phase:state.match.phase,turnToken:body.action==='recall-deploy'?state.match.recallDeployment?.token:state.match.turnToken,requestId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}:{})});
+  if(['start','target','play','command','react','fuse','infiltrate','reserve'].includes(body.action)){
+   const m=await api.tableMatch({...body,clientFlow:true,specialized:true,aftonExpanded:true,universal:true,deckLoadouts:true,parallelCombat:true,room:state.room.id,...(state.match?{match:state.match.id,version:state.match.version,round:state.match.round,phase:state.match.phase,turnToken:state.match.turnToken,requestId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}:{})});
    serverOffset=m.serverNow-Date.now();state={...state,room:{...state.room,status:'locked'},outgoing:[],match:m};
   }else state=await withMatch(await api.tables(body));
   signature='';document.activeElement?.blur();render(state);if(state.match?.actionRejected){error.textContent=state.match.actionRejected;return false}

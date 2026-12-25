@@ -21,7 +21,7 @@ test('every active game entrypoint resolves the new CP-status export to the same
  assert.ok(read('index.html').includes("set('v','1228')"));
 });
 
-test('v1.2.28 recall client modules and styles use fresh release cache keys',()=>{
+test('release cache keys retain current shell while ordinary recall is removed',()=>{
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
   const html=read(name),map=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   assert.match(html,/responsive-shell-v1227\.css\?v=1228-recall/);
@@ -31,9 +31,11 @@ test('v1.2.28 recall client modules and styles use fresh release cache keys',()=
    assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1228');
    assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1228');
    assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1228'/);
-  }else assert.match(html,/from '\.\/recall-deployment-ui\.mjs\?v=1228'/);
+  }
+  assert.doesNotMatch(html,/recall-deployment-ui|recall-deploy'|recallDeploymentView|recallHand/);
  }
- assert.match(read('tables-battlefield.mjs'),/from '\.\/recall-deployment-ui\.mjs\?v=1228'/);
+ assert.doesNotMatch(read('tables-battlefield.mjs'),/recall-deploy|recallDeployment|recallHand/);
+ assert.doesNotMatch(read('responsive-shell-v1227.css'),/recall-deployment-card|recall-slot-in/);
  assert.match(read('accounts-v070.html'),/advanceBot\(\)\},400\)/);
  assert.doesNotMatch(read('accounts-v070.html'),/recallDeploymentView\(s,0\)\?1600/);
 });
