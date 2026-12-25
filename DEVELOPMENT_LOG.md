@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 532**
+**Development commits: 534**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.29 | 2026-12-24 | Release v1.2.29 — Every Move Matters; refresh gameplay cache keys and patch notes | [c2cb92e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2cb92e8a8214082e4c139b2286350ec101a2a32) |
 | 1.2.28 | 2026-12-24 | SUITS v1.2.28 — Faster, passive Card Recall | [57156de4](https://github.com/TimSargent/SUITS-MOBILE-/commit/57156de4dbb19639b7f0d9c9eb00dc53dc474bb9) |
 | 1.2.27 | 2026-12-24 | SUITS v1.2.27 — Card Recall and responsive battlefield release | [757879a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/757879a79f77e6093716ff64d6927e738d71eba4) |
 | 1.2.26 | 2026-12-24 | SUITS v1.2.26: responsive commander profile dashboard and device screenshots | [bd4031c6](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd4031c6d813f5b718a44f5fbbf645d7b107da51) |
@@ -238,6 +239,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-24
 
+- [c2cb92e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2cb92e8a8214082e4c139b2286350ec101a2a32) — Release v1.2.29 — Every Move Matters; refresh gameplay cache keys and patch notes
+- [49c03bc3](https://github.com/TimSargent/SUITS-MOBILE-/commit/49c03bc38f952f6fdcf383dbccd9c80db5f8d7ca) — Make ordinary card deployment final across all game modes; preserve CP abilities and test stale clients
 - [57156de4](https://github.com/TimSargent/SUITS-MOBILE-/commit/57156de4dbb19639b7f0d9c9eb00dc53dc474bb9) — SUITS v1.2.28 — Faster, passive Card Recall
 - [ed3b1cac](https://github.com/TimSargent/SUITS-MOBILE-/commit/ed3b1cace22cfb3eb010b0722fadb8399d123f92) — Run passive recall candidate through full gameplay and browser release gate
 - [58150ede](https://github.com/TimSargent/SUITS-MOBILE-/commit/58150ede4eb342b879391ef8ec436dd2e30aac68) — Passive recall: recall-deployment.test.mjs
