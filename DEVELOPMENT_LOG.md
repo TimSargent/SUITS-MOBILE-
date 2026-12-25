@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 538**
+**Development commits: 540**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.32 | 2026-12-25 | Release v1.2.32 — Round Announcement Clarity; preserve AI difficulty and gameplay timing | [d029a536](https://github.com/TimSargent/SUITS-MOBILE-/commit/d029a536a82438e5ce2a2350a8f146bcb4a6bf2a) |
 | 1.2.31 | 2026-12-25 | Release v1.2.31 — Veteran Rebalance; moderate STRATOS precision and isolate analytics cohort | [f9557d70](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9557d7083bf71770376c55ac34bf6b4bd0e5389) |
 | 1.2.30 | 2026-12-25 | Release v1.2.30 — A Fair Fight; Recruit default and XP-matched STRATOS | [c97b5706](https://github.com/TimSargent/SUITS-MOBILE-/commit/c97b570629ee35290459f3a4c912241047eb8f59) |
 | 1.2.29 | 2026-12-24 | Release v1.2.29 — Every Move Matters; refresh gameplay cache keys and patch notes | [c2cb92e8](https://github.com/TimSargent/SUITS-MOBILE-/commit/c2cb92e8a8214082e4c139b2286350ec101a2a32) |
@@ -241,6 +242,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-25
 
+- [d029a536](https://github.com/TimSargent/SUITS-MOBILE-/commit/d029a536a82438e5ce2a2350a8f146bcb4a6bf2a) — Release v1.2.32 — Round Announcement Clarity; preserve AI difficulty and gameplay timing
+- [0dbf39ed](https://github.com/TimSargent/SUITS-MOBILE-/commit/0dbf39edabfc8fa3e5d8e620a854913aa9c84bf8) — Fix overlapping round and CP announcements with match-scoped presentation queue
 - [f9557d70](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9557d7083bf71770376c55ac34bf6b4bd0e5389) — Release v1.2.31 — Veteran Rebalance; moderate STRATOS precision and isolate analytics cohort
 - [1b2852ea](https://github.com/TimSargent/SUITS-MOBILE-/commit/1b2852ea9075c2bd66cb2939774b1c2d5b6c07f5) — Tune Veteran STRATOS card precision with bounded legal mistakes; add paired simulations
 - [c97b5706](https://github.com/TimSargent/SUITS-MOBILE-/commit/c97b570629ee35290459f3a4c912241047eb8f59) — Release v1.2.30 — A Fair Fight; Recruit default and XP-matched STRATOS
