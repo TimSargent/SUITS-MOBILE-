@@ -17,7 +17,12 @@ const hook=`
  s.round=3;s.phase='play';s.turn=0;s.leader=0;const [a,b]=s.players;
  Object.assign(a,{played:[13,9],hand:[14,11,4],life:11,cp:8,discard:[2,3,5,6,7,8],deck:[10,12]});
  Object.assign(b,{played:[12,8],hand:[14,10,11],life:10,cp:5,discard:[2,3,4,5,6,7],deck:[9,13]});
- if(new URL(location.href).searchParams.has('recallFixture')){s.cfg.recallDeployment=true;a.played=[13];a.hand=[14,11,4,8];b.played=[12];b.hand=[14,10,11,7];window.freezeRecall=()=>clearTimeout(timer);window.recallOpponent=()=>{clearTimeout(timer);roundPlay(1,b.hand[0]);render();clearTimeout(timer)}}
+ if(new URL(location.href).searchParams.has('recallFixture')){s.cfg.recallDeployment=true;a.played=[13];a.hand=[14,11,4,8];b.played=[12];b.hand=[14,10,11,7];window.freezeRecall=()=>clearTimeout(timer);window.recallOpponent=()=>{clearTimeout(timer);roundPlay(1,b.hand[0]);render();clearTimeout(timer)};
+  const params=new URL(location.href).searchParams,natural=params.has('realTiming');mode=params.get('soloMode')||'career';window.recallProbes=[];
+  const originalAdvance=advanceBot;advanceBot=()=>{const set=window.setTimeout,delays=[];window.setTimeout=(fn,delay,...args)=>{delays.push(delay);return set.call(window,fn,delay,...args)};try{originalAdvance()}finally{window.setTimeout=set;}
+   const available=!!recallDeploymentView(s,0),button=$('game').querySelector('.recall-deployment-card');window.recallProbes.push({available,delays,button:!!button,animation:button?getComputedStyle(button).animationName:null,enabled:button?!button.disabled:null,turn:s.turn});
+   if(available&&!natural)clearTimeout(timer);
+  };}
  s.log=[{round:1,scores:[27,22],damage:[0,5],life:[15,10]},{round:2,scores:[22,26],damage:[4,0],life:[11,10]}];
  matchId='platform-match-fixture';beginTrace(s,'test');matchCards=[];profile.nickname='Commander';home=false;
  document.body.classList.add('suits-v11');delete document.body.dataset.tutorial;document.body.dataset.screen='combat';
@@ -29,7 +34,7 @@ const hook=`
 const types={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.mp3':'audio/mpeg'};
 const server=createServer((req,res)=>{const u=new URL(req.url,'http://localhost'),p=resolve('.','.'+decodeURIComponent(u.pathname));if(!p.startsWith(resolve('.')+'/')||!existsSync(p)||!statSync(p).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');res.end(p===resolve('accounts-v070.html')&&u.searchParams.has('platformFixture')?source.replace(marker,hook+marker):readFileSync(p))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
-const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}: {})});
+const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}: {})});
 const reports=[],failures=[];
 try{
  for(const [kind,width,height,touch] of [['compact',390,844,true],['tablet',768,1024,true],['tablet-landscape',1024,768,true],['desktop',1600,900,false],['handheld',1280,800,true]]){
@@ -87,6 +92,23 @@ try{
     await page.screenshot({path:output+'/'+kind+'-recall-returned.png',animations:'disabled'});
     await card.click();await recall.waitFor({state:'visible',timeout:5000});await page.evaluate(()=>{window.freezeRecall();window.recallOpponent()});assert.equal(await recall.count(),0);
     assert.deepEqual(errors,[]);
+    if(kind==='compact'){
+     // Do not freeze the AI: assert the actual scheduled response in both modes.
+     await page.emulateMedia({reducedMotion:'no-preference'});
+     for(const soloMode of ['career','competitive']){
+      await page.goto(base+'/accounts-v070.html?tutorial=basics&platformFixture=1&recallFixture=1&realTiming=1&soloMode='+soloMode);
+      await page.waitForFunction(()=>window.platformFixtureReady===true);
+      await page.evaluate(()=>document.querySelector('.panel.hand [data-action="play:11"]').click());
+      await page.waitForFunction(()=>window.recallProbes.some(x=>x.available),null,{timeout:5000});
+      const probe=await page.evaluate(()=>window.recallProbes.find(x=>x.available));
+      assert.deepEqual(probe.delays,[400],soloMode+' added a recall-specific delay');
+      assert.equal(probe.button,true);assert.equal(probe.enabled,true);assert.equal(probe.animation,'recall-slot-in');
+      await page.waitForFunction(()=>window.platformState().turn===0&&window.recallProbes.some(x=>x.available)&&!document.querySelector('.recall-deployment-card'),null,{timeout:5000});
+      assert.equal(await page.locator('.recall-deployment-card').count(),0);
+      assert.deepEqual(errors,[]);
+     }
+     await page.emulateMedia({reducedMotion:'reduce'});
+    }
    }
 
   }catch(e){failures.push({kind,error:String(e),errors});await page.screenshot({path:output+'/'+kind+'-failure.png',animations:'disabled'}).catch(()=>{});console.error(kind,e)}
