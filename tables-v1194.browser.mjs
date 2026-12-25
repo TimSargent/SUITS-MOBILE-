@@ -57,12 +57,23 @@ try{
  assert.equal(await page.locator('.table-battle .duel-layout .table-slot .card').count(),1);
  const rec=tableMatchView(engine,'p0').recallDeployment;assert.ok(rec);const button=page.locator('.table-hand-fixed .recall-deployment-card');
  await button.waitFor({state:'visible'});assert.equal(await button.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),rec.index);
+ assert.equal(await button.evaluate(n=>getComputedStyle(n).animationName),'recall-slot-in');
+ await button.evaluate(n=>{n.dataset.testStable='yes'});await page.evaluate(s=>window.draw(s),snap());
+ assert.equal(await button.getAttribute('data-test-stable'),'yes','refresh replaced a live recall control');
  mkdirSync(visualOutput,{recursive:true});
  for(const [w,h] of [[390,844],[768,1024],[1024,768]]){await page.setViewportSize({width:w,height:h});await button.scrollIntoViewIfNeeded();const r=await button.boundingBox();assert.ok(r.width>=32&&r.height>=42&&r.x>=0&&r.x+r.width<=w+1);const style=await button.evaluate(n=>{const label=n.querySelector('strong'),c=getComputedStyle(n);return {bg:c.backgroundColor,border:c.borderTopStyle,size:parseFloat(getComputedStyle(label).fontSize),fits:label.scrollWidth<=label.clientWidth+1&&label.scrollHeight<=n.clientHeight}});assert.equal(style.bg,'rgba(16, 28, 48, 0.8)');assert.equal(style.border,'dashed');assert.ok(style.size<=14&&style.size>=10&&style.fits,JSON.stringify(style));await page.screenshot({path:resolve(visualOutput,'recall-available-'+w+'x'+h+'.png'),animations:'disabled'})}
  engine=applyTableAction(engine,'p0',{type:'recall-deploy',version:engine.version},1002);
  await page.evaluate(s=>{window.nextSnapshot=s},snap());await button.click();
  await page.waitForFunction(()=>window.actions.some(x=>x.action==='recall-deploy'));assert.equal(await button.count(),0);assert.equal(await page.locator('.table-hand-fixed button.card:enabled').count(),5);
  await page.screenshot({path:resolve(visualOutput,'recall-returned-1024x768.png'),animations:'disabled'});
+ // Opponent commitment closes the slot immediately, without changing the normal round clock.
+ const ongoing=applyTableAction(engine,'p0',{type:'play',rank,version:engine.version},1003);
+ await page.evaluate(s=>window.draw(s),{...snap(),match:{id:'match-fixture',...tableMatchView(ongoing,'p0')}});
+ assert.equal(await button.count(),1);
+ const response=applyTableAction(ongoing,'p1',{type:'play',rank:ongoing.players.find(p=>p.id==='p1').hand[0],version:ongoing.version},1004);
+ await page.evaluate(s=>window.draw(s),{...snap(),match:{id:'match-fixture',...tableMatchView(response,'p0')}});
+ assert.equal(await button.count(),0);
+ await page.evaluate(s=>window.draw(s),snap());
  await page.setViewportSize({width:390,height:844});
 
  // Real growth atlases on the actual UI, across every threshold.
