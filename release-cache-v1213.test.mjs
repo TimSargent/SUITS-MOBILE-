@@ -20,19 +20,19 @@ test('every active game entrypoint resolves the new CP-status export to the same
  }
  assert.match(read('cp-status-model-v1207.mjs'),/export function visibleCp/);
  for(const name of ['combat-status-v1206.mjs','combat-action-feed-v1205.mjs']) assert.ok(read(name).includes('cp-status-model-v1207.mjs?v='+token),name);
- assert.ok(read('index.html').includes("set('v','1231')"));
+ assert.ok(read('index.html').includes("set('v','1232')"));
 });
 
 test('release cache keys retain current shell while ordinary recall is removed',()=>{
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
   const html=read(name),map=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   assert.match(html,/responsive-shell-v1227\.css\?v=1231-final/);
-  assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1231');
-  assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1231');
+  assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1232');
+  assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1232');
   if(name==='tables-lab.html'){
-   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1231');
-   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1231');
-   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1231'/);
+   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1232');
+   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1232');
+   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1232'/);
   }
   assert.doesNotMatch(html,/recall-deployment-ui|recall-deploy'|recallDeploymentView|recallHand/);
  }

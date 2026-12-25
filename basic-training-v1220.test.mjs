@@ -31,7 +31,7 @@ test('all possible independent second engagement sequences complete safely with 
 });
 test('tutorial is replayable from Academy and shares live board, HUD, card and flight renderer',()=>{
  const home=read('accounts-v070.html'),academy=read('academy-v080.html');
- assert.match(academy,/accounts-v070\.html\?v=1231&amp;tutorial=basics/);
+ assert.match(academy,/accounts-v070\.html\?v=1232&amp;tutorial=basics/);
  assert.doesNotMatch(academy,/function setup\(\)\{lessonClock/);
  assert.match(home,/body=combatTable\(a,b,/);
  assert.match(home,/paintBattle\(\$\('game'\),top\+combatTable\(a,b,/);

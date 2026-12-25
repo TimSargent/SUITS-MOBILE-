@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.32 — Round Announcement Clarity (2026-12-25)
+
+- Round titles and CP ability announcements no longer overlap. The round title appears first, followed by queued ability feedback.
+- Existing round timing, combat responsiveness, STRATOS difficulty, CP unlocks and gameplay rules are unchanged.
+
 ## v1.2.31 — Veteran Rebalance (2026-12-25)
 
 - Veteran STRATOS occasionally chooses a slightly weaker legal card in Career, Competitive and practice, without changing the deal or combat rules.

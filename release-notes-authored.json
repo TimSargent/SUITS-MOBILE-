@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.32",
+    "title": "Round Announcement Clarity",
+    "date": "2026-12-25",
+    "changes": [
+      "Round titles and CP ability announcements no longer overlap. The round title appears first, followed by queued ability feedback.",
+      "Existing round timing, combat responsiveness, STRATOS difficulty, CP unlocks and gameplay rules are unchanged."
+    ]
+  },
+  {
     "version": "1.2.31",
     "title": "Veteran Rebalance",
     "date": "2026-12-25",
