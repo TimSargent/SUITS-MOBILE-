@@ -218,13 +218,18 @@ try{
  for(const [width,height] of [[390,844],[768,1024],[1024,768]]){
   await page.setViewportSize({width,height});
   await capture('deployment-recall-'+width+'x'+height,async()=>{
-   const m=fixture('combat',{turn:1,actionRequired:false,recallDeployment:{index:1,slot:1,rank:13},players:[{...own,hand:[2,6,9],legalRanks:[],handCount:3},enemy]});
+   const m=fixture('combat',{turn:1,actionRequired:false,recallDeployment:{index:1,slot:1,rank:13},players:[{...own,hand:[2,6,9],legalRanks:[],handCount:3},enemy]},{ranked:width!==390});
    await render(m);const row=page.locator('.panel.hand .cards').last(),b=row.locator('.recall-deployment-card');await b.waitFor({state:'visible'});
    assert.equal(await b.evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await row.locator('.card').count(),4);const r=await b.boundingBox();assert.ok(r.width>=32&&r.height>=42&&r.x>=0&&r.x+r.width<=width+1);
    await page.screenshot({path:resolve(captureDir,'recall-available-'+width+'x'+height+'.png'),animations:'disabled'});
    await b.click();await row.locator('[data-action="play:13"]').waitFor({state:'visible'});assert.equal(await row.locator('[data-action="play:13"]').evaluate(n=>Array.from(n.parentNode.children).indexOf(n)),1);assert.equal(await b.count(),0);
    assert.equal(await page.evaluate(()=>window.__submittedActions.at(-1).action),'recall-deploy');
-   return {slot:1,returned:true};
+   // A new eligible deployment is invalidated by the opponent's next committed play.
+   const open=fixture('combat',{turn:1,actionRequired:false,recallDeployment:{index:1,slot:1,rank:13},players:[{...own,hand:[2,6,9],legalRanks:[],handCount:3},{...enemy,played:[4,9]}]},{ranked:m.ranked});
+   await render(open);assert.equal(await b.count(),1);
+   const closed=fixture('combat',{turn:0,actionRequired:true,players:[{...own,hand:[2,6,9],legalRanks:[2,6,9],handCount:3},enemy]},{ranked:m.ranked});
+   await render(closed);assert.equal(await b.count(),0);assert.equal(await row.locator('button[data-action="play:6"]:enabled').count(),1);
+   return {slot:1,returned:true,opponentLocks:true,ranked:m.ranked};
   });
  }
  await page.setViewportSize({width:390,height:844});
