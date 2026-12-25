@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 513**
+**Development commits: 521**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.27 | 2026-12-24 | SUITS v1.2.27 — Card Recall and responsive battlefield release | [757879a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/757879a79f77e6093716ff64d6927e738d71eba4) |
 | 1.2.26 | 2026-12-24 | SUITS v1.2.26: responsive commander profile dashboard and device screenshots | [bd4031c6](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd4031c6d813f5b718a44f5fbbf645d7b107da51) |
 | 1.2.25 | 2026-12-24 | SUITS v1.2.25: consolidate player profile, service record and cloud progression | [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) |
 | 1.2.24 | 2026-12-24 | Prepare v1.2.24; fit tablet menu and slides and distinguish iPads from controller handhelds | [99e648f7](https://github.com/TimSargent/SUITS-MOBILE-/commit/99e648f75e005e71463eef325556a402492c3239) |
@@ -236,6 +237,14 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-24
 
+- [757879a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/757879a79f77e6093716ff64d6927e738d71eba4) — SUITS v1.2.27 — Card Recall and responsive battlefield release
+- [0f820975](https://github.com/TimSargent/SUITS-MOBILE-/commit/0f82097578858b25484634926af88103f1983765) — Keep Tables recall placeholder consistent with Warfare; assert readable typography and dark card slot
+- [a55b07de](https://github.com/TimSargent/SUITS-MOBILE-/commit/a55b07ded2134d3b422d4227cbcfc15566ff0844) — Recall second and third ordinary cards; preserve Mimic effect locks and verify return animation
+- [c366a9e6](https://github.com/TimSargent/SUITS-MOBILE-/commit/c366a9e6b4f40e3d51c1f95fc7318df3b0531716) — Preserve exact duplicate-unit hand slots and recall across JSONB persistence
+- [8f2b7e56](https://github.com/TimSargent/SUITS-MOBILE-/commit/8f2b7e565ae98885a7c7aebcf9ecdcb9c2fbcef6) — Add guarded deployment recall across Solo, Warfare and Tables; exercise mobile and tablet layouts
+- [3c9c7f48](https://github.com/TimSargent/SUITS-MOBILE-/commit/3c9c7f48cee846e874ec18c13694f19928f289a0) — Keep landscape tablet status HUDs clear of the playable hand
+- [43402e77](https://github.com/TimSargent/SUITS-MOBILE-/commit/43402e77679333a531ab7f4d30a0737d79878d81) — Verify real touch scroll and full tablet route layouts on both browser engines
+- [ec9d9c09](https://github.com/TimSargent/SUITS-MOBILE-/commit/ec9d9c09a75800bfd70f9b9eca4d0849875dbff2) — Test responsive layout and native combat scrolling across SUITS
 - [f4016cfe](https://github.com/TimSargent/SUITS-MOBILE-/commit/f4016cfe056b0562e54430be4d823c9ba7dd665a) — Fix inline profile script and guard syntax before browser release tests
 - [bd4031c6](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd4031c6d813f5b718a44f5fbbf645d7b107da51) — SUITS v1.2.26: responsive commander profile dashboard and device screenshots
 - [6f22ee2e](https://github.com/TimSargent/SUITS-MOBILE-/commit/6f22ee2e4fb6b00bb3f4f7158ed08fc7dd0d070f) — SUITS v1.2.25: consolidate player profile, service record and cloud progression
