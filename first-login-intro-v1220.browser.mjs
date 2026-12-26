@@ -1,4 +1,5 @@
 import {chromium,webkit} from 'playwright';
+import {INTRO_COUNT} from './first-login-intro-v1220.mjs';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
@@ -53,7 +54,7 @@ try{
     const a=document.querySelector('#suits-intro'),body=a.querySelector('.intro-body'),footer=a.querySelector('.intro-foot');
     return {viewport:innerHeight,vw:innerWidth,dialog:get(a),footer:get(footer),body:get(body),scroll:body.scrollHeight-body.clientHeight,horiz:body.scrollWidth-body.clientWidth,art:[...a.querySelectorAll('.card')].map(get),collector:a.querySelector('.intro-collector')?get(a.querySelector('.intro-collector')):null,muted:[...a.querySelectorAll('.intro-copy-muted')].map(e=>getComputedStyle(e).backgroundColor),font:document.fonts.check('16px "Suits Stencil"'),controls:[...footer.querySelectorAll('button:not([hidden])')].map(get),progress:a.querySelectorAll('.intro-track span').length};
    });
-   assert.equal(d.progress,6);assert.equal(d.font,true);assert.ok(d.horiz<=2,JSON.stringify(d));assert.ok(d.footer.bottom<=d.viewport+1&&d.controls.every(r=>r.height>=44&&r.bottom<=d.viewport+1),JSON.stringify(d));
+   assert.equal(d.progress,INTRO_COUNT);assert.equal(d.font,true);assert.ok(d.horiz<=2,JSON.stringify(d));assert.ok(d.footer.bottom<=d.viewport+1&&d.controls.every(r=>r.height>=44&&r.bottom<=d.viewport+1),JSON.stringify(d));
    assert.ok(d.art.every(r=>r.width>=30&&r.left>=-2&&r.right<=d.vw+2),JSON.stringify(d));
    assert.ok(d.muted.every(x=>x==='rgba(0, 0, 0, 0)'||x==='transparent'),JSON.stringify(d));
    if(d.collector)assert.ok(d.art.every(r=>r.left>=d.collector.left-1&&r.right<=d.collector.right+1),JSON.stringify(d));
@@ -63,8 +64,8 @@ try{
    if(d.scroll>2){await modal.locator('.intro-body').evaluate(e=>e.scrollTop=e.scrollHeight);assert.ok(await modal.locator('.intro-body').evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop<=2));await modal.locator('.intro-body').evaluate(e=>e.scrollTop=0)}
    await page.screenshot({path:resolve(out,engine+'-'+size.width+'-'+n+'.png'),animations:'disabled'});
   };
-  for(let n=1;n<=6;n++){await check(n);if(n<6)await modal.getByRole('button',{name:'Continue',exact:true}).click()}
-  await modal.getByRole('button',{name:'Back',exact:true}).click();assert.equal(await modal.getAttribute('data-step'),'5');
+  for(let n=1;n<=INTRO_COUNT;n++){await check(n);if(n<INTRO_COUNT)await modal.getByRole('button',{name:'Continue',exact:true}).click()}
+  await modal.getByRole('button',{name:'Back',exact:true}).click();assert.equal(await modal.getAttribute('data-step'),String(INTRO_COUNT-1));
   await modal.getByRole('button',{name:'Continue',exact:true}).click();
   await modal.getByRole('button',{name:'Begin training'}).click();await page.getByRole('heading',{name:'Training route'}).waitFor();
   assert.match(page.url(),/tutorial=basics&from=intro/);
@@ -72,6 +73,6 @@ try{
   await ready('different');await modal.waitFor();await modal.getByRole('button',{name:'Skip'}).click();assert.equal(await modal.isVisible(),false);await ready('different');assert.equal(await modal.isVisible(),false,'skipped account must not repeat');
   await ready('cloud-device',{cloud:{accountUid:'cloud-device',introSeenV1:true}});assert.equal(await modal.isVisible(),false,'cloud flag honored');
   await page.goto(base+'/fixture?intro=1');await page.waitForFunction(()=>!!window.__introFixture);await ready('new');await modal.waitFor();assert.equal(new URL(page.url()).searchParams.has('intro'),false);await page.evaluate(()=>window.__introFixture.logout());assert.equal(await modal.isVisible(),false);
-  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await page.close();console.log(engine,size,'passed all six screens, gating, completion, skip, account-switch and replay');
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await page.close();console.log(engine,size,'passed all introduction screens, gating, completion, skip, account-switch and replay');
  }
 }finally{await browser?.close();server.close()}

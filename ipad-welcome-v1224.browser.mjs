@@ -1,4 +1,5 @@
 import {chromium,webkit} from 'playwright';
+import {INTRO_COUNT} from './first-login-intro-v1220.mjs';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
@@ -51,7 +52,7 @@ try{
   const newAccount=async uid=>{await page.goto(route+'&accountFixture='+uid+'#type=signup&access_token='+uid+'&refresh_token=sample');await page.locator('#onboarding[data-account-mode=claim]').waitFor({state:'visible'});assert.equal(await page.locator('#suits-intro').isVisible(),false);await page.locator('#onboard-name').fill('New Commander');await page.locator('#onboard-submit').click();await page.locator('#suits-intro[open]').waitFor({state:'visible',timeout:10000});assert.equal(await page.locator('#ability-store').getAttribute('open'),'');assert.equal(await page.locator('#onboarding').isVisible(),false);};
   try{
    await newAccount('account-one');
-   for(let n=1;n<=6;n++){
+   for(let n=1;n<=INTRO_COUNT;n++){
     await pause(page);
     const d=await rects(page,['#suits-intro','.intro-body','.intro-foot','.intro-next']);
     assert.equal(await page.locator('#suits-intro').getAttribute('data-step'),String(n));
@@ -60,7 +61,7 @@ try{
     assert.equal(await page.locator('.intro-body').evaluate(e=>e.scrollWidth-e.clientWidth<=2),true);
     if(w>=600)assert.ok(d['.intro-body'].scroll<=2,JSON.stringify({name,n,problem:'tablet intro copy should fit',d}));
     await page.screenshot({path:out+'/'+name+'-intro-'+n+'.png',animations:'disabled'});
-    if(n<6)await page.locator('[data-intro-next]').click();
+    if(n<INTRO_COUNT)await page.locator('[data-intro-next]').click();
    }
    await page.locator('[data-intro-back]').click();await page.locator('[data-intro-next]').click();
    await page.locator('[data-intro-skip]').click();await page.locator('#suits-intro').waitFor({state:'hidden'});
@@ -75,7 +76,7 @@ try{
    await page.reload();await page.locator('#home[data-account-view=ready]').waitFor();assert.equal(await page.locator('#suits-intro').isVisible(),false);
    // Different account in the same browser must get its own introduction.
    await newAccount('account-two');
-   for(let n=1;n<=6;n++)await page.locator('[data-intro-next]').click();
+   for(let n=1;n<=INTRO_COUNT;n++)await page.locator('[data-intro-next]').click();
    await page.locator('.training-coach').waitFor({state:'visible',timeout:15000});
    assert.match(page.url(),/tutorial=basics&from=intro/);
    const board=async stage=>{await pause(page);const g=await rects(page,['#game','.arena','.hand','.training-coach','.training-coach button','.hand .card','.arena .card']);const all=await page.locator('#game .arena .card,#game .hand .card').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}}));

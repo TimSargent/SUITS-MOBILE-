@@ -27,10 +27,10 @@ test('storage failure leaves account flag usable and never locks the menu',()=>{
  const s={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}},p={accountUid:'one'};
  assert.equal(ready(p,s),true);markIntroSeen(p,s);assert.equal(ready(p,s),false);
 });
-test('all six approved screens use real public card assets and no inventory or game actions',()=>{
- assert.equal(INTRO_COUNT,6);
- const pages=Array.from({length:6},(_,i)=>introPage(i));
- assert.deepEqual(pages.map(p=>p.section),['Collectible card game','Gameplay','Multiplayer','Experience points','Command points','Alloys']);
+test('all seven screens use real public card assets and no inventory or game actions',()=>{
+ assert.equal(INTRO_COUNT,7);
+ const pages=Array.from({length:INTRO_COUNT},(_,i)=>introPage(i));
+ assert.deepEqual(pages.map(p=>p.section),['Collectible card game','Gameplay','Multiplayer','Experience points','Command points','Alloys','Playtest']);
  for(const p of pages){
   const markup=p.visual();assert.ok(markup.length>100);
   assert.doesNotMatch(markup,/<button|data-action=|data-collector-id=|data-deck-serial=|owner_user_id/);
@@ -56,4 +56,28 @@ test('inline Arsenal is not a blocking modal and genuine modal close retries the
  assert.match(html,/try\{return !!document.querySelector\('dialog:modal'\)\}/);
  assert.match(html,/modalOpen:hasBlockingWelcomeDialog\(\)/);
  assert.match(html,/queueMicrotask\(showFirstLoginIntro\)/);
+});
+
+test('presentation navigation follows every page and begins training only on the last one',async()=>{
+ const {mountFirstLoginIntro}=await import('./first-login-intro-v1220.mjs');
+ const el=()=>({hidden:false,textContent:'',innerHTML:'',listeners:{},addEventListener(type,fn){this.listeners[type]=fn},focus(){},querySelector(){return el()},click(){this.listeners.click?.()}});
+ const body=el(),track=el(),count=el(),section=el(),next=el(),back=el(),skip=el();
+ const nodes={'.intro-body':body,'.intro-track':track,'.intro-count':count,'.intro-section':section,'[data-intro-next]':next,'[data-intro-back]':back,'[data-intro-skip]':skip};
+ const dialog={...el(),dataset:{},open:false,querySelector:s=>nodes[s],showModal(){this.open=true},close(){this.open=false}};
+ const old=globalThis.document,events=[];
+ globalThis.document={activeElement:{isConnected:false}};
+ try{
+  const welcome=mountFirstLoginIntro({dialog,onFinish:uid=>events.push(['finish',uid]),onTrain:uid=>events.push(['train',uid])});
+  assert.equal(welcome.open('pilot'),true);
+  for(let i=0;i<INTRO_COUNT;i++){
+   assert.equal(count.textContent,(i+1)+' / '+INTRO_COUNT);
+   assert.equal(section.textContent,introPage(i).section);
+   assert.equal(next.textContent,i===INTRO_COUNT-1?'Begin training':'Continue');
+   assert.deepEqual(events,[]);
+   if(i===INTRO_COUNT-1){back.click();assert.equal(section.textContent,introPage(i-1).section);next.click();assert.equal(section.textContent,introPage(i).section);}
+   next.click();
+  }
+  assert.deepEqual(events,[['finish','pilot'],['train','pilot']]);assert.equal(dialog.open,false);
+  welcome.open('second');skip.click();assert.deepEqual(events.at(-1),['finish','second']);
+ }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old}
 });
