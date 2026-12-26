@@ -98,3 +98,13 @@ html:has(#suits-intro[open]){overflow:hidden;overscroll-behavior:none}
 @media(max-width:360px){#suits-intro .intro-head{padding-left:14px;padding-right:14px}#suits-intro .intro-body{padding-left:14px;padding-right:14px}#suits-intro .intro-foot{margin-inline:14px}#suits-intro .intro-copy{font-size:15px}#suits-intro .intro-fan .card{--intro-card-w:38vw}#suits-intro .intro-mode h3{font-size:18px}#suits-intro .intro-mode{gap:9px}}
 @media(max-height:740px){#suits-intro .intro-head{padding-top:max(9px,env(safe-area-inset-top))}#suits-intro .intro-track{margin:8px 0}#suits-intro .intro-body{padding-top:12px}#suits-intro h2{font-size:25px;margin-bottom:12px}#suits-intro .intro-panel{padding:9px}#suits-intro .intro-copy{margin-top:13px;font-size:15px;line-height:1.38}#suits-intro .intro-copy.intro-copy-muted{margin-top:11px;font-size:14px}#suits-intro .intro-fan .card{--intro-card-w:min(35vw,123px)}#suits-intro .intro-fan .card:nth-child(1),#suits-intro .intro-fan .card:nth-child(3){--intro-card-w:min(28vw,100px)}#suits-intro .intro-fan{padding-bottom:7px}#suits-intro .intro-mode-cards .card{--intro-card-w:min(10.5vw,40px)}#suits-intro .intro-table .card{--intro-card-w:min(9vw,35px)}#suits-intro .intro-mode{padding:8px;gap:8px}#suits-intro .intro-mode h3{font-size:17px}#suits-intro .intro-mode p{font-size:12px}#suits-intro .intro-callout{margin-top:10px;padding:10px}#suits-intro .intro-callout h3{font-size:20px}#suits-intro .intro-callout strong{font-size:17px}#suits-intro .intro-foot{padding-top:9px;padding-bottom:max(9px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#suits-intro *{animation:none!important;transition:none!important}}
+
+/* Early playtester rewards, within the welcome only. */
+#suits-intro .intro-rewards{text-align:left;padding:13px 15px}
+#suits-intro .intro-rewards h3{font-size:21px}
+#suits-intro .intro-rewards p{margin:5px 0 10px;font-size:13px;line-height:1.4}
+#suits-intro .intro-rewards ul{display:grid;gap:9px;list-style:none;margin:0;padding:0}
+#suits-intro .intro-rewards li{position:relative;padding-left:14px;font:14px/1.3 system-ui,sans-serif;color:#f2f3f4}
+#suits-intro .intro-rewards li:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#a8e8bf}
+#suits-intro .intro-rewards li span{display:block;color:#b0c4b6;font-size:13px;margin-top:2px}
+@media(max-height:740px){#suits-intro .intro-rewards{padding:10px 12px}#suits-intro .intro-rewards h3{font-size:18px}#suits-intro .intro-rewards ul{gap:6px}}

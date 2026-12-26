@@ -1,3 +1,4 @@
+import {installPlayerFeedbackInbox} from './dev-room-player-feedback-v1233.mjs?v=1233';
 import {installBalanceSeason} from './dev-room-balance-v1204.mjs';
 import {installToday} from './dev-room-today-v1163.mjs';
 import {installEngagement} from './dev-room-engagement-v1082.mjs';
@@ -24,7 +25,7 @@ function clear(){
   add('Ask SUITS','Ask me about the playtest numbers or the rules currently in the game.');
 }
 function gate(title,detail,{signin=false,retry=false}={}){
-  replayRoom.reset();playerSnapshots.reset();engagement.reset();today.reset();balance.reset();
+  replayRoom.reset();playerSnapshots.reset();engagement.reset();today.reset();balance.reset();feedbackInbox.reset();
   generation++;snapshotBusy=false;asking=false;history=[];queueReady=false;queueBusy=false;ticketBusy=false;requestId=null;requestKey='';
   $('room').hidden=true;$('gate').hidden=false;$('gate-title').textContent=title;$('gate-text').textContent=detail;
   $('signin').hidden=!signin;$('retry').hidden=!retry;
@@ -58,7 +59,7 @@ async function refresh(){
     const {stats,mode:m}=await api.devRoom({action:'snapshot'});if(rev!==generation)return;
     paint(stats,m);
     const entering=$('room').hidden;if(entering)clear();
-    $('room').hidden=false;void today.load();void balance.load();if(entering)void replayRoom.refresh();void playerSnapshots.load(0);void engagement.load();$('gate').hidden=true;$('dash-error').hidden=true;if(!queueReady)void refreshQueue();
+    $('room').hidden=false;void feedbackInbox.load(0);void today.load();void balance.load();if(entering)void replayRoom.refresh();void playerSnapshots.load(0);void engagement.load();$('gate').hidden=true;$('dash-error').hidden=true;if(!queueReady)void refreshQueue();
   }catch(e){
     if(rev!==generation||accessError(e))return;
     if($('room').hidden)gate('Could not load the Dev Room','Check your connection, then try again.',{retry:true});
@@ -89,6 +90,7 @@ const balance=installBalanceSeason({getApi:()=>api,onError:accessError});
 const replayRoom=installReplayRoom({getApi:()=>api,onError:accessError});
 const playerSnapshots=installPlayerSnapshots({getApi:()=>api,onError:accessError});
 const engagement=installEngagement({getApi:()=>api,onError:accessError});
+const feedbackInbox=installPlayerFeedbackInbox({getApi:()=>api,isOpen:()=>!$('room').hidden,onError:accessError});
 void refresh();
 
 const statuses={new:'New',planned:'Planned',declined:'Not planned',done:'Done'};

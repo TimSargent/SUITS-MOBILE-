@@ -1,0 +1,34 @@
+/* The same compact Play-heading button is illustrated in the onboarding slide. */
+#home .suits-feedback-heading,#suits-intro .suits-feedback-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#home .suits-feedback-entry,#suits-intro .suits-feedback-entry{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:100%;padding:8px 11px;border:1px solid #626e58;border-radius:9px;background:#222922;color:#c3e8c6;font:600 13px/1.18 system-ui,sans-serif;text-transform:none;letter-spacing:0;white-space:nowrap}
+#home .suits-feedback-entry svg,#suits-intro .suits-feedback-entry svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none}
+#home[data-v1180][data-setup]:not([data-setup=""]) #submit-feedback-nav{display:none!important}
+#home .suits-feedback-entry:focus-visible,#feedback-dialog :is(button,input,textarea,select):focus-visible{outline:2px solid #a8e8bf;outline-offset:2px}
+#suits-intro .intro-feedback-menu{display:grid;gap:10px;max-width:380px;margin:auto;color:#f2f3f4;text-align:left}
+#suits-intro .intro-feedback-profile{display:flex;align-items:center;gap:9px;padding:8px;background:#242629;border:1px solid #393b40;border-radius:9px;font-size:13px;font-weight:700}
+#suits-intro .intro-feedback-profile small,#suits-intro .intro-feedback-career small{display:block;margin-top:2px;font-size:10px;color:#b0b3b8;font-weight:400}
+#suits-intro .intro-feedback-avatar{display:grid;place-items:center;background:#303233;border:1px solid #77746f;border-radius:8px;color:#dc4b5d;font-size:23px;width:37px;height:37px}
+#suits-intro .suits-feedback-heading strong{font:400 23px/1.2 "Suits Stencil",sans-serif}
+#suits-intro .suits-feedback-entry{border-color:#a8e8bf;box-shadow:0 0 0 2px #a8e8bf36}
+#suits-intro .intro-feedback-career{display:grid;min-height:73px;align-content:center;padding:10px;background:linear-gradient(120deg,#242223,#302829);border:1px solid #444148;border-radius:9px}
+#suits-intro .intro-feedback-career strong{font:400 21px/1.15 "Suits Stencil",sans-serif}
+#suits-intro .intro-feedback-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;align-items:center;gap:2px;font-size:10px;color:#a8abb0;border-top:1px solid #3a3c40;padding-top:8px}
+#suits-intro .intro-feedback-tabs b{padding:6px 2px;background:#293b30;color:#a8e8bf;border-radius:5px}
+#feedback-dialog{box-sizing:border-box;width:min(calc(100vw - 28px),500px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:20px;border:1px solid #42474c;border-radius:14px;background:#191b1f;color:#f2f3f4;font:15px/1.4 system-ui,sans-serif}
+#feedback-dialog:not([open]){display:none}
+#feedback-dialog::backdrop{background:#07090be0}
+#feedback-dialog h2{font:400 24px/1.2 "Suits Stencil",sans-serif;margin:0 0 8px;text-align:left}
+#feedback-dialog p{margin:8px 0;color:#b9bec4;font-size:14px}
+#feedback-dialog form{display:grid;gap:6px}
+#feedback-dialog form[hidden],#feedback-dialog button[hidden]{display:none!important}
+#feedback-dialog label{font-weight:600;margin-top:8px}
+#feedback-dialog :is(input,textarea,select){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px;background:#101216;color:#f2f3f4;border:1px solid #4b5056;border-radius:8px;font:16px/1.4 system-ui,sans-serif}
+#feedback-dialog textarea{min-height:104px;resize:vertical}
+#feedback-dialog .feedback-actions{display:flex;gap:10px;margin-top:10px}
+#feedback-dialog button{min-height:44px;padding:10px 13px;font-weight:700;border-radius:8px}
+#feedback-dialog #feedback-send,#feedback-dialog #feedback-done{flex:1;background:#a8e8bf;color:#141a16;border:1px solid #a8e8bf}
+#feedback-dialog #feedback-cancel{background:#22252a;color:#f2f3f4;border:1px solid #4b5056}
+#feedback-dialog #feedback-done{width:100%}
+#feedback-dialog #feedback-status[data-kind="error"]{color:#ff9f9f}
+#feedback-dialog #feedback-status[data-kind="success"]{color:#a8e8bf}
+@media(max-width:360px){#home .suits-feedback-entry,#suits-intro .suits-feedback-entry{font-size:12px;gap:4px;padding-inline:7px}}

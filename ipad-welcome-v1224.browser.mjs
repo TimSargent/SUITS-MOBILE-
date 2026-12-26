@@ -22,6 +22,7 @@ if(new URL(location.href).searchParams.has('welcomeFixture')){
   if(!name)throw Object.assign(Error('Callsign required'),{status:400,accountStep:'claim'});
   return {...blank(),nickname:name,accountUid:u.id,preferredFaction:'Diamonds'};
  };
+ window.__feedbackFixture=[];
  Object.assign(syncCloud,{
   async user(){return user()},async auth(){return {user:user()}},
   async acceptRecovery(access){sessionStorage.setItem(key,access);return {user:user()}},
@@ -30,7 +31,7 @@ if(new URL(location.href).searchParams.has('welcomeFixture')){
   async loadDecks(){return {uid:user()?.id,profile:profile,data:{active:'starter:Diamonds',decks:[]}}},
   async refreshProgress(){return {uid:user()?.id,snapshot:JSON.parse(localStorage.getItem(cloudId(user()?.id))||'null')||{},onlineHistory:[],dailyHistory:[]}},
   sync(p){localStorage.setItem(cloudId(p.accountUid),JSON.stringify(p));return Promise.resolve()},
-  async flush(){},async referralStatus(){return {unlocked:false}},async devRoom(){return {allowed:false}},async tradingTable(){return {offers:[]}},
+  async flush(){},async referralStatus(){return {unlocked:false}},async devRoom(body){if(body?.action==='submitPlayerFeedback'){window.__feedbackFixture.push(body);if(window.__feedbackFixture.length===1)throw Error('Fixture network offline');return {id:'fixture-receipt'}}return {allowed:false}},async tradingTable(){return {offers:[]}},
   async multiplayer(){return {uid:user()?.id,online:[],matches:[]}},async rankLabels(){return []},async logout(){sessionStorage.removeItem(key)},
   async syncSettings(){},async playerSettings(){}
  });
@@ -73,6 +74,27 @@ try{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
    if(w>=600)assert.ok(d['#rules-nav'].bottom<=d['.v11-nav'].y+2,JSON.stringify({name,problem:'Academy should be visible above nav',d}));
    await page.screenshot({path:out+'/'+name+'-menu.png',animations:'disabled'});
+   // The feedback illustration must match the actual menu location; no lobby or Profile detour.
+   const feedbackButton=page.locator('.v11-page[data-page=play] .v11-section-head #submit-feedback-nav');
+   assert.equal(await feedbackButton.isVisible(),true);
+   const f=await rects(page,['#submit-feedback-nav','.v11-page[data-page=play] .v11-section-head','.v11-nav']);
+   assert.ok(f['#submit-feedback-nav'].h>=44&&f['#submit-feedback-nav'].bottom<=f['.v11-nav'].y,JSON.stringify(f));
+   await feedbackButton.click();
+   const feedback=page.locator('#feedback-dialog');await feedback.waitFor();
+   await feedback.locator('#feedback-category').selectOption('mechanics');
+   await feedback.locator('#feedback-title').fill('How does CP work?');
+   await feedback.locator('#feedback-description').fill('I need more information about when CP can be spent.');
+   await page.screenshot({path:out+'/'+name+'-feedback-form.png',animations:'disabled'});
+   await feedback.getByRole('button',{name:'Send Feedback'}).click();
+   await feedback.getByText('Fixture network offline',{exact:true}).waitFor();
+   assert.equal(await feedback.locator('#feedback-description').inputValue(),'I need more information about when CP can be spent.');
+   await feedback.getByRole('button',{name:'Send Feedback'}).click();
+   await feedback.getByText('Thank you! Your feedback was submitted to the SUITS developers.',{exact:true}).waitFor();
+   const requests=await page.evaluate(()=>window.__feedbackFixture);
+   assert.equal(requests.length,2);assert.equal(requests[0].clientId,requests[1].clientId);
+   assert.equal(requests[1].category,'mechanics');assert.equal(requests[1].title,'How does CP work?');
+   await feedback.getByRole('button',{name:'Done'}).click();assert.equal(await feedback.isVisible(),false);
+
    await page.reload();await page.locator('#home[data-account-view=ready]').waitFor();assert.equal(await page.locator('#suits-intro').isVisible(),false);
    // Different account in the same browser must get its own introduction.
    await newAccount('account-two');

@@ -27,10 +27,10 @@ test('storage failure leaves account flag usable and never locks the menu',()=>{
  const s={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}},p={accountUid:'one'};
  assert.equal(ready(p,s),true);markIntroSeen(p,s);assert.equal(ready(p,s),false);
 });
-test('all seven screens use real public card assets and no inventory or game actions',()=>{
- assert.equal(INTRO_COUNT,7);
+test('all eight screens use real public card assets and no inventory or game actions',()=>{
+ assert.equal(INTRO_COUNT,8);
  const pages=Array.from({length:INTRO_COUNT},(_,i)=>introPage(i));
- assert.deepEqual(pages.map(p=>p.section),['Collectible card game','Gameplay','Multiplayer','Experience points','Command points','Alloys','Playtest']);
+ assert.deepEqual(pages.map(p=>p.section),['Collectible card game','Gameplay','Multiplayer','Experience points','Command points','Alloys','Playtest','Feedback']);
  for(const p of pages){
   const markup=p.visual();assert.ok(markup.length>100);
   assert.doesNotMatch(markup,/<button|data-action=|data-collector-id=|data-deck-serial=|owner_user_id/);
@@ -39,6 +39,10 @@ test('all seven screens use real public card assets and no inventory or game act
  assert.match(pages[2].visual(),/3× standard performance XP/);assert.match(pages[2].visual(),/Coming soon/);
  assert.match(pages[4].visual(),/Fortification[\s\S]*3 CP[\s\S]*Absorb 3 damage/);
  assert.match(pages[5].after,/SUITS is not<br>pay-to-play/);
+ assert.match(pages[6].copy.join(' '),/Thank you for being part of the SUITS playtest/);
+ assert.match(pages[6].after,/playtesters will receive[\s\S]*Special edition card art[\s\S]*Created by real artists[\s\S]*Exclusive CP abilities[\s\S]*Available only to playtesters/);
+ assert.match(pages[7].visual(),/Play[\s\S]*Submit Feedback[\s\S]*CAREER/);
+ assert.match(pages[7].copy.join(' '),/Submit Feedback beside the Play heading[\s\S]*Send Feedback/);
 });
 test('production verifies account readiness before welcome; training returns to home and academy permits replay',()=>{
  const html=readFileSync('accounts-v070.html','utf8'),academy=readFileSync('academy-v080.html','utf8'),api=readFileSync('accounts-v070.mjs','utf8');

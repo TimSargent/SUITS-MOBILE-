@@ -1,3 +1,4 @@
+import {submitPlayerFeedback,listPlayerFeedback} from './player-feedback.mjs';
 import {attemptInput,engagementQuestion,engagementAnswer} from './engagement.mjs';
 import {parsePlayerMetric,answerPlayerMetric} from './player-metric-answers.mjs';
 import {handleReplay,replayAction} from './replays.mjs';
@@ -57,9 +58,11 @@ Deno.serve(async req=>{
       return ok?reply({saved:true}):reply({error:'A claimed SUITS account is required.'},403);
     }
     if(['saveReplay','flagReplay'].includes(body?.action))return await handleReplay(body,user.id,rpc,reply);
+    if(body?.action==='submitPlayerFeedback')return await submitPlayerFeedback(body,user.id,rpc,reply);
     if(await rpc('access',user.id)!==true)return reply({error:'This room is only for the SUITS developers.'},403);
     if(replayAction(body))return await handleReplay(body,user.id,rpc,reply);
     if(body?.action==='access')return reply({allowed:true});
+    if(body?.action==='listPlayerFeedback')return await listPlayerFeedback(body,user.id,rpc,reply);
     if(body?.action==='engagement'){
       const data=await rpc('engagement',user.id);
       return data?reply(data):reply({error:'Dev Room access is required.'},403);
