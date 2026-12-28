@@ -210,9 +210,10 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
     resultHost.classList.add('clarity-resolved-divider');
    }else{
     st.receiptFallback=[];resultHost.append(st.receipt);
-    if(resultHost.hidden)resultHost.hidden=false;
    }
   }
+  // Tables refreshes its CP notice visibility every snapshot; keep a settled receipt visible.
+  if(!duel&&resultHost.hidden)resultHost.hidden=false;
   if(fresh)revealCombatClarity(st.receipt,[...st.receipt.children],motion);
  }else if(st.receipt)removeReceipt(st);
  render((changed||newScope)&&!model.resolved);
