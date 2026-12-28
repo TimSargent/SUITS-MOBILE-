@@ -45,6 +45,8 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/scripts/clarity-visual-fixture.html?mode='+mode);
   await page.waitForFunction(()=>window.clarityFixture);
+  const glyphs=await page.locator('.clarity-info').evaluateAll(ns=>ns.map(n=>({text:n.textContent,hidden:n.getAttribute('aria-hidden'),glyph:getComputedStyle(n,'::before').content})));
+  assert.ok(glyphs.length>=2&&glyphs.every(g=>g.text===''&&g.hidden==='true'&&g.glyph==='"i"'),'information marker must not append to player name');
   const before=await page.locator('#field-0 .card').first().boundingBox();
   await page.locator('#seat-1 .clarity-faction-button').click();
   const bar=page.locator('.clarity-ribbon');

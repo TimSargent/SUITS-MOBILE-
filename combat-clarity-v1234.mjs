@@ -135,6 +135,7 @@ export function revealCombatClarity(inner,content,motion=()=>true){
  for(const node of content)node.animate?.([{opacity:0,offset:0},{opacity:0,offset:.82,easing:soft},{opacity:1,offset:1}],{duration:1600,easing:'linear'});
  return true;
 }
+function infoGlyph(){const glyph=el('span','clarity-info');glyph.setAttribute('aria-hidden','true');return glyph;}
 function buttonFor(side,st,render,extra=''){
  const b=el('button','clarity-faction-button '+extra);b.type='button';b.setAttribute('aria-label','Inspect '+side.name+' faction bonus');b.setAttribute('aria-expanded',String(st.selected===side.id));
  b.onclick=e=>{e.stopPropagation();st.selected=st.selected===side.id?null:side.id;st.active=null;render(st.selected!==null)};
@@ -177,9 +178,9 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
   if(name){
    let btn=name.querySelector('.clarity-faction-button');
    const fresh=buttonFor(side,st,render);fresh.dataset.claritySide=String(side.id);
-   if(!btn){while(name.firstChild)fresh.append(name.firstChild);fresh.append(el('span','clarity-info','i'));name.append(fresh)}else{btn.onclick=fresh.onclick;btn.setAttribute('aria-expanded',fresh.getAttribute('aria-expanded'))}
+   if(!btn){while(name.firstChild)fresh.append(name.firstChild);fresh.append(infoGlyph());name.append(fresh)}else{btn.onclick=fresh.onclick;btn.setAttribute('aria-expanded',fresh.getAttribute('aria-expanded'))}
   }
-  const sideLabel=stat?.querySelector('.v11-side');if(sideLabel&&root.classList.contains('table-battle')){let b=sideLabel.querySelector('.clarity-background-info');if(!b){b=buttonFor(side,st,render,'clarity-background-info');b.dataset.claritySide=String(side.id);b.append(el('span','clarity-info','i'));sideLabel.append(b)}else b.onclick=buttonFor(side,st,render).onclick;}
+  const sideLabel=stat?.querySelector('.v11-side');if(sideLabel&&root.classList.contains('table-battle')){let b=sideLabel.querySelector('.clarity-background-info');if(!b){b=buttonFor(side,st,render,'clarity-background-info');b.dataset.claritySide=String(side.id);b.append(infoGlyph());sideLabel.append(b)}else b.onclick=buttonFor(side,st,render).onclick;}
   const hud=stat?.querySelector('.v11-deployed');
   if(hud){hud.querySelector('b').textContent=String(side.total);const caption=hud.querySelector('small');caption.textContent=side.resolved?'FINAL SCORE':side.points===null?'CARD VALUE':side.points>0?fmt(side.points)+' INCLUDED':'VISIBLE SCORE';hud.title=side.resolved?'Final score: '+receiptText(side):'Card value '+side.base+(side.points===null?' · faction bonus not yet public':' · faction bonus '+fmt(side.points)+'; concealed effects resolve later')}
   if(field){const cards=Array.from(field.children);cards.forEach((node,i)=>{

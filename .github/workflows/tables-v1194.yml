@@ -1,9 +1,10 @@
 name: Tables duel and crystal growth browser regression
 on:
   push:
-    branches: [main, battlefield-fit-v1213-playtest, battlefield-presentation-v1214-playtest]
+    branches: [main, battlefield-fit-v1213-playtest, battlefield-presentation-v1214-playtest, combat-clarity-v1234-test]
     paths:
       - 'tables-*'
+      - 'combat-clarity-v1234.*'
       - 'supabase/functions/suits-pvp/tables-*'
       - 'supabase/functions/suits-tables/**'
       - 'crystalline-cards-*'
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'tables-*'
+      - 'combat-clarity-v1234.*'
       - 'supabase/functions/suits-pvp/tables-*'
       - 'supabase/functions/suits-tables/**'
       - 'crystalline-cards-*'

@@ -1,4 +1,4 @@
-import {tablesClarityModel,syncCombatClarity,clearCombatClarity} from './combat-clarity-v1234.mjs?v=1234-soft';
+import {tablesClarityModel,syncCombatClarity,clearCombatClarity} from './combat-clarity-v1234.mjs?v=1234-soft2';
 import {syncPlatformBattle,destroyPlatformBattle} from './platform-battlefield-v1223.mjs?v=1224';
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1201';

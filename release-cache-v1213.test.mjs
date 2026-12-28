@@ -30,9 +30,9 @@ test('release cache keys retain current shell while ordinary recall is removed',
   assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1234');
   assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1234');
   if(name==='tables-lab.html'){
-   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1234-clarity-final');
-   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1234-clarity-final');
-   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1234-clarity-final'/);
+   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1234-clarity-final2');
+   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1234-clarity-final2');
+   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1234-clarity-final2'/);
   }
   assert.doesNotMatch(html,/recall-deployment-ui|recall-deploy'|recallDeploymentView|recallHand/);
  }
@@ -44,9 +44,9 @@ test('release cache keys retain current shell while ordinary recall is removed',
 
 test('v1.2.34 release labels and approved clarity asset versions agree',()=>{
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
-  const html=read(name);assert.match(html,/1\.2\.34/);assert.match(html,/combat-clarity-v1234\.css\?v=1234-soft/);
+  const html=read(name);assert.match(html,/1\.2\.34/);assert.match(html,/combat-clarity-v1234\.css\?v=1234-soft2/);
  }
- for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs'])assert.match(read(name),/combat-clarity-v1234\.mjs\?v=1234-soft/);
+ for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs'])assert.match(read(name),/combat-clarity-v1234\.mjs\?v=1234-soft2/);
  assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1\.2\.34'/);
  assert.match(read('patch-notes-v1115.mjs'),/latestPatch=\{"version":"1.2.34"/);
  assert.equal(JSON.parse(read('release-notes-authored.json'))[0].version,'1.2.34');
