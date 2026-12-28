@@ -27,12 +27,13 @@ function repaint(){
  root.innerHTML='<div class="fixture-cp">SYSTEMS SABOTAGE · ACTIVATED</div><div class="table-layout">'+stat(factions[1],1)+'<div class="panel arena"><h2>ENEMY DEPLOYMENT</h2>'+cardRow(1,ranks[1])+'<div class="arena-divider v11-intel-rail">ENGAGEMENT</div><h2>YOUR DEPLOYMENT</h2>'+cardRow(0,ranks[0])+'</div>'+stat(factions[0],0)+'<div class="panel hand"><h2>YOUR HAND</h2><div class="cards">'+humanCard(10,'Boffin')+humanCard(11,'Boffin')+humanCard(13,'Boffin')+'</div></div></div>';
  layoutBattle(root);
  let model=duelClarityModel(s,{scope:mode,online:mode==='warfare',result:r});
- if(mode==='tables'){
+ if(mode==='tables'||mode==='tables-ffa'){
   const players=s.players.map((p,i)=>({...p,id:String(i),cardValues:p.played,clarityBonus:i===1&&count===3?7:0}));
-  const m={round:3,players,ownTarget:'1',phase:resolved?'reveal':'combat',targets:resolved?{'0':'1','1':'0'}:undefined,result:resolved?{round:3,scores:{'0':24,'1':25},damage:{'0':1,'1':0},scoreDetails:{'0':r.details[0],'1':r.details[1]}}:null};
+  if(mode==='tables-ffa')players.push({id:'2',faction:'Verd',played:[3,4,5],cardValues:[3,4,5],clarityBonus:2});
+  const m={round:3,players,ownTarget:'1',phase:resolved?'reveal':'combat',targets:resolved?{'0':'1','1':'0',...(mode==='tables-ffa'?{'2':'0'}:{})}:undefined,result:resolved?{round:3,scores:{'0':24,'1':25,...(mode==='tables-ffa'?{'2':14}:{})},damage:{'0':1,'1':0,...(mode==='tables-ffa'?{'2':0}:{})},scoreDetails:{'0':r.details[0],'1':r.details[1],...(mode==='tables-ffa'?{'2':{base:12,faction:2,total:14}}:{})}}:null};
   model=tablesClarityModel(m,'0','table');
  }
- syncCombatClarity(root,model,{seat:i=>({stat:document.querySelector('#seat-'+i),field:document.querySelector('#field-'+i)}),divider:root.querySelector('.arena-divider'),motion:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches});
+ syncCombatClarity(root,model,{host:mode==='tables-ffa'?root.querySelector('.fixture-cp'):null,seat:i=>({stat:document.querySelector('#seat-'+i),field:document.querySelector('#field-'+i)}),divider:root.querySelector('.arena-divider'),motion:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches});
 }
 window.clarityFixture={repaint,complete(){count=3;repaint()},resolve(){count=3;resolved=true;repaint()},reset(){clearCombatClarity(root);count=2;resolved=false;repaint()}};
 repaint();
