@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const base=process.env.SUITS_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
 const viewportList=[{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:820,height:1180},{width:1180,height:820}];
 await mkdir('qa-artifacts',{recursive:true});
 let count=0;
@@ -65,6 +65,7 @@ try{
   await page.screenshot({path:'qa-artifacts/'+mode+'-'+viewport.width+'-intel.png',fullPage:true});
   await page.locator('.clarity-close').click();
   await page.evaluate(()=>window.clarityFixture.complete());
+  await page.waitForFunction(()=>document.querySelector('.clarity-copy b')?.textContent.includes('STRAIGHT +7'));
   await assertReveal(page,'.clarity-ribbon-inner');
   await page.waitForTimeout(50);
   assert.match(await bar.innerText(),/STRAIGHT \+7/);
@@ -75,7 +76,11 @@ try{
   await assertReveal(page,'.clarity-receipt');
   const receipt=page.locator('.clarity-receipt');
   assert.match(await receipt.innerText(),mode==='tables-ffa'?/YOUR ROUND RESULT/:/25/);
-  assert.match(await receipt.innerText(),/YOU −1/);
+  assert.match(await receipt.innerText(),/YOU −1 HP/);
+  assert.match(await receipt.innerText(),/cards · .* faction/);
+  await page.evaluate(()=>window.clarityFixture.controls());
+  assert.equal(await page.locator('.clarity-resolve-actions button').count(),2);
+  assert.equal(await page.locator('dialog[open]').count(),0);
   await page.waitForTimeout(50);
   const stored=await receipt.elementHandle();
   await page.evaluate(()=>window.clarityFixture.repaint());
@@ -92,6 +97,29 @@ try{
   assert.deepEqual(errors,[]);
   await page.close();count++;
  }
+ // Reproduce the playtest's 390×844 phone and a smaller 320×568 display.
+ for(const viewport of [{width:390,height:844},{width:320,height:568}]){
+  const page=await browser.newPage({viewport,deviceScaleFactor:1});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/scripts/clarity-visual-fixture.html?mode=solo&bounded=1');await page.waitForFunction(()=>window.clarityFixture);
+  await page.locator('#seat-1 .clarity-faction-button').click();
+  const first=await page.locator('.clarity-ribbon-inner').elementHandle();
+  await page.evaluate(()=>{clarityFixture.action('queen','Enemy Queen activated','Drew a card and earned an extra deployment.');clarityFixture.action('swarm','Enemy Drone swarm activated','Three Drones earned an extra deployment.');clarityFixture.repaint()});
+  assert.equal(await page.locator('.clarity-ribbon-inner').evaluate((e,old)=>e===old,first),true,'repaint must retain active notice');
+  assert.match(await page.locator('.clarity-copy b').textContent(),/AFTON DOWN/);
+  assert.equal(await page.locator('.combat-action-scene').count(),0);
+  const fit=await page.evaluate(()=>{const hand=[...document.querySelectorAll('.hand .card')].map(e=>e.getBoundingClientRect());const notice=document.querySelector('.clarity-ribbon').getBoundingClientRect();const arena=document.querySelector('.arena').getBoundingClientRect();return {hand:hand.every(r=>r.top>=0&&r.bottom<=innerHeight+1&&r.width>0),separated:notice.bottom<=arena.top+1}});
+  assert.deepEqual(fit,{hand:true,separated:true},JSON.stringify(viewport));
+  await page.waitForFunction(()=>document.querySelector('.clarity-copy b')?.textContent==='Enemy Queen activated');
+  await page.waitForFunction(()=>document.querySelector('.clarity-copy b')?.textContent==='Enemy Drone swarm activated');
+  await assertReveal(page,'.clarity-ribbon-inner');
+  await page.screenshot({path:'qa-artifacts/polish-'+viewport.width+'-queued.png'});
+  await page.evaluate(()=>{clarityFixture.resolve();clarityFixture.controls()});
+  await assertReveal(page,'.clarity-receipt');
+  await page.getByRole('button',{name:'Score details',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-details'),'open');
+  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-proceeded'),'yes');
+  assert.deepEqual(errors,[]);await page.screenshot({path:'qa-artifacts/polish-'+viewport.width+'-result.png'});await page.close();
+ }
  const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  await reduced.goto(base+'/scripts/clarity-visual-fixture.html');
  await reduced.waitForFunction(()=>window.clarityFixture);
@@ -103,5 +131,5 @@ try{
  await reduced.evaluate(()=>window.clarityFixture.resolve());
  assert.equal(await reduced.locator('.clarity-receipt').evaluate(e=>e.getAnimations().length),0);
  await reduced.close();
- console.log('PASS: '+count+' viewport/mode combinations, 75 screenshots, all three reveal states, smooth pulse timing, no-repeat and reduced-motion checks.');
+ console.log('PASS: '+count+' viewport/mode combinations, 79 screenshots, including bounded rapid-notice tests, all three reveal states, smooth pulse timing, no-repeat and reduced-motion checks.');
 }finally{await browser.close()}

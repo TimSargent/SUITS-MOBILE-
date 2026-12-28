@@ -4,6 +4,7 @@ import {printed,modifiedValue} from './universal-abilities-v1155.mjs';
 import {growth,isCrystalCard} from './new-races-v1109.mjs';
 import {factionColor} from './battle-ui-v1029.mjs';
 import {displayFaction} from './faction-display-v1113.mjs';
+import {createCombatNoticeQueue} from './combat-notice-queue-v1235.mjs';
 
 const num=x=>typeof x==='number'&&Number.isFinite(x);
 const sum=a=>a.reduce((n,x)=>n+(num(x)?x:0),0);
@@ -101,17 +102,69 @@ export function tablesClarityModel(m,viewer,scope){
 }
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const states=new WeakMap();
-function state(root){let st=states.get(root);if(!st){st={scope:null,previous:new Map(),selected:null,active:null,bar:null,model:null,host:null,receipt:null,receiptKey:null,receiptHost:null,receiptFallback:[]};states.set(root,st)}return st;}
+function state(root){
+ let st=states.get(root);
+ if(!st){
+  st={scope:null,previous:new Map(),bar:null,model:null,host:null,noticeHost:null,receipt:null,receiptKey:null,receiptHost:null,receiptFallback:[],controls:null,motion:()=>true};
+  st.queue=createCombatNoticeQueue({change:(data,animate)=>renderNotice(root,st,data,animate),motion:()=>st.motion()});
+  states.set(root,st);
+ }
+ return st;
+}
+function noticeHost(root,st){
+ let lane=st.noticeHost;
+ if(!lane){lane=el('div','clarity-notice-lane');st.noticeHost=lane;}
+ const parent=st.host&&st.host!==root?st.host:root;
+ if(lane.parentElement!==parent){
+  const before=parent===root?root.querySelector(':scope > .table-layout,:scope > .stats,:scope > .command-scroll,:scope > .prepare-scroll,:scope > .table-arena'):null;
+  if(before)before.before(lane);else parent.append(lane);
+ }
+ if(parent!==root&&parent.hidden)parent.hidden=false;
+ return lane;
+}
+function renderNotice(root,st,data,animate=false){
+ if(!st.model||!data||st.queue?.blocked){
+  st.bar?.remove();st.bar=null;st.noticeHost?.remove();if(st.host?.classList.contains('combat-ability-alerts')&&!st.host.dataset.markup&&!st.receipt)st.host.hidden=true;for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded','false');return;
+ }
+ const lane=noticeHost(root,st);
+ if(!st.bar){
+  st.bar=el('div','clarity-ribbon');st.bar.setAttribute('role','status');st.bar.setAttribute('aria-live','polite');
+  const inner=el('div','clarity-ribbon-inner'),pip=el('span','clarity-ribbon-pip','◆'),copy=el('div','clarity-copy'),title=el('b'),detail=el('small'),close=el('button','clarity-close','×');
+  close.type='button';close.setAttribute('aria-label','Dismiss notification');
+  copy.append(title,detail);inner.append(pip,copy,close);st.bar.append(inner);
+ }
+ const inner=st.bar.firstElementChild,copy=inner.querySelector('.clarity-copy');
+ inner.querySelector('.clarity-close').onclick=e=>{e.stopPropagation();st.queue.dismiss()};
+ st.bar.style.setProperty('--clarity-color',data.color??factionColor(data.side.faction));
+ copy.firstElementChild.textContent=data.title;copy.lastElementChild.textContent=data.detail;
+ if(st.bar.parentElement!==lane)lane.append(st.bar);
+ // A repaint reparents the same node and never restarts its running reveal.
+ if(animate)revealCombatClarity(inner,[copy],st.motion);
+ for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded',String(!!data.manual&&b.dataset.claritySide===String(data.side.id)));
+}
+// Called from the existing non-blocking public CP action feed. All text is
+// derived from an already public story, not hidden cards, abilities or targets.
+export function queueCombatAction(root,scope,story){
+ const st=states.get(root);
+ if(!st?.model||st.scope!==scope||!story)return false;
+ const r=story.reaction,source=r??story;
+ const side=st.model.sides.find(x=>x.id===source.actor)??st.model.sides.find(x=>x.id===(source.side===0?st.model.own:st.model.opponent));
+ const fallback=side??{id:source.side,faction:null};
+ const detail=r?[r.trigger,r.targetLabel+' '+r.targetValue,r.outcome].filter(Boolean).join(' · '):[source.detail,source.result].filter(Boolean).join(' · ');
+ const title=source.title+(num(source.cost)?' · '+source.cost+' CP':'');
+ st.queue.enqueue({side:fallback,color:side?factionColor(side.faction):source.side===0?'#88c9ee':'#eabf8c',title,detail,key:'action:'+JSON.stringify([source.kind,source.actor,source.side,title,detail])});
+ return true;
+}
 function removeReceipt(st){
  if(!st)return;
- st.receipt?.remove();
+ st.controls?.remove();st.controls=null;st.receipt?.remove();
  if(st.receiptHost?.classList.contains('clarity-resolved-divider')){
   st.receiptHost.classList.remove('clarity-resolved-divider');
   if(!st.receiptHost.childNodes.length)st.receiptHost.append(...st.receiptFallback);
  }
- st.receipt=null;st.receiptKey=null;st.receiptHost=null;st.receiptFallback=[];
+ st.controls?.remove();st.controls=null;st.receipt=null;st.receiptKey=null;st.receiptHost=null;st.receiptFallback=[];
 }
-export function clearCombatClarity(root){const st=states.get(root);st?.bar?.remove();removeReceipt(st);root?.classList.remove('clarity-resolving');states.delete(root)}
+export function clearCombatClarity(root){const st=states.get(root);st?.queue.clear();st?.bar?.remove();st?.noticeHost?.remove();removeReceipt(st);root?.classList.remove('clarity-resolving');states.delete(root)}
 // All three surfaces use the same non-blocking gray-square, flash, faction-color and text reveal.
 export function revealCombatClarity(inner,content,motion=()=>true){
  if(!inner||!motion()||typeof inner.animate!=='function'||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
@@ -137,41 +190,22 @@ export function revealCombatClarity(inner,content,motion=()=>true){
 }
 function infoGlyph(){const glyph=el('span','clarity-info');glyph.setAttribute('aria-hidden','true');return glyph;}
 function buttonFor(side,st,render,extra=''){
- const b=el('button','clarity-faction-button '+extra);b.type='button';b.setAttribute('aria-label','Inspect '+side.name+' faction bonus');b.setAttribute('aria-expanded',String(st.selected===side.id));
- b.onclick=e=>{e.stopPropagation();st.selected=st.selected===side.id?null:side.id;st.active=null;render(st.selected!==null)};
+ const b=el('button','clarity-faction-button '+extra);b.type='button';b.setAttribute('aria-label','Inspect '+side.name+' faction bonus');b.setAttribute('aria-expanded',String(!!st.queue.active?.manual&&st.queue.active.side.id===side.id));
+ b.onclick=e=>{e.stopPropagation();st.queue.inspect({side,key:'intel:'+side.id,title:side.name.toUpperCase()+' · FACTION BONUS',detail:side.rule})};
  return b;
 }
 function receiptText(side){return num(side.points)&&num(side.other)?side.base+(side.points?' '+fmt(side.points):' +0')+(side.other?' '+fmt(side.other):''):String(side.total)}
 export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion=()=>true}={}){
  if(!root||!model)return;
  const st=state(root),newScope=st.scope!==model.scope;root.classList.toggle('clarity-resolving',model.resolved);
- if(newScope){st.scope=model.scope;st.previous.clear();st.selected=null;st.active=null;st.bar?.remove();st.bar=null;removeReceipt(st)}
- st.model=model;st.host=host??root;
- const show=()=>{const a=model.sides.find(x=>x.id===st.selected);return a?{side:a,title:a.name.toUpperCase()+' · FACTION BONUS',detail:a.rule}:st.active};
- const render=(animate=false)=>{
-  const data=show();
-  if(!data){st.bar?.remove();st.bar=null;for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded','false');return;}
-  if(!st.bar){
-   st.bar=el('div','clarity-ribbon');st.bar.setAttribute('role','status');
-   const inner=el('div','clarity-ribbon-inner'),pip=el('span','clarity-ribbon-pip','◆'),copy=el('div','clarity-copy'),title=el('b'),detail=el('small'),close=el('button','clarity-close','×');
-   close.type='button';close.setAttribute('aria-label','Dismiss faction information');
-   copy.append(title,detail);inner.append(pip,copy,close);st.bar.append(inner);
-  }
-  const inner=st.bar.firstElementChild,copy=inner.querySelector('.clarity-copy');inner.querySelector('.clarity-close').onclick=e=>{e.stopPropagation();st.active=null;st.selected=null;render();for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded','false')};
-  st.bar.style.setProperty('--clarity-color',factionColor(data.side.faction));copy.firstElementChild.textContent=data.title;copy.lastElementChild.textContent=data.detail;
-  if(st.bar.parentElement!==st.host){
-   const before=st.host===root?root.querySelector(':scope > .table-layout,:scope > .stats,:scope > .command-scroll,:scope > .prepare-scroll'):null;
-   if(before)before.before(st.bar);else st.host.append(st.bar);
-  }
-  if(st.host.hidden)st.host.hidden=false;
-  if(animate)revealCombatClarity(inner,[copy],motion);
-  for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded',String(b.dataset.claritySide===String(st.selected)));
- };
- let changed=false;const activeEvents=[];
+ st.model=model;st.motion=motion;st.host=host??root;
+ if(newScope){st.scope=model.scope;st.previous.clear();st.queue.reset(model.scope);removeReceipt(st)}
+ st.queue.block(!!root.querySelector('.round-banner'));
+ const render=()=>renderNotice(root,st,st.queue.active,false);
+ const activeEvents=[];
  for(const side of model.sides){
   const current=side.event?.key??null,previous=st.previous.get(side.id);
-  if(current&&current!==previous){activeEvents.push(side);changed=true}
-  if(st.active?.side.id===side.id&&current!==previous&&!current&&st.active.key)st.active=null;
+  if(current&&current!==previous)activeEvents.push(side);
   st.previous.set(side.id,current);
   const nodes=seat(side.id);if(!nodes)continue;
   const {stat,field}=nodes;const name=stat?.querySelector('.v11-hud-name>b');
@@ -188,8 +222,8 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
    c.classList.toggle('clarity-earned',side.slots.includes(i));c.style.setProperty('--clarity-color',factionColor(side.faction));
   })}
  }
- if(activeEvents.length){const side=activeEvents.at(-1);st.active={side,...side.event};}
- if(newScope&&model.intro&&!activeEvents.length&&model.sides.length>1){const side=model.sides.find(x=>x.id===model.opponent);if(side)st.active={side,title:side.name.toUpperCase()+' · FACTION BONUS',detail:side.rule};}
+ if(newScope&&model.intro&&!activeEvents.length&&model.sides.length>1){const side=model.sides.find(x=>x.id===model.opponent);if(side)st.queue.enqueue({side,title:side.name.toUpperCase()+' · FACTION BONUS',detail:side.rule,key:'intro:'+side.id});}
+ for(const side of activeEvents)st.queue.enqueue({side,...side.event,key:'bonus:'+side.id+':'+side.event.key,coalesce:'bonus:'+side.id});
  // Resolve in the existing center divider, or show the local receipt in a multi-seat Tables notice.
  // A receipt is keyed to the actual result and reused across repaints; it never starts a new gameplay timer.
  const a=model.sides.find(x=>x.id===model.own),b=model.sides.find(x=>x.id===model.opponent);
@@ -202,18 +236,18 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
    const wrap=el('div','clarity-receipt'+(duel?'':' clarity-receipt-own'));wrap.setAttribute('role','status');wrap.setAttribute('aria-label','Round result');
    const winner=duel&&a.total!==b.total&&((a.total<b.total)!==model.warp)?b:a;
    wrap.style.setProperty('--clarity-color',factionColor(winner.faction));
-   const makeSide=x=>{const n=el('span','clarity-receipt-side');n.style.color=factionColor(x.faction);n.append(el('b','',String(x.total)),el('small','',receiptText(x)));return n;};
-   const damage=el('span','clarity-receipt-damage',[a.damage?('YOU −'+a.damage):'',duel&&b.damage?('ENEMY −'+b.damage):''].filter(Boolean).join(' · ')||'NO DAMAGE');
+   const makeSide=(x,label)=>{const n=el('span','clarity-receipt-side');n.style.color=factionColor(x.faction);const total=el('span','clarity-receipt-total');total.append(el('small','',''+label),el('b','',String(x.total)));const math=el('small','clarity-receipt-math',num(x.points)&&num(x.other)?x.base+' cards · '+fmt(x.points)+' faction'+(x.other?' · '+fmt(x.other)+' other':''):'Final score');n.append(total,math);return n;};
+   const damage=el('span','clarity-receipt-damage',[a.damage?('YOU −'+a.damage+' HP'):'',duel&&b.damage?('ENEMY −'+b.damage+' HP'):''].filter(Boolean).join(' · ')||'NO DAMAGE');
    if(model.warp)damage.prepend(el('small','','LOW SCORE WINS · '));
-   if(duel)wrap.append(makeSide(b),damage,makeSide(a));else wrap.append(el('span','clarity-receipt-label','YOUR ROUND RESULT'),makeSide(a),damage);
+   if(duel)wrap.append(makeSide(b,'ENEMY'),damage,makeSide(a,'YOU'));else wrap.append(el('span','clarity-receipt-label','YOUR ROUND RESULT'),makeSide(a,'YOU'),damage);
    st.receipt=wrap;st.receiptKey=key;
   }
   if(st.receipt.parentElement!==resultHost){
    st.receiptHost=resultHost;
    if(duel){
-    const medals=resultHost.querySelector('.medal-toast');
-    st.receiptFallback=[...resultHost.childNodes].filter(n=>n!==medals&&n!==st.receipt);
-    resultHost.replaceChildren(st.receipt);if(medals)resultHost.append(medals);
+    const medals=resultHost.querySelector('.medal-toast'),report=resultHost.querySelector('.table-round-debrief');
+    st.receiptFallback=[...resultHost.childNodes].filter(n=>n!==medals&&n!==report&&n!==st.receipt);
+    resultHost.replaceChildren(st.receipt);if(medals)resultHost.append(medals);if(report)resultHost.append(report);
     resultHost.classList.add('clarity-resolved-divider');
    }else{
     st.receiptFallback=[];resultHost.append(st.receipt);
@@ -222,6 +256,16 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
   // Tables refreshes its CP notice visibility every snapshot; keep a settled receipt visible.
   if(!duel&&resultHost.hidden)resultHost.hidden=false;
   if(fresh)revealCombatClarity(st.receipt,[...st.receipt.children],motion);
+  if(st.controls&&st.controls.parentElement!==resultHost)resultHost.append(st.controls);
  }else if(st.receipt)removeReceipt(st);
- render((changed||newScope)&&!model.resolved);
+ render();
+}
+
+// Debrief is a voluntary drill-down. Continue keeps the existing local/server action.
+export function mountClarityResolveControls(root,{details,proceed,label='Continue',disabled=false,status=''}={}){
+ const st=states.get(root);if(!st?.receiptHost)return false;
+ if(!st.controls){const row=el('div','clarity-resolve-actions'),view=el('button','','Score details'),next=el('button','primary','Continue'),note=el('small','clarity-resolve-status');view.type=next.type='button';row.append(view,next,note);st.controls=row;}
+ const [view,next,note]=st.controls.children;view.onclick=details;next.onclick=proceed;next.disabled=disabled;next.textContent=label;note.textContent=status;note.hidden=!status;
+ if(st.controls.parentElement!==st.receiptHost)st.receiptHost.append(st.controls);
+ return true;
 }

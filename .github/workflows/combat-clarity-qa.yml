@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test combat-clarity-v1234.test.mjs afton-straight-v1118.test.mjs basic-training-v1220.test.mjs combat-action-feed-v1205.test.mjs multiplayer-core-playtest.test.mjs release-cache-v1213.test.mjs supabase/functions/suits-pvp/tables-arsenal.test.mjs supabase/functions/suits-pvp/tables-specialized.test.mjs
+      - run: node --test combat-notice-queue-v1235.test.mjs combat-clarity-v1234.test.mjs afton-straight-v1118.test.mjs basic-training-v1220.test.mjs combat-action-feed-v1205.test.mjs multiplayer-core-playtest.test.mjs release-cache-v1213.test.mjs supabase/functions/suits-pvp/tables-arsenal.test.mjs supabase/functions/suits-pvp/tables-specialized.test.mjs
   screenshots:
     if: github.ref_name == 'combat-clarity-v1234-test'
     runs-on: ubuntu-latest

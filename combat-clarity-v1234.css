@@ -31,3 +31,50 @@ body.suits-v11 .table-layout .arena .clarity-resolved-divider{margin:0!important
 .clarity-background-info{display:none!important}
 .table-background-seats .clarity-background-info{display:inline!important;color:var(--suits-team-color)!important}
 body.suits-v11 .table-layout .clarity-resolved-divider:has(.medal-toast){flex-direction:column}
+
+/* One shared in-flow notification lane. CP action stories never cover cards. */
+.clarity-notice-lane{display:block;min-width:0;width:100%;flex:0 0 auto;position:relative}
+.clarity-notice-lane:empty{display:none}
+.clarity-notice-lane>.clarity-ribbon{margin:1px 0;min-height:0}
+.clarity-ribbon-inner{padding:4px 6px;gap:6px;min-height:34px}
+.clarity-copy{gap:1px}
+.clarity-copy small{line-height:1.2}
+.clarity-receipt{gap:6px;grid-template-columns:minmax(0,1fr) minmax(60px,auto) minmax(0,1fr);padding:4px 6px}
+.clarity-receipt-own{grid-template-columns:auto minmax(0,1fr) auto}
+.clarity-receipt-side,.clarity-receipt-side:last-child{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;white-space:normal;text-align:left;justify-items:start}
+.clarity-receipt-side:last-child{text-align:right;justify-items:end}
+.clarity-receipt-total{display:flex;gap:4px;align-items:baseline}
+.clarity-receipt-total>small{font-size:8px;font-weight:700;letter-spacing:.04em}
+.clarity-receipt-total>b{font-size:17px}
+.clarity-receipt-math{color:#d5d7dc!important;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+.clarity-receipt-damage{border-inline:1px solid #53535b;padding:0 4px}
+.clarity-resolve-actions{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;min-width:0;flex:none}
+.clarity-resolve-actions>button{flex:1 1 90px;padding:4px 6px!important;min-height:28px!important;font-size:11px!important;line-height:1.1}
+.clarity-resolve-status{flex:0 0 100%;text-align:center;font-size:9px;color:#bcc2ca}
+.clarity-debrief-back{margin-block:4px}
+body.suits-v11 .table-layout .arena .clarity-resolved-divider{flex-direction:column;gap:3px;white-space:normal;align-items:stretch}
+body.suits-v11 .table-battle .duel-layout .arena:has(.clarity-resolved-divider){grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+body.suits-v11 .table-battle .duel-layout .arena .table-round-debrief{position:relative;inset:auto;width:100%;max-height:min(24dvh,180px);overflow-y:auto;box-shadow:none;flex:none}
+body.suits-v11 .table-battle .duel-layout .arena .table-round-debrief[hidden]{display:none!important}
+/* Keep the hand in a separate bottom row, not the end of a tall scrolling
+   grid. Keep width-based card sizing; only the arena scrolls on short
+   portrait devices when the cards and optional messages exceed the space. */
+@media(max-width:599px) and (orientation:portrait){
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand:not(.platform-active),
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand:not(.warfare-targeting,.platform-active){
+  overflow-y:auto!important;
+ }
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand:not(.platform-active)>.table-layout,
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand:not(.warfare-targeting,.platform-active)>.table-layout{
+  flex:1 1 0!important;min-height:0!important;grid-template-rows:auto minmax(62px,1fr) auto auto!important;overflow:visible!important;
+ }
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand:not(.platform-active)>.table-layout>.arena.v11-zoned,
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand:not(.warfare-targeting,.platform-active)>.table-layout>.arena.v11-zoned{
+  min-height:0!important;grid-template-rows:max-content auto max-content!important;overflow-y:auto!important;align-content:safe center;scrollbar-width:thin;overscroll-behavior:contain
+ }
+ body.suits-v11[data-screen=combat]:not([data-tutorial=basics]) #game.v1172-active-hand:not(.platform-active)>.table-layout>.hand,
+ body.suits-v11[data-pvp=battle] #board.v1172-active-hand:not(.warfare-targeting,.platform-active)>.table-layout>.hand{
+  position:relative!important;min-height:max-content!important;overflow:visible!important;flex:none;z-index:auto
+ }
+}
+@media(max-width:360px){.clarity-receipt{gap:3px;padding:3px}.clarity-receipt-total>b{font-size:15px}.clarity-receipt-total>small{font-size:7.5px}.clarity-receipt-math{font-size:8px}.clarity-receipt-damage{padding:0 2px;font-size:9px}}

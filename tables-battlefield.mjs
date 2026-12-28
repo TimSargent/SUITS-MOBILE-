@@ -1,4 +1,4 @@
-import {tablesClarityModel,syncCombatClarity,clearCombatClarity} from './combat-clarity-v1234.mjs?v=1234-soft2';
+import {tablesClarityModel,syncCombatClarity,clearCombatClarity,queueCombatAction} from './combat-clarity-v1234.mjs?v=1234-polish';
 import {syncPlatformBattle,destroyPlatformBattle} from './platform-battlefield-v1223.mjs?v=1224';
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1201';
@@ -13,7 +13,7 @@ import {alienCard,collectiveMatchAppearance} from './battle-cards-v1150.mjs?v=12
 import {raceCard,animateCrystallineGrowth} from './crystalline-cards-v1191.mjs?v=1201';
 import {commandChoice,commandFooter} from './battle-command-ui.mjs?v=1150';
 import {value,label as cardLabel} from './suits-core.mjs?v=1215';
-import {createPublicActionFeed,createActionQueue} from './combat-action-feed-v1205.mjs?v=1215';
+import {createPublicActionFeed,createActionQueue} from './combat-action-feed-v1205.mjs?v=1234-polish';
 import {statusRowsMarkup,statusRecapMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1215';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1210';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
@@ -60,7 +60,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
  const duel=el('div','table-layout duel-layout'),backgroundSeats=el('div','table-background-seats'),duelArena=el('div','panel arena v11-zoned'),enemyZone=el('section','arena-side'),enemyHeader=el('div','zone-head'),enemyHidden=el('small'),ownZone=el('section','arena-side'),divider=el('div','arena-divider v11-intel-rail'),handPanel=el('div','panel hand'),handTitle=el('h2');enemyHeader.append(el('h2','','Enemy deployment'),enemyHidden);enemyZone.append(enemyHeader);ownZone.append(el('h2','','Your deployment'));divider.append(el('span','','ENGAGEMENT'));duelArena.append(enemyZone,divider,ownZone);handPanel.append(handTitle);duel.hidden=true;
  const commandBody=el('div','table-command-body career-command');commandBody.hidden=true;const summary=el('div','table-match-summary match-summary');summary.hidden=true;fog.setAttribute('role','status');fog.setAttribute('aria-live','polite');
  arena.append(center,targetPrompt,opponents,focusZone,debrief);debrief.hidden=true;
- const collectPublicActions=createPublicActionFeed(),actionQueue=createActionQueue({motion,accent:()=>ownPlayer()?factionColor(ownPlayer().faction):null}),trackCpStatuses=createStatusTracker(),abilityNotice=el('div','combat-ability-alerts');board.append(head,phasebar,stages,duelClock,fog,abilityNotice,arena,own,status,hand,duel,actions,commandBody,summary,drawer);root.replaceChildren(board);
+ const collectPublicActions=createPublicActionFeed({includeActor:true}),actionQueue=createActionQueue({motion,accent:()=>ownPlayer()?factionColor(ownPlayer().faction):null,publish:(scope,story)=>queueCombatAction(board,scope,story)}),trackCpStatuses=createStatusTracker(),abilityNotice=el('div','combat-ability-alerts');board.append(head,phasebar,stages,duelClock,fog,abilityNotice,arena,own,status,hand,duel,actions,commandBody,summary,drawer);root.replaceChildren(board);
  const intelSummary=el('div','table-intel-summary');intelSummary.hidden=true;
  const players=new Map(),handCards=new Map();
  let current=null,pending=null,selection=null,seenRound=0,seenResult=null,dead=false,locked=false,shopChoice=null,boostRank=null,commandKey='',summaryKey='',otherRank=null,reactionKey='',focusedId=null,seenAbilities=new Set();
@@ -114,7 +114,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(hand.parentElement!==handPanel)handPanel.append(hand);
    if(duelArena.parentElement!==duel)duel.insertBefore(duelArena,a.meta);
    if(handPanel.parentElement!==duel)duel.append(handPanel);
-   if(debrief.parentElement!==duelArena)duelArena.append(debrief);
+   if(debrief.parentElement!==divider)divider.append(debrief);
    txt(enemyHeader.querySelector('h2'),nextFocus?screenName(op.id):'Enemy deployment');txt(enemyHidden,nextFocus?'TARGET LOCKED':Number.isInteger(op.handCount)?op.handCount+' cards hidden':op.cardsLeft+' cards remaining');
    const prompt=alerts.find(x=>x.prompt)?.prompt||'';txt(handTitle,(prompt.startsWith('DEPLOY A DIFFERENT')?'DEPLOY A DIFFERENT CARD':prompt||'Your hand')+' · '+m.ownHand.length+' cards');handTitle.classList.toggle('combat-ability-action',!!prompt);
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
@@ -313,5 +313,5 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(!dead)update(current);
   }
  }
- return {update,destroy(){dead=true;destroyPlatformBattle(board);actionQueue.clear();cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
+ return {update,destroy(){dead=true;clearCombatClarity(board);destroyPlatformBattle(board);actionQueue.clear();cardInspector.destroy();pending?.flight?.remove();effects.end();board.remove()}};
 }

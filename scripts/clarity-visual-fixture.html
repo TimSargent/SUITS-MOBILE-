@@ -10,13 +10,15 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101113;color:#e8edf5;font:14px system-ui}main{max-width:640px;padding:8px 15px;margin:auto}h2{margin:0;font-size:10px}.panel{background:#202124;border:1px solid #393b40;border-radius:10px}.table-layout{display:flex;flex-direction:column;gap:4px}.row{display:flex;align-items:center;justify-content:space-between;gap:4px}.arena .cards{display:flex;gap:5px;justify-content:center}.card{position:relative;display:grid;place-content:center;color:#111;background:#fafafa;border:0;border-radius:9px;font:24px system-ui;width:clamp(40px,24vw,97px);aspect-ratio:18/25}.card .corner{position:absolute;top:5px;left:5px;font-size:11px;line-height:1;display:grid;text-align:center}.card .corner.bottom{top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg)}.card .pip{display:grid;place-content:center;line-height:1}.card .corner i,.card .pip i{font-style:normal}.card.slot{background:#151517;border:1px solid #393b40;color:#9ca2ae}.arena-divider{display:flex;justify-content:center;min-height:24px}.bar{flex:1;height:5px;background:#414149;border-radius:4px}.hand .cards{display:flex;justify-content:center;gap:5px}.hand .card{width:min(64px,18vw)}#game{display:flex;flex-direction:column;gap:4px;min-width:0}.arena{padding:7px}.v11-side{display:block}.v11-deployed{white-space:nowrap}header{display:flex;justify-content:space-between;padding-bottom:6px}header b{letter-spacing:.15em}.fixture-cp{padding:4px;color:#a9d7be;border:1px solid #497c65;border-radius:6px}.table-seat{display:block}.table-field{display:flex;justify-content:center;gap:3px}.table-slot{width:30%;max-width:95px;aspect-ratio:18/25}.table-slot .card{width:100%;height:100%}
 @media (min-width:800px){main{max-width:820px}.arena .cards>.card{width:92px!important}.hand .card{width:64px!important}} 
+.fixture-bounded main{height:100dvh;display:flex;flex-direction:column;padding:8px 12px;overflow:hidden}.fixture-bounded #game{flex:1 1 0;min-height:0;overflow:hidden}.fixture-bounded #game>.table-layout{flex:1 1 0;min-height:0;display:grid;grid-template-rows:auto minmax(62px,1fr) auto auto}.fixture-bounded .fixture-cp{flex:none}.fixture-bounded header{flex:none}
 </style></head><body class="suits-v11" data-screen="combat"><main><header><b>SUITS</b><small>ROUND 3 / 5 · Combat</small></header><div id="game"><div class="fixture-cp">SYSTEMS SABOTAGE · ACTIVATED</div></div></main>
 <script type="module">
-import {duelClarityModel,tablesClarityModel,syncCombatClarity,clearCombatClarity} from '../combat-clarity-v1234.mjs';
+import {duelClarityModel,tablesClarityModel,syncCombatClarity,clearCombatClarity,queueCombatAction,mountClarityResolveControls} from '../combat-clarity-v1234.mjs';
 import {standardRules} from '../suits-core.mjs';
 import {hudHead,layoutBattle} from '../suits-live-v1115.mjs';
 import {factionStyle,humanCard} from '../battle-ui-v1029.mjs';
-const root=document.querySelector('#game'),mode=new URL(location.href).searchParams.get('mode')||'solo';
+const root=document.querySelector('#game'),params=new URL(location.href).searchParams,mode=params.get('mode')||'solo';
+if(params.has('bounded')){document.body.classList.add('fixture-bounded');document.querySelector('main').id='pull-surface';}
 const factions=['Boffin','Afton Down'];let resolved=false,count=2,rule=standardRules();
 const stat=(f,id)=>'<div class="panel stat v11-stat" id="seat-'+id+'" style="'+factionStyle(f)+'">'+hudHead({side:id?'OPPONENT':'YOU',faction:f,base:0,name:id?'Stratos':'You'})+'<div class="row"><span class="hp">11 <small>/15 HP</small></span><div class="bar"></div><span class="cp-value">5 CP</span></div></div>';
 const cardRow=(id,ranks)=>'<div class="cards" id="field-'+id+'">'+ranks.map(r=>humanCard(r,factions[id])).join('')+Array.from({length:3-ranks.length},()=>'<div class="card slot">—</div>').join('')+'</div>';
@@ -35,6 +37,6 @@ function repaint(){
  }
  syncCombatClarity(root,model,{host:mode==='tables-ffa'?root.querySelector('.fixture-cp'):null,seat:i=>({stat:document.querySelector('#seat-'+i),field:document.querySelector('#field-'+i)}),divider:root.querySelector('.arena-divider'),motion:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches});
 }
-window.clarityFixture={repaint,complete(){count=3;repaint()},resolve(){count=3;resolved=true;repaint()},reset(){clearCombatClarity(root);count=2;resolved=false;repaint()}};
+window.clarityFixture={repaint,complete(){count=3;repaint()},resolve(){count=3;resolved=true;repaint()},reset(){clearCombatClarity(root);count=2;resolved=false;repaint()},action(kind,title,detail){queueCombatAction(root,(mode.startsWith('tables')?'table':mode)+':3',{kind,title,detail,side:1,result:''})},controls(){mountClarityResolveControls(root,{details:()=>{document.body.dataset.details='open'},proceed:()=>{document.body.dataset.proceeded='yes'}})}};
 repaint();
 </script></body></html>
