@@ -65,6 +65,7 @@ test('Tables resolution exposes authoritative breakdown for each participant, no
  }
 });
 test('legacy online projection safely avoids guessing extended straight or evolution',()=>{
+ assert.deepEqual(duelClarityModel({round:3,cfg,players:[p('Boffin',[6,8,10]),p('Afton Down',[5,6,7])]},{online:true,scope:'legacy'}).sides.map(x=>[x.base,x.total]),[[24,24],[18,25]]);
  assert.equal(publicClaritySide(p('Afton Down',[5,6,7,8]),p('Verd',[]),{mode:'online',cfg:{aftonStraight:true}}).points,null);
  assert.equal(publicClaritySide(p('Alien Collective',[106,106],{alienTier:'invasion'}),null,{mode:'online'}).points,null);
 });
