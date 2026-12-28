@@ -51,6 +51,7 @@ try{
   const stored=await receipt.elementHandle();
   await page.evaluate(()=>window.clarityFixture.repaint());
   assert.equal(await receipt.evaluate((e,old)=>e===old,stored),true,'a repaint must reuse the receipt');
+  assert.equal(await receipt.isVisible(),true,'receipt must stay visible on unchanged snapshots');
   assert.equal(await receipt.evaluate(e=>e.getAnimations().length),0,'receipt must not replay on unchanged snapshots');
   const finalGeometry=await page.evaluate(()=>{
    const r=document.querySelector('.clarity-receipt').getBoundingClientRect();
