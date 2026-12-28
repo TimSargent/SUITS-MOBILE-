@@ -10,7 +10,7 @@ const source=readFileSync('accounts-v070.html','utf8');
 const dialog=source.match(/<dialog id="onboarding"[\s\S]*?<\/dialog>/)[0];
 const handler=source.slice(source.indexOf('function initOnboarding()'),source.indexOf('\nfunction showHome()'));
 assert.match(handler,/void resumeSession\(\)/);
-const fixturePage=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/battle-ui-v1029.css"><link rel="stylesheet" href="/signup-flow-v1218.css"></head><body style="background:#101114;color:white;font-family:system-ui"><main id="home"><h1>SUITS main menu</h1></main><div id="session-status"><span id="session-message"></span><button id="session-retry">Retry</button></div><button id="confirm-sign-out">Sign out</button><button id="cancel-sign-out">Cancel</button><div id="sign-out-status"></div><input id="nickname"><select id="f"><option>Diamonds</option></select><div id="dev-room-menu"></div>${dialog}<script type="module">
+const fixturePage=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/battle-ui-v1029.css"><link rel="stylesheet" href="/signup-flow-v1218.css"><link rel="stylesheet" href="/suits-stencil-v1033.css"><link rel="stylesheet" href="/faction-emblems-v1112.css"><link rel="stylesheet" href="/diamonds-collector-v1165.css"><link rel="stylesheet" href="/crystalline-cards-v1191.css"><link rel="stylesheet" href="/collective-cards-v1199.css"><link rel="stylesheet" href="/card-print-standard-v1201.css"><link rel="stylesheet" href="/signup-welcome-v1235.css"></head><body style="background:#101114;color:white;font-family:system-ui"><main id="home"><h1>SUITS main menu</h1></main><div id="session-status"><span id="session-message"></span><button id="session-retry">Retry</button></div><button id="confirm-sign-out">Sign out</button><button id="cancel-sign-out">Cancel</button><div id="sign-out-status"></div><input id="nickname"><select id="f"><option>Diamonds</option></select><div id="dev-room-menu"></div>${dialog}<script type="module">
 import {mountPasswordControls,validSignupEmail,authErrorMessage} from '/signup-form-v1187.mjs';
 import {accountView,resendSeconds,callsignError,validCallsign,mailWait,rememberMailWait,forgetMailWait,rememberRecovery,recoveryPending,forgetRecovery,emailThrottled,mailDeliveryUncertain} from '/signup-flow-v1218.mjs';
 const $=id=>document.getElementById(id),factions=['Diamonds','Verd','Afton Down','Boffin'],neon=['red','green','gold','blue'],symbols=['♦','♣','♥','♠'],factionLabel=f=>f;
@@ -42,7 +42,7 @@ function showFirstLoginIntro(){}function closeFirstLoginIntro(){}
 ${handler}
 initOnboarding();
 </script></body></html>`;
-const types={'.css':'text/css','.mjs':'application/javascript','.ttf':'font/ttf','.woff2':'font/woff2'};
+const types={'.css':'text/css','.mjs':'application/javascript','.ttf':'font/ttf','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg'};
 const server=createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/fixture'){res.setHeader('Content-Type','text/html');return res.end(fixturePage)}
  const p=resolve('.','.'+url.pathname);if(!p.startsWith(resolve('.')+'/')||!existsSync(p)||!statSync(p).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');res.end(readFileSync(p))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -55,6 +55,36 @@ try{
  const shot=async name=>{await page.evaluate(()=>document.fonts.ready);for(const input of ['#account-password','#account-confirm'])if(await page.locator(input).isVisible()){const field=await page.locator(input).boundingBox(),toggle=await page.locator('button[aria-controls="'+input.slice(1)+'"]').boundingBox();assert.ok(toggle.y>=field.y&&toggle.y+toggle.height<=field.y+field.height+1,JSON.stringify({field,toggle}))}await page.screenshot({path:resolve(directory,name+'.png'),animations:'disabled'});const r=await page.locator('#onboarding').boundingBox();assert.ok(r.y>=0&&r.y+r.height<=page.viewportSize().height+1,JSON.stringify(r));};
  await page.goto(base+'/fixture');await mode('email-login');
  assert.equal(await page.locator('#onboard-name').isVisible(),false);await shot('sign-in');
+ // Actual public card assets + responsive marketing and auth layout. No production account traffic.
+ for(const [width,height] of [[320,568],[390,844],[430,932],[768,1024],[1024,768],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await page.goto(base+'/fixture');await mode('email-login');
+  await page.locator('.welcome-card-gallery img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
+  const state=await page.evaluate(()=>{
+   const dialog=document.getElementById('onboarding'),gallery=document.querySelector('.welcome-card-gallery'),hero=document.querySelector('.welcome-hero'),form=document.getElementById('onboard-form');
+   const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}};
+   return {dialog:box(dialog),hero:box(hero),form:box(form),scrollWidth:dialog.scrollWidth,clientWidth:dialog.clientWidth,scrollTop:dialog.scrollTop,galleryOverflow:gallery.scrollWidth-gallery.clientWidth,cards:[...gallery.querySelectorAll('img')].map(img=>({naturalWidth:img.naturalWidth,card:box(img.closest('.welcome-card'))})),heroHeading:box(document.getElementById('welcome-headline'))};
+  });
+  assert.equal(state.cards.length,6);assert.ok(state.cards.every(c=>c.naturalWidth>0&&c.card.width>=60&&c.card.height>c.card.width),JSON.stringify(state));
+  assert.ok(state.scrollWidth<=state.clientWidth+2,JSON.stringify({width,state}));
+  assert.ok(state.heroHeading.y>=0&&state.heroHeading.y<height,JSON.stringify({width,state}));
+  if(width<=880)assert.ok(state.hero.bottom<=state.form.y+2&&state.galleryOverflow>0,JSON.stringify(state));
+  else assert.ok(state.hero.right<=state.form.x+2&&state.galleryOverflow<=2,JSON.stringify(state));
+  await shot('welcome-'+width+'x'+height);
+  if(width<=880){
+   await page.locator('.welcome-card-gallery').evaluate(el=>el.scrollLeft=el.scrollWidth);
+   const g=await page.locator('.welcome-card-gallery').evaluate(el=>({x:el.scrollLeft,max:el.scrollWidth-el.clientWidth}));
+   assert.ok(g.x>0&&Math.abs(g.max-g.x)<3,JSON.stringify(g));
+   await page.locator('#welcome-game-title').scrollIntoViewIfNeeded();await shot('welcome-details-'+width+'x'+height);
+  }
+  await page.locator('#account-switch').scrollIntoViewIfNeeded();
+  await page.locator('#account-switch').click();await mode('register');
+  assert.equal(await page.locator('.welcome-hero').isVisible(),false);
+  assert.equal(await page.locator('.welcome-details').isVisible(),false);
+  await page.locator('#account-switch').click();await mode('email-login');
+  assert.ok(await page.locator('.welcome-hero').isVisible());
+ }
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'/fixture');await mode('email-login');
  await page.locator('#account-switch').click();await mode('register');assert.equal(await page.locator('#account-faction').isVisible(),false);assert.equal(await page.locator('#onboard-name').isVisible(),false);
  await page.locator('#account-email').fill('fixture@example.com');await page.locator('#account-password').fill('fixture123');await page.locator('#account-confirm').fill('wrong');await page.locator('#onboard-submit').click();assert.match(await page.locator('#onboard-status').innerText(),/Passwords do not match/);
  await page.locator('#account-confirm').fill('fixture123');assert.equal(await page.locator('#onboard-status').innerText(),'');await shot('create-account');await page.locator('#onboard-submit').click();await mode('await-link');
@@ -102,3 +132,4 @@ try{
  await page.goto(base+'/fixture');await mode('email-login');await page.setViewportSize({width:320,height:568});await page.locator('#account-switch').click();await mode('register');await shot('small-phone');await page.locator('#onboard-submit').scrollIntoViewIfNeeded();assert.ok(await page.locator('#onboard-submit').isVisible());
  assert.deepEqual(errors,[]);console.log('Signup account flow passed: '+engine);
 }finally{await browser.close();server.close()}
+
