@@ -30,9 +30,9 @@ test('release cache keys retain current shell while ordinary recall is removed',
   assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1232');
   assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1232');
   if(name==='tables-lab.html'){
-   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1232');
-   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1232');
-   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1232'/);
+   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1234-clarity');
+   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1234-clarity');
+   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1234-clarity'/);
   }
   assert.doesNotMatch(html,/recall-deployment-ui|recall-deploy'|recallDeploymentView|recallHand/);
  }
