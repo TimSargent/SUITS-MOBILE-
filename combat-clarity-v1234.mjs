@@ -119,14 +119,18 @@ export function revealCombatClarity(inner,content,motion=()=>true){
  // Measure the already allocated height: the compact receipt can be shorter than the info bar.
  const size=Math.min(34,Math.max(1,Math.round(inner.getBoundingClientRect().height)));
  const square='inset(0 calc(100% - '+size+'px) 0 0 round 7px)';
+ // Hold each gray flash on a distinct beat before lighting the faction square.
+ // Linear timing preserves the intended holds; only the final extension eases out.
+ const gray='#393b41',flash='#85878e',lit='var(--clarity-color)';
+ const frame=(offset,background,brightness=1,easing='linear')=>({clipPath:square,background,filter:'brightness('+brightness+')',offset,easing});
  inner.animate([
-  {clipPath:square,background:'#393b41',filter:'brightness(1)',offset:0},
-  {clipPath:square,background:'#686a70',filter:'brightness(1.3)',offset:.13},
-  {clipPath:square,background:'#35373c',filter:'brightness(.8)',offset:.26},
-  {clipPath:square,background:'var(--clarity-color)',filter:'brightness(1.2)',offset:.42},
+  frame(0,gray),frame(.10,gray),frame(.125,flash),frame(.2375,flash),
+  frame(.275,gray),frame(.3875,gray),frame(.425,flash),frame(.525,flash),
+  frame(.5625,gray),frame(.625,gray),frame(.6625,lit),
+  frame(.7875,lit,1,'cubic-bezier(0.18,0.8,0.2,1)'),
   {clipPath:'inset(0 0 0 0 round 7px)',background:'color-mix(in srgb, var(--clarity-color) 15%, #161719)',filter:'brightness(1)',offset:1}
- ],{duration:670,easing:'ease-out'});
- for(const node of content)node.animate?.([{opacity:0,offset:0},{opacity:0,offset:.56},{opacity:1,offset:1}],{duration:670,easing:'ease-out'});
+ ],{duration:1600,easing:'linear'});
+ for(const node of content)node.animate?.([{opacity:0,offset:0},{opacity:0,offset:.82},{opacity:1,offset:1}],{duration:1600,easing:'linear'});
  return true;
 }
 function buttonFor(side,st,render,extra=''){
