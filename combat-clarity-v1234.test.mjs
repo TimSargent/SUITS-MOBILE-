@@ -69,7 +69,7 @@ test('legacy online projection safely avoids guessing extended straight or evolu
  assert.equal(publicClaritySide(p('Afton Down',[5,6,7,8]),p('Verd',[]),{mode:'online',cfg:{aftonStraight:true}}).points,null);
  assert.equal(publicClaritySide(p('Alien Collective',[106,106],{alienTier:'invasion'}),null,{mode:'online'}).points,null);
 });
-test('all clarity surfaces share the 1600ms two-flash gray-to-faction animation and support compact receipts and reduced motion',()=>{
+test('all clarity surfaces share the 1600ms two-pulse gray-to-faction animation and support compact receipts and reduced motion',()=>{
  const calls=[];
  const node=height=>({getBoundingClientRect:()=>({height}),getAnimations:()=>[],animate:(frames,opts)=>calls.push({frames,opts})});
  const ribbon=node(37),receipt=node(25),text=node(12);
@@ -78,14 +78,17 @@ test('all clarity surfaces share the 1600ms two-flash gray-to-faction animation 
  for(const i of [0,2]){
   assert.equal(calls[i].opts.duration,1600);
   const frames=calls[i].frames;
-  assert.deepEqual(frames.map(f=>f.offset),[0,.10,.125,.2375,.275,.3875,.425,.525,.5625,.625,.6625,.7875,1]);
+  assert.deepEqual(frames.map(f=>f.offset),[0,.04,.145,.175,.285,.335,.44,.47,.58,.62,.72,.7875,1]);
   assert.equal(calls[i].opts.easing,'linear');
   assert.equal(frames[2].background,frames[3].background);assert.equal(frames[6].background,frames[7].background);
   assert.equal(frames[2].background,frames[6].background);assert.notEqual(frames[2].background,frames[4].background);
-  assert.ok((frames[3].offset-frames[2].offset)*1600>=170);
-  assert.ok((frames[7].offset-frames[6].offset)*1600>=150);
-  assert.ok((frames[5].offset-frames[4].offset)*1600>=170);
-  assert.ok((frames[11].offset-frames[10].offset)*1600>=190);
+  for(const [start,end] of [[1,2],[3,4],[5,6],[7,8],[9,10]]){
+   assert.ok((frames[end].offset-frames[start].offset)*1600>=159,'fade must take at least about 160ms');
+   assert.equal(frames[start].easing,'cubic-bezier(0.42,0,0.58,1)');
+  }
+  assert.ok((frames[5].offset-frames[4].offset)*1600>=79,'distinct dark beat');
+  assert.ok((frames[11].offset-frames[10].offset)*1600>=107,'faction-color pause');
+  assert.equal(frames[0].borderColor,'#555861');assert.equal(frames[2].borderColor,'#9396a0');
   assert.ok(frames.slice(0,-1).every(f=>f.clipPath===frames[0].clipPath));
   assert.equal(calls[i].frames[0].background,'#393b41');
   assert.equal(calls[i].frames[10].background,'var(--clarity-color)');
