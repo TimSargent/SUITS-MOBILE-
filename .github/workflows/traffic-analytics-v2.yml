@@ -1,0 +1,29 @@
+name: Traffic analytics v2
+on: [push, pull_request]
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: suits_analytics_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d suits_analytics_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test today-analytics-v1163.test.mjs traffic-analytics-v2.test.mjs
+      - run: node --check accounts-v070.mjs && node --check site-visit-v1163.mjs && node --check dev-room-v1113.mjs && node --check dev-room-today-v1163.mjs
+      - run: psql -h localhost -U postgres -d suits_analytics_test -f supabase/tests/traffic_analytics_v2.sql
+        env:
+          PGPASSWORD: test-only
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs

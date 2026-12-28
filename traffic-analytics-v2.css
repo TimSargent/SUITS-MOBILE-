@@ -1,0 +1,5 @@
+/* Keep the attribution table from widening the Dev Room on phones. */
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll table{min-width:560px}
+.table-scroll th,.table-scroll td{overflow-wrap:anywhere}
+.table-scroll td:first-child,.table-scroll th:first-child{text-align:left}
