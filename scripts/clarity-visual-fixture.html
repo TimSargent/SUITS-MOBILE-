@@ -1,0 +1,38 @@
+<!doctype html><html data-suits-page="career"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../suits-live-v110.css">
+<link rel="stylesheet" href="../suits-card-scale-v1184.css">
+<link rel="stylesheet" href="../suits-battle-showcase-v1185.css">
+<link rel="stylesheet" href="../tables-battlefield.css">
+<link rel="stylesheet" href="../responsive-shell-v1227.css">
+<link rel="stylesheet" href="../combat-clarity-v1234.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#e8edf5;font:14px system-ui}main{max-width:640px;padding:8px 15px;margin:auto}h2{margin:0;font-size:10px}.panel{background:#202124;border:1px solid #393b40;border-radius:10px}.table-layout{display:flex;flex-direction:column;gap:4px}.row{display:flex;align-items:center;justify-content:space-between;gap:4px}.arena .cards{display:flex;gap:5px;justify-content:center}.card{display:grid;place-content:center;color:#111;background:#fafafa;border:0;border-radius:9px;font:24px system-ui;width:clamp(40px,24vw,97px);aspect-ratio:18/25}.card.slot{background:#151517;border:1px solid #393b40;color:#9ca2ae}.arena-divider{display:flex;justify-content:center;min-height:24px}.bar{flex:1;height:5px;background:#414149;border-radius:4px}.hand .cards{display:flex;justify-content:center;gap:5px}.hand .card{width:min(64px,18vw)}#game{display:flex;flex-direction:column;gap:4px;min-width:0}.arena{padding:7px}.v11-side{display:block}.v11-deployed{white-space:nowrap}header{display:flex;justify-content:space-between;padding-bottom:6px}header b{letter-spacing:.15em}.fixture-cp{padding:4px;color:#a9d7be;border:1px solid #497c65;border-radius:6px}.table-seat{display:block}.table-field{display:flex;justify-content:center;gap:3px}.table-slot{width:30%;max-width:95px;aspect-ratio:18/25}.table-slot .card{width:100%;height:100%}
+@media (min-width:800px){main{max-width:820px}.arena .cards>.card{width:92px!important}.hand .card{width:64px!important}} 
+</style></head><body class="suits-v11" data-screen="combat"><main><header><b>SUITS</b><small>ROUND 3 / 5 · Combat</small></header><div id="game"><div class="fixture-cp">SYSTEMS SABOTAGE · ACTIVATED</div></div></main>
+<script type="module">
+import {duelClarityModel,tablesClarityModel,syncCombatClarity,clearCombatClarity} from '../combat-clarity-v1234.mjs';
+import {standardRules} from '../suits-core.mjs';
+import {hudHead,layoutBattle} from '../suits-live-v1115.mjs';
+import {factionStyle,humanCard} from '../battle-ui-v1029.mjs';
+const root=document.querySelector('#game'),mode=new URL(location.href).searchParams.get('mode')||'solo';
+const factions=['Boffin','Afton Down'];let resolved=false,count=2,rule=standardRules();
+const stat=(f,id)=>'<div class="panel stat v11-stat" id="seat-'+id+'" style="'+factionStyle(f)+'">'+hudHead({side:id?'OPPONENT':'YOU',faction:f,base:0,name:id?'Stratos':'You'})+'<div class="row"><span class="hp">11 <small>/15 HP</small></span><div class="bar"></div><span class="cp-value">5 CP</span></div></div>';
+const cardRow=(id,ranks)=>'<div class="cards" id="field-'+id+'">'+ranks.map(r=>humanCard(r,factions[id])).join('')+Array.from({length:3-ranks.length},()=>'<div class="card slot">—</div>').join('')+'</div>';
+function repaint(){
+ const ranks=[count===3?[6,8,10]:[6,8],count===3?[5,6,7]:[5,6]];
+ const s={round:3,cfg:rule,players:factions.map((f,i)=>({faction:f,played:ranks[i]}))};
+ const r=resolved?{scores:[24,25],details:[{base:24,faction:0,total:24},{base:18,faction:7,total:25}],damage:[1,0]}:null;
+ root.innerHTML='<div class="fixture-cp">SYSTEMS SABOTAGE · ACTIVATED</div><div class="table-layout">'+stat(factions[1],1)+'<div class="panel arena"><h2>ENEMY DEPLOYMENT</h2>'+cardRow(1,ranks[1])+'<div class="arena-divider v11-intel-rail">ENGAGEMENT</div><h2>YOUR DEPLOYMENT</h2>'+cardRow(0,ranks[0])+'</div>'+stat(factions[0],0)+'<div class="panel hand"><h2>YOUR HAND</h2><div class="cards">'+humanCard(10,'Boffin')+humanCard(11,'Boffin')+humanCard(13,'Boffin')+'</div></div></div>';
+ layoutBattle(root);
+ let model=duelClarityModel(s,{scope:mode,online:mode==='warfare',result:r});
+ if(mode==='tables'){
+  const players=s.players.map((p,i)=>({...p,id:String(i),cardValues:p.played,clarityBonus:i===1&&count===3?7:0}));
+  const m={round:3,players,ownTarget:'1',phase:resolved?'reveal':'combat',targets:resolved?{'0':'1','1':'0'}:undefined,result:resolved?{round:3,scores:{'0':24,'1':25},damage:{'0':1,'1':0},scoreDetails:{'0':r.details[0],'1':r.details[1]}}:null};
+  model=tablesClarityModel(m,'0','table');
+ }
+ syncCombatClarity(root,model,{seat:i=>({stat:document.querySelector('#seat-'+i),field:document.querySelector('#field-'+i)}),divider:root.querySelector('.arena-divider'),motion:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches});
+}
+window.clarityFixture={repaint,complete(){count=3;repaint()},resolve(){count=3;resolved=true;repaint()},reset(){clearCombatClarity(root);count=2;resolved=false;repaint()}};
+repaint();
+</script></body></html>
