@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {publicClaritySide,duelClarityModel,tablesClarityModel,factionRule,contributingSlots} from './combat-clarity-v1234.mjs';
+import {publicClaritySide,duelClarityModel,tablesClarityModel,factionRule,contributingSlots,revealCombatClarity} from './combat-clarity-v1234.mjs';
 import {ALL_FACTIONS,standardRules,breakdown,start,play,beginCommand,next,ready,botCard,botPrepare,botRecon,botUniversal,botReaction,botSabotageSlot,chooseSabotageDiscard} from './suits-core.mjs';
 import {startOnline,onlineView} from './supabase/functions/suits-pvp/pvp-core-adapter-v1115.mjs';
 import {startTableMatch,tableMatchView,advanceTableClock} from './supabase/functions/suits-pvp/tables-engine.mjs';
@@ -68,6 +68,22 @@ test('legacy online projection safely avoids guessing extended straight or evolu
  assert.deepEqual(duelClarityModel({round:3,cfg,players:[p('Boffin',[6,8,10]),p('Afton Down',[5,6,7])]},{online:true,scope:'legacy'}).sides.map(x=>[x.base,x.total]),[[24,24],[18,25]]);
  assert.equal(publicClaritySide(p('Afton Down',[5,6,7,8]),p('Verd',[]),{mode:'online',cfg:{aftonStraight:true}}).points,null);
  assert.equal(publicClaritySide(p('Alien Collective',[106,106],{alienTier:'invasion'}),null,{mode:'online'}).points,null);
+});
+test('all clarity surfaces share the 670ms gray-to-faction animation and support compact receipts and reduced motion',()=>{
+ const calls=[];
+ const node=height=>({getBoundingClientRect:()=>({height}),getAnimations:()=>[],animate:(frames,opts)=>calls.push({frames,opts})});
+ const ribbon=node(37),receipt=node(25),text=node(12);
+ assert.equal(revealCombatClarity(ribbon,[text]),true);assert.equal(revealCombatClarity(receipt,[text]),true);
+ assert.equal(calls.length,4);
+ for(const i of [0,2]){
+  assert.equal(calls[i].opts.duration,670);
+  assert.deepEqual(calls[i].frames.map(f=>f.offset),[0,.13,.26,.42,1]);
+  assert.equal(calls[i].frames[0].background,'#393b41');
+  assert.equal(calls[i].frames[3].background,'var(--clarity-color)');
+  assert.equal(calls[i+1].frames[0].opacity,0);assert.equal(calls[i+1].frames.at(-1).opacity,1);
+ }
+ assert.match(calls[0].frames[0].clipPath,/34px/);assert.match(calls[2].frames[0].clipPath,/25px/);
+ assert.equal(revealCombatClarity(receipt,[text],()=>false),false);assert.equal(calls.length,4);
 });
 test('all active game-mode integrations use shared UI and animation; core scoring/timing source untouched',()=>{
  for(const f of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs']){
