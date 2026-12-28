@@ -119,18 +119,20 @@ export function revealCombatClarity(inner,content,motion=()=>true){
  // Measure the already allocated height: the compact receipt can be shorter than the info bar.
  const size=Math.min(34,Math.max(1,Math.round(inner.getBoundingClientRect().height)));
  const square='inset(0 calc(100% - '+size+'px) 0 0 round 7px)';
- // Hold each gray flash on a distinct beat before lighting the faction square.
- // Linear timing preserves the intended holds; only the final extension eases out.
- const gray='#393b41',flash='#85878e',lit='var(--clarity-color)';
- const frame=(offset,background,brightness=1,easing='linear')=>({clipPath:square,background,filter:'brightness('+brightness+')',offset,easing});
+ // Two gentle breathing pulses, then a gradual faction ignition and smooth extension.
+ // The 1.6s cadence stays fixed; long eased ramps replace the abrupt flashes.
+ const gray='#393b41',glow='#747780',lit='var(--clarity-color)';
+ const soft='cubic-bezier(0.42,0,0.58,1)',neutralEdge='#555861',glowEdge='#9396a0';
+ const frame=(offset,background,borderColor,color,boxShadow='none',easing=soft)=>({clipPath:square,background,borderColor,color,boxShadow,offset,easing});
+ const rest=t=>frame(t,gray,neutralEdge,'#a8aab2');
+ const pulse=t=>frame(t,glow,glowEdge,'#d5d7dc','inset 0 0 12px rgba(255,255,255,.12)');
+ const faction=t=>frame(t,lit,lit,'#f0f0f2','inset 0 0 12px rgba(255,255,255,.13)',t===.7875?'cubic-bezier(0.18,0.8,0.2,1)':soft);
  inner.animate([
-  frame(0,gray),frame(.10,gray),frame(.125,flash),frame(.2375,flash),
-  frame(.275,gray),frame(.3875,gray),frame(.425,flash),frame(.525,flash),
-  frame(.5625,gray),frame(.625,gray),frame(.6625,lit),
-  frame(.7875,lit,1,'cubic-bezier(0.18,0.8,0.2,1)'),
-  {clipPath:'inset(0 0 0 0 round 7px)',background:'color-mix(in srgb, var(--clarity-color) 15%, #161719)',filter:'brightness(1)',offset:1}
+  rest(0),rest(.04),pulse(.145),pulse(.175),rest(.285),rest(.335),
+  pulse(.44),pulse(.47),rest(.58),rest(.62),faction(.72),faction(.7875),
+  {clipPath:'inset(0 0 0 0 round 7px)',background:'color-mix(in srgb, var(--clarity-color) 15%, #161719)',borderColor:'color-mix(in srgb,var(--clarity-color) 75%,#37383c)',color:lit,boxShadow:'none',offset:1}
  ],{duration:1600,easing:'linear'});
- for(const node of content)node.animate?.([{opacity:0,offset:0},{opacity:0,offset:.82},{opacity:1,offset:1}],{duration:1600,easing:'linear'});
+ for(const node of content)node.animate?.([{opacity:0,offset:0},{opacity:0,offset:.82,easing:soft},{opacity:1,offset:1}],{duration:1600,easing:'linear'});
  return true;
 }
 function buttonFor(side,st,render,extra=''){
