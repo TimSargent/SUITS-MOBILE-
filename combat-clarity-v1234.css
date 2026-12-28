@@ -10,7 +10,10 @@ body.suits-v11 .v11-hud-name>b .clarity-faction-button,.clarity-faction-button{f
 .clarity-info{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;font:700 10px/1 system-ui;margin-left:4px;vertical-align:1px}
 .clarity-faction-button:focus-visible,.clarity-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .card.clarity-earned:not(.slot){outline:2px solid var(--clarity-color)!important;outline-offset:-2px;box-shadow:0 0 8px color-mix(in srgb,var(--clarity-color) 40%,transparent)!important}
-.clarity-receipt{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center;background:#27211e;border:1px solid #775748;border-radius:6px;padding:3px 5px;line-height:1.1;min-width:0}
+.clarity-receipt{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center;background:color-mix(in srgb,var(--clarity-color) 15%,#161719);border:1px solid color-mix(in srgb,var(--clarity-color) 75%,#37383c);border-radius:6px;padding:3px 5px;line-height:1.1;min-width:0}
+.clarity-receipt-own{grid-template-columns:minmax(0,1fr) auto auto;flex:0 0 auto;margin:2px 0}
+.clarity-receipt-label{font-size:10px;font-weight:750;color:var(--clarity-color);overflow-wrap:anywhere}
+.clarity-receipt-own .clarity-receipt-side{justify-content:center}
 .clarity-receipt-side{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;font-size:11px}
 .clarity-receipt-side:last-child{justify-content:flex-end;flex-direction:row-reverse}
 .clarity-receipt-side b{font-size:15px;font-variant-numeric:tabular-nums}
@@ -20,10 +23,10 @@ body.suits-v11 .v11-hud-name>b .clarity-faction-button,.clarity-faction-button{f
 body.suits-v11 .table-layout .arena .clarity-resolved-divider{margin:0!important;padding:0!important;min-height:25px!important;height:auto!important;max-height:none!important;overflow:visible!important;display:flex;align-items:center;background:transparent}
 .clarity-resolved-divider:before,.clarity-resolved-divider:after{display:none!important}
 .clarity-resolving .damage-fx{visibility:hidden;pointer-events:none}
-.table-battle .combat-ability-alerts:has(.clarity-ribbon){display:block}
+.table-battle .combat-ability-alerts:has(.clarity-ribbon,.clarity-receipt){display:block}
 @media(max-width:360px){.clarity-copy b{font-size:10px}.clarity-copy small{font-size:9.5px}.clarity-receipt-side{gap:2px}.clarity-receipt-side b{font-size:13px}.clarity-receipt-side small{font-size:8px}}
 @media(orientation:landscape) and (max-height:520px){.clarity-ribbon{min-height:28px;margin:0}.clarity-ribbon-inner{min-height:28px;padding:3px 6px}.clarity-copy{gap:1px}.clarity-copy b{font-size:10px}.clarity-copy small{font-size:9px}.clarity-close{min-height:20px}}
-@media(prefers-reduced-motion:reduce){.clarity-ribbon-inner,.clarity-copy{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.clarity-ribbon-inner,.clarity-copy,.clarity-receipt,.clarity-receipt>*{animation:none!important;transition:none!important}}
 .clarity-background-info{display:none!important}
 .table-background-seats .clarity-background-info{display:inline!important;color:var(--suits-team-color)!important}
 body.suits-v11 .table-layout .clarity-resolved-divider:has(.medal-toast){flex-direction:column}
