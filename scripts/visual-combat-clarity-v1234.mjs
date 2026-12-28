@@ -8,10 +8,31 @@ const viewportList=[{width:320,height:568},{width:390,height:844},{width:844,hei
 await mkdir('qa-artifacts',{recursive:true});
 let count=0;
 async function assertReveal(page,selector){
- const reveal=await page.locator(selector).evaluate(e=>({height:Math.round(e.getBoundingClientRect().height),animations:e.getAnimations().map(a=>({frames:a.effect.getKeyframes(),duration:a.effect.getTiming().duration}))}));
- const size=Math.min(34,Math.max(1,reveal.height));
- assert.ok(reveal.animations.some(({frames:k,duration})=>duration===670&&k.length===5&&k[0].clipPath.includes(size+'px')&&k.at(-1).clipPath.includes('0px')),'shared gray-square reveal absent: '+selector);
+ const reveal=await page.locator(selector).evaluate(e=>{
+  const height=Math.round(e.getBoundingClientRect().height);
+  const a=e.getAnimations().find(x=>x.effect.getKeyframes().length===13);
+  if(!a)return {height,frames:[],duration:0,samples:[]};
+  const frames=a.effect.getKeyframes(),duration=a.effect.getTiming().duration;
+  // Sample the actual Chromium animation at the held beats and during extension, without adding game delays.
+  a.pause();
+  const samples=[100,280,550,760,950,1150,1450].map(t=>{
+   a.currentTime=t;const c=getComputedStyle(e);return {color:c.backgroundColor,clip:c.clipPath};
+  });
+  for(const animation of e.getAnimations({subtree:true}))animation.finish();
+  return {height,frames,duration,samples};
+ });
+ const size=Math.min(34,Math.max(1,reveal.height)),k=reveal.frames;
+ assert.ok(reveal.duration===1600&&k.length===13&&k[0].clipPath.includes(size+'px')&&k.at(-1).clipPath.includes('0px'),'shared gray-square reveal absent: '+selector);
+ const [initial,first,gap,second,quiet,faction,expanding]=reveal.samples;
+ assert.equal(first.color,second.color,'each flash must reach the same bright gray');
+ assert.equal(initial.color,gap.color,'a dark gap separates flashes');
+ assert.equal(initial.color,quiet.color,'the second flash returns to gray before faction ignition');
+ assert.notEqual(first.color,gap.color,'flashes must be visibly distinct');
+ assert.notEqual(faction.color,first.color,'faction ignition must be distinct from the gray flashes');
+ assert.ok([first,gap,second,quiet,faction].every(x=>x.clip===initial.clip),'square must stay compact through both flashes and faction ignition');
+ assert.notEqual(expanding.clip,initial.clip,'extension must begin only after the faction-colored hold');
 }
+
 try{
  for(const mode of ['solo','training','warfare','tables','tables-ffa'])for(const viewport of viewportList){
   const page=await browser.newPage({viewport,deviceScaleFactor:1});
@@ -23,7 +44,7 @@ try{
   const bar=page.locator('.clarity-ribbon');
   await bar.waitFor({state:'visible'});
   await assertReveal(page,'.clarity-ribbon-inner');
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(50);
   assert.match(await bar.innerText(),/consecutive/i);
   const geometry=await page.evaluate(()=>{
    const b=document.querySelector('.clarity-ribbon').getBoundingClientRect(),cards=[...document.querySelectorAll('#field-0 .card,#field-1 .card')].map(e=>e.getBoundingClientRect());
@@ -37,7 +58,7 @@ try{
   await page.locator('.clarity-close').click();
   await page.evaluate(()=>window.clarityFixture.complete());
   await assertReveal(page,'.clarity-ribbon-inner');
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(50);
   assert.match(await bar.innerText(),/STRAIGHT \+7/);
   assert.equal(await page.locator('#seat-1 .v11-deployed b').innerText(),'25');
   assert.equal(await page.locator('#field-1 .clarity-earned').count(),3);
@@ -47,7 +68,7 @@ try{
   const receipt=page.locator('.clarity-receipt');
   assert.match(await receipt.innerText(),mode==='tables-ffa'?/YOUR ROUND RESULT/:/25/);
   assert.match(await receipt.innerText(),/YOU −1/);
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(50);
   const stored=await receipt.elementHandle();
   await page.evaluate(()=>window.clarityFixture.repaint());
   assert.equal(await receipt.evaluate((e,old)=>e===old,stored),true,'a repaint must reuse the receipt');
@@ -74,5 +95,5 @@ try{
  await reduced.evaluate(()=>window.clarityFixture.resolve());
  assert.equal(await reduced.locator('.clarity-receipt').evaluate(e=>e.getAnimations().length),0);
  await reduced.close();
- console.log('PASS: '+count+' viewport/mode combinations, 75 screenshots, all three reveal states, no-repeat and reduced-motion checks.');
+ console.log('PASS: '+count+' viewport/mode combinations, 75 screenshots, all three reveal states, distinct flash timing, no-repeat and reduced-motion checks.');
 }finally{await browser.close()}
