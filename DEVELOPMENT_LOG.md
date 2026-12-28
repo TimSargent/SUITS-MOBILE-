@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 572**
+**Development commits: 574**
 
 ## Version index
 
@@ -243,6 +243,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-27
 
+- [4d86127c](https://github.com/TimSargent/SUITS-MOBILE-/commit/4d86127c87e1bc41d5ed8378e2ba6a94c7036d4b) — Keep score review and Tables damage report in separately tappable in-flow lanes
+- [9f12d10c](https://github.com/TimSargent/SUITS-MOBILE-/commit/9f12d10cd7b4e7e5f550b7a75dabea5ce011a169) — Polish combat notice queue, mobile hand layout and inline score review
 - [ad2ec113](https://github.com/TimSargent/SUITS-MOBILE-/commit/ad2ec113331fab6e14d28af2770b87ea5c00cd6f) — Preserve player-name text with accessible decorative combat clarity icon
 - [9dd3a82a](https://github.com/TimSargent/SUITS-MOBILE-/commit/9dd3a82a29cd99033713c1f9183364d064d5f5c3) — Fix browser adapter mirror and generated release notes; align regression assertions
 - [e79f932f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e79f932f457486aa6e832fb299f4496e99a764b1) — Release v1.2.34: Combat Clarity labels, fresh assets and full regression gate
