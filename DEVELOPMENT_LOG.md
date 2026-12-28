@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 540**
+**Development commits: 571**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.34 | 2026-12-27 | Release v1.2.34: Combat Clarity labels, fresh assets and full regression gate | [e79f932f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e79f932f457486aa6e832fb299f4496e99a764b1) |
 | 1.2.32 | 2026-12-25 | Release v1.2.32 — Round Announcement Clarity; preserve AI difficulty and gameplay timing | [d029a536](https://github.com/TimSargent/SUITS-MOBILE-/commit/d029a536a82438e5ce2a2350a8f146bcb4a6bf2a) |
 | 1.2.31 | 2026-12-25 | Release v1.2.31 — Veteran Rebalance; moderate STRATOS precision and isolate analytics cohort | [f9557d70](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9557d7083bf71770376c55ac34bf6b4bd0e5389) |
 | 1.2.30 | 2026-12-25 | Release v1.2.30 — A Fair Fight; Recruit default and XP-matched STRATOS | [c97b5706](https://github.com/TimSargent/SUITS-MOBILE-/commit/c97b570629ee35290459f3a4c912241047eb8f59) |
@@ -239,6 +240,40 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-27
+
+- [9dd3a82a](https://github.com/TimSargent/SUITS-MOBILE-/commit/9dd3a82a29cd99033713c1f9183364d064d5f5c3) — Fix browser adapter mirror and generated release notes; align regression assertions
+- [e79f932f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e79f932f457486aa6e832fb299f4496e99a764b1) — Release v1.2.34: Combat Clarity labels, fresh assets and full regression gate
+- [c93c170c](https://github.com/TimSargent/SUITS-MOBILE-/commit/c93c170c64f3232136a0e9b509d455aa70aa78bf) — Verify actual interpolated browser colors on every reveal stage
+- [ca10bb49](https://github.com/TimSargent/SUITS-MOBILE-/commit/ca10bb49c05fefd5de0ad2bfe3d0e2ea4c4a3e80) — Verify smooth 160ms+ fades, separate beats and soft rim glow
+- [e5561341](https://github.com/TimSargent/SUITS-MOBILE-/commit/e5561341af24c4e215e50fdbc7e783f5bc361420) — Replace harsh flashes with eased breathing pulses and a gradual faction ignition
+- [ef21018a](https://github.com/TimSargent/SUITS-MOBILE-/commit/ef21018a4c422ea588c87bfb59f49d4ef881cd88) — Sample actual animation color and shape at each held beat
+- [17517296](https://github.com/TimSargent/SUITS-MOBILE-/commit/175172966f5c96668fc6181d551aba6a65fbc739) — Test distinct flash holds and the 1.6-second reveal cadence
+- [33dee09e](https://github.com/TimSargent/SUITS-MOBILE-/commit/33dee09e96ec3630cec8d42b90ec1f8b58973492) — Slow down two distinct clarity flashes; hold faction square before extending
+- [119c8d05](https://github.com/TimSargent/SUITS-MOBILE-/commit/119c8d051a2fe1dcc8e51aebbc4c2af36fa49c3b) — Require settled round result to remain visible after repaint
+- [119f70f2](https://github.com/TimSargent/SUITS-MOBILE-/commit/119f70f23dba269f41d0db8f7823fb5944bea400) — Keep multi-seat result visible when CP notice refreshes
+- [402f4a9b](https://github.com/TimSargent/SUITS-MOBILE-/commit/402f4a9b019cba0388bc0879d44170c40f1d72ea) — Assert all three reveals, FFA, repaint stability and motion accessibility
+- [3b771fdc](https://github.com/TimSargent/SUITS-MOBILE-/commit/3b771fdc748b8a8e86a8915c0a9d6d9e5d9ccb7c) — Add multi-seat Tables result fixture
+- [c3dab031](https://github.com/TimSargent/SUITS-MOBILE-/commit/c3dab031804ca6f97b0d1e69800dc298b17945eb) — Test shared timing, compact reveal and reduced motion
+- [d3510698](https://github.com/TimSargent/SUITS-MOBILE-/commit/d3510698b38d2ad46f4413a2658609d8c1752dbb) — Style animated results with winning or local faction colors
+- [9affc5ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/9affc5ff4d8ad305207e2500b379f16074a04ffa) — Share one faction-color animation across intel, bonus and round result
+- [be819a07](https://github.com/TimSargent/SUITS-MOBILE-/commit/be819a0727b823fe0df47ae96f1d32a9d8dbf248) — Clean visual QA fixture typography and UTF-8 labels (test only)
+- [0e652c3a](https://github.com/TimSargent/SUITS-MOBILE-/commit/0e652c3af4c975084e3668cd08222f0dacec1bb9) — Regression: missing swarm flag must retain normal public rank values
+- [22b24f04](https://github.com/TimSargent/SUITS-MOBILE-/commit/22b24f0495d4ee470d76ea1caaef52fcae6711ca) — Fix absent swarm flag in legacy multiplayer public subtotal
+- [e450877f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e450877f754e2b4cff4761815814070366ebbc0b) — Add combat clarity test: .github/workflows/combat-clarity-qa.yml
+- [6d7b5de2](https://github.com/TimSargent/SUITS-MOBILE-/commit/6d7b5de2005f0d900e66616762a13cc280f9588d) — Integrate combat clarity test: supabase/functions/suits-pvp/tables-engine.mjs
+- [a396dc8b](https://github.com/TimSargent/SUITS-MOBILE-/commit/a396dc8b2d018660174d677d8d97e1c79c1992a5) — Integrate combat clarity test: supabase/functions/suits-pvp/pvp-core-adapter-v1115.mjs
+- [f3c2d091](https://github.com/TimSargent/SUITS-MOBILE-/commit/f3c2d091006b1969c4229cc986f6c12e3bb4b8f7) — Integrate combat clarity test: release-cache-v1213.test.mjs
+- [e0bb1371](https://github.com/TimSargent/SUITS-MOBILE-/commit/e0bb1371b17d091a4ccfc8099a478ae6a56bd87c) — Integrate combat clarity test: tables-battlefield.mjs
+- [c3378d83](https://github.com/TimSargent/SUITS-MOBILE-/commit/c3378d837053eb1383888814337917dc82cce211) — Integrate combat clarity test: tables-lab.html
+- [c541b2ac](https://github.com/TimSargent/SUITS-MOBILE-/commit/c541b2ac2361e2d1cb67ad15aecbaf6d96127952) — Integrate combat clarity test: multiplayer-v100.html
+- [1d93f737](https://github.com/TimSargent/SUITS-MOBILE-/commit/1d93f7372c62f1ba9470ef6643255822b75c1bee) — Integrate combat clarity test: accounts-v070.html
+- [c8258a69](https://github.com/TimSargent/SUITS-MOBILE-/commit/c8258a69ce2faf48defd4ce4e31b5846817d168e) — Add combat clarity test: scripts/visual-combat-clarity-v1234.mjs
+- [6c54dc1d](https://github.com/TimSargent/SUITS-MOBILE-/commit/6c54dc1d9600497b7da76df8e3af8b06d8fe52bf) — Add combat clarity test: scripts/clarity-visual-fixture.html
+- [5233e499](https://github.com/TimSargent/SUITS-MOBILE-/commit/5233e4997ae55b3aca8a8411da4b364eba7844c8) — Add combat clarity test: combat-clarity-v1234.test.mjs
+- [56a0c701](https://github.com/TimSargent/SUITS-MOBILE-/commit/56a0c7013ba6692760621565d5e27f85e1792cff) — Add combat clarity test: combat-clarity-v1234.css
+- [1a3cf906](https://github.com/TimSargent/SUITS-MOBILE-/commit/1a3cf906901780626c67bdf8a803c6187014a0ee) — Add combat clarity test: combat-clarity-v1234.mjs
 
 ### 2026-12-25
 

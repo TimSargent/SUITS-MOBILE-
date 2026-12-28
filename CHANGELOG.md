@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.34 — Combat Clarity (2026-12-27)
+
+- Tap a faction name to inspect its passive bonus before making a tactical decision. Revealed qualifying cards are highlighted as faction score is earned.
+- Round results show authoritative score breakdowns and damage in Career, Competitive, Warfare, training and Tables. Unrevealed multiplayer information stays hidden.
+- Faction information, bonus activity and round results use the same smooth two-pulse, faction-colored reveal. Combat rules, difficulty, CP prices and turn timers are unchanged.
+
 ## v1.2.32 — Round Announcement Clarity (2026-12-25)
 
 - Round titles and CP ability announcements no longer overlap. The round title appears first, followed by queued ability feedback.
