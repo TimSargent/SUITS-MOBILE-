@@ -1,3 +1,4 @@
+import {tablesClarityModel,syncCombatClarity,clearCombatClarity} from './combat-clarity-v1234.mjs';
 import {syncPlatformBattle,destroyPlatformBattle} from './platform-battlefield-v1223.mjs?v=1224';
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {humanCard,deckForFaction} from './diamonds-collector-v1165.mjs?v=1201';
@@ -179,7 +180,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   }
   // All attacks remain auditable, including blocked attacks and damage absorbed by fog.
   const details=el('details','table-damage-report'),summary=el('summary','','ENGAGEMENT '+r.round+' · DAMAGE REPORT'+(r.warp?' · LOW SCORE WINS':'')),list=el('div','table-reveal-list');details.append(summary,list);debrief.replaceChildren(details);
-  for(const p of r.players.filter(p=>Object.hasOwn(r.scores,p.id))){const row=el('div','table-debrief-row'),who=el('b','',name(p.id)),score=el('span','',r.scores[p.id]+' SCORE'),damage=el('span','',r.damage[p.id]?'−'+r.damage[p.id]+' HP':'0 HP LOST');who.style.color=factionColor(m.players.find(x=>x.id===p.id).faction);row.append(who,score,damage);list.append(row)}
+  for(const p of r.players.filter(p=>Object.hasOwn(r.scores,p.id))){const row=el('div','table-debrief-row'),who=el('b','',name(p.id)),score=el('span','',r.scores[p.id]+' SCORE'+(r.scoreDetails?.[p.id]?' · '+r.scoreDetails[p.id].base+' cards + '+r.scoreDetails[p.id].faction+' faction + '+r.scoreDetails[p.id].upgrade+' CP':'')),damage=el('span','',r.damage[p.id]?'−'+r.damage[p.id]+' HP':'0 HP LOST');who.style.color=factionColor(m.players.find(x=>x.id===p.id).faction);row.append(who,score,damage);list.append(row)}
   for(const a of r.attacks)list.append(el('small','',name(a.from)+' → '+name(a.to)+' · '+a.damage+' raw damage'));
   debrief.hidden=false;
  }
@@ -254,6 +255,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   intelSummary.hidden=!inlineIntel;
   if(inlineIntel)abilityNotice.append(intelSummary);else intelSummary.remove();
   if(m.result)showResult(m);
+  if(m.phase!=='finished'){const clarity=tablesClarityModel(m,s.me,m.id??s.room.id??s.room.code);syncCombatClarity(board,clarity,{host:abilityNotice,seat:id=>({stat:players.get(id)?.meta,field:players.get(id)?.field}),divider:board.dataset.unified==='true'?divider:null,motion});}else clearCombatClarity(board);
   const scopeId=m.id??s.room.id??s.room.code;actionQueue.phase(scopeId+':'+m.round,m.phase);actionQueue.enqueue(scopeId+':'+m.round,collectPublicActions(scopeId,m.round,m.cpStatuses??[]));
   const inspectionRows=m.players.flatMap(p=>p.played.flatMap((r,k)=>{
    const element=players.get(p.id)?.slots[k]?.querySelector('.card');const swapped=(m.abilityEvents||[]).some(e=>e.kind==='infiltration'&&e.round===m.round&&(e.actor===p.id||e.target===p.id));
