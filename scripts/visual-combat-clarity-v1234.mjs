@@ -13,9 +13,9 @@ async function assertReveal(page,selector){
   const a=e.getAnimations().find(x=>x.effect.getKeyframes().length===13);
   if(!a)return {height,frames:[],duration:0,samples:[]};
   const frames=a.effect.getKeyframes(),duration=a.effect.getTiming().duration;
-  // Sample the actual Chromium animation at the held beats and during extension, without adding game delays.
+  // Sample the actual Chromium animation at intermediate fades, held beats and during extension, without adding game delays.
   a.pause();
-  const samples=[100,280,550,760,950,1150,1450].map(t=>{
+  const samples=[50,145,250,365,500,620,720,840,960,1075,1190,1450].map(t=>{
    a.currentTime=t;const c=getComputedStyle(e);return {color:c.backgroundColor,clip:c.clipPath};
   });
   for(const animation of e.getAnimations({subtree:true}))animation.finish();
@@ -23,13 +23,19 @@ async function assertReveal(page,selector){
  });
  const size=Math.min(34,Math.max(1,reveal.height)),k=reveal.frames;
  assert.ok(reveal.duration===1600&&k.length===13&&k[0].clipPath.includes(size+'px')&&k.at(-1).clipPath.includes('0px'),'shared gray-square reveal absent: '+selector);
- const [initial,first,gap,second,quiet,faction,expanding]=reveal.samples;
- assert.equal(first.color,second.color,'each flash must reach the same bright gray');
- assert.equal(initial.color,gap.color,'a dark gap separates flashes');
- assert.equal(initial.color,quiet.color,'the second flash returns to gray before faction ignition');
- assert.notEqual(first.color,gap.color,'flashes must be visibly distinct');
- assert.notEqual(faction.color,first.color,'faction ignition must be distinct from the gray flashes');
- assert.ok([first,gap,second,quiet,faction].every(x=>x.clip===initial.clip),'square must stay compact through both flashes and faction ignition');
+ const [initial,fadeIn1,first,fadeOut1,gap,fadeIn2,second,fadeOut2,quiet,ignition,faction,expanding]=reveal.samples;
+ assert.equal(first.color,second.color,'each pulse reaches the same gentle gray glow');
+ assert.equal(initial.color,gap.color,'a quiet gap separates the pulses');
+ assert.equal(initial.color,quiet.color,'second pulse returns to gray before faction ignition');
+ assert.notEqual(first.color,gap.color,'pulses must be visibly distinct');
+ for(const phase of [fadeIn1,fadeOut1,fadeIn2,fadeOut2]){
+  assert.notEqual(phase.color,initial.color,'fade must interpolate rather than snap from gray');
+  assert.notEqual(phase.color,first.color,'fade must interpolate rather than snap to the glow');
+ }
+ assert.notEqual(faction.color,first.color,'faction ignition must be distinct from the neutral pulses');
+ assert.notEqual(ignition.color,quiet.color,'faction ignition fades in');
+ assert.notEqual(ignition.color,faction.color,'faction ignition must interpolate to full color');
+ assert.ok(reveal.samples.slice(0,-1).every(x=>x.clip===initial.clip),'square must stay compact through the pulses and ignition');
  assert.notEqual(expanding.clip,initial.clip,'extension must begin only after the faction-colored hold');
 }
 
@@ -95,5 +101,5 @@ try{
  await reduced.evaluate(()=>window.clarityFixture.resolve());
  assert.equal(await reduced.locator('.clarity-receipt').evaluate(e=>e.getAnimations().length),0);
  await reduced.close();
- console.log('PASS: '+count+' viewport/mode combinations, 75 screenshots, all three reveal states, distinct flash timing, no-repeat and reduced-motion checks.');
+ console.log('PASS: '+count+' viewport/mode combinations, 75 screenshots, all three reveal states, smooth pulse timing, no-repeat and reduced-motion checks.');
 }finally{await browser.close()}
