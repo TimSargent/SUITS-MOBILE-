@@ -101,8 +101,34 @@ export function tablesClarityModel(m,viewer,scope){
 }
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const states=new WeakMap();
-function state(root){let st=states.get(root);if(!st){st={scope:null,previous:new Map(),selected:null,active:null,bar:null,model:null,host:null};states.set(root,st)}return st;}
-export function clearCombatClarity(root){const st=states.get(root);st?.bar?.remove();root?.classList.remove('clarity-resolving');states.delete(root)}
+function state(root){let st=states.get(root);if(!st){st={scope:null,previous:new Map(),selected:null,active:null,bar:null,model:null,host:null,receipt:null,receiptKey:null,receiptHost:null,receiptFallback:[]};states.set(root,st)}return st;}
+function removeReceipt(st){
+ if(!st)return;
+ st.receipt?.remove();
+ if(st.receiptHost?.classList.contains('clarity-resolved-divider')){
+  st.receiptHost.classList.remove('clarity-resolved-divider');
+  if(!st.receiptHost.childNodes.length)st.receiptHost.append(...st.receiptFallback);
+ }
+ st.receipt=null;st.receiptKey=null;st.receiptHost=null;st.receiptFallback=[];
+}
+export function clearCombatClarity(root){const st=states.get(root);st?.bar?.remove();removeReceipt(st);root?.classList.remove('clarity-resolving');states.delete(root)}
+// All three surfaces use the same non-blocking gray-square, flash, faction-color and text reveal.
+export function revealCombatClarity(inner,content,motion=()=>true){
+ if(!inner||!motion()||typeof inner.animate!=='function'||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
+ for(const node of [inner,...content])node.getAnimations?.().forEach(a=>a.cancel());
+ // Measure the already allocated height: the compact receipt can be shorter than the info bar.
+ const size=Math.min(34,Math.max(1,Math.round(inner.getBoundingClientRect().height)));
+ const square='inset(0 calc(100% - '+size+'px) 0 0 round 7px)';
+ inner.animate([
+  {clipPath:square,background:'#393b41',filter:'brightness(1)',offset:0},
+  {clipPath:square,background:'#686a70',filter:'brightness(1.3)',offset:.13},
+  {clipPath:square,background:'#35373c',filter:'brightness(.8)',offset:.26},
+  {clipPath:square,background:'var(--clarity-color)',filter:'brightness(1.2)',offset:.42},
+  {clipPath:'inset(0 0 0 0 round 7px)',background:'color-mix(in srgb, var(--clarity-color) 15%, #161719)',filter:'brightness(1)',offset:1}
+ ],{duration:670,easing:'ease-out'});
+ for(const node of content)node.animate?.([{opacity:0,offset:0},{opacity:0,offset:.56},{opacity:1,offset:1}],{duration:670,easing:'ease-out'});
+ return true;
+}
 function buttonFor(side,st,render,extra=''){
  const b=el('button','clarity-faction-button '+extra);b.type='button';b.setAttribute('aria-label','Inspect '+side.name+' faction bonus');b.setAttribute('aria-expanded',String(st.selected===side.id));
  b.onclick=e=>{e.stopPropagation();st.selected=st.selected===side.id?null:side.id;st.active=null;render(st.selected!==null)};
@@ -112,7 +138,7 @@ function receiptText(side){return num(side.points)&&num(side.other)?side.base+(s
 export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion=()=>true}={}){
  if(!root||!model)return;
  const st=state(root),newScope=st.scope!==model.scope;root.classList.toggle('clarity-resolving',model.resolved);
- if(newScope){st.scope=model.scope;st.previous.clear();st.selected=null;st.active=null;st.bar?.remove();st.bar=null}
+ if(newScope){st.scope=model.scope;st.previous.clear();st.selected=null;st.active=null;st.bar?.remove();st.bar=null;removeReceipt(st)}
  st.model=model;st.host=host??root;
  const show=()=>{const a=model.sides.find(x=>x.id===st.selected);return a?{side:a,title:a.name.toUpperCase()+' · FACTION BONUS',detail:a.rule}:st.active};
  const render=(animate=false)=>{
@@ -131,18 +157,7 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
    if(before)before.before(st.bar);else st.host.append(st.bar);
   }
   if(st.host.hidden)st.host.hidden=false;
-  if(animate&&motion()&&typeof inner.animate==='function'){
-   inner.getAnimations?.().forEach(a=>a.cancel());
-   // Reserved outer row never changes width/height; only the inner color and clip animate.
-   inner.animate([
-    {clipPath:'inset(0 calc(100% - 34px) 0 0 round 7px)',background:'#393b41',filter:'brightness(1)',offset:0},
-    {clipPath:'inset(0 calc(100% - 34px) 0 0 round 7px)',background:'#686a70',filter:'brightness(1.3)',offset:.13},
-    {clipPath:'inset(0 calc(100% - 34px) 0 0 round 7px)',background:'#35373c',filter:'brightness(.8)',offset:.26},
-    {clipPath:'inset(0 calc(100% - 34px) 0 0 round 7px)',background:'var(--clarity-color)',filter:'brightness(1.2)',offset:.42},
-    {clipPath:'inset(0 0 0 0 round 7px)',background:'color-mix(in srgb, var(--clarity-color) 15%, #161719)',filter:'brightness(1)',offset:1}
-   ],{duration:670,easing:'ease-out'});
-   copy.animate([{opacity:0,offset:0},{opacity:0,offset:.56},{opacity:1,offset:1}],{duration:670,easing:'ease-out'});
-  }
+  if(animate)revealCombatClarity(inner,[copy],motion);
   for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded',String(b.dataset.claritySide===String(st.selected)));
  };
  let changed=false;const activeEvents=[];
@@ -168,15 +183,37 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
  }
  if(activeEvents.length){const side=activeEvents.at(-1);st.active={side,...side.event};}
  if(newScope&&model.intro&&!activeEvents.length&&model.sides.length>1){const side=model.sides.find(x=>x.id===model.opponent);if(side)st.active={side,title:side.name.toUpperCase()+' · FACTION BONUS',detail:side.rule};}
- // When both sides are visible, use the already reserved center divider. For FFA show per-seat results, never an invented duel.
- if(model.resolved&&divider&&model.opponent!=null){
-  const a=model.sides.find(x=>x.id===model.own),b=model.sides.find(x=>x.id===model.opponent);
-  if(a&&b&&a.resolved&&b.resolved){
-   const wrap=el('div','clarity-receipt');const makeSide=x=>{const n=el('span','clarity-receipt-side');n.style.color=factionColor(x.faction);n.append(el('b','',String(x.total)),el('small','',receiptText(x)));return n;};
-   const damage=el('span','clarity-receipt-damage',[a.damage?('YOU −'+a.damage):'',b.damage?('ENEMY −'+b.damage):''].filter(Boolean).join(' · ')||'NO DAMAGE');
+ // Resolve in the existing center divider, or show the local receipt in a multi-seat Tables notice.
+ // A receipt is keyed to the actual result and reused across repaints; it never starts a new gameplay timer.
+ const a=model.sides.find(x=>x.id===model.own),b=model.sides.find(x=>x.id===model.opponent);
+ const duel=!!(divider&&a?.resolved&&b?.resolved),resultHost=duel?divider:st.host;
+ if(model.resolved&&a?.resolved){
+  const key=JSON.stringify([model.scope,duel,model.warp,a.total,a.base,a.points,a.other,a.damage,b?.total,b?.base,b?.points,b?.other,b?.damage]);
+  const fresh=key!==st.receiptKey||!st.receipt;
+  if(fresh){
+   removeReceipt(st);
+   const wrap=el('div','clarity-receipt'+(duel?'':' clarity-receipt-own'));wrap.setAttribute('role','status');wrap.setAttribute('aria-label','Round result');
+   const winner=duel&&a.total!==b.total&&((a.total<b.total)!==model.warp)?b:a;
+   wrap.style.setProperty('--clarity-color',factionColor(winner.faction));
+   const makeSide=x=>{const n=el('span','clarity-receipt-side');n.style.color=factionColor(x.faction);n.append(el('b','',String(x.total)),el('small','',receiptText(x)));return n;};
+   const damage=el('span','clarity-receipt-damage',[a.damage?('YOU −'+a.damage):'',duel&&b.damage?('ENEMY −'+b.damage):''].filter(Boolean).join(' · ')||'NO DAMAGE');
    if(model.warp)damage.prepend(el('small','','LOW SCORE WINS · '));
-   wrap.append(makeSide(b),damage,makeSide(a));const medals=divider.querySelector('.medal-toast');divider.replaceChildren(wrap);if(medals)divider.append(medals);divider.classList.add('clarity-resolved-divider');
+   if(duel)wrap.append(makeSide(b),damage,makeSide(a));else wrap.append(el('span','clarity-receipt-label','YOUR ROUND RESULT'),makeSide(a),damage);
+   st.receipt=wrap;st.receiptKey=key;
   }
- }
- render(changed||newScope);
+  if(st.receipt.parentElement!==resultHost){
+   st.receiptHost=resultHost;
+   if(duel){
+    const medals=resultHost.querySelector('.medal-toast');
+    st.receiptFallback=[...resultHost.childNodes].filter(n=>n!==medals&&n!==st.receipt);
+    resultHost.replaceChildren(st.receipt);if(medals)resultHost.append(medals);
+    resultHost.classList.add('clarity-resolved-divider');
+   }else{
+    st.receiptFallback=[];resultHost.append(st.receipt);
+    if(resultHost.hidden)resultHost.hidden=false;
+   }
+  }
+  if(fresh)revealCombatClarity(st.receipt,[...st.receipt.children],motion);
+ }else if(st.receipt)removeReceipt(st);
+ render((changed||newScope)&&!model.resolved);
 }
