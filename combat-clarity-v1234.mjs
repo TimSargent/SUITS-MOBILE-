@@ -50,7 +50,7 @@ const effectTitle=f=>({'Diamonds':'LOWER OPENING RANK','Verd':'ASCENDING PAIRS',
 function publicBase(p,mode){
  const a=rankList(p);
  if(mode==='tables')return sum(p.cardValues??a.map(r=>r>=20000?r-20000:modifiedValue(r,value)));
- if(mode==='online')return sum(a.map((r,k)=>p.fieldValues?.[k]??(value(r)+Number(p.swarmActive&&printed(r)===DRONE))));
+ if(mode==='online')return sum(a.map((r,k)=>p.fieldValues?.[k]??(value(r)+Number(Boolean(p.swarmActive)&&printed(r)===DRONE))));
  return sum(a.map((r,k)=>deployedValue(p,r,k)));
 }
 // A legacy response without a bonus projection remains usable; do not infer unrevealed target or biomass.
