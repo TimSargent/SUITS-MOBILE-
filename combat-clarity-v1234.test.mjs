@@ -69,17 +69,26 @@ test('legacy online projection safely avoids guessing extended straight or evolu
  assert.equal(publicClaritySide(p('Afton Down',[5,6,7,8]),p('Verd',[]),{mode:'online',cfg:{aftonStraight:true}}).points,null);
  assert.equal(publicClaritySide(p('Alien Collective',[106,106],{alienTier:'invasion'}),null,{mode:'online'}).points,null);
 });
-test('all clarity surfaces share the 670ms gray-to-faction animation and support compact receipts and reduced motion',()=>{
+test('all clarity surfaces share the 1600ms two-flash gray-to-faction animation and support compact receipts and reduced motion',()=>{
  const calls=[];
  const node=height=>({getBoundingClientRect:()=>({height}),getAnimations:()=>[],animate:(frames,opts)=>calls.push({frames,opts})});
  const ribbon=node(37),receipt=node(25),text=node(12);
  assert.equal(revealCombatClarity(ribbon,[text]),true);assert.equal(revealCombatClarity(receipt,[text]),true);
  assert.equal(calls.length,4);
  for(const i of [0,2]){
-  assert.equal(calls[i].opts.duration,670);
-  assert.deepEqual(calls[i].frames.map(f=>f.offset),[0,.13,.26,.42,1]);
+  assert.equal(calls[i].opts.duration,1600);
+  const frames=calls[i].frames;
+  assert.deepEqual(frames.map(f=>f.offset),[0,.10,.125,.2375,.275,.3875,.425,.525,.5625,.625,.6625,.7875,1]);
+  assert.equal(calls[i].opts.easing,'linear');
+  assert.equal(frames[2].background,frames[3].background);assert.equal(frames[6].background,frames[7].background);
+  assert.equal(frames[2].background,frames[6].background);assert.notEqual(frames[2].background,frames[4].background);
+  assert.ok((frames[3].offset-frames[2].offset)*1600>=170);
+  assert.ok((frames[7].offset-frames[6].offset)*1600>=150);
+  assert.ok((frames[5].offset-frames[4].offset)*1600>=170);
+  assert.ok((frames[11].offset-frames[10].offset)*1600>=190);
+  assert.ok(frames.slice(0,-1).every(f=>f.clipPath===frames[0].clipPath));
   assert.equal(calls[i].frames[0].background,'#393b41');
-  assert.equal(calls[i].frames[3].background,'var(--clarity-color)');
+  assert.equal(calls[i].frames[10].background,'var(--clarity-color)');
   assert.equal(calls[i+1].frames[0].opacity,0);assert.equal(calls[i+1].frames.at(-1).opacity,1);
  }
  assert.match(calls[0].frames[0].clipPath,/34px/);assert.match(calls[2].frames[0].clipPath,/25px/);
@@ -91,5 +100,5 @@ test('all active game-mode integrations use shared UI and animation; core scorin
  }
  const s=readFileSync(new URL('accounts-v070.html',import.meta.url),'utf8');assert.match(s,/scope:'basic-training-'\+epoch/);
  const css=readFileSync(new URL('combat-clarity-v1234.css',import.meta.url),'utf8');assert.match(css,/prefers-reduced-motion/);assert.match(css,/outline-offset:-2px/);
- const module=readFileSync(new URL('combat-clarity-v1234.mjs',import.meta.url),'utf8');assert.doesNotMatch(module,/setTimeout|setInterval|requestAnimationFrame/);assert.match(module,/duration:670/);
+ const module=readFileSync(new URL('combat-clarity-v1234.mjs',import.meta.url),'utf8');assert.doesNotMatch(module,/setTimeout|setInterval|requestAnimationFrame/);assert.match(module,/duration:1600/);
 });
