@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 571**
+**Development commits: 572**
 
 ## Version index
 
@@ -243,6 +243,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-27
 
+- [ad2ec113](https://github.com/TimSargent/SUITS-MOBILE-/commit/ad2ec113331fab6e14d28af2770b87ea5c00cd6f) — Preserve player-name text with accessible decorative combat clarity icon
 - [9dd3a82a](https://github.com/TimSargent/SUITS-MOBILE-/commit/9dd3a82a29cd99033713c1f9183364d064d5f5c3) — Fix browser adapter mirror and generated release notes; align regression assertions
 - [e79f932f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e79f932f457486aa6e832fb299f4496e99a764b1) — Release v1.2.34: Combat Clarity labels, fresh assets and full regression gate
 - [c93c170c](https://github.com/TimSargent/SUITS-MOBILE-/commit/c93c170c64f3232136a0e9b509d455aa70aa78bf) — Verify actual interpolated browser colors on every reveal stage
