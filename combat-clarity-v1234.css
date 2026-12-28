@@ -78,3 +78,9 @@ body.suits-v11 .table-battle .duel-layout .arena .table-round-debrief[hidden]{di
  }
 }
 @media(max-width:360px){.clarity-receipt{gap:3px;padding:3px}.clarity-receipt-total>b{font-size:15px}.clarity-receipt-total>small{font-size:7.5px}.clarity-receipt-math{font-size:8px}.clarity-receipt-damage{padding:0 2px;font-size:9px}}
+
+/* Expanded Tables results stay in the scrollable status rail, not on a card. */
+body.suits-v11 .table-battle>.combat-ability-alerts>.table-round-debrief{position:relative;inset:auto;z-index:auto;max-height:none;overflow:visible;box-shadow:none;width:100%;flex:none}
+
+/* Round review actions have their own footer row: never overlap a card, even on a 320×568 phone. */
+:is(#game,#board)>.clarity-resolve-actions{flex:0 0 auto;margin:2px 0;padding-block-end:max(2px,env(safe-area-inset-bottom,0px));min-height:28px}

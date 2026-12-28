@@ -114,7 +114,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    if(hand.parentElement!==handPanel)handPanel.append(hand);
    if(duelArena.parentElement!==duel)duel.insertBefore(duelArena,a.meta);
    if(handPanel.parentElement!==duel)duel.append(handPanel);
-   if(debrief.parentElement!==divider)divider.append(debrief);
+   // The optional report belongs to the shared status lane, not a card row.
    txt(enemyHeader.querySelector('h2'),nextFocus?screenName(op.id):'Enemy deployment');txt(enemyHidden,nextFocus?'TARGET LOCKED':Number.isInteger(op.handCount)?op.handCount+' cards hidden':op.cardsLeft+' cards remaining');
    const prompt=alerts.find(x=>x.prompt)?.prompt||'';txt(handTitle,(prompt.startsWith('DEPLOY A DIFFERENT')?'DEPLOY A DIFFERENT CARD':prompt||'Your hand')+' · '+m.ownHand.length+' cards');handTitle.classList.toggle('combat-ability-action',!!prompt);
    for(const [seat,p] of [[a,me],[b,op]]){seat.field.style.setProperty('--v11-count',seat.slots.length);seat.meta.querySelector('.v11-advice')?.removeAttribute('hidden')}
@@ -138,7 +138,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
    opponents.dataset.count=String(showOpp.length-(nextFocus?1:0));
    txt(focusTitle,nextFocus?'TARGET LOCKED · '+screenName(nextFocus):'');
    if(hand.parentElement!==board)board.insertBefore(hand,duel);
-   if(debrief.parentElement!==arena)arena.append(debrief);
+   // Keep the report out of both focused and multi-seat arenas.
   }
   focusedId=nextFocus;
   if(changed&&motion()&&moving?.animate&&from?.width&&from?.height&&!useDuel){
@@ -256,6 +256,7 @@ export function mountTableBattlefield(root,{rankName=name=>name,send,clock,fogTe
   if(inlineIntel)abilityNotice.append(intelSummary);else intelSummary.remove();
   if(m.result)showResult(m);
   if(m.phase!=='finished'){const clarity=tablesClarityModel(m,s.me,m.id??s.room.id??s.room.code);syncCombatClarity(board,clarity,{host:abilityNotice,seat:id=>({stat:players.get(id)?.meta,field:players.get(id)?.field}),divider:board.dataset.unified==='true'?divider:null,motion});}else clearCombatClarity(board);
+  if(['reveal','finished'].includes(m.phase)&&m.result&&!debrief.hidden){if(debrief.parentElement!==abilityNotice)abilityNotice.append(debrief);abilityNotice.hidden=false;}
   const scopeId=m.id??s.room.id??s.room.code;actionQueue.phase(scopeId+':'+m.round,m.phase);actionQueue.enqueue(scopeId+':'+m.round,collectPublicActions(scopeId,m.round,m.cpStatuses??[]));
   const inspectionRows=m.players.flatMap(p=>p.played.flatMap((r,k)=>{
    const element=players.get(p.id)?.slots[k]?.querySelector('.card');const swapped=(m.abilityEvents||[]).some(e=>e.kind==='infiltration'&&e.round===m.round&&(e.actor===p.id||e.target===p.id));

@@ -124,7 +124,7 @@ function noticeHost(root,st){
 }
 function renderNotice(root,st,data,animate=false){
  if(!st.model||!data||st.queue?.blocked){
-  st.bar?.remove();st.bar=null;st.noticeHost?.remove();if(st.host?.classList.contains('combat-ability-alerts')&&!st.host.dataset.markup&&!st.receipt)st.host.hidden=true;for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded','false');return;
+  st.bar?.remove();st.bar=null;st.noticeHost?.remove();if(st.host?.classList.contains('combat-ability-alerts')&&!st.host.dataset.markup&&!st.receipt&&!st.host.querySelector('.table-round-debrief:not([hidden])'))st.host.hidden=true;for(const b of root.querySelectorAll('.clarity-faction-button'))b.setAttribute('aria-expanded','false');return;
  }
  const lane=noticeHost(root,st);
  if(!st.bar){
@@ -256,7 +256,7 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
   // Tables refreshes its CP notice visibility every snapshot; keep a settled receipt visible.
   if(!duel&&resultHost.hidden)resultHost.hidden=false;
   if(fresh)revealCombatClarity(st.receipt,[...st.receipt.children],motion);
-  if(st.controls&&st.controls.parentElement!==resultHost)resultHost.append(st.controls);
+  if(st.controls&&st.controls.parentElement!==root)root.append(st.controls);
  }else if(st.receipt)removeReceipt(st);
  render();
 }
@@ -266,6 +266,6 @@ export function mountClarityResolveControls(root,{details,proceed,label='Continu
  const st=states.get(root);if(!st?.receiptHost)return false;
  if(!st.controls){const row=el('div','clarity-resolve-actions'),view=el('button','','Score details'),next=el('button','primary','Continue'),note=el('small','clarity-resolve-status');view.type=next.type='button';row.append(view,next,note);st.controls=row;}
  const [view,next,note]=st.controls.children;view.onclick=details;next.onclick=proceed;next.disabled=disabled;next.textContent=label;note.textContent=status;note.hidden=!status;
- if(st.controls.parentElement!==st.receiptHost)st.receiptHost.append(st.controls);
+ if(st.controls.parentElement!==root)root.append(st.controls);
  return true;
 }

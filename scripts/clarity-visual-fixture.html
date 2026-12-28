@@ -27,6 +27,7 @@ function repaint(){
  const s={round:3,cfg:rule,players:factions.map((f,i)=>({faction:f,played:ranks[i]}))};
  const r=resolved?{scores:[24,25],details:[{base:24,faction:0,total:24},{base:18,faction:7,total:25}],damage:[1,0]}:null;
  root.innerHTML='<div class="fixture-cp">SYSTEMS SABOTAGE · ACTIVATED</div><div class="table-layout">'+stat(factions[1],1)+'<div class="panel arena"><h2>ENEMY DEPLOYMENT</h2>'+cardRow(1,ranks[1])+'<div class="arena-divider v11-intel-rail">ENGAGEMENT</div><h2>YOUR DEPLOYMENT</h2>'+cardRow(0,ranks[0])+'</div>'+stat(factions[0],0)+'<div class="panel hand"><h2>YOUR HAND</h2><div class="cards">'+humanCard(10,'Boffin')+humanCard(11,'Boffin')+humanCard(13,'Boffin')+'</div></div></div>';
+ if(params.has('bounded')&&resolved)root.querySelector('.hand')?.remove();
  layoutBattle(root);
  let model=duelClarityModel(s,{scope:mode,online:mode==='warfare',result:r});
  if(mode==='tables'||mode==='tables-ffa'){

@@ -116,6 +116,7 @@ try{
   await page.screenshot({path:'qa-artifacts/polish-'+viewport.width+'-queued.png'});
   await page.evaluate(()=>{clarityFixture.resolve();clarityFixture.controls()});
   await assertReveal(page,'.clarity-receipt');
+  const footer=await page.locator('.clarity-resolve-actions').boundingBox();assert.ok(footer&&footer.y>=0&&footer.y+footer.height<=viewport.height+1,'round review buttons fit the viewport');
   await page.getByRole('button',{name:'Score details',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-details'),'open');
   await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-proceeded'),'yes');
   assert.deepEqual(errors,[]);await page.screenshot({path:'qa-artifacts/polish-'+viewport.width+'-result.png'});await page.close();
