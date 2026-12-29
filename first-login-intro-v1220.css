@@ -77,6 +77,12 @@ html:has(#suits-intro[open]){overflow:hidden;overscroll-behavior:none}
 #suits-intro[data-step="5"] .intro-command .intro-solo-card .card{--intro-card-w:min(25vw,96px)}
 #suits-intro[data-step="5"] .intro-copy{margin-top:12px;line-height:1.4}
 #suits-intro[data-step="5"] .intro-copy.intro-copy-muted{margin-top:10px}
+#suits-intro[data-step="5"] h2{margin-bottom:10px}
+#suits-intro[data-step="5"] .intro-command{padding:8px}
+#suits-intro[data-step="5"] .intro-command .intro-legend{margin-top:5px}
+#suits-intro[data-step="5"] .intro-ability{gap:5px}
+#suits-intro[data-step="5"] .intro-ability>div{padding:7px}
+#suits-intro[data-step="5"] .intro-ability-demo{padding-block:7px}
 #suits-intro .intro-ability{display:grid;gap:8px}
 #suits-intro .intro-ability>small{text-transform:uppercase;font-size:9px;font-weight:700;color:#a8abb0}
 #suits-intro .intro-ability>div{padding:10px;border:1px solid #547564;background:#26312c;border-radius:9px}
