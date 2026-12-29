@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.37 — Command Points Clarity (2026-12-29)
+
+- Command Points explanations are consistent across the Rules, Training Academy, onboarding and Tables, including the normal 5 CP award and when equipped abilities take effect.
+- The guided basic drill explains standard CP income after the lesson; Tables correctly describes Crystalline's universal abilities. The onboarding and compact training layouts remain readable.
+- Combat rules, CP costs, difficulty, progression and collectible card statistics are unchanged.
+
 ## v1.2.36 — Card Legacy Identity (2026-12-28)
 
 - Card Legacy records exact serialized cards across every collectible faction in Career, Competitive, custom HP practice, Warfare and Tables. Repeated Alien Collective units and growing Crystalline cards retain their individual identities.
