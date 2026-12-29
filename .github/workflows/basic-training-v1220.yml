@@ -1,7 +1,7 @@
 name: Basic training playtest
 on:
   push:
-    branches: [guided-basic-training-v1220]
+    branches: [guided-basic-training-v1220, command-points-copy-test]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test basic-training-v1220.test.mjs first-login-intro-v1220.test.mjs
+      - run: node --test basic-training-v1220.test.mjs first-login-intro-v1220.test.mjs command-points-copy.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node basic-training-v1220.browser.mjs

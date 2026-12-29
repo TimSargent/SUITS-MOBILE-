@@ -73,7 +73,10 @@ html:has(#suits-intro[open]){overflow:hidden;overscroll-behavior:none}
 #suits-intro .intro-flow>div:nth-child(2) h3{color:#a8e8bf}
 #suits-intro .intro-flow h3{font-size:clamp(12px,4.25vw,17px)}
 #suits-intro .intro-flow p{margin:4px 0 0;font-size:11px;color:#a8abb0}
-#suits-intro .intro-command .intro-split{margin-top:12px}
+#suits-intro .intro-command .intro-split{margin-top:8px}
+#suits-intro[data-step="5"] .intro-command .intro-solo-card .card{--intro-card-w:min(25vw,96px)}
+#suits-intro[data-step="5"] .intro-copy{margin-top:12px;line-height:1.4}
+#suits-intro[data-step="5"] .intro-copy.intro-copy-muted{margin-top:10px}
 #suits-intro .intro-ability{display:grid;gap:8px}
 #suits-intro .intro-ability>small{text-transform:uppercase;font-size:9px;font-weight:700;color:#a8abb0}
 #suits-intro .intro-ability>div{padding:10px;border:1px solid #547564;background:#26312c;border-radius:9px}

@@ -20,6 +20,11 @@ try{
   const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const u=r.request().url();if(u.startsWith(base))return r.continue();external.push({method:r.request().method(),url:u});return r.abort()});
   await page.goto(base+'/academy-v080.html');
+  await page.locator('summary').filter({hasText:'Command Points'}).click();
+  const cpGuide=page.locator('details').filter({has:page.locator('summary').filter({hasText:'Command Points'})});
+  assert.match(await cpGuide.innerText(),/After each engagement \(except the final one\), players normally earn 5 CP, regardless of who wins/);
+  assert.match(await cpGuide.innerText(),/Each faction has its own unique abilities/);
+  await cpGuide.locator('summary').click();
   await page.getByRole('link',{name:'Start guided training'}).click();
   await page.locator('.training-coach').waitFor({timeout:15000});
   const check=async(stage)=>{
@@ -46,7 +51,7 @@ try{
    if(i<2)await check('guided-'+(i+1));
   }
   await page.getByText('You win the engagement · 27–23').waitFor();assert.equal(await page.locator('#hp-value-1').innerText(),'11');await check('result');
-  await page.getByRole('button',{name:'Draw next hand'}).click();assert.equal(await page.locator('.hand .cards .card').count(),5);await check('refill');
+  await page.getByRole('button',{name:'Draw next hand'}).click();assert.equal(await page.locator('.hand .cards .card').count(),5);await check('refill');assert.match(await page.locator('.training-coach').innerText(),/This basic drill skips CP. After each engagement/);
   await page.getByRole('button',{name:'Play',exact:true}).click();
   for(const [i,r] of [2,11,13].entries()){
    await page.locator('[data-action="play:'+r+'"]').click();

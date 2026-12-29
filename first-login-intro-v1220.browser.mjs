@@ -53,6 +53,11 @@ try{
     const a=document.querySelector('#suits-intro'),body=a.querySelector('.intro-body'),footer=a.querySelector('.intro-foot');
     return {viewport:innerHeight,vw:innerWidth,dialog:get(a),footer:get(footer),body:get(body),scroll:body.scrollHeight-body.clientHeight,horiz:body.scrollWidth-body.clientWidth,art:[...a.querySelectorAll('.card')].map(get),collector:a.querySelector('.intro-collector')?get(a.querySelector('.intro-collector')):null,muted:[...a.querySelectorAll('.intro-copy-muted')].map(e=>getComputedStyle(e).backgroundColor),font:document.fonts.check('16px "Suits Stencil"'),controls:[...footer.querySelectorAll('button:not([hidden])')].map(get),progress:a.querySelectorAll('.intro-track span').length};
    });
+   if(n===5){
+    assert.equal(await modal.locator('.intro-copy').count(),3);
+    assert.match(await modal.locator('.intro-copy').first().innerText(),/After each engagement \(except the final one\), players normally earn 5 CP, regardless of who wins/);
+    assert.match(await modal.locator('.intro-copy').last().innerText(),/Explore the Arsenal/);
+   }
    assert.equal(d.progress,6);assert.equal(d.font,true);assert.ok(d.horiz<=2,JSON.stringify(d));assert.ok(d.footer.bottom<=d.viewport+1&&d.controls.every(r=>r.height>=44&&r.bottom<=d.viewport+1),JSON.stringify(d));
    assert.ok(d.art.every(r=>r.width>=30&&r.left>=-2&&r.right<=d.vw+2),JSON.stringify(d));
    assert.ok(d.muted.every(x=>x==='rgba(0, 0, 0, 0)'||x==='transparent'),JSON.stringify(d));
