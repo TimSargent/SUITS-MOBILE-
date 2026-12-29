@@ -1,3 +1,4 @@
+import {physicalCoordinates} from './universal-abilities-v1155.mjs';
 import {mountCollectiveFoil} from './collective-foil-v1200.mjs?v=1200';
 import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1201';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
@@ -25,7 +26,8 @@ export function inspectionIdentity(row,privateDecks){
 export function deploymentObservation(row,deck,context){
  deck=deckForFaction(deck,row?.faction,row?.rank,row?.collectorId);
  const id=verifiedIdentity(row,deck);
- if(!id||isAlienCollectible(deck?.faction)||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
+ const physical=physicalCoordinates(row?.rawRank);
+ if(!id||(isAlienCollectible(deck?.faction)&&(!physical||physical.faction!==deck.faction||physical.position!==Number(id.position)))||!deck?.owner_user_id||!context?.record||!Object.hasOwn(modeNames,context.mode)||
    typeof context.matchId!=='string'||!context.matchId||context.matchId.length>128||
    !Number.isInteger(context.round)||context.round<1||context.round>100)return null;
  return {faction:deck.faction,edition:deck.edition,serial:deck.serial,card_position:Number(id.position),owner_user_id:deck.owner_user_id,mode:context.mode,match_id:context.matchId,round_no:context.round};
@@ -64,7 +66,7 @@ export function createDeploymentRecorder(api,now=()=>Date.now()){
 export function inspectRows(field,played,describe){
  if(!field||!Array.isArray(played))return [];
  const cards=[...field.querySelectorAll(':scope > .card:not(.slot)')];
- return played.flatMap((rank,slot)=>cards[slot]?[{...describe(rank,slot),element:cards[slot],collectorId:cards[slot].dataset.collectorId||null}]:[]);
+ return played.flatMap((rank,slot)=>cards[slot]?[{...describe(rank,slot),...(physicalCoordinates(rank)?{rawRank:rank}:{}),element:cards[slot],collectorId:cards[slot].dataset.collectorId||null}]:[]);
 }
 // Dismiss with a brief visual tail, but allow a new selection or navigation to cancel it.
 export function createInspectorDismissal(element,finish,motion,duration){

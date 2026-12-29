@@ -1,0 +1,27 @@
+name: Physical card legacy isolation
+on:
+  push:
+    branches: [card-legacy-identity-v1236-test]
+  pull_request:
+    paths:
+      - 'physical-card-legacy-v1236*'
+      - 'scripts/physical-card-legacy-db-fixture.mjs'
+      - 'supabase/migrations/*physical_card_legacy_identity.sql'
+      - 'supabase/functions/suits-pvp/**'
+      - 'supabase/functions/suits-tables/**'
+      - 'supabase/functions/suits-dev-room/replays.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs
+      - run: npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
+      - run: node scripts/physical-card-legacy-db-fixture.mjs

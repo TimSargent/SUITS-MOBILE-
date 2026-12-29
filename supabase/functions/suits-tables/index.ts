@@ -50,8 +50,8 @@ Deno.serve(async(req:Request)=>{
    if(roster.some((p:any,i:number)=>!factionPlayable(profiles[i],p.faction)))return reply({error:'A player has selected locked Crystalline. Choose an unlocked faction before starting.'},403);
    const loadouts=roster.map((p:any,i:number)=>selectedDeck(deckRows.find((x:any)=>x.user_id===p.id)?.data,p.faction,null,profiles[i]));
    const matchRoster=roster.map((p:any,i:number)=>({...p,deckAbilities:modeAbilities(loadouts[i],'tables')}));
-   const s=startTableMatch(matchRoster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true,specialized:b.specialized===true,aftonExpanded:b.aftonExpanded===true,universal:b.universal===true,parallelCombat:b.parallelCombat===true});
-   (s as any).rewardCustomDeck=Object.fromEntries(roster.map((p:any,i:number)=>[p.id,!loadouts[i].id.startsWith('starter:')]));
+   const s=startTableMatch(matchRoster,{startingHp:lobby.room.starting_hp,now:Date.now(),rng,arsenal:true,careerFlow:b.clientFlow===true,specialized:b.specialized===true,aftonExpanded:b.aftonExpanded===true,universal:b.universal===true,parallelCombat:b.parallelCombat===true,physicalIdentity:b.physicalIdentity===1?1:0});
+   (s as any).cardLoadoutIds=loadouts.map(d=>d.id);(s as any).rewardCustomDeck=Object.fromEntries(roster.map((p:any,i:number)=>[p.id,!loadouts[i].id.startsWith('starter:')]));
    const m=await db('rpc/suits_table_start','POST',{p_host:uid,p_room:room,p_roster:roster,p_hp:lobby.room.starting_hp,p_state:s});
    return reply(project(m,uid));
   }

@@ -1,3 +1,4 @@
+import {physicalCoordinates,printed} from '../suits-pvp/universal-abilities-v1155.mjs';
 const factions=['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Predator','Mimics','Crystalline'];
 const modes=['career','competitive','practice','social','ranked'];
 const kinds=new Set(['match-start','engagement-start','draw','purchase','save-cp','prepare','ready','deploy','infiltration','extra-play','tactic','resolve','cancel-ability','remove-card','round-income','match-end','debrief-open','debrief-continue','background','foreground']);
@@ -6,7 +7,7 @@ export const build=value=>typeof value==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/
 const token=value=>typeof value==='string'&&/^[A-Za-z][A-Za-z0-9-]{0,39}$/.test(value)?value:null;
 const number=(x,min=0,max=1000)=>Number.isInteger(x)&&x>=min&&x<=max?x:null;
 const side=x=>number(x,0,1);
-const rank=x=>number(x,2,14)??([103,106,108,212,213,214,215,216,304,308,310,312].includes(x)||Number.isInteger(x)&&[4,6,7,8,10,12].includes(Math.floor((x-400)/10))&&(x-400)%10>=0&&(x-400)%10<=3?x:null);
+const rank=x=>physicalCoordinates(x)?printed(x):number(x,2,14)??([103,106,108,212,213,214,215,216,304,308,310,312].includes(x)||Number.isInteger(x)&&[4,6,7,8,10,12].includes(Math.floor((x-400)/10))&&(x-400)%10>=0&&(x-400)%10<=3?x:null);
 const pair=(arr,fn)=>Array.isArray(arr)?[fn(arr[0]),fn(arr[1])]:null;
 const array=(a,fn,limit)=>Array.isArray(a)?a.slice(0,limit).map(fn).filter(x=>x!==null):[];
 const enumValue=(x,list)=>list.includes(x)?x:null;
@@ -29,11 +30,17 @@ function scoring(v){
  if(v.predator)o.predator={perCard:numberSmall(v.predator.perCard)};
  return o;
 }
+function physicalEntry(e){
+ if(!e||number(e.seat,0,4)===null||number(e.position,1,13)===null||!factions.includes(e.faction)||rank(e.rank)!==e.rank)return null;
+ return {seat:e.seat,position:e.position,faction:e.faction,rank:e.rank,deployed:e.deployed===true,combatValue:number(e.combatValue,0,12)??0,
+ roundFinisher:e.roundFinisher===true,finalBlow:e.finalBlow===true,comboCompleted:e.comboCompleted===true,comebackWin:e.comebackWin===true,
+ abilities:array(e.abilities,token,13)};
+}
 function round(r){
  if(!r||number(r.round,1,10)===null)return null;
  const swap=r.infiltration,hive=r.hiveInterference;
  return {
-   round:r.round,scores:pair(r.scores,numberSmall),life:pair(r.life,numberSmall),
+   round:r.round,...(Array.isArray(r.physicalLegacy)?{physicalLegacy:array(r.physicalLegacy,physicalEntry,65)}:{}),scores:pair(r.scores,numberSmall),life:pair(r.life,numberSmall),
    damage:pair(r.damage,numberSmall),rawDamage:pair(r.rawDamage,numberSmall),blocked:pair(r.blocked,numberSmall),
    cards:pair(r.cards,v=>array(v,rank,5)),details:pair(r.details,scoring),abilities:pair(r.abilities,token),
    extraPlayTriggers:pair(r.extraPlayTriggers,v=>array(v,x=>enumValue(x,['queen','drone']),2)),
@@ -47,7 +54,7 @@ function round(r){
 }
 export function cleanReplay(value){
  return {
-   version:build(value?.version),builds:pair(value?.builds,build),mode:enumValue(value?.mode,modes),
+   version:build(value?.version),...(value?.physicalIdentity===1?{physicalIdentity:1}:{}),builds:pair(value?.builds,build),mode:enumValue(value?.mode,modes),
    factions:pair(value?.factions,v=>enumValue(v,factions)),tier:pair(value?.tier,v=>enumValue(v,['scout','swarm','invasion','extinction'])),
    difficulty:token(value?.difficulty),winner:number(value?.winner,-1,1),startingHp:numberSmall(value?.startingHp),
    durationMs:number(value?.durationMs,0,86400000),endReason:enumValue(value?.endReason,['forfeit','disconnect']),

@@ -3,7 +3,7 @@
 // separate challenges, not ordinary Veteran matches.
 import {soloCard as previousCard} from './solo-stratos-v1230.mjs';
 import {ALIEN,canDeployRank,value} from './suits-core.mjs';
-import {warpActive} from './universal-abilities-v1155.mjs';
+import {distinctCombatChoices,warpActive} from './universal-abilities-v1155.mjs';
 export {soloArsenal,soloDifficulty,soloOffensive,chooseSoloCommand} from './solo-stratos-v1230.mjs';
 
 export const VETERAN_PRECISION = Object.freeze({lapseChance:0.18,maxPointGap:3});
@@ -14,7 +14,7 @@ export function veteranAlternative(s,rank,rng=Math.random) {
   const p=s.players[1];
   if(p.faction===ALIEN&&p.alienTier!=='scout')return rank;
   const warp=warpActive(s.players),direction=warp?-1:1;
-  const alternatives=[...new Set(p.hand.filter(r=>canDeployRank(p,r)))]
+  const alternatives=distinctCombatChoices(p.hand.filter(r=>canDeployRank(p,r)),1)
     .filter(r=>{
       const gap=direction*(value(rank)-value(r));
       return gap>0&&gap<=VETERAN_PRECISION.maxPointGap;

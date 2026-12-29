@@ -1,6 +1,7 @@
+import {recordPhysicalDeployment,recordPhysicalAbility,finishPhysicalRound} from './physical-card-legacy-v1236.mjs';
 import {visibleCp,recordCpEffect,tableAbilityStatuses} from './cp-status-model-v1207.mjs';
 import {factions, value, bonus, shuffle, ALIEN, DRONE, DEMON, QUEEN, alienBonuses} from './suits-core.mjs';
-import {universalCatalog,chooseDiscard,printed,mapPrinted,tag,tagged,zombie,supported,modifiedValue,highestSlot,warpActive,scoreMargin,discardChoices} from './universal-abilities-v1155.mjs';
+import {universalCatalog,chooseDiscard,printed,mapPrinted,tag,tagged,zombie,supported,physicalDeck,modifiedValue,highestSlot,warpActive,scoreMargin,discardChoices} from './universal-abilities-v1155.mjs';
 import {straightRuns,expandedStraightLegal} from './afton-straight-v1118.mjs';
 import {CRYSTALLINE,CRYSTAL_DECK,grow,resetGrowth} from './new-races-v1109.mjs';
 import {resolveTableRound, lockTableTarget, denseFogCap, DENSE_FOG_DEFAULT} from './tables-rules.mjs';
@@ -59,12 +60,12 @@ function applyUniversalReaction(s,p,a){
  if(opt.kind==='boomerang'){
   const r=q.played[enemySlot];q.universalMinimum=Math.max(q.universalMinimum??0,q.played.length);
   q.played.splice(enemySlot,1);q.owners?.splice(enemySlot,1);
-  if(zombie(r))(q.removed??=[]).push(r);else{const token=tag(s,r,q.faction);q.hand.push(token);(q.universalBlocked??=[]).push(token)}
+  if(zombie(r))(q.removed??=[]).push(r);else{const token=tag(s,r,q.faction,0,seatIndex(s,q.id));q.hand.push(token);(q.universalBlocked??=[]).push(token)}
   event(s,{kind:'boomerang',actor:p.id,target:q.id,rank:r});
  }else{
   check(opt.slots.some(x=>x.slot===a.slot),'Choose one of your battlefield cards');
   const own=p.played[a.slot],enemy=q.played[enemySlot];
-  p.played[a.slot]=tag(s,enemy,q.faction);q.played[enemySlot]=tag(s,own,p.faction);
+  p.played[a.slot]=tag(s,enemy,q.faction,0,seatIndex(s,q.id));q.played[enemySlot]=tag(s,own,p.faction,0,seatIndex(s,p.id));
   (p.owners??=p.played.map(()=>p.id))[a.slot]=p.id;(q.owners??=q.played.map(()=>q.id))[enemySlot]=q.id;
   retriggerEntry(s,p,enemy,a.slot);retriggerEntry(s,q,own,enemySlot);
   event(s,{kind:'annex',actor:p.id,target:q.id,rank:own,other:enemy});
@@ -169,6 +170,7 @@ function afterDeployment(s,id,now){
  const next=nextSeat(s,seatIndex(s,id),q=>canDeploy(q));check(next,'No eligible deployment seat');s.turn=next.id;s.deadline=now+TABLE_TIMERS.card;
 }
 function putCard(s,p,r,owner=p.id){
+ recordPhysicalDeployment(s,p.id,r,owner);
  p.played.push(r);(p.owners??=[]).push(owner);(p.originalPlayed??=[]).push(r);
  if(['overclock','mutation'].includes(p.ability)&&p.boostRank===r&&!p.boostCancelled){if(tableCounter(s,p,p.ability,r))p.boostCancelled=true;else recordCpEffect(s,p.id,p.ability,'active',p.ability==='overclock'?'+4 SCORE':'+2 SCORE')}
  if(isAlien(p)&&printed(r)===QUEEN){if(tableCounter(s,p,'queen',r))p.cancelledQueen=true;else if(p.deck.length)p.hand.push(p.deck.pop())}
@@ -179,7 +181,7 @@ function releaseReserved(s,id){for(const p of activePlayers(s))if(p.id!==id&&p.r
 function specialDeploy(s,id,a,now){
  const p=player(s,id);check(s.phase==='combat'&&deploymentTurn(s,id)&&canDeploy(p),'Not your deployment turn');
  if(a.type==='fuse'){check(p.ability==='symbiosis'&&!p.fused&&a.rank!==a.other&&p.spent.includes(a.rank)&&p.spent.includes(a.other),'Choose two distinct discarded cards');p.spent.splice(p.spent.indexOf(a.rank),1);p.spent.splice(p.spent.indexOf(a.other),1);(p.removed??=[]).push(a.rank,a.other);p.fused=true;putCard(s,p,20000+modifiedValue(a.rank,baseCardValue)+modifiedValue(a.other,baseCardValue));event(s,{kind:'fusion',actor:id,rank:a.rank,other:a.other});releaseReserved(s,id);afterDeployment(s,id,now)}
- else if(a.type==='infiltrate'){const q=player(s,s.targets[id]),last=lastDeployment(s,id);check(p.ability==='infiltration'&&!p.infiltrated&&p.hand.some(r=>printed(r)===2)&&last?.id===q?.id&&q.played[last.slot]<20000,'Infiltration unavailable');const rank=q.played[last.slot],owner=q.owners?.[last.slot]??q.id;const ownTwo=p.hand.find(r=>printed(r)===2);p.hand.splice(p.hand.indexOf(ownTwo),1);if(tableCounter(s,p,'infiltration',ownTwo)){p.infiltrated=true;putCard(s,p,ownTwo);releaseReserved(s,id);afterDeployment(s,id,now);return}q.played[last.slot]=ownTwo;(q.owners??=q.played.map(()=>q.id))[last.slot]=id;p.infiltrated=true;putCard(s,p,rank,owner);event(s,{kind:'infiltration',actor:id,target:q.id,rank});releaseReserved(s,id);afterDeployment(s,id,now)}
+ else if(a.type==='infiltrate'){const q=player(s,s.targets[id]),last=lastDeployment(s,id);check(p.ability==='infiltration'&&!p.infiltrated&&p.hand.some(r=>printed(r)===2)&&last?.id===q?.id&&q.played[last.slot]<20000,'Infiltration unavailable');const rank=q.played[last.slot],owner=q.owners?.[last.slot]??q.id;const ownTwo=p.hand.find(r=>printed(r)===2);p.hand.splice(p.hand.indexOf(ownTwo),1);if(tableCounter(s,p,'infiltration',ownTwo)){p.infiltrated=true;recordPhysicalAbility(s,p.id,ownTwo,'infiltration');putCard(s,p,ownTwo);releaseReserved(s,id);afterDeployment(s,id,now);return}q.played[last.slot]=ownTwo;(q.owners??=q.played.map(()=>q.id))[last.slot]=id;p.infiltrated=true;recordPhysicalDeployment(s,p.id,ownTwo);recordPhysicalAbility(s,p.id,ownTwo,'infiltration');putCard(s,p,rank,owner);event(s,{kind:'infiltration',actor:id,target:q.id,rank});releaseReserved(s,id);afterDeployment(s,id,now)}
  else if(a.type==='reserve'){check(p.ability==='synaptic-network'&&!p.reserved&&p.hand.includes(a.rank)&&reserveOpponent(s,p),'Reserve unavailable');p.reserved=true;p.hand.splice(p.hand.indexOf(a.rank),1);p.reserve=a.rank;afterDeployment(s,id,now)}
 }
 
@@ -228,13 +230,13 @@ function beginTargeting(s,now){
  s.deadline=now+TABLE_TIMERS.target;
  if(s.careerFlow&&s.active.length===2){const [a,b]=s.active;s.targets={[a]:b,[b]:a};s.phase='combat';enterCombat(s,now)}
 }
-export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false,careerFlow=false,specialized=false,aftonExpanded=false,universal=false,parallelCombat=false}={}){
+export function startTableMatch(seats,{startingHp=15,fog=DENSE_FOG_DEFAULT,now,rng,arsenal=false,careerFlow=false,specialized=false,aftonExpanded=false,universal=false,parallelCombat=false,physicalIdentity=0}={}){
  clock(now);check(typeof rng==='function','Server RNG required');denseFogCap(1,startingHp,fog);
  check(Array.isArray(seats)&&seats.length>=2&&seats.length<=5,'2–5 players required');
  check(seats.every(p=>typeof p.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&(factions.includes(p.faction)||arsenal&&[ALIEN,CRYSTALLINE].includes(p.faction))),'Invalid seat or unsupported faction');
  check(new Set(seats.map(p=>p.id)).size===seats.length,'Duplicate seat');
- const players=seats.map(({id,faction,deckAbilities})=>{const p={id,faction,...(Array.isArray(deckAbilities)?{deckAbilities:[...deckAbilities]}:{}),life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
- const s={engineVersion:TABLE_ENGINE_VERSION,version:0,round:1,startingHp,...(parallelCombat?{parallelCombat:true}:{}),...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true,crystalCP:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
+ const players=seats.map(({id,faction,deckAbilities},i)=>{const p={id,faction,...(Array.isArray(deckAbilities)?{deckAbilities:[...deckAbilities]}:{}),life:startingHp,...(arsenal?{cp:0,ability:null}:{}),hand:[],deck:shuffle(physicalDeck(faction,faction===ALIEN?alienDeck():faction===CRYSTALLINE?CRYSTAL_DECK:rankDeck(),i,physicalIdentity===1),()=>randomIndex(rng,4294967296)/4294967296),played:[],spent:[],eliminated:false,eliminationReason:null};refill(p);return p});
+ const s={engineVersion:TABLE_ENGINE_VERSION,...(physicalIdentity===1?{physicalIdentity}:{}),version:0,round:1,startingHp,...(parallelCombat?{parallelCombat:true}:{}),...(arsenal?{arsenal:true}:{}),...(careerFlow?{careerFlow:true}:{}),...(specialized?{specialized:true}:{}),...(aftonExpanded?{aftonExpanded:true}:{}),...(universal&&specialized?{universal:true,crystalCP:true}:{}),fog:{...fog},players,leader:players[randomIndex(rng,players.length)].id,history:[],winner:null,draw:false,updatedAt:now};
  beginTargeting(s,now);return s;
 }
 function enterCombat(s,now){if(s.specialized){startSpecial(s,now);return}if(s.parallelCombat)beginCombatTurns(s,now);else{s.turn=s.leader;s.deadline=now+TABLE_TIMERS.card}}
@@ -256,13 +258,13 @@ function resolveEngagement(s,now){
  s.players.forEach((p,i)=>{p.life=out.players[i].life;p.eliminated=out.players[i].eliminated;p.eliminationReason=out.players[i].eliminationReason;if(s.arsenal&&!p.eliminated&&(p.faction!==CRYSTALLINE||s.crystalCP))p.cp+=5});
  const scoreDetails=Object.fromEntries(players.filter(p=>Object.hasOwn(out.scores,p.id)).map(p=>{const q=players.find(x=>x.id===p.attackTarget),d=scoreParts(p,q);return [p.id,{base:d.base,faction:d.f,upgrade:d.extra,total:d.total}]}));
  const result={scoreDetails,round:s.round,warp:!!(s.universal&&warpActive(s.players)),attacks:out.attacks,scores:out.scores,rawDamage:out.rawDamage,damage:out.damage,fog:out.fog,players:s.players.map(p=>({id:p.id,life:p.life,eliminated:p.eliminated,eliminationReason:p.eliminationReason,cards:[...p.played],ability:p.ability??null,cardsLeft:cardsLeft(p)})),finished:out.finished,winner:out.winner,draw:out.draw};
- if(s.specialized)result.abilityEvents=copy(s.abilityEvents??[]);s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
+ if(s.specialized)result.abilityEvents=copy(s.abilityEvents??[]);finishPhysicalRound(s,result,(i,j)=>s.players[i].owners?.[j]??s.players[i].id);s.result=result;s.history.push(copy(result));s.phase='reveal';s.turn=null;s.deadline=now+(s.careerFlow?6500:TABLE_TIMERS.reveal);
  s.winner=out.winner;s.draw=out.draw;
 }
 function deployTableCard(s,id,rank,now,handIndex){
  check(s.phase==='combat'&&deploymentTurn(s,id),'Not your deployment turn');
  const p=player(s,id);check(p&&!p.eliminated&&canDeploy(p)&&Number.isInteger(rank)&&p.hand.includes(rank)&&allowedRank(p,rank),'Card unavailable');
- const index=handIndex??p.hand.indexOf(rank);check(Number.isInteger(index)&&p.hand[index]===rank,'Card slot unavailable');p.hand.splice(index,1);if(s.specialized){putCard(s,p,rank);releaseReserved(s,id);afterDeployment(s,id,now);return}p.played.push(rank);if(isAlien(p)&&rank===QUEEN&&p.deck.length)p.hand.push(p.deck.pop());
+ const index=handIndex??p.hand.indexOf(rank);check(Number.isInteger(index)&&p.hand[index]===rank,'Card slot unavailable');p.hand.splice(index,1);if(s.specialized){putCard(s,p,rank);releaseReserved(s,id);afterDeployment(s,id,now);return}recordPhysicalDeployment(s,p.id,rank);p.played.push(rank);if(isAlien(p)&&printed(rank)===QUEEN&&p.deck.length)p.hand.push(p.deck.pop());
  if(s.parallelCombat){afterDeployment(s,id,now);return}
  if(activePlayers(s).every(q=>!canDeploy(q))){resolveEngagement(s,now);return}
  const next=nextSeat(s,seatIndex(s,id),q=>canDeploy(q));

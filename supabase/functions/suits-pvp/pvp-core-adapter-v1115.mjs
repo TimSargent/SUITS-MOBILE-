@@ -51,9 +51,9 @@ function enterCommand(s){
 }
 function finishChoices(s,rng){if(s.choices.every(Boolean)){if(!core.next(s,rng))throw Error('Draw failed');s.prepared=[false,false];normalize(s)}}
 function finishPrepared(s,rng){if(s.prepared.every(Boolean)){if(!core.ready(s,rng))throw Error('Ready failed')}}
-export function startOnline(factions,{ranked=false,profiles=null,loadouts=null,aftonExpanded=false,universal=false}={},rng=Math.random,now=Date.now()){
+export function startOnline(factions,{ranked=false,profiles=null,loadouts=null,aftonExpanded=false,universal=false,physicalIdentity=0}={},rng=Math.random,now=Date.now()){
  if(!Array.isArray(factions)||factions.length!==2||factions.some(f=>!(ranked?core.factions:core.ALL_FACTIONS).includes(f)))throw Error('Invalid faction');
- const rules={...core.standardRules(),aftonExpanded,universal,crystalCP:universal};if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}if(Array.isArray(loadouts)){rules.deckAbilities=loadouts.map((d,i)=>modeAbilities(entitledDeck(d,profiles?.[i]),'warfare'));rules.abilityAccess=rules.deckAbilities.map(ids=>[...ids]);rules.fullOffensive=true;}const s=core.start(factions,rules,rng);
+ const rules={...core.standardRules(),aftonExpanded,universal,crystalCP:universal,...(physicalIdentity===1?{physicalIdentity}: {})};if(Array.isArray(profiles)){rules.abilityAccess=factions.map((f,i)=>ownedCatalog(profiles[i],f,[...core.shopFor(f,rules),...(core.usesCP({faction:f})?[core.FULL_OFFENSIVE]:[]),...(f===core.INFILTRATION_FACTION?[core.INFILTRATION]:[])]).map(x=>x.id));}if(Array.isArray(loadouts)){rules.deckAbilities=loadouts.map((d,i)=>modeAbilities(entitledDeck(d,profiles?.[i]),'warfare'));rules.abilityAccess=rules.deckAbilities.map(ids=>[...ids]);rules.fullOffensive=true;}const s=core.start(factions,rules,rng);
  s.engineVersion=ONLINE_CORE_VERSION;s.ranked=ranked;s.choices=[false,false];s.prepared=[false,false];s.clock={misses:[0,0],resolveProceed:true};sync(s,now,true);return s;
 }
 export function onlineStatus(s){return s.phase==='end'&&s.clock.stage==='end'?'finished':'active'}

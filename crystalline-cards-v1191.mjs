@@ -20,7 +20,7 @@ export function raceCard(rank,action='',extra='',position=null,id=null){
  if(!art)return original;
  const value=specialValue(rank),g=growth(rank);
  return original.replace('class="card ','class="card crystalline-illustrated ')
- .replace(' aria-label=', ' data-crystal-rank="'+rank+'" aria-label=')
+ .replace(' aria-label=', ' data-crystal-rank="'+rank+'"'+(id?' data-collector-faction="Crystalline" data-collector-id="'+id.cardId+'" data-deck-serial="'+id.serial+'" data-collector-position="'+Number(id.position)+'"':'')+' aria-label=')
  .replace('</button>','<span class="crystal-face" aria-hidden="true"><img src="'+art.standard+'" data-crystal-standard="'+art.standard+'" data-crystal-foil="'+art.foil+'" data-crystal-animated="'+art.animated+'" alt="" draggable="false">'+(g?'<span class="crystal-growth">GROWTH +'+g+'</span>':'')+printFrame({value,faction:'Crystalline',id,position,legacy:'crystal'})+'</span></button>');
 }
 

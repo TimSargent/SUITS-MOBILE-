@@ -8,7 +8,7 @@ import {cardAgainstAsymmetricDeck} from './solo-ai-v1043.mjs';
 import {commandAssessment, reactionReserve} from './stratos-command-v1204.mjs';
 import {abilityAllowed} from './adaptive-arsenal-v1105.mjs';
 import {cpPrice} from './cp-economy-v1122.mjs';
-import {discardChoices, tagged, warpActive} from './universal-abilities-v1155.mjs';
+import {discardChoices, effectTagged, distinctCombatChoices, warpActive} from './universal-abilities-v1155.mjs';
 import {catalog, modeAbilities} from './deck-loadouts-v1156.mjs';
 import {xpForAbility, xpMilestone} from './faction-progression-v1221.mjs';
 
@@ -31,11 +31,11 @@ export function soloDifficulty(style, chosen, tier) {
 
 export function soloCard(s, style, rng = Math.random) {
   const p = s.players[1], foe = s.players[0];
-  const legal = [...new Set(p.hand.filter(r => canDeployRank(p, r)))];
+  const legal = distinctCombatChoices(p.hand.filter(r => canDeployRank(p, r)),1);
   if (legal.length < 2) return legal[0];
   let rank;
   try {
-    if (s.cfg.universal && (warpActive(s.players) || p.hand.some(tagged) || p.universalBlocked?.length))
+    if (s.cfg.universal && (warpActive(s.players) || p.hand.some(r=>effectTagged(r,1)) || p.universalBlocked?.length))
       rank = botCard(s, 1, style);
     else if (isNewRace(p) || isNewRace(foe)) rank = raceBotCard(s, 1, style);
     else if (p.faction === ALIEN) rank = chooseAlienCard(s, 1);

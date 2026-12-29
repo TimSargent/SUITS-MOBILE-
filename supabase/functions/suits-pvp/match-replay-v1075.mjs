@@ -4,7 +4,8 @@ export function beginTrace(s,version){
  trace(s,'match-start',s.leader);
 }
 export function trace(s,kind,side,extras={}){
- if(!s.trace||s.trace.events.length>=160)return;
+ if(!s.trace)return;
+ if(s.trace.events.length>=160){if(kind!=='match-end')return;s.trace.events.pop();}
  const p=s.players;
  s.trace.events.push({ms:Math.max(0,Date.now()-s.trace.startedAt),round:extras.round??s.round,phase:s.phase,kind,
    ...(side===0||side===1?{side}:{}),
