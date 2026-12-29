@@ -1,0 +1,92 @@
+/* Unauthenticated welcome only. Account dialog, game and collection CSS stay unchanged. */
+#suits-welcome[hidden],#account-welcome-back[hidden]{display:none!important}
+#suits-welcome{--welcome-gold:#e2c89a;position:fixed;inset:0;z-index:2147483644;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 15%,#292e35 0%,#171a1e 38%,#111215 74%);color:#f4f2ee;text-align:left;font:400 16px/1.45 system-ui,-apple-system,sans-serif;box-sizing:border-box}
+#suits-welcome *,#suits-welcome *::before,#suits-welcome *::after{box-sizing:border-box}
+#suits-welcome .welcome-shell{max-width:1120px;margin:auto;min-height:100%;display:flex;flex-direction:column;padding:max(25px,env(safe-area-inset-top)) max(clamp(20px,4vw,52px),env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(clamp(20px,4vw,52px),env(safe-area-inset-left))}
+#suits-welcome .welcome-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 19px;border-bottom:1px solid #ffffff15}
+#suits-welcome .welcome-logo{font:400 37px/1 "Suits Stencil",system-ui;letter-spacing:.045em;color:#f0eee9}
+#suits-welcome .welcome-suits{display:flex;gap:8px;font:400 22px/1 system-ui}
+#suits-welcome .welcome-suits span:nth-child(1){color:#bc6372}#suits-welcome .welcome-suits span:nth-child(2){color:#79aa85}#suits-welcome .welcome-suits span:nth-child(3){color:#d8be8c}#suits-welcome .welcome-suits span:nth-child(4){color:#7ba1ce}
+#suits-welcome .welcome-main{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-content:center;flex:1;gap:12px;padding:24px 0 20px}
+#suits-welcome .welcome-stage{--welcome-faction-color:#6e9ec8;position:relative;isolation:isolate;min-height:326px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--welcome-faction-color),transparent 54%);border-radius:21px;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--welcome-faction-color),#1b242b 80%),#1b242b 54%,#191c20 88%);box-shadow:0 8px 35px #0002}
+#suits-welcome .welcome-fan{position:relative;isolation:isolate;width:min(100%,390px);height:282px;pointer-events:none;margin-bottom:44px}
+#suits-welcome .welcome-card{position:absolute;display:block;width:clamp(123px,44vw,174px);height:auto;aspect-ratio:7/10;left:50%;top:50%;border-radius:7px;box-shadow:0 11px 23px #0008;user-select:none;overflow:hidden;pointer-events:none;isolation:isolate}
+#suits-welcome .welcome-back{transform:translate(-32%,-54%) rotate(13deg);filter:brightness(.76);z-index:0}
+#suits-welcome .welcome-front{transform:translate(-67%,-47%) rotate(-9deg);z-index:1;box-shadow:0 16px 30px #000a}
+#suits-welcome .welcome-public-card{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}
+#suits-welcome .welcome-card>.card{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;aspect-ratio:7/10;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:inherit;opacity:1!important;cursor:default;container-type:inline-size;overflow:hidden;box-shadow:none!important}
+#suits-welcome .card.predator-card{border:1px solid #be7353!important;background:linear-gradient(155deg,#392422,#100f12 75%)!important;color:#fff2e0}
+#suits-welcome .card.mimic-card{background:linear-gradient(155deg,#27223a,#12101b 75%)!important;border:1px solid #ab8be1!important;color:#e5d9fa}
+#suits-welcome .welcome-card>.card:is(.mimic-card,.predator-card) .corner{position:absolute;top:7%;left:7%;font:400 13cqw/1 "Suits Stencil",sans-serif;color:inherit}
+#suits-welcome .welcome-card>.card .corner.bottom{inset:auto 7% 7% auto;transform:rotate(180deg)}
+#suits-welcome .welcome-card>.card:is(.mimic-card,.predator-card) .pip{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+#suits-welcome .welcome-card>.card:is(.mimic-card,.predator-card) .pip strong{font:400 31cqw/1 "Suits Stencil",sans-serif}
+#suits-welcome .welcome-card>.card:is(.mimic-card,.predator-card) .pip i{width:22cqw;height:22cqw;display:grid;place-items:center;color:inherit}
+#suits-welcome .welcome-card>.card .pip i svg{width:100%;height:100%}
+#suits-welcome .race-caption{position:absolute;bottom:9%;left:0;right:0;font-size:6cqw;text-align:center}
+#suits-welcome .welcome-controls{position:absolute;bottom:0;left:12px;right:6px;display:flex;align-items:center;gap:3px;z-index:2}
+#suits-welcome .welcome-faction{font:650 11px/1.25 system-ui;color:#e1e1df;margin-right:auto;white-space:normal}
+#suits-welcome .welcome-control{width:44px;height:44px;min-height:44px;min-width:44px;padding:0;border:0;background:transparent;color:#d7d9db;box-shadow:none;font:650 17px/1 system-ui;display:grid;place-items:center;flex:none;border-radius:9px;cursor:pointer}
+#suits-welcome .welcome-control:hover{background:#ffffff12}
+#suits-welcome .welcome-copy{padding:12px 0 0}
+#suits-welcome .welcome-tag{color:var(--welcome-gold);font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin:0 0 10px}
+#suits-welcome .welcome-title{font:400 clamp(29px,8.7vw,48px)/1.08 "Suits Stencil",system-ui;margin:0 0 12px;letter-spacing:.008em;text-wrap:balance;color:#f4f2ee;outline:none;text-align:left}
+#suits-welcome .welcome-description{font-size:15px;line-height:1.52;color:#c0c3c4;margin:0 0 22px;max-width:440px}
+#suits-welcome .welcome-actions{display:grid;gap:9px}
+#suits-welcome .welcome-action{display:flex;min-height:49px;align-items:center;justify-content:center;gap:8px;border:1px solid #ffffff18;border-radius:11px;font:670 15px/1.2 system-ui;padding:10px 18px;box-shadow:none;cursor:pointer}
+#suits-welcome .welcome-create{background:var(--welcome-gold);color:#161615;border-color:#e2c89a}
+#suits-welcome .welcome-signin{background:#25282d;color:#eee;border-color:#43474e}
+#suits-welcome button:focus-visible,#onboarding #account-welcome-back:focus-visible{outline:2px solid var(--welcome-gold,#e2c89a);outline-offset:3px}
+#suits-welcome .welcome-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:18px 0 4px;border-top:1px solid #ffffff18}
+#suits-welcome .welcome-feature{color:#bfc1c4;font-size:11.5px;line-height:1.38;text-align:center;display:flex;align-items:center;flex-direction:column;gap:7px}
+#suits-welcome .welcome-feature svg{width:23px;height:23px;fill:none;stroke:var(--welcome-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#onboarding #account-welcome-back{min-height:44px;background:none;color:#c9ccd4;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ #suits-welcome[data-rotation-paused=false] .welcome-front{animation:welcomeTiltFront 8s ease-in-out infinite}
+ #suits-welcome[data-rotation-paused=false] .welcome-back{animation:welcomeTiltBack 8s ease-in-out infinite}
+ #suits-welcome[data-rotation-paused=false] .welcome-enter .welcome-fan{animation:welcomeFade .45s ease-out both}
+}
+@keyframes welcomeTiltFront{0%,100%{transform:translate(-67%,-47%) rotate(-9deg)}50%{transform:translate(-66%,-48%) rotate(-7.4deg)}}@keyframes welcomeTiltBack{0%,100%{transform:translate(-32%,-54%) rotate(13deg)}50%{transform:translate(-31%,-55%) rotate(11.5deg)}}@keyframes welcomeFade{from{opacity:.45}to{opacity:1}}
+@media(min-width:740px){
+ #suits-welcome .welcome-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(35px,5vw,80px);padding:42px 0}
+ #suits-welcome .welcome-copy{grid-row:1;grid-column:1;padding:0}
+ #suits-welcome .welcome-stage{grid-row:1;grid-column:2;min-height:444px;max-height:550px}
+ #suits-welcome .welcome-fan{height:400px;width:100%}
+ #suits-welcome .welcome-card{width:clamp(178px,24vw,234px)}
+ #suits-welcome .welcome-title{font-size:clamp(36px,4.9vw,56px)}
+ #suits-welcome .welcome-description{font-size:17px}
+ #suits-welcome .welcome-actions{max-width:340px}
+ #suits-welcome .welcome-features{padding:25px 0 10px}
+ #suits-welcome .welcome-feature{font-size:14px;flex-direction:row;justify-content:center}
+ #suits-welcome .welcome-logo{font-size:43px}
+}
+@media(min-width:740px) and (max-height:600px){
+ #suits-welcome .welcome-main{padding:20px 0}
+ #suits-welcome .welcome-stage{min-height:334px}
+ #suits-welcome .welcome-fan{height:290px}
+ #suits-welcome .welcome-card{width:165px}
+ #suits-welcome .welcome-shell{padding-block:16px}
+ #suits-welcome .welcome-features{padding:14px 0 0}
+ #suits-welcome .welcome-title{font-size:36px}
+}
+@media(max-width:739px) and (max-height:760px){
+ #suits-welcome .welcome-main{padding:12px 0 14px;gap:4px}
+ #suits-welcome .welcome-stage{min-height:254px}
+ #suits-welcome .welcome-fan{height:210px}
+ #suits-welcome .welcome-card{width:128px}
+ #suits-welcome .welcome-copy{padding-top:10px}
+ #suits-welcome .welcome-description{margin-bottom:14px;font-size:14px}
+ #suits-welcome .welcome-title{font-size:30px;margin-bottom:8px}
+ #suits-welcome .welcome-features{padding-top:13px}
+ #suits-welcome .welcome-shell{padding-top:18px;padding-bottom:18px}
+ #suits-welcome .welcome-header{padding-bottom:14px}
+ #suits-welcome .welcome-tag{margin-bottom:6px}
+}
+@media(max-width:340px){
+ #suits-welcome .welcome-shell{padding-inline:15px}
+ #suits-welcome .welcome-card{width:122px}
+ #suits-welcome .welcome-stage{min-height:250px}
+ #suits-welcome .welcome-fan{height:206px}
+ #suits-welcome .welcome-logo{font-size:31px}
+ #suits-welcome .welcome-title{font-size:28px}
+}

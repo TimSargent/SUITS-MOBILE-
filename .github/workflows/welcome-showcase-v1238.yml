@@ -1,0 +1,40 @@
+name: SUITS welcome showcase and account QA
+on:
+  push:
+    branches: [welcome-showcase-v1238-test]
+  pull_request:
+    paths: ['accounts-v070.html','welcome-showcase-v1238.*','signup-flow-v1218.browser.mjs','.github/workflows/welcome-showcase-v1238.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs
+  visual-and-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.54.2
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node signup-flow-v1218.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: welcome-visual-${{ matrix.engine }}
+          path: signup-visual-results
