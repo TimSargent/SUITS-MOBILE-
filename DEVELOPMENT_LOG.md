@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 574**
+**Development commits: 576**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.36 | 2026-12-28 | Release v1.2.36 Card Legacy Identity | [b8149954](https://github.com/TimSargent/SUITS-MOBILE-/commit/b81499546177a7a32532cf3456c9e6552a8d7b35) |
 | 1.2.34 | 2026-12-27 | Release v1.2.34: Combat Clarity labels, fresh assets and full regression gate | [e79f932f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e79f932f457486aa6e832fb299f4496e99a764b1) |
 | 1.2.32 | 2026-12-25 | Release v1.2.32 — Round Announcement Clarity; preserve AI difficulty and gameplay timing | [d029a536](https://github.com/TimSargent/SUITS-MOBILE-/commit/d029a536a82438e5ce2a2350a8f146bcb4a6bf2a) |
 | 1.2.31 | 2026-12-25 | Release v1.2.31 — Veteran Rebalance; moderate STRATOS precision and isolate analytics cohort | [f9557d70](https://github.com/TimSargent/SUITS-MOBILE-/commit/f9557d7083bf71770376c55ac34bf6b4bd0e5389) |
@@ -240,6 +241,11 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-28
+
+- [b8149954](https://github.com/TimSargent/SUITS-MOBILE-/commit/b81499546177a7a32532cf3456c9e6552a8d7b35) — Release v1.2.36 Card Legacy Identity
+- [fe8c3f84](https://github.com/TimSargent/SUITS-MOBILE-/commit/fe8c3f84c95507661b34ea4ad56e25cf742ced04) — Fix physical card legacy attribution across SUITS modes
 
 ### 2026-12-27
 
