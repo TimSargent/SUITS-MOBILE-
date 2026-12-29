@@ -11,7 +11,7 @@
 #suits-welcome .welcome-stage{--welcome-faction-color:#6e9ec8;position:relative;isolation:isolate;min-height:326px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--welcome-faction-color),transparent 54%);border-radius:21px;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--welcome-faction-color),#1b242b 80%),#1b242b 54%,#191c20 88%);box-shadow:0 8px 35px #0002}
 #suits-welcome .welcome-fan{position:relative;isolation:isolate;width:min(100%,390px);height:282px;pointer-events:none;margin-bottom:44px}
 #suits-welcome .welcome-card{position:absolute;display:block;width:clamp(123px,44vw,174px);height:auto;aspect-ratio:7/10;left:50%;top:50%;border-radius:7px;box-shadow:0 11px 23px #0008;user-select:none;overflow:hidden;pointer-events:none;isolation:isolate}
-#suits-welcome .welcome-back{transform:translate(-32%,-54%) rotate(13deg);filter:brightness(.76);z-index:0}
+#suits-welcome .welcome-back{transform:translate(-32%,-50%) rotate(13deg);filter:brightness(.76);z-index:0}
 #suits-welcome .welcome-front{transform:translate(-67%,-47%) rotate(-9deg);z-index:1;box-shadow:0 16px 30px #000a}
 #suits-welcome .welcome-public-card{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}
 #suits-welcome .welcome-card>.card{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;aspect-ratio:7/10;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:inherit;opacity:1!important;cursor:default;container-type:inline-size;overflow:hidden;box-shadow:none!important}
@@ -46,7 +46,7 @@
  #suits-welcome[data-rotation-paused=false] .welcome-back{animation:welcomeTiltBack 8s ease-in-out infinite}
  #suits-welcome[data-rotation-paused=false] .welcome-enter .welcome-fan{animation:welcomeFade .45s ease-out both}
 }
-@keyframes welcomeTiltFront{0%,100%{transform:translate(-67%,-47%) rotate(-9deg)}50%{transform:translate(-66%,-48%) rotate(-7.4deg)}}@keyframes welcomeTiltBack{0%,100%{transform:translate(-32%,-54%) rotate(13deg)}50%{transform:translate(-31%,-55%) rotate(11.5deg)}}@keyframes welcomeFade{from{opacity:.45}to{opacity:1}}
+@keyframes welcomeTiltFront{0%,100%{transform:translate(-67%,-47%) rotate(-9deg)}50%{transform:translate(-66%,-48%) rotate(-7.4deg)}}@keyframes welcomeTiltBack{0%,100%{transform:translate(-32%,-50%) rotate(13deg)}50%{transform:translate(-31%,-51%) rotate(11.5deg)}}@keyframes welcomeFade{from{opacity:.45}to{opacity:1}}
 @media(min-width:740px){
  #suits-welcome .welcome-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(35px,5vw,80px);padding:42px 0}
  #suits-welcome .welcome-copy{grid-row:1;grid-column:1;padding:0}
@@ -89,4 +89,14 @@
  #suits-welcome .welcome-fan{height:206px}
  #suits-welcome .welcome-logo{font-size:31px}
  #suits-welcome .welcome-title{font-size:28px}
+}
+
+/* Keep both CTA buttons and feature summaries in the first modern phone viewport. */
+@media(max-width:739px) and (min-height:761px){
+ #suits-welcome .welcome-shell{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ #suits-welcome .welcome-header{padding-bottom:15px}
+ #suits-welcome .welcome-main{padding:16px 0 14px;gap:8px}
+ #suits-welcome .welcome-copy{padding-top:8px}
+ #suits-welcome .welcome-description{margin-bottom:17px}
+ #suits-welcome .welcome-features{padding-top:13px}
 }

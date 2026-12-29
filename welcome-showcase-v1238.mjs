@@ -26,6 +26,8 @@ export function welcomePair(item){
 }
 export function mountWelcomeShowcase({root,onSelect=()=>{},intervalMs=WELCOME_ROTATION_MS}={}){
  if(!root)return null;
+ // Keep the fixed welcome outside the game's transformed pull-to-refresh surface.
+ if(root.parentElement!==document.body)document.body.append(root);
  const stage=root.querySelector('.welcome-stage'),front=root.querySelector('.welcome-front'),back=root.querySelector('.welcome-back'),label=root.querySelector('.welcome-faction'),pause=root.querySelector('#welcome-pause'),next=root.querySelector('#welcome-next'),title=root.querySelector('#welcome-title');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const preloaded=new Map();
@@ -57,7 +59,7 @@ export function mountWelcomeShowcase({root,onSelect=()=>{},intervalMs=WELCOME_RO
   if(!visible)return;
   hide();onSelect(button.dataset.welcomeMode);
  }));
- function show(){if(visible)return true;visible=true;root.hidden=false;render();schedule();title.focus({preventScroll:true});return true}
+ function show(){if(visible)return true;visible=true;root.hidden=false;root.scrollTop=0;render();schedule();title.focus({preventScroll:true});return true}
  function hide(){visible=false;clear();root.hidden=true;front.replaceChildren();back.replaceChildren();preloaded.clear()}
  return {show,hide,get visible(){return visible}};
 }

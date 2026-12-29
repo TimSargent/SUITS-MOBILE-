@@ -46,7 +46,7 @@ function showFirstLoginIntro(){}function closeFirstLoginIntro(){}
 ${handler}
 initOnboarding();
 </script></body></html>`;
-const types={'.css':'text/css','.mjs':'application/javascript','.ttf':'font/ttf','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
+const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.css':'text/css','.mjs':'application/javascript','.ttf':'font/ttf','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/fixture'){res.setHeader('Content-Type','text/html');return res.end(url.searchParams.has('welcome')?fixturePage.replace(/<head>[\s\S]*?<\/head>/,'<head>'+productionHead+'</head>').replace(dialog,welcomeMarkup+dialog):fixturePage)}
  const p=resolve('.','.'+url.pathname);if(!p.startsWith(resolve('.')+'/')||!existsSync(p)||!statSync(p).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');res.end(readFileSync(p))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -113,7 +113,7 @@ try{
  await wp.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const w=wp.locator('#suits-welcome'),stage=w.locator('.welcome-stage'),auth=wp.locator('#onboarding');
  const open=async()=>{await wp.goto(base+'/fixture?welcome=1');await w.waitFor({state:'visible'});assert.equal(await auth.isVisible(),false);await wp.evaluate(()=>document.fonts.ready)};
- const shotWelcome=async name=>{await wp.locator('.welcome-fan img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));await wp.screenshot({path:resolve(directory,name+'.png'),fullPage:true})};
+ const shotWelcome=async name=>{await wp.locator('.welcome-fan img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));await wp.screenshot({path:resolve(directory,name+'.png'),fullPage:false})};
  await open();
  assert.equal(await w.getAttribute('data-rotation-paused'),'true');
  const seen=[];
@@ -161,6 +161,22 @@ try{
  await open();await w.locator('.welcome-create').click();await wp.locator('#account-email').fill('fixture@example.com');await wp.locator('#account-password').fill('fixture123');await wp.locator('#account-confirm').fill('fixture123');await wp.locator('#onboard-submit').click();
  await auth.locator('#onboard-title').filter({hasText:'Check your email'}).waitFor();assert.equal(await wp.locator('#account-welcome-back').isVisible(),false);
  await wp.reload();await auth.waitFor({state:'visible'});assert.equal(await auth.getAttribute('data-account-mode'),'await-link');assert.equal(await w.isVisible(),false);
- assert.deepEqual(welcomeErrors,[]);await wp.close();console.log('Welcome rotation, responsive layout and sign-in passed: '+engine);
+ assert.deepEqual(welcomeErrors,[]);await wp.close();
+ const actual=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const actualErrors=[];actual.on('pageerror',e=>actualErrors.push(e.message));
+ await actual.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ const realWelcome=actual.locator('#suits-welcome'),realAuth=actual.locator('#onboarding');
+ await actual.goto(base+'/accounts-v070.html?v=1237');await realWelcome.waitFor({state:'visible',timeout:25000});
+ await actual.locator('.welcome-fan img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));await actual.evaluate(()=>document.fonts.ready);
+ assert.equal(await realAuth.isVisible(),false);assert.ok(await actual.locator('#home').evaluate(el=>el.inert));
+ const bounds=await realWelcome.evaluate(el=>({width:el.clientWidth,height:el.clientHeight,scrollWidth:el.scrollWidth,scrollHeight:el.scrollHeight}));
+ assert.ok(bounds.scrollWidth<=bounds.width+1);assert.ok(bounds.scrollHeight<=bounds.height+4,'full welcome fits standard phone');
+ await actual.screenshot({path:resolve(directory,'welcome-production-phone.png')});
+ await realWelcome.locator('.welcome-create').click();await realAuth.waitFor({state:'visible'});assert.equal(await realAuth.getAttribute('data-account-mode'),'register');
+ await actual.locator('#account-welcome-back').click();await realWelcome.waitFor({state:'visible'});
+ await realWelcome.locator('.welcome-signin').click();await realAuth.waitFor({state:'visible'});assert.equal(await realAuth.getAttribute('data-account-mode'),'email-login');
+ await actual.screenshot({path:resolve(directory,'welcome-production-sign-in.png')});
+ assert.deepEqual(actualErrors,[]);await actual.close();
+ console.log('Welcome rotation, responsive layout and sign-in passed: '+engine);
  console.log('Signup account flow passed: '+engine);
 }finally{await browser.close();server.close()}
