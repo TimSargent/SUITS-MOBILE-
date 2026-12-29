@@ -57,8 +57,8 @@ export function trainingCoach(t){
   const {scores,details,damage}=s.result,m=Math.abs(scores[0]-scores[1]),winner=scores[0]>scores[1]?'You win the engagement':scores[0]<scores[1]?'Opponent wins the engagement':'Engagement tied';
   return {title:winner+' · '+scores[0]+'–'+scores[1],copy:'You: '+details[0].base+' card points + '+details[0].faction+' faction bonus. Opponent: '+details[1].base+' + '+details[1].faction+'. '+(m===0?'Equal scores deal no damage.':m+'-point difference → '+damage[scores[0]>scores[1]?1:0]+' HP lost by '+(scores[0]>scores[1]?'opponent.':'you.')),button:s.phase==='end'?'Finish lesson':'Draw next hand'};
  }
- case 'refill':return {title:'Refill to five',copy:'Keep your 2 unused cards. Discard the 3 deployed cards and draw 3 new ones. This basic drill skips CP. After each engagement (except the final one), players normally earn 5 CP, regardless of who wins.',button:'Play'};
- case 'done':return {title:'Basic training complete',copy:'You played two engagements. A full match lasts up to five, with alternating leaders. Reach 0 HP to lose; otherwise higher HP wins.',button:'Return'};
+ case 'refill':return {title:'Refill to five',copy:'Keep your 2 unused cards. Discard the 3 deployed cards and draw 3 new ones.',button:'Play'};
+ case 'done':return {title:'Basic training complete',copy:'You played two engagements. This basic drill skips CP. After each engagement (except the final one), players normally earn 5 CP, regardless of who wins. Explore the Arsenal to equip abilities.',button:'Return'};
  }
  return {title:'Training',copy:''};
 }

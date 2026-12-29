@@ -28,7 +28,7 @@ test('special training, Tables survival, and Crystalline are accurately qualifie
  const academy=read('academy-v080.html'),tables=read('tables-lab.html');
  assert.match(academy,/Some faction effects can change CP income/);
  assert.match(academy,/guided basic training drill does not award CP/);
- const training=createBasicTraining(); training.stage='refill'; const coach=trainingCoach(training);
+ const training=createBasicTraining(); training.stage='done'; const coach=trainingCoach(training);
  assert.ok(coach.copy.includes(guide[0]));
  assert.match(coach.copy,/This basic drill skips CP/);
  assert.match(tables,/only surviving players continue to the next Command Phase/);

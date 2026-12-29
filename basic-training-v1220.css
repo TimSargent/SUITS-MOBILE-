@@ -17,3 +17,20 @@ body[data-tutorial="basics"] #game .pile-btn{opacity:1}
 @media(max-width:360px){body[data-tutorial="basics"] #game .training-coach{padding:5px 6px;gap:5px}body[data-tutorial="basics"] .training-coach p{font-size:11px}body[data-tutorial="basics"] .training-coach b{font-size:12px}}
 
 @media(max-height:740px){body[data-tutorial="basics"] #game .training-coach{margin:1px 0 3px;padding:5px 7px;gap:5px}body[data-tutorial="basics"] .training-coach p{line-height:1.25}}
+
+/* On compact training screens only, use the available row height instead of
+   clipping the fixed viewport-sized card. Keep the hand and coach visible. */
+@media(max-height:740px) and (max-width:599px){
+ body.suits-v11[data-screen=combat][data-tutorial=basics] #game.v1172-active-hand>.table-layout>.arena.v11-zoned{
+  grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);align-content:stretch;padding-block:2px;gap:2px;
+ }
+ body.suits-v11[data-screen=combat][data-tutorial=basics] #game.v1172-active-hand>.table-layout>.arena.v11-zoned>.arena-side{
+  min-height:0;gap:1px;justify-content:flex-start;
+ }
+ body.suits-v11[data-screen=combat][data-tutorial=basics] #game.v1172-active-hand>.table-layout>.arena.v11-zoned .arena-side>.cards{
+  container-type:size;min-height:0;flex:1 1 0;overflow:visible;
+ }
+ body.suits-v11[data-screen=combat][data-tutorial=basics] #game.v1172-active-hand>.table-layout>.arena.v11-zoned .arena-side>.cards>.card{
+  width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)),calc(15.5dvh*.72),calc(100cqh*.72))!important;
+ }
+}

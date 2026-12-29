@@ -51,14 +51,14 @@ try{
    if(i<2)await check('guided-'+(i+1));
   }
   await page.getByText('You win the engagement · 27–23').waitFor();assert.equal(await page.locator('#hp-value-1').innerText(),'11');await check('result');
-  await page.getByRole('button',{name:'Draw next hand'}).click();assert.equal(await page.locator('.hand .cards .card').count(),5);await check('refill');assert.match(await page.locator('.training-coach').innerText(),/This basic drill skips CP. After each engagement/);
+  await page.getByRole('button',{name:'Draw next hand'}).click();assert.equal(await page.locator('.hand .cards .card').count(),5);await check('refill');
   await page.getByRole('button',{name:'Play',exact:true}).click();
   for(const [i,r] of [2,11,13].entries()){
    await page.locator('[data-action="play:'+r+'"]').click();
    await page.waitForFunction(n=>document.querySelectorAll('#field-0 button.card').length===n,i+1);
    if(i<2){await page.waitForFunction(n=>document.querySelectorAll('#field-1 button.card').length===n,i+2);await check('practice-'+(i+1))}
   }
-  await check('result2');await page.getByRole('button',{name:'Finish lesson'}).click();await check('done');
+  await check('result2');await page.getByRole('button',{name:'Finish lesson'}).click();await check('done');assert.match(await page.locator('.training-coach').innerText(),/This basic drill skips CP. After each engagement/);
   await page.getByRole('button',{name:'Return',exact:true}).click();await page.getByRole('link',{name:'Start guided training'}).waitFor();
   assert.deepEqual(errors,[]);assert.ok(!external.some(r=>/matchCollectibles|saveReplay|soloAttempt/i.test(r.url)),JSON.stringify(external));
   await page.close();console.log(engine,size,'passed');
