@@ -166,7 +166,7 @@ try{
  const actualErrors=[];actual.on('pageerror',e=>actualErrors.push(e.message));
  await actual.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const realWelcome=actual.locator('#suits-welcome'),realAuth=actual.locator('#onboarding');
- await actual.goto(base+'/accounts-v070.html?v=1237');await realWelcome.waitFor({state:'visible',timeout:25000});
+ await actual.goto(base+'/accounts-v070.html?v=1238');await realWelcome.waitFor({state:'visible',timeout:25000});
  await actual.locator('.welcome-fan img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));await actual.evaluate(()=>document.fonts.ready);
  assert.equal(await realAuth.isVisible(),false);assert.ok(await actual.locator('#home').evaluate(el=>el.inert));
  const bounds=await realWelcome.evaluate(el=>({width:el.clientWidth,height:el.clientHeight,scrollWidth:el.scrollWidth,scrollHeight:el.scrollHeight}));

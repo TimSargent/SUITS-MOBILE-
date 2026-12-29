@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.38",
+    "title": "Welcome to SUITS",
+    "date": "2026-12-29",
+    "changes": [
+      "A new visitor welcome page introduces SUITS with large overlapping cards and a rotating showcase of all eight factions, featuring original card designs and faction colors.",
+      "Create an account or sign in from clear entry points. Returning players with an active session skip the welcome page; email verification and recovery retain their existing flows.",
+      "The welcome page adapts to phone, tablet and desktop and supports pause, manual faction selection and reduced motion. Gameplay, card ownership and progression are unchanged."
+    ]
+  },
+  {
     "version": "1.2.37",
     "title": "Command Points Clarity",
     "date": "2026-12-29",
