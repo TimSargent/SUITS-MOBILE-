@@ -2,7 +2,7 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 576**
+**Development commits: 577**
 
 ## Version index
 
@@ -244,6 +244,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-28
 
+- [52f897de](https://github.com/TimSargent/SUITS-MOBILE-/commit/52f897dedbec7bc2b9d6ad993467d280812f2b02) — Repair session loader browser fixture for current account recovery flow
 - [b8149954](https://github.com/TimSargent/SUITS-MOBILE-/commit/b81499546177a7a32532cf3456c9e6552a8d7b35) — Release v1.2.36 Card Legacy Identity
 - [fe8c3f84](https://github.com/TimSargent/SUITS-MOBILE-/commit/fe8c3f84c95507661b34ea4ad56e25cf742ced04) — Fix physical card legacy attribution across SUITS modes
 
