@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.36 — Card Legacy Identity (2026-12-28)
+
+- Card Legacy records exact serialized cards across every collectible faction in Career, Competitive, custom HP practice, Warfare and Tables. Repeated Alien Collective units and growing Crystalline cards retain their individual identities.
+- Card exchanges, resurrection and trading preserve the original collectible history. Duplicate records are prevented and uncertain historical deployments are not invented.
+- Combat rules, scoring, difficulty and card serial numbers are unchanged.
+
 ## v1.2.34 — Combat Clarity (2026-12-27)
 
 - Tap a faction name to inspect its passive bonus before making a tactical decision. Revealed qualifying cards are highlighted as faction score is earned.

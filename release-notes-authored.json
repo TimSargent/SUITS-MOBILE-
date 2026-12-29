@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.36",
+    "title": "Card Legacy Identity",
+    "date": "2026-12-28",
+    "changes": [
+      "Card Legacy records exact serialized cards across every collectible faction in Career, Competitive, custom HP practice, Warfare and Tables. Repeated Alien Collective units and growing Crystalline cards retain their individual identities.",
+      "Card exchanges, resurrection and trading preserve the original collectible history. Duplicate records are prevented and uncertain historical deployments are not invented.",
+      "Combat rules, scoring, difficulty and card serial numbers are unchanged."
+    ]
+  },
+  {
     "version": "1.2.34",
     "title": "Combat Clarity",
     "date": "2026-12-27",
