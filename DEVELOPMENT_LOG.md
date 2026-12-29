@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 581**
+**Development commits: 584**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.38 | 2026-12-29 | Release v1.2.38 Welcome to SUITS | [b461ca4d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b461ca4d56b1e9b88b92719c5585b610e8b5613c) |
 | 1.2.37 | 2026-12-29 | Release v1.2.37 Command Points Clarity | [e8a0ae93](https://github.com/TimSargent/SUITS-MOBILE-/commit/e8a0ae93b15437ff1c2e49403f847dd908340351) |
 | 1.2.36 | 2026-12-28 | Release v1.2.36 Card Legacy Identity | [b8149954](https://github.com/TimSargent/SUITS-MOBILE-/commit/b81499546177a7a32532cf3456c9e6552a8d7b35) |
 | 1.2.34 | 2026-12-27 | Release v1.2.34: Combat Clarity labels, fresh assets and full regression gate | [e79f932f](https://github.com/TimSargent/SUITS-MOBILE-/commit/e79f932f457486aa6e832fb299f4496e99a764b1) |
@@ -245,6 +246,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-29
 
+- [b461ca4d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b461ca4d56b1e9b88b92719c5585b610e8b5613c) — Release v1.2.38 Welcome to SUITS
+- [a7aebe39](https://github.com/TimSargent/SUITS-MOBILE-/commit/a7aebe39b536635634fdc3f6303cae7f66c22211) — Fit first viewport and validate full production welcome entry in isolation
+- [f830ad0b](https://github.com/TimSargent/SUITS-MOBILE-/commit/f830ad0b2c22080c71803870dbce2aeaf5a3d4f6) — Add rotating public faction welcome showcase and isolated account QA
 - [e8a0ae93](https://github.com/TimSargent/SUITS-MOBILE-/commit/e8a0ae93b15437ff1c2e49403f847dd908340351) — Release v1.2.37 Command Points Clarity
 - [d82f9e76](https://github.com/TimSargent/SUITS-MOBILE-/commit/d82f9e76eaf18f590219ce1143530688b7879317) — Fit expanded CP onboarding copy without scrolling on standard phones
 - [c0c9e091](https://github.com/TimSargent/SUITS-MOBILE-/commit/c0c9e09192b44f3917e275a61aa2b8afbd5f80c2) — Keep compact Basic Training battlefield and CP instruction readable
