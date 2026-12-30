@@ -30,9 +30,9 @@ test('release cache keys retain current shell while ordinary recall is removed',
   assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1238');
   assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1238');
   if(name==='tables-lab.html'){
-   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1238');
-   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1238');
-   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1234-polish'/);
+   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1239-resolve');
+   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1239-resolve');
+   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1239-resolve'/);
   }
   assert.doesNotMatch(html,/recall-deployment-ui|recall-deploy'|recallDeploymentView|recallHand/);
  }
@@ -44,9 +44,9 @@ test('release cache keys retain current shell while ordinary recall is removed',
 
 test('v1.2.38 release labels and approved clarity asset versions agree',()=>{
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
-  const html=read(name);assert.match(html,/1\.2\.38/);assert.match(html,/combat-clarity-v1234\.css\?v=1234-polish/);
+  const html=read(name);assert.match(html,/1\.2\.38/);assert.match(html,/combat-clarity-v1234\.css\?v=1239-resolve/);
  }
- for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs'])assert.match(read(name),/combat-clarity-v1234\.mjs\?v=1234-polish/);
+ for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs'])assert.match(read(name),/combat-clarity-v1234\.mjs\?v=1239-resolve/);
  assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1\.2\.38'/);
  assert.match(read('patch-notes-v1115.mjs'),/latestPatch=\{"version":"1.2.38"/);
  assert.equal(JSON.parse(read('release-notes-authored.json'))[0].version,'1.2.38');

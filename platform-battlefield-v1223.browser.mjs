@@ -72,6 +72,16 @@ try{
    await page.waitForFunction(()=>window.platformState().played===3||window.platformState().result!==null,null,{timeout:5000});
    assert.deepEqual(errors,[]);
    await page.screenshot({path:output+'/'+kind+'-played.png',animations:'disabled'});
+   await page.locator('#engagement-dialog[open]').waitFor({timeout:10000});
+   assert.equal(await page.locator('#game .clarity-resolve-actions').count(),0);
+   assert.equal(await page.locator('#game .combat-round-line .turn-chip').count(),0);
+   await page.screenshot({path:output+'/'+kind+'-debrief.png',animations:'disabled'});
+   await page.getByRole('button',{name:'Back to battlefield'}).click();
+   await page.getByRole('button',{name:'Open engagement debrief'}).click();
+   await page.locator('#engagement-dialog[open]').waitFor();
+   await page.locator('#engagement-continue').click();
+   await page.locator('#engagement-dialog').waitFor({state:'hidden'});
+
    if(['compact','tablet','tablet-landscape'].includes(kind)){
     for(const soloMode of kind==='compact'?['career','competitive']:['career']){
      await page.emulateMedia({reducedMotion:'no-preference'});

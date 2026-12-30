@@ -48,9 +48,6 @@ body.suits-v11 .table-layout .clarity-resolved-divider:has(.medal-toast){flex-di
 .clarity-receipt-total>b{font-size:17px}
 .clarity-receipt-math{color:#d5d7dc!important;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
 .clarity-receipt-damage{border-inline:1px solid #53535b;padding:0 4px}
-.clarity-resolve-actions{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;min-width:0;flex:none}
-.clarity-resolve-actions>button{flex:1 1 90px;padding:4px 6px!important;min-height:28px!important;font-size:11px!important;line-height:1.1}
-.clarity-resolve-status{flex:0 0 100%;text-align:center;font-size:9px;color:#bcc2ca}
 .clarity-debrief-back{margin-block:4px}
 body.suits-v11 .table-layout .arena .clarity-resolved-divider{flex-direction:column;gap:3px;white-space:normal;align-items:stretch}
 body.suits-v11 .table-battle .duel-layout .arena:has(.clarity-resolved-divider){grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
@@ -83,4 +80,9 @@ body.suits-v11 .table-battle .duel-layout .arena .table-round-debrief[hidden]{di
 body.suits-v11 .table-battle>.combat-ability-alerts>.table-round-debrief{position:relative;inset:auto;z-index:auto;max-height:none;overflow:visible;box-shadow:none;width:100%;flex:none}
 
 /* Round review actions have their own footer row: never overlap a card, even on a 320×568 phone. */
-:is(#game,#board)>.clarity-resolve-actions{flex:0 0 auto;margin:2px 0;padding-block-end:max(2px,env(safe-area-inset-bottom,0px));min-height:28px}
+
+.clarity-receipt[role=button]{cursor:pointer}
+.clarity-receipt[role=button]:focus-visible,.phase-step[role=button]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.table-engagement-debrief{max-height:85dvh;overflow:auto}
+.table-engagement-debrief .table-round-debrief{position:static;width:100%;max-height:none;overflow:visible;box-shadow:none}
+.table-debrief-clock{text-align:center;font-size:12px;color:#b8b8c2}

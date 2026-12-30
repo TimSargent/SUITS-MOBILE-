@@ -105,7 +105,7 @@ const states=new WeakMap();
 function state(root){
  let st=states.get(root);
  if(!st){
-  st={scope:null,previous:new Map(),bar:null,model:null,host:null,noticeHost:null,receipt:null,receiptKey:null,receiptHost:null,receiptFallback:[],controls:null,motion:()=>true};
+  st={scope:null,previous:new Map(),bar:null,model:null,host:null,noticeHost:null,receipt:null,receiptKey:null,receiptHost:null,receiptFallback:[],debriefScope:null,debriefShown:false,debriefTarget:null,debriefOpen:null,motion:()=>true};
   st.queue=createCombatNoticeQueue({change:(data,animate)=>renderNotice(root,st,data,animate),motion:()=>st.motion()});
   states.set(root,st);
  }
@@ -146,7 +146,7 @@ function renderNotice(root,st,data,animate=false){
 // derived from an already public story, not hidden cards, abilities or targets.
 export function queueCombatAction(root,scope,story){
  const st=states.get(root);
- if(!st?.model||st.scope!==scope||!story)return false;
+ if(!st?.model||st.scope!==scope||st.model.resolved||!story)return false;
  const r=story.reaction,source=r??story;
  const side=st.model.sides.find(x=>x.id===source.actor)??st.model.sides.find(x=>x.id===(source.side===0?st.model.own:st.model.opponent));
  const fallback=side??{id:source.side,faction:null};
@@ -157,14 +157,14 @@ export function queueCombatAction(root,scope,story){
 }
 function removeReceipt(st){
  if(!st)return;
- st.controls?.remove();st.controls=null;st.receipt?.remove();
+ st.receipt?.remove();
  if(st.receiptHost?.classList.contains('clarity-resolved-divider')){
   st.receiptHost.classList.remove('clarity-resolved-divider');
   if(!st.receiptHost.childNodes.length)st.receiptHost.append(...st.receiptFallback);
  }
- st.controls?.remove();st.controls=null;st.receipt=null;st.receiptKey=null;st.receiptHost=null;st.receiptFallback=[];
+ st.receipt=null;st.receiptKey=null;st.receiptHost=null;st.receiptFallback=[];
 }
-export function clearCombatClarity(root){const st=states.get(root);st?.queue.clear();st?.bar?.remove();st?.noticeHost?.remove();removeReceipt(st);root?.classList.remove('clarity-resolving');states.delete(root)}
+export function clearCombatClarity(root){const st=states.get(root);st?.queue.clear();if(st)unbindDebrief(st);st?.bar?.remove();st?.noticeHost?.remove();removeReceipt(st);root?.classList.remove('clarity-resolving');states.delete(root)}
 // All three surfaces use the same non-blocking gray-square, flash, faction-color and text reveal.
 export function revealCombatClarity(inner,content,motion=()=>true){
  if(!inner||!motion()||typeof inner.animate!=='function'||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
@@ -197,9 +197,11 @@ function buttonFor(side,st,render,extra=''){
 function receiptText(side){return num(side.points)&&num(side.other)?side.base+(side.points?' '+fmt(side.points):' +0')+(side.other?' '+fmt(side.other):''):String(side.total)}
 export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion=()=>true}={}){
  if(!root||!model)return;
- const st=state(root),newScope=st.scope!==model.scope;root.classList.toggle('clarity-resolving',model.resolved);
+ const st=state(root),newScope=st.scope!==model.scope,enteringResolve=model.resolved&&(newScope||!st.model?.resolved);root.classList.toggle('clarity-resolving',model.resolved);
  st.model=model;st.motion=motion;st.host=host??root;
  if(newScope){st.scope=model.scope;st.previous.clear();st.queue.reset(model.scope);removeReceipt(st)}
+ if(enteringResolve){st.queue.reset(null);st.queue.reset(model.scope)}
+ if(!model.resolved&&st.debriefTarget){unbindDebrief(st);st.debriefScope=null}
  st.queue.block(!!root.querySelector('.round-banner'));
  const render=()=>renderNotice(root,st,st.queue.active,false);
  const activeEvents=[];
@@ -222,8 +224,8 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
    c.classList.toggle('clarity-earned',side.slots.includes(i));c.style.setProperty('--clarity-color',factionColor(side.faction));
   })}
  }
- if(newScope&&model.intro&&!activeEvents.length&&model.sides.length>1){const side=model.sides.find(x=>x.id===model.opponent);if(side)st.queue.enqueue({side,title:side.name.toUpperCase()+' · FACTION BONUS',detail:side.rule,key:'intro:'+side.id});}
- for(const side of activeEvents)st.queue.enqueue({side,...side.event,key:'bonus:'+side.id+':'+side.event.key,coalesce:'bonus:'+side.id});
+ if(!model.resolved&&newScope&&model.intro&&!activeEvents.length&&model.sides.length>1){const side=model.sides.find(x=>x.id===model.opponent);if(side)st.queue.enqueue({side,title:side.name.toUpperCase()+' · FACTION BONUS',detail:side.rule,key:'intro:'+side.id});}
+ if(!model.resolved)for(const side of activeEvents)st.queue.enqueue({side,...side.event,key:'bonus:'+side.id+':'+side.event.key,coalesce:'bonus:'+side.id});
  // Resolve in the existing center divider, or show the local receipt in a multi-seat Tables notice.
  // A receipt is keyed to the actual result and reused across repaints; it never starts a new gameplay timer.
  const a=model.sides.find(x=>x.id===model.own),b=model.sides.find(x=>x.id===model.opponent);
@@ -256,16 +258,30 @@ export function syncCombatClarity(root,model,{host=null,seat,divider=null,motion
   // Tables refreshes its CP notice visibility every snapshot; keep a settled receipt visible.
   if(!duel&&resultHost.hidden)resultHost.hidden=false;
   if(fresh)revealCombatClarity(st.receipt,[...st.receipt.children],motion);
-  if(st.controls&&st.controls.parentElement!==root)root.append(st.controls);
  }else if(st.receipt)removeReceipt(st);
  render();
 }
 
-// Debrief is a voluntary drill-down. Continue keeps the existing local/server action.
-export function mountClarityResolveControls(root,{details,proceed,label='Continue',disabled=false,status=''}={}){
- const st=states.get(root);if(!st?.receiptHost)return false;
- if(!st.controls){const row=el('div','clarity-resolve-actions'),view=el('button','','Score details'),next=el('button','primary','Continue'),note=el('small','clarity-resolve-status');view.type=next.type='button';row.append(view,next,note);st.controls=row;}
- const [view,next,note]=st.controls.children;view.onclick=details;next.onclick=proceed;next.disabled=disabled;next.textContent=label;note.textContent=status;note.hidden=!status;
- if(st.controls.parentElement!==root)root.append(st.controls);
+// The existing result receipt doubles as the access point to the debrief.
+function unbindDebrief(st){
+ const target=st.debriefTarget;
+ if(target){target.onclick=null;target.onkeydown=null;target.removeAttribute('tabindex');target.removeAttribute('aria-haspopup');target.removeAttribute('aria-label');target.removeAttribute('role');}
+ st.debriefTarget=null;st.debriefOpen=null;
+}
+export function mountClarityResolveControls(root,{details,fallback=null}={}){
+ const st=states.get(root);if(!st?.model?.resolved||!details)return false;
+ const target=st.receipt??fallback;if(!target)return false;
+ const scope=st.scope;
+ if(st.debriefTarget!==target){unbindDebrief(st);st.debriefTarget=target;}
+ st.debriefOpen=details;
+ const valid=()=>states.get(root)===st&&st.scope===scope&&st.model.resolved&&st.debriefTarget?.isConnected;
+ const open=()=>{if(valid()){st.debriefShown=true;st.debriefOpen?.()}};
+ target.setAttribute('role','button');target.tabIndex=0;target.setAttribute('aria-label','Open engagement debrief');target.setAttribute('aria-haspopup','dialog');
+ target.onclick=open;target.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+ if(st.debriefScope!==scope){
+  st.debriefScope=scope;st.debriefShown=false;
+  const animations=[...(st.receipt?.getAnimations?.({subtree:true})??[]),...Array.from(root.querySelectorAll('.table-damage-impact')).flatMap(n=>n.getAnimations?.()??[])];
+  Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(valid()&&!st.debriefShown)open()});
+ }
  return true;
 }

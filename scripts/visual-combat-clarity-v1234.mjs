@@ -79,11 +79,16 @@ try{
   assert.match(await receipt.innerText(),/YOU −1 HP/);
   assert.match(await receipt.innerText(),/cards · .* faction/);
   await page.evaluate(()=>window.clarityFixture.controls());
-  assert.equal(await page.locator('.clarity-resolve-actions button').count(),2);
-  assert.equal(await page.locator('dialog[open]').count(),0);
+  assert.equal(await page.locator('.clarity-resolve-actions').count(),0);
+  await page.locator('dialog[open]').waitFor();
+  assert.equal(await page.locator('.clarity-ribbon').count(),0);
+  await page.getByRole('button',{name:'Back to battlefield'}).click();
+  await receipt.click();await page.locator('dialog[open]').waitFor();
+  await page.getByRole('button',{name:'Back to battlefield'}).click();
   await page.waitForTimeout(50);
   const stored=await receipt.elementHandle();
-  await page.evaluate(()=>window.clarityFixture.repaint());
+  await page.evaluate(()=>{window.clarityFixture.repaint();window.clarityFixture.controls()});
+  assert.equal(await page.locator('dialog[open]').count(),0);
   assert.equal(await receipt.evaluate((e,old)=>e===old,stored),true,'a repaint must reuse the receipt');
   assert.equal(await receipt.isVisible(),true,'receipt must stay visible on unchanged snapshots');
   assert.equal(await receipt.evaluate(e=>e.getAnimations().length),0,'receipt must not replay on unchanged snapshots');
@@ -116,8 +121,10 @@ try{
   await page.screenshot({path:'qa-artifacts/polish-'+viewport.width+'-queued.png'});
   await page.evaluate(()=>{clarityFixture.resolve();clarityFixture.controls()});
   await assertReveal(page,'.clarity-receipt');
-  const footer=await page.locator('.clarity-resolve-actions').boundingBox();assert.ok(footer&&footer.y>=0&&footer.y+footer.height<=viewport.height+1,'round review buttons fit the viewport');
-  await page.getByRole('button',{name:'Score details',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-details'),'open');
+  assert.equal(await page.locator('.clarity-resolve-actions').count(),0);
+  await page.locator('dialog[open]').waitFor();
+  await page.getByRole('button',{name:'Back to battlefield'}).click();
+  await page.getByRole('button',{name:'Open engagement debrief',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-details'),'open');
   await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('body').getAttribute('data-proceeded'),'yes');
   assert.deepEqual(errors,[]);await page.screenshot({path:'qa-artifacts/polish-'+viewport.width+'-result.png'});await page.close();
  }
@@ -131,6 +138,8 @@ try{
  assert.equal(await reduced.locator('.clarity-ribbon-inner').evaluate(e=>e.getAnimations().length),0);
  await reduced.evaluate(()=>window.clarityFixture.resolve());
  assert.equal(await reduced.locator('.clarity-receipt').evaluate(e=>e.getAnimations().length),0);
+ await reduced.evaluate(()=>window.clarityFixture.controls());
+ await reduced.locator('dialog[open]').waitFor();
  await reduced.close();
  console.log('PASS: '+count+' viewport/mode combinations, 79 screenshots, including bounded rapid-notice tests, all three reveal states, smooth pulse timing, no-repeat and reduced-motion checks.');
 }finally{await browser.close()}

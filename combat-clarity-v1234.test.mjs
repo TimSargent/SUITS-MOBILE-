@@ -105,3 +105,23 @@ test('all active game-mode integrations use shared UI and animation; core scorin
  const css=readFileSync(new URL('combat-clarity-v1234.css',import.meta.url),'utf8');assert.match(css,/prefers-reduced-motion/);assert.match(css,/outline-offset:-2px/);
  const module=readFileSync(new URL('combat-clarity-v1234.mjs',import.meta.url),'utf8');assert.doesNotMatch(module,/setTimeout|setInterval|requestAnimationFrame/);assert.match(module,/duration:1600/);
 });
+
+test('debrief opens once after visible impacts, can reopen on demand, and expires at the next engagement',async()=>{
+ const {syncCombatClarity,mountClarityResolveControls,clearCombatClarity}=await import('./combat-clarity-v1234.mjs');
+ for(const mode of ['career','competitive','ranked-warfare','social-warfare','tables-duel','tables-ffa','tables-spectator']){
+  let complete;const finished=new Promise(resolve=>{complete=resolve});
+  const root={classList:{toggle(){},remove(){},contains:()=>false},querySelector:()=>null,querySelectorAll:q=>q==='.table-damage-impact'?[{getAnimations:()=>[{finished}]}]:[]};
+  const attrs=new Map(),fallback={isConnected:true,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)};
+  const model={scope:mode+':1',resolved:true,sides:[]};let opened=0;
+  const paint=()=>syncCombatClarity(root,model,{seat:()=>null});
+  const mount=()=>mountClarityResolveControls(root,{details:()=>opened++,fallback});
+  paint();assert.equal(mount(),true);assert.equal(opened,0);assert.equal(attrs.get('role'),'button');
+  paint();mount();assert.equal(opened,0);
+  complete();await new Promise(queueMicrotask);await new Promise(queueMicrotask);assert.equal(opened,1);
+  paint();mount();await new Promise(queueMicrotask);assert.equal(opened,1);
+  fallback.onkeydown({key:'Enter',preventDefault(){}});assert.equal(opened,2);
+  fallback.onclick();assert.equal(opened,3);
+  syncCombatClarity(root,{...model,scope:mode+':2',resolved:false},{seat:()=>null});assert.equal(fallback.onclick,null);
+  clearCombatClarity(root);
+ }
+});

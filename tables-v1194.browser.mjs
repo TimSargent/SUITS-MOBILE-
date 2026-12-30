@@ -179,12 +179,15 @@ try{
   assert.equal(await p.locator('.table-attack-overlay').count(),0);
   assert.ok(Object.values(state.result.damage).some(n=>n>0),'Fixture must deal damage');
   assert.ok(await p.locator('.table-damage-impact:visible').count()>0);
-  await p.locator('.table-damage-report summary').click();
+  await p.locator('.table-engagement-debrief[open]').waitFor();
   assert.equal(await p.locator('.table-damage-report').getAttribute('open'),'');
   assert.equal(await p.locator('.table-damage-report .table-debrief-row').count(),count);
-  await p.locator('.table-damage-report summary').click();
+  await p.getByRole('button',{name:'Back to battlefield'}).click();
+  await p.getByRole('button',{name:'Open engagement debrief'}).click();
+  await p.locator('.table-engagement-debrief[open]').waitFor();
+  await p.getByRole('button',{name:'Back to battlefield'}).click();
   await p.waitForTimeout(1550);
-  await draw();assert.equal(await p.locator('.table-damage-impact').count(),0,'Poll must not replay damage');
+  await draw();assert.equal(await p.locator('.table-engagement-debrief[open]').count(),0);assert.equal(await p.locator('.table-damage-impact').count(),0,'Poll must not replay damage');
   // Next engagement (or match end) returns to the unfocused layout.
   state=advanceTableClock(state,state.deadline,()=>.1);now=state.updatedAt;await draw();
   assert.equal(await board.getAttribute('data-focus'),'false');
