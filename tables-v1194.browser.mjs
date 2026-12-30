@@ -16,6 +16,8 @@ assert.ok(html.includes(anchor),'Tables application anchor changed');
 // Actual styling and battlefield module; no live API, auth, or player data.
 const fixtureHTML=html.slice(0,html.indexOf(anchor))+`<script type="module">
 import {mountTableBattlefield} from './tables-battlefield.mjs?v=1196';
+import {installCardPrintPreference} from './card-print-preference-v1239.mjs?v=1239';
+installCardPrintPreference();
 document.body.classList.add('tables-in-match');document.body.dataset.screen='combat';
 document.querySelector('#tables-loading').hidden=true;
 const app=document.querySelector('#app');
@@ -118,8 +120,10 @@ try{
  // Real engine, three different table sizes and phone/tablet dimensions.
  for(const [count,width,height] of [[3,390,844],[4,375,812],[5,320,568],[5,768,1024],[4,844,390]]){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
+  if(count===5)await p.addInitScript(()=>localStorage.setItem('suits.card.print','large'));
   p.setDefaultTimeout(7000);const faults=[];p.on('pageerror',e=>faults.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await p.goto(origin+'/fixture.html');await p.waitForFunction(()=>typeof window.draw==='function');
+  assert.equal(await p.locator('html').getAttribute('data-card-print'),count===5?'large':'standard');
   const seats=Array.from({length:count},(_,i)=>({id:'p'+i,player:'p'+i,name:['The Avador','Josh','NoelenMun','Law and order','Logan'][i],faction:['Crystalline','Afton Down','Boffin','Diamonds','Verd'][i],active:true,ready:true}));
   let state=startTableMatch(seats,{now:1000,rng:()=>.1,arsenal:true,careerFlow:true,specialized:true,universal:true});
   let now=1000;

@@ -38,12 +38,14 @@ const reports=[],failures=[];
 try{
  for(const [kind,width,height,touch] of [['compact',390,844,true],['tablet',768,1024,true],['tablet-landscape',1024,768,true],['desktop',1600,900,false],['handheld',1280,800,true]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',hasTouch:touch});
+  if(kind==='compact')await page.addInitScript(()=>localStorage.setItem('suits.card.print','large'));
   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(kind,e.message)});
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   if(kind==='handheld')await page.addInitScript(()=>{window.fakeButtons=Array(17).fill(false);Object.defineProperty(navigator,'getGamepads',{value:()=>[{connected:true,buttons:window.fakeButtons.map(pressed=>({pressed,value:+pressed})),axes:[0,0,0,0]}]})});
   try{
    await page.goto(base+'/accounts-v070.html?tutorial=basics&platformFixture=1');
    await page.waitForFunction(()=>window.platformFixtureReady===true,null,{timeout:15000});
+   assert.equal(await page.locator('html').getAttribute('data-card-print'),kind==='compact'?'large':'standard');
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#game img')].map(i=>i.decode()))});
    await page.waitForTimeout(200);
    await page.screenshot({path:output+'/'+kind+'.png',animations:'disabled'});

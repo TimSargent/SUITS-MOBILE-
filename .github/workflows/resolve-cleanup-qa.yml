@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [clarity, warfare, tables, training, solo]
+        suite: [clarity, warfare, tables, training, solo, settings, print]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,6 +38,8 @@ jobs:
             tables) node tables-v1194.browser.mjs ;;
             training) node basic-training-v1220.browser.mjs ;;
             solo) node platform-battlefield-v1223.browser.mjs ;;
+            settings) node player-profile-v1225.browser.mjs ;;
+            print) node card-print-preference-v1239.browser.mjs ;;
           esac
       - uses: actions/upload-artifact@v4
         if: always()
@@ -48,3 +50,4 @@ jobs:
             visual-results/
             tables-review/
             platform-visuals/
+            player-profile-visuals/

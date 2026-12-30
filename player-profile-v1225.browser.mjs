@@ -108,6 +108,19 @@ try{
    await page.screenshot({path:out+'/'+name+'-profile.png',animations:'disabled'});
    await page.locator('.v11-nav [data-page=play]').click();await page.locator('.v1180-profile-quick').click();assert.equal(await page.locator('#profile-nav').getAttribute('aria-expanded'),'true');
    await page.locator('#settings-nav').click();assert.equal(await page.locator('#profile-nav').getAttribute('aria-expanded'),'false');assert.equal(await page.locator('#settings-nav').getAttribute('aria-expanded'),'true');
+   const printPreview=page.locator('#card-print-preview');
+   await printPreview.scrollIntoViewIfNeeded();await pause(page);
+   const printMetrics=()=>printPreview.evaluate(root=>[...root.querySelectorAll('.card')].map(card=>{const r=card.getBoundingClientRect(),c=card.querySelector('.suits-print-corner'),symbol=card.querySelector('.suits-print-symbol');return {w:r.width,h:r.height,font:parseFloat(getComputedStyle(c).fontSize),symbol:parseFloat(getComputedStyle(symbol).width),art:card.querySelector('img').getAttribute('src')}}));
+   assert.equal(await printPreview.locator('.card').count(),3);
+   const standard=await printMetrics();await printPreview.screenshot({path:out+'/'+name+'-standard-print.png'});
+   await page.locator('#card-print-size input[value=large]').check();
+   await page.waitForFunction(()=>document.documentElement.dataset.cardPrint==='large');
+   const large=await printMetrics();
+   for(let i=0;i<standard.length;i++){assert.ok(Math.abs(large[i].font/standard[i].font-1.75)<.03,JSON.stringify({standard,large}));assert.ok(Math.abs(large[i].symbol/standard[i].symbol-1.75)<.03);assert.equal(large[i].w,standard[i].w);assert.equal(large[i].h,standard[i].h);assert.equal(large[i].art,standard[i].art)}
+   assert.equal(await page.evaluate(()=>localStorage.getItem('suits.card.print')),'large');
+   await printPreview.screenshot({path:out+'/'+name+'-large-print.png'});
+   await page.locator('#card-print-size input[value=standard]').check();
+   assert.deepEqual(await printMetrics(),standard);
    assert.deepEqual(errors,[]);
    console.log(engine,name,'passed consolidated real UI, medal and rank data, sync, backup, navigation and scrolling');
   }catch(e){await page.screenshot({path:out+'/'+name+'-failure.png',animations:'disabled'}).catch(()=>{});console.error(name,errors,e);failures.push({name,errors,message:String(e)})}

@@ -1,0 +1,41 @@
+/* Presentation-only accessibility. The physical print stylesheet and card
+   dimensions are unchanged. Collection/trading cards keep their original print. */
+#card-print-size{border:0;padding:0;margin:16px 0;min-width:0}
+#card-print-size legend{font-weight:650;padding:0;margin-bottom:8px}
+.card-print-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card-print-options label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px;background:#242529;border:1px solid #46484f;border-radius:9px;font-size:13px;white-space:nowrap;cursor:pointer}
+.card-print-options label:has(input:checked){border-color:#a4d3ec;background:#233845;color:#ecf6fb}
+.card-print-options input{accent-color:#79c8ee;width:16px;height:16px;flex:none;margin:0}
+#card-print-preview{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0;min-width:0}
+#card-print-preview>.card{position:relative!important;flex:0 1 85px!important;width:clamp(52px,23vw,85px)!important;height:auto!important;max-height:none!important;aspect-ratio:18/25!important;opacity:1!important;pointer-events:none;overflow:hidden}
+#card-print-preview .suits-print-corner{transition:font-size .22s ease,width .22s ease,min-width .22s ease}
+#card-print-preview .suits-print-symbol,#card-print-preview .suits-print-symbol>.faction-emblem{transition:width .22s ease,height .22s ease,font-size .22s ease}
+/* 13cqw and 11px, and 10cqw and 7px, multiplied by the approved 1.75.
+   Widen the mirrored corner groups to keep two-digit ranks inside the card.
+   The narrowest FFA seats use an upper width bound to avoid clipping. */
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions,#card-print-preview) .card .suits-print-frame{
+ --suits-index-width:31.5%;--suits-index-min-width:min(24.0625px,80cqw);
+ --suits-index-font:min(max(22.75cqw,19.25px),46cqw);
+ --suits-symbol-size:min(max(17.5cqw,12.25px),38cqw);
+}
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions,#card-print-preview) .card .suits-print-frame .suits-print-value{
+ text-shadow:0 1px var(--suits-print-paper),1px 0 var(--suits-print-paper),0 -1px var(--suits-print-paper),-1px 0 var(--suits-print-paper);
+}
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions,#card-print-preview) .card .suits-print-frame .suits-print-symbol{
+ filter:drop-shadow(0 0 1px var(--suits-print-paper));
+}
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions,#card-print-preview) .card .suits-print-frame .suits-print-footer{right:max(35%,calc(3% + var(--suits-index-min-width)))}
+/* Legacy/abstract units have no print frame. Keep the large central pip intact
+   and scale their existing corner rank/suit as a single group. */
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions) .card:not(:has(.suits-print-frame))>.corner{scale:1.75;transform-origin:top left}
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions) .card:not(:has(.suits-print-frame))>.corner.bottom{transform-origin:center}
+html[data-card-print=large] :is(#game,#board,.table-battle) .card:not(:has(.suits-print-frame,.corner))>strong{scale:1.75;transform-origin:center}
+@media(prefers-reduced-motion:reduce){#card-print-preview :is(.suits-print-corner,.suits-print-symbol,.faction-emblem){transition:none!important}}
+/* Two wide stencil glyphs (e.g. evolved Crystalline 20) need more clearance
+   than a court letter. Keep their full ink within the actual card bounds. */
+html[data-card-print=large] :is(#game,#board,.table-battle,#academy-card-examples,#factions,#card-print-preview) .card .suits-print-frame.suits-print-double{
+ --suits-index-width:35%;--suits-index-min-width:min(29px,85cqw);
+}
+html[data-card-print=large] .table-battle .table-slot .card:not(:has(.suits-print-frame))>.pip>strong{
+ scale:1.75;transform-origin:center;
+}

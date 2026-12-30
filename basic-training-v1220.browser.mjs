@@ -19,6 +19,7 @@ try{
   const page=await browser.newPage({viewport:size,reducedMotion:size.width===390?'no-preference':'reduce',isMobile:true,hasTouch:true});
   const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const u=r.request().url();if(u.startsWith(base))return r.continue();external.push({method:r.request().method(),url:u});return r.abort()});
+  if(size.width===375)await page.addInitScript(()=>localStorage.setItem('suits.card.print','large'));
   await page.goto(base+'/academy-v080.html');
   await page.locator('summary').filter({hasText:'Command Points'}).click();
   const cpGuide=page.locator('details').filter({has:page.locator('summary').filter({hasText:'Command Points'})});
@@ -27,6 +28,7 @@ try{
   await cpGuide.locator('summary').click();
   await page.getByRole('link',{name:'Start guided training'}).click();
   await page.locator('.training-coach').waitFor({timeout:15000});
+  assert.equal(await page.locator('html').getAttribute('data-card-print'),size.width===375?'large':'standard');
   const check=async(stage)=>{
    // Wait for the real artwork, webfont and finite deployment flights to settle.
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#game img')].map(img=>img.decode()))});

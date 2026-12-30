@@ -31,6 +31,7 @@ function cosmetics(m){
 }
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',deviceScaleFactor:1});
+ await page.addInitScript(()=>localStorage.setItem('suits.card.print','large'));
  const errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.route('**/*',async route=>{
   const url=route.request().url();
