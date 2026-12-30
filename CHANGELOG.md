@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.39 — Combat Clarity & Accessibility (2026-12-30)
+
+- Engagement results now open the debrief automatically after the Resolve animation; return to the battlefield or tap the score bar to review results again. Redundant Resolve labels, controls and expired ability notices are removed.
+- Gameplay settings now offer optional 175% large print for card ranks and suit symbols, with a live artwork preview and a saved device preference. Standard collectible formatting remains the default.
+- Career, Competitive, Warfare, Training and Tables retain their existing scoring, card ownership, faction effects and timers. Tables debriefs follow the server countdown.
+
 ## v1.2.38 — Welcome to SUITS (2026-12-29)
 
 - A new visitor welcome page introduces SUITS with large overlapping cards and a rotating showcase of all eight factions, featuring original card designs and faction colors.

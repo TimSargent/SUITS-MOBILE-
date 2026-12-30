@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 584**
+**Development commits: 587**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.39 | 2026-12-30 | Prepare v1.2.39 Combat Clarity & Accessibility release | [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) |
 | 1.2.38 | 2026-12-29 | Release v1.2.38 Welcome to SUITS | [b461ca4d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b461ca4d56b1e9b88b92719c5585b610e8b5613c) |
 | 1.2.37 | 2026-12-29 | Release v1.2.37 Command Points Clarity | [e8a0ae93](https://github.com/TimSargent/SUITS-MOBILE-/commit/e8a0ae93b15437ff1c2e49403f847dd908340351) |
 | 1.2.36 | 2026-12-28 | Release v1.2.36 Card Legacy Identity | [b8149954](https://github.com/TimSargent/SUITS-MOBILE-/commit/b81499546177a7a32532cf3456c9e6552a8d7b35) |
@@ -243,6 +244,12 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-30
+
+- [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) — Prepare v1.2.39 Combat Clarity & Accessibility release
+- [f8b0f071](https://github.com/TimSargent/SUITS-MOBILE-/commit/f8b0f071d2e962e7c4edbeff408fac39b98345f5) — Add optional 175% large-print gameplay preference and live SUITS card preview
+- [3f567d64](https://github.com/TimSargent/SUITS-MOBILE-/commit/3f567d64f5a0f697778f22869b64aec8e3dba819) — Refine Resolve UI and automatically present engagement debriefs across modes
 
 ### 2026-12-29
 
