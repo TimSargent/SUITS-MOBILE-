@@ -126,7 +126,7 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  }
  function field(dl,label,value){if(value==null||value==='')return;dl.append(node('dt','',label),node('dd','',String(value)))}
  function renderCollectionBack(row,id,ownedDeck,ownerName){
-  back.replaceChildren();const heading=node('h3','card-inspect-back-title',row.name||'Card');back.append(heading,node('p','card-inspect-back-faction',row.faction));
+  back.replaceChildren();
   const dl=node('dl','card-inspect-data');field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);back.append(dl);
   if(!id){back.append(node('p','card-inspect-history-caption',row.catalogPreview?'Catalog preview · Not owned or tradable':'Base card · No serialized collectible'));return {}}
   field(dl,'Finish',collectibleFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');
