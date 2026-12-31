@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.43 — Collection & Card Inspection Polish (2026-12-31)
+
+- Owned and Catalog tabs separate individual collectibles from 59 public card designs. Faction selection stays visible; additional filters are available on demand.
+- Larger card previews, swipe and arrow navigation, and expandable card legacy, identity, provenance and history simplify Collection and My Decks.
+- Original card artwork, serials, foil finishes, formatting, ownership and gameplay remain unchanged.
+
 ## v1.2.42 — Battle Preparation Polish (2026-12-30)
 
 - Career prioritizes the equipped deck and Start Match; advanced opponent, difficulty and health options and faction briefings remain available. Competitive keeps opponent and difficulty controls visible.

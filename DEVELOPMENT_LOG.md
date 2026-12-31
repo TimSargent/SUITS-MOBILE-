@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 592**
+**Development commits: 609**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.43 | 2026-12-31 | v1.2.43: Collection & Card Inspection Polish release | [af492715](https://github.com/TimSargent/SUITS-MOBILE-/commit/af4927153020e31cab34f3b9fccab778d5385663) |
 | 1.2.42 | 2026-12-30 | v1.2.42: progressive battle preparation across Career, Competitive, Warfare, Tables and Academy | [de80d68d](https://github.com/TimSargent/SUITS-MOBILE-/commit/de80d68def0b9dcc1d37c0b31439898d52034027) |
 | 1.2.41 | 2026-12-30 | Prepare SUITS v1.2.41 analytics release and cache refresh | [b6ddf083](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6ddf0836b11c2b958bbd1a077c1cd61d4c3ee80) |
 | 1.2.40 | 2026-12-30 | v1.2.40 verify Warfare standard and large print independently; expand isolated QA | [b6caba46](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6caba467cd0c52b44db95ce274a3a5e89d3a4be) |
@@ -247,6 +248,26 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ## Complete commit history
 
+
+### 2026-12-31
+
+- [af492715](https://github.com/TimSargent/SUITS-MOBILE-/commit/af4927153020e31cab34f3b9fccab778d5385663) — v1.2.43: Collection & Card Inspection Polish release
+- [a1055040](https://github.com/TimSargent/SUITS-MOBILE-/commit/a10550407b3193b8d7f2d5c9dc5804194b2ba030) — Keep reverse side focused on details on short phones: collection-v1188.browser.mjs
+- [d2291ec0](https://github.com/TimSargent/SUITS-MOBILE-/commit/d2291ec080ada24eb2e88e6f57722df6bddea7e1) — Keep reverse side focused on details on short phones: card-inspector-v1167.css
+- [0fc846bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/0fc846bfd9b125342bf09015d22d4740757dc25c) — Remove repeated collection labels and verify: collection-v1188.browser.mjs
+- [7d412173](https://github.com/TimSargent/SUITS-MOBILE-/commit/7d41217312585f7be9a934b59bd48409b0c1d298) — Remove repeated collection labels and verify: card-inspector-v1167.mjs
+- [b2c4ed60](https://github.com/TimSargent/SUITS-MOBILE-/commit/b2c4ed609d057d1aee0e280da808b8b3105d8ec7) — Remove repeated collection labels and verify: collection-v1165.html
+- [c701edb0](https://github.com/TimSargent/SUITS-MOBILE-/commit/c701edb0555f935b84fd76f92ffc1386f82a177b) — Run isolated Collection, gameplay and cross-browser visual QA
+- [6e3ee7bd](https://github.com/TimSargent/SUITS-MOBILE-/commit/6e3ee7bda501d74e8fef25d813813608ab705c1b) — Collection polish: collection-v1188.browser.mjs
+- [5cffc3b1](https://github.com/TimSargent/SUITS-MOBILE-/commit/5cffc3b134c8e88da7d99c1399e052e04921493c) — Collection polish: collection-base-decks-v1188.test.mjs
+- [00481716](https://github.com/TimSargent/SUITS-MOBILE-/commit/004817160c6260b0a927af78bfc84c7706595ad4) — Collection polish: afton-collector-v1173.test.mjs
+- [4cf5c386](https://github.com/TimSargent/SUITS-MOBILE-/commit/4cf5c386765d04bc39cdb0a35b528f84deb9a271) — Collection polish: accounts-v070.html
+- [56800ec7](https://github.com/TimSargent/SUITS-MOBILE-/commit/56800ec794b56211f7ca3f236e8d92dff86121ee) — Collection polish: collection-v1165.html
+- [4474a914](https://github.com/TimSargent/SUITS-MOBILE-/commit/4474a914681f40077dc82d9f2b950d1c18498d15) — Collection polish: deck-inspection-v1171.mjs
+- [3dcd4b1b](https://github.com/TimSargent/SUITS-MOBILE-/commit/3dcd4b1bba1f58537c40aa3e52f53685dfaa8a5d) — Collection polish: card-inspector-v1167.css
+- [6fe3f0a7](https://github.com/TimSargent/SUITS-MOBILE-/commit/6fe3f0a78f059aaffef6aba613085f6bcd15670f) — Collection polish: card-inspector-v1167.mjs
+- [9a6119bf](https://github.com/TimSargent/SUITS-MOBILE-/commit/9a6119bfe40cd46c09706a1200426635766cecea) — Collection polish: card-legacy-v1174.mjs
+- [c0736b9c](https://github.com/TimSargent/SUITS-MOBILE-/commit/c0736b9c3e83db60bb4bce4ade29c989b05c3439) — Collection polish: collection-base-decks-v1188.mjs
 
 ### 2026-12-30
 
