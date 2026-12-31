@@ -66,3 +66,20 @@ export function collectionCardMarkup(row){
  const action='preview:'+row.position,extra='base-deck-card';
  return row.faction==='Alien Collective'?alienCard(row.rank,action,extra):row.faction==='Crystalline'?raceCard(row.rank,action,extra,row.position):humanCard(row.rank,row.faction,action,extra,null);
 }
+
+// Public artwork catalogue: distinct printed designs, never physical inventory.
+// Keep every owned slot untouched, including repeated alien units and transfers.
+export const PUBLIC_COLLECTION_FACTIONS=Object.freeze(['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline']);
+export function publicCatalogRows(){
+ return PUBLIC_COLLECTION_FACTIONS.flatMap(faction=>{
+  const ranks=ALIEN_COLLECTIBLE_RANKS[faction]||DIAMOND_RANKS;
+  const seen=new Set();
+  return ranks.flatMap((rank,index)=>{
+   const key=rankKey(faction,rank);if(seen.has(key))return [];seen.add(key);
+   return [{kind:'base',faction,rank,position:index+1,rankKey:key,name:cardName(faction,rank),points:cardPoints(faction,rank),finish:'standard',edition:'base'}];
+  });
+ });
+}
+export function collectionViewRows(cards,view){
+ return view==='catalog'?publicCatalogRows():collectionRows(cards).filter(r=>r.kind==='owned');
+}
