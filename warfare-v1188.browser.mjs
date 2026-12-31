@@ -200,7 +200,11 @@ try{
      assert.ok(!m.missing&&m.inside&&m.mirror,JSON.stringify(m));
      assert.ok(m.font.includes('Suits Stencil')&&Math.abs(m.rank-rank)<.2,JSON.stringify(m));
      assert.ok(Math.abs(m.rank-m.bottomRank)<.1&&Math.abs(m.rank-m.lineHeight)<.2&&Math.abs(m.symbol-symbol)<.2,JSON.stringify(m));
-     assert.ok(Math.abs(m.topX-.03)<.008&&Math.abs(m.bottomX-.03)<.008&&Math.abs(m.topY-.035)<.008&&Math.abs(m.bottomY-.035)<.008,JSON.stringify(m));
+     // CSS layout/180-degree transforms are quantized differently by WebKit
+     // and Chromium. Permit at most 0.75 CSS px of rounding on tiny cards
+     // without relaxing the canonical inset check at normal card sizes.
+     const inset=(actual,expected,dimension)=>Math.abs(actual-expected)<=Math.max(.008,.75/dimension);
+     assert.ok(inset(m.topX,.03,m.width)&&inset(m.bottomX,.03,m.width)&&inset(m.topY,.035,m.height)&&inset(m.bottomY,.035,m.height),JSON.stringify(m));
      assert.match(m.rotation,/matrix\(-1, 0, 0, -1,/);
     }
    }
