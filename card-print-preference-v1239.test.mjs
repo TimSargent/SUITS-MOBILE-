@@ -36,7 +36,7 @@ test('preference persists across modes, reloads, cross-tab changes, and handles 
 });
 test('all active gameplay routes share opt-in print CSS, standard collector routes remain untouched',()=>{
  for(const route of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html','academy-v080.html']){
-  const html=readFileSync(route,'utf8');assert.match(html,/card-print-preference-v1239\.css\?v=1240/);assert.match(html,/installCardPrintPreference\(/);
+  const html=readFileSync(route,'utf8');assert.match(html,/card-print-preference-v1239\.css\?v=1241/);assert.match(html,/installCardPrintPreference\(/);
  }
  for(const route of ['collection-v1165.html','trading-table-v1176.html'])assert.doesNotMatch(readFileSync(route,'utf8'),/card-print-preference-v1239/);
  const css=readFileSync('card-print-preference-v1239.css','utf8');

@@ -20,19 +20,19 @@ test('every active game entrypoint resolves the new CP-status export to the same
  }
  assert.match(read('cp-status-model-v1207.mjs'),/export function visibleCp/);
  for(const name of ['combat-status-v1206.mjs','combat-action-feed-v1205.mjs']) assert.ok(read(name).includes('cp-status-model-v1207.mjs?v='+token),name);
- assert.ok(read('index.html').includes("set('v','1240')"));
+ assert.ok(read('index.html').includes("set('v','1241')"));
 });
 
 test('release cache keys retain current shell while ordinary recall is removed',()=>{
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
   const html=read(name),map=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   assert.match(html,/responsive-shell-v1227\.css\?v=1231-final/);
-  assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1240');
-  assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1240');
+  assert.equal(map['./patch-notes-v1115.mjs'],'./patch-notes-v1115.mjs?v=1241');
+  assert.equal(map['./patch-notes-v1115.mjs?v=1227'],'./patch-notes-v1115.mjs?v=1241');
   if(name==='tables-lab.html'){
-   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1240-resolve');
-   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1240-resolve');
-   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1240-resolve'/);
+   assert.equal(map['./tables-battlefield.mjs'],'./tables-battlefield.mjs?v=1241-resolve');
+   assert.equal(map['./tables-battlefield.mjs?v=1227'],'./tables-battlefield.mjs?v=1241-resolve');
+   assert.match(html,/from '\.\/tables-battlefield\.mjs\?v=1241-resolve'/);
   }
   assert.doesNotMatch(html,/recall-deployment-ui|recall-deploy'|recallDeploymentView|recallHand/);
  }
@@ -42,12 +42,12 @@ test('release cache keys retain current shell while ordinary recall is removed',
  assert.doesNotMatch(read('accounts-v070.html'),/recallDeploymentView\(s,0\)\?1600/);
 });
 
-test('v1.2.40 release labels and approved clarity asset versions agree',()=>{
+test('v1.2.41 release labels and approved clarity asset versions agree',()=>{
  for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html']){
-  const html=read(name);assert.match(html,/1\.2\.40/);assert.match(html,/combat-clarity-v1234\.css\?v=1240-resolve/);
+  const html=read(name);assert.match(html,/1\.2\.41/);assert.match(html,/combat-clarity-v1234\.css\?v=1241-resolve/);
  }
- for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs'])assert.match(read(name),/combat-clarity-v1234\.mjs\?v=1240-resolve/);
- assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1\.2\.40'/);
- assert.match(read('patch-notes-v1115.mjs'),/latestPatch=\{"version":"1.2.40"/);
- assert.equal(JSON.parse(read('release-notes-authored.json'))[0].version,'1.2.40');
+ for(const name of ['accounts-v070.html','multiplayer-v100.html','tables-battlefield.mjs'])assert.match(read(name),/combat-clarity-v1234\.mjs\?v=1241-resolve/);
+ assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1\.2\.41'/);
+ assert.match(read('patch-notes-v1115.mjs'),/latestPatch=\{"version":"1.2.41"/);
+ assert.equal(JSON.parse(read('release-notes-authored.json'))[0].version,'1.2.41');
 });

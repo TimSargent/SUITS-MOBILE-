@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.41",
+    "title": "Audience & Acquisition Analytics",
+    "date": "2026-12-30",
+    "changes": [
+      "Dev Room now reports new and returning browsers, acquisition sources, approximate geography where available, and estimated traffic classification.",
+      "New same-browser conversion funnel separates linked registrations, verification and completed matches from overall account totals; Day 1, 7 and 30 retention tracks completed-match cohorts.",
+      "Optional first-party analytics respects opt-out and browser privacy signals; no raw IP addresses are stored by the new analytics system. Existing card formatting, gameplay and progression remain unchanged."
+    ]
+  },
+  {
     "version": "1.2.40",
     "title": "Card Print Compatibility",
     "date": "2026-12-30",
