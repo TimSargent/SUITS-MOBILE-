@@ -31,7 +31,7 @@ try{
   let h=readFileSync('collection-v1165.html','utf8');
   const anchor='api=accounts(localStorage,()=>{}),collection=createDiamondCollection(api)';
   assert.ok(h.includes(anchor),'Collection API anchor changed');
-  h=h.replace(anchor,'api=Object.assign(accounts(localStorage,()=>{}),{auth:async()=>window.__collectionFixture.uid?{user:{id:window.__collectionFixture.uid}}:null,collectibleCards:async()=>window.__collectionFixture,collectibleCardLegacy:async()=>{window.__legacyCalls++;throw Error("No legacy reads expected")}}),collection=createDiamondCollection(api)');
+  h=h.replace(anchor,'api=Object.assign(accounts(localStorage,()=>{}),{auth:async()=>window.__collectionFixture.uid?{user:{id:window.__collectionFixture.uid}}:null,collectibleCards:async()=>window.__collectionFixture,collectibleCardLegacy:async deck=>{window.__legacyCalls++;return {knownDeployments:2,stats:{pvp:{matches:1,wins:1,deployments:2},solo:{}},currentOwner:"Fixture",provenance:[{kind:"issued",owner:"Fixture",at:"2026-12-19"}],milestones:[]}}}),collection=createDiamondCollection(api)');
   h=h.replace('<script type="module">','<script>window.__collectionFixture='+JSON.stringify(fixture)+';window.__legacyCalls=0;</script><script type="module">');
   return route.fulfill({contentType:'text/html',body:h});
  });
@@ -39,6 +39,9 @@ try{
   fixture=next;await page.goto(base+'/collection-v1165.html');await page.locator('#filters').waitFor({state:'visible'});
   await page.evaluate(()=>document.fonts.ready);
  }
+ async function filter(id,value){await page.locator('#filters-button').click();await page.selectOption('#'+id,value);await page.locator('#filter-form button[type=submit]').click()}
+ async function catalog(){await page.locator('#catalog-tab').click()}
+ async function owned(){await page.locator('#owned-tab').click()}
  async function checkCards(n,{baseCards=false}={}){
   const cards=page.locator('#gallery .card');assert.equal(await cards.count(),n);
   const metrics=await cards.evaluateAll(async els=>{
@@ -70,18 +73,19 @@ try{
  await open();
  await capture('all-factions',async()=>{
   assert.deepEqual(await page.locator('#faction option').evaluateAll(o=>o.map(x=>x.value)),['','Afton Down','Alien Collective','Boffin','Crystalline','Diamonds','Verd']);
-  assert.equal(await page.locator('#gallery .card').count(),78);
+  assert.equal(await page.locator('#gallery .card').count(),39);assert.equal(await page.locator('#gallery .collection-item p').count(),0);assert.equal(await page.locator('#finish').isVisible(),false);
   const filters=await page.locator('#filters select').evaluateAll(els=>els.map(el=>{
    const c=getComputedStyle(el);
    return {appearance:c.getPropertyValue('appearance')||c.getPropertyValue('-webkit-appearance'),bg:c.backgroundColor,fg:c.color,scheme:c.colorScheme}
   }));
   assert.ok(filters.every(f=>f.appearance==='none'&&f.bg==='rgb(33, 33, 36)'&&f.fg==='rgb(244, 241, 237)'&&f.scheme==='dark'),JSON.stringify(filters));
-  assert.match(await page.locator('#detail').innerText(),/39 \/ 39 owned cards.*39 \/ 39 base-deck previews/);
+  assert.match(await page.locator('#detail').innerText(),/39 owned/);
  });
- for(const f of ['Boffin','Alien Collective','Crystalline']){
+ await catalog();assert.equal(await page.locator('#gallery .card').count(),59);
+ for(const f of ['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline']){
   await capture(f.toLowerCase().replaceAll(' ','-')+'-mobile',async()=>{
-   await page.selectOption('#faction',f);await checkCards(13,{baseCards:true});
-   assert.match(await page.locator('#gallery h2').innerText(),/Not serialized or tradable/);
+   await page.selectOption('#faction',f);await checkCards(f==='Alien Collective'?3:f==='Crystalline'?4:13);
+   assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);
   });
  }
  await capture('crystalline-foil-preview',async()=>{
@@ -99,7 +103,7 @@ try{
   await toggle.click();
   assert.match(await dialog.locator('.crystal-face img').getAttribute('src'),/12\.webp$/);
   await dialog.locator('.card-inspect-stage').click();
-  assert.match(await dialog.locator('.card-inspect-back').innerText(),/Collectible ID[\s\S]*Not available/);
+  assert.match(await dialog.locator('.card-inspect-back').innerText(),/Catalog preview · Not owned or tradable/);
   assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
   await dialog.locator('.card-inspect-close').click();
   await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
@@ -107,18 +111,18 @@ try{
  await capture('alien-inspector',async()=>{
   await page.selectOption('#faction','Alien Collective');await page.locator('#gallery .card').first().click();
   await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
-  await page.locator('.card-inspect-stage').click();assert.match(await page.locator('.card-inspect-back').innerText(),/Collectible ID[\s\S]*Not available/);
+  await page.locator('.card-inspect-stage').click();assert.match(await page.locator('.card-inspect-back').innerText(),/Catalog preview · Not owned or tradable/);
   assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
  });
  await page.locator('.card-inspect-close').click();await page.locator('dialog.card-inspector').waitFor({state:'hidden'});
- await capture('base-edition-filter',async()=>{
-  await page.selectOption('#faction','');await page.selectOption('#edition','base');
-  assert.equal(await page.locator('#gallery .card').count(),39);
-  assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);
-  await page.selectOption('#finish','foil');assert.equal(await page.locator('#gallery .card').count(),0);
-  await page.selectOption('#finish','');
+ await capture('catalog-rank-filter',async()=>{
+  await page.selectOption('#faction','Alien Collective');await filter('rank','unit:106');
+  assert.equal(await page.locator('#gallery .card').count(),1);
+  assert.match(await page.locator('#filters-button').innerText(),/Filters \(1\)/);
+  await page.locator('#filters-button').click();await page.locator('#reset-filters').click();await page.locator('#cancel-filters').click();assert.equal(await page.locator('#gallery .card').count(),1);
+  await page.locator('#filters-button').click();await page.locator('#reset-filters').click();await page.locator('#filter-form button[type=submit]').click();assert.equal(await page.locator('#gallery .card').count(),3);
  });
- await page.selectOption('#edition','');
+ await owned();
  await capture('ordinary-verd',async()=>{
   await page.selectOption('#faction','Verd');await checkCards(13);
   assert.equal(await page.locator('#gallery .collector-verd-genesis').count(),13);
@@ -131,7 +135,7 @@ try{
  const foilVerd=sample();for(const c of foilVerd.cards)if(c.faction==='Verd'&&[1,11,12,13].includes(c.card_position))c.foil_positions=[c.card_position];
  await open(foilVerd);
  await capture('verd-genesis-foil-reduced-motion',async()=>{
-  await page.selectOption('#faction','Verd');await page.selectOption('#finish','foil');await checkCards(4);
+  await page.selectOption('#faction','Verd');await filter('finish','foil');await checkCards(4);
   assert.equal(await page.locator('#gallery .collector-verd-genesis.collector-foil').count(),4);
   assert.equal(await page.locator('#gallery img[src$="-foil.webp"]').count(),4);
   await page.locator('#gallery .card').first().click();
@@ -152,7 +156,7 @@ try{
  await page.emulateMedia({reducedMotion:'reduce'});
  await open();
  await page.setViewportSize({width:768,height:1024});
- await capture('boffin-tablet',async()=>{await page.selectOption('#faction','Boffin');await checkCards(13,{baseCards:true})});
+ await capture('boffin-tablet',async()=>{await catalog();await page.selectOption('#faction','Boffin');await checkCards(13)});
  await page.setViewportSize({width:390,height:844});
  await open(sample(true));
  await capture('exclusive-verd',async()=>{
@@ -169,7 +173,7 @@ try{
   assert.equal(await page.locator('#gallery .collector-boffin[data-collector-id]').count(),13);
   assert.equal(await page.locator('#gallery .collector-boffin .collector-serial').count(),13);
   assert.equal(await page.locator('#gallery .collector-boffin.collector-foil').count(),4);
-  await page.selectOption('#finish','foil');await checkCards(4);
+  await filter('finish','foil');await checkCards(4);
   await page.locator('#gallery .card').first().click();
   await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
   const preview=page.locator('.card-inspect-front .collector-boffin');
@@ -187,8 +191,9 @@ try{
    assert.equal(await page.locator(faction==='Alien Collective'?'#gallery .collective-serial':'#gallery .alien-collector-serial').count(),13);
    await page.locator('#gallery .card').first().click();
    await page.locator('dialog.card-inspector[open]').waitFor({state:'visible'});
-   await page.locator('.card-inspect-stage').click();
-   assert.match(await page.locator('.card-inspect-back').innerText(),new RegExp(ids[0]));
+   await page.locator('.card-inspect-toggle').click();
+   assert.equal(await page.evaluate(()=>window.__legacyCalls),0);await page.getByText('Identity & provenance',{exact:true}).click();
+   assert.match(await page.locator('.card-inspect-back').innerText(),new RegExp(ids[0]));await page.waitForFunction(()=>window.__legacyCalls===1);
    await page.locator('.card-inspect-close').click();
   });
  }
@@ -209,9 +214,25 @@ try{
  await page.setViewportSize({width:390,height:844});
  await open(sample(false,true));
  await capture('no-owned-cards',async()=>{
-  assert.equal(await page.locator('#gallery .card').count(),39);
-  assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);assert.match(await page.locator('#detail').innerText(),/0 \/ 0 owned cards/);
+  assert.equal(await page.locator('#gallery .card').count(),0);assert.match(await page.locator('#detail').innerText(),/0 owned/);await page.locator('#empty-catalog').click();assert.equal(await page.locator('#gallery .card').count(),59);assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);
  });
+ await open();await page.setViewportSize({width:320,height:568});await page.selectOption('#faction','Diamonds');
+ await capture('small-phone-inspector-navigation',async()=>{
+  const first=page.locator('#gallery .card').first();await first.click();const dialog=page.locator('dialog.card-inspector[open]');
+  await dialog.waitFor({state:'visible'});const title=await dialog.locator('h2').innerText();
+  await dialog.getByRole('button',{name:'Next card'}).click();assert.notEqual(await dialog.locator('h2').innerText(),title);
+  await dialog.getByRole('button',{name:'Previous card'}).click();assert.equal(await dialog.locator('h2').innerText(),title);
+  await dialog.locator('.card-inspect-stage').evaluate(stage=>{stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:160,clientY:120,bubbles:true,pointerType:'touch'}));stage.dispatchEvent(new PointerEvent('pointerup',{clientX:85,clientY:120,bubbles:true,pointerType:'touch'}))});
+  assert.notEqual(await dialog.locator('h2').innerText(),title);await page.keyboard.press('ArrowLeft');assert.equal(await dialog.locator('h2').innerText(),title);
+  assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
+  await dialog.locator('.card-inspect-toggle').click();assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
+  await dialog.getByText('Card legacy',{exact:true}).click();await page.waitForFunction(()=>window.__legacyCalls===1);
+  await dialog.getByRole('button',{name:'PvP'}).waitFor({state:'visible'});
+  assert.equal(await dialog.locator('.card-inspect-back').evaluate(e=>getComputedStyle(e).overflowY),'visible');
+  await dialog.getByRole('button',{name:'Close card inspector'}).click();await dialog.waitFor({state:'hidden'});
+  assert.equal(await first.evaluate(el=>el===document.activeElement),true);assert.equal(await page.locator('#faction').inputValue(),'Diamonds');
+ });
+ await page.setViewportSize({width:1440,height:900});await catalog();await page.selectOption('#faction','Crystalline');await capture('desktop-catalog',async()=>await checkCards(4));
  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
  console.log('Collection visual regression passed: '+results.length+' cases, '+engine);
 }finally{writeFileSync(resolve(dir,'results.json'),JSON.stringify({engine,results,failures,errors},null,2));await browser.close();server.close()}
