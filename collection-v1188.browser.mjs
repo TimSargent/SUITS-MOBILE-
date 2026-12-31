@@ -225,7 +225,7 @@ try{
   await dialog.locator('.card-inspect-stage').evaluate(stage=>{stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:160,clientY:120,bubbles:true,pointerType:'touch'}));stage.dispatchEvent(new PointerEvent('pointerup',{clientX:85,clientY:120,bubbles:true,pointerType:'touch'}))});
   assert.notEqual(await dialog.locator('h2').innerText(),title);await page.keyboard.press('ArrowLeft');assert.equal(await dialog.locator('h2').innerText(),title);
   assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
-  await dialog.locator('.card-inspect-toggle').click();assert.equal(await page.evaluate(()=>window.__legacyCalls),0);assert.equal(await dialog.locator('.card-inspect-back-title').count(),0);await page.screenshot({path:resolve(dir,'owned-inspector-summary.png'),animations:'disabled'});
+  await dialog.locator('.card-inspect-toggle').click();assert.equal(await page.evaluate(()=>window.__legacyCalls),0);assert.equal(await dialog.locator('.card-inspect-back-title').count(),0);assert.equal(await dialog.locator('.collection-inspect-nav').isVisible(),false);await page.screenshot({path:resolve(dir,'owned-inspector-summary.png'),animations:'disabled'});
   await dialog.getByText('Card legacy',{exact:true}).click();await page.waitForFunction(()=>window.__legacyCalls===1);
   await dialog.getByRole('button',{name:'PvP'}).waitFor({state:'visible'});await page.screenshot({path:resolve(dir,'owned-inspector-legacy.png'),animations:'disabled'});
   assert.equal(await dialog.locator('.card-inspect-back').evaluate(e=>getComputedStyle(e).overflowY),'visible');
