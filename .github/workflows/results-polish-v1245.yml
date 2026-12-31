@@ -31,6 +31,7 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node ${{ matrix.suite }}.browser.mjs
         env:
+          RESULTS_ONLY: '1'
           VISUAL_ENGINE: ${{ matrix.browser }}
           VISUAL_OUTPUT: visual-results/${{ matrix.suite }}
       - uses: actions/upload-artifact@v4

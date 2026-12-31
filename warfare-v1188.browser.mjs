@@ -399,7 +399,7 @@ try{
  });
  for(const [outcome,winner] of [['victory',0],['defeat',1]]){
   await capture(outcome,async()=>{
-   await render(fixture('end',{round:5,phase:'end',winner,cpStatuses:[{id:'boomerang',state:'resolved',side:1,title:'ENEMY BOOMERANG ACTIVATED',detail:'CARD RETURNED'}],players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished'}));
+   await render(fixture('end',{round:5,phase:'end',winner,cpStatuses:[{id:'boomerang',state:'resolved',side:1,title:'ENEMY BOOMERANG ACTIVATED',detail:'CARD RETURNED'}],players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished',id:'visual-result-'+outcome}));
    await page.locator('.pvp-end button[data-action="return-lobby"]').scrollIntoViewIfNeeded();
    assert.equal((await page.locator('.pvp-end h2').innerText()).toUpperCase(),outcome.toUpperCase());
    assert.equal(await page.locator('#board>.cp-status-rail,#board>.cp-status-stack').count(),0);assert.equal(await page.locator('.pvp-end .cp-status-recap').count(),1);

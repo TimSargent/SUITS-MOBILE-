@@ -96,8 +96,9 @@ try{
    const resultToolEnd=await boxes(p,results,dock);
    const view=p.getByRole('button',{name:'View abilities',exact:true});assert.ok(await view.isVisible());await view.click();
    await p.locator('#ability-store[open]').waitFor({state:'visible'});
+   await p.locator('.arsenal-explainer>summary').click();
    const intro=await p.locator(arsenal).innerText();
-   assert.match(intro,/Earn faction XP to unlock faction abilities and lifetime account XP to unlock universal abilities/);
+   assert.match(intro,/Earn faction XP for faction abilities and lifetime XP for universal abilities/);
    assert.match(intro,/XP is never spent/);assert.doesNotMatch(intro,/All are available from your first match/);
    assert.equal(await p.locator('#store-bank').innerText(),'265 lifetime XP · 265 Diamonds XP');
    const fortification=p.locator('.store-item').filter({hasText:'Fortification'});assert.match(await fortification.locator('.mastery-status').innerText(),/265 \/ 500 Diamonds XP/);

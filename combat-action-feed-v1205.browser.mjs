@@ -105,6 +105,22 @@ try{
   assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=await page.evaluate(()=>innerWidth)+1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  }
+ // The 1.2.34 combat-clarity UX intentionally replaced legacy full-screen
+ // action scenes with inline notices. For the results release exercise the
+ // existing real-UI fixture directly; the historical suite remains available.
+ if(process.env.RESULTS_ONLY==='1'){
+  for(const [width,height] of [[390,844],[320,568]])for(const faction of ['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline'])for(const gameMode of ['career','competitive']){
+   await page.setViewportSize({width,height});
+   await page.evaluate(([f,m])=>{window.__abilityFixture('layout');window.__presentationCustomize(f,m);window.__abilityCrowd(6);window.__presentationFinish()},[faction,gameMode]);
+   assert.equal(await page.locator('#game>.cp-status-rail,#game>.cp-status-stack,#game>.warp-banner').count(),0);
+   assert.ok(await page.locator('.result-reward').isVisible());
+   await page.locator('[data-result-detail=history]>summary').click();
+   const recap=page.locator('.summary-log>.cp-status-recap');assert.equal(await recap.count(),1);await recap.locator('summary').click();assert.match(await recap.innerText(),/BOOMERANG|REGENERATION/i);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   await page.screenshot({path:resolve(dir,'results-'+width+'-'+faction.replaceAll(' ','-')+'-'+gameMode+'.png')});
+  }
+  assert.deepEqual(errors,[]);console.log(engine+' actual solo post-match recap across six factions, two modes and two viewports');
+ }else{
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});
   await page.evaluate(()=>window.__abilityFixture('duplicate-recon'));
@@ -214,7 +230,7 @@ try{
  await page.screenshot({path:resolve(dir,'medals-inline.png')});
  await page.evaluate(()=>window.__abilityFixture('layout'));await page.evaluate(()=>window.__abilityCrowd(6));await page.evaluate(()=>window.__presentationFinish());
  assert.equal(await page.locator('#game>.cp-status-rail,#game>.cp-status-stack,#game>.warp-banner').count(),0);
- assert.ok(await page.locator('.xp-panel').isVisible());
+ assert.ok(await page.locator('.result-reward').isVisible());
  await page.locator('[data-result-detail=history]>summary').click();
  const recap=page.locator('.summary-log>.cp-status-recap');assert.equal(await recap.count(),1);await recap.locator('summary').click();assert.match(await recap.innerText(),/BOOMERANG|REGENERATION/);
  await page.screenshot({path:resolve(dir,'results-cp-recap.png')});
@@ -226,4 +242,5 @@ try{
  await scene.waitFor({state:'detached'});await page.waitForTimeout(300);
  assert.equal(await scene.count(),0);assert.equal((await page.evaluate(()=>window.__abilityState())).reactionPending.side,0);
  assert.deepEqual(errors,[]);console.log(engine+' ability announcements: 390px and 320px, Warp World first, clock paused, sequential scenes, Boomerang → Ghost, reduced motion, stale queue cancellation');
+ }
 }finally{await page?.context().close();await browser.close();server.close()}

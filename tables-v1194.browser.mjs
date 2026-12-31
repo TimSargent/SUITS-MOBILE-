@@ -99,7 +99,7 @@ try{
  await page.locator('.table-match-summary .result-hero').waitFor({state:'visible'});
  assert.match(await page.locator('.table-match-summary h2').innerText(),/Victory/i);
  await page.locator('.table-match-summary .result-xp-number').waitFor();assert.match(await page.locator('.table-match-summary .result-xp-number').innerText(),/150 XP/);
- assert.equal(await page.locator('.table-match-summary .result-disclosure').getAttribute('open'),null);
+ assert.equal(await page.locator('.table-match-summary .result-disclosure[open]').count(),0);
  await page.getByRole('button',{name:'Return to lobby'}).waitFor({state:'visible'});
  assert.equal(await page.locator('.table-hand-fixed').isVisible(),false);
  await page.screenshot({path:resolve(visualOutput,'tables-results.png'),animations:'disabled'});
