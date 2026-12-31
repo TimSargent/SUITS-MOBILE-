@@ -85,7 +85,7 @@ try{
  for(const f of ['Diamonds','Verd','Afton Down','Boffin','Alien Collective','Crystalline']){
   await capture(f.toLowerCase().replaceAll(' ','-')+'-mobile',async()=>{
    await page.selectOption('#faction',f);await checkCards(f==='Alien Collective'?3:f==='Crystalline'?4:13);
-   assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);
+   assert.equal(await page.locator('#gallery [data-collector-id]').count(),0);assert.equal(await page.locator('#gallery .collector-group').count(),0);
   });
  }
  await capture('crystalline-foil-preview',async()=>{
@@ -225,9 +225,9 @@ try{
   await dialog.locator('.card-inspect-stage').evaluate(stage=>{stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:160,clientY:120,bubbles:true,pointerType:'touch'}));stage.dispatchEvent(new PointerEvent('pointerup',{clientX:85,clientY:120,bubbles:true,pointerType:'touch'}))});
   assert.notEqual(await dialog.locator('h2').innerText(),title);await page.keyboard.press('ArrowLeft');assert.equal(await dialog.locator('h2').innerText(),title);
   assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
-  await dialog.locator('.card-inspect-toggle').click();assert.equal(await page.evaluate(()=>window.__legacyCalls),0);
+  await dialog.locator('.card-inspect-toggle').click();assert.equal(await page.evaluate(()=>window.__legacyCalls),0);assert.equal(await dialog.locator('.card-inspect-back-title').count(),0);await page.screenshot({path:resolve(dir,'owned-inspector-summary.png'),animations:'disabled'});
   await dialog.getByText('Card legacy',{exact:true}).click();await page.waitForFunction(()=>window.__legacyCalls===1);
-  await dialog.getByRole('button',{name:'PvP'}).waitFor({state:'visible'});
+  await dialog.getByRole('button',{name:'PvP'}).waitFor({state:'visible'});await page.screenshot({path:resolve(dir,'owned-inspector-legacy.png'),animations:'disabled'});
   assert.equal(await dialog.locator('.card-inspect-back').evaluate(e=>getComputedStyle(e).overflowY),'visible');
   await dialog.getByRole('button',{name:'Close card inspector'}).click();await dialog.waitFor({state:'hidden'});
   assert.equal(await first.evaluate(el=>el===document.activeElement),true);assert.equal(await page.locator('#faction').inputValue(),'Diamonds');
