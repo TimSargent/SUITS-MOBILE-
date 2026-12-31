@@ -32,7 +32,7 @@ test('Owned Verd relic cards retain the same IDs and finish while browsing, neve
 });
 // Tiny DOM fixture exercises the deck builder's actual event handlers, without touching accounts.
 class Element{
- constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.value='';this.className='';this.textContent=''}
+ constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.value='';this.className='';this.textContent='';this.dataset={};this.style={setProperty(){}};this.classList={add(){}}}
  setAttribute(k,v){this.attributes[k]=v}
  append(...xs){this.children.push(...xs)}
  replaceChildren(...xs){this.children=xs}
@@ -44,12 +44,11 @@ test('Browse selection is independent of equipped deck, supports all starters an
   const root=new Element('div'),custom={id:'custom-verd',name:'Verd Foil',faction:'Verd',abilities:[]},data=normalizeDecks({decks:[custom],active:'starter:Diamonds'}),profile={};
   const controller={data,profile,ready:true,get active(){return selectedDeck(data,null,null,profile)},choose(){throw Error('Inspection cannot equip a deck')},write(){throw Error('Inspection cannot save a deck')}};
   const seen=[],manager=mountDeckManager(root,controller,{inspectDeck:d=>seen.push(d)});
-  const pick=()=>find(root,n=>n.id==='deck-browser-select'),inspect=()=>find(root,n=>n.className==='deck-inspect-button');
-  manager.render();assert.equal(pick().children.length,DECK_FACTIONS.length+1);assert.equal(pick().value,'starter:Diamonds');
-  pick().value='custom-verd';pick().onchange();inspect().onclick();assert.equal(seen.at(-1).id,'custom-verd');assert.equal(data.active,'starter:Diamonds');
-  manager.render();assert.equal(pick().value,'custom-verd');pick().value='starter:Crystalline';pick().onchange();inspect().onclick();assert.equal(seen.at(-1).faction,'Crystalline');
-  find(root,n=>n.className==='deck-edit').onclick();inspect().onclick();assert.equal(seen.at(-1).name,'Verd Foil');
-  manager.reset();assert.equal(pick().value,'starter:Diamonds');
+  const text=n=>[n.textContent,...(n.children||[]).map(text)].join(' ');
+  let findButton=(label,scope=root)=>find(scope,n=>n.tagName==='button'&&n.textContent===label);
+  manager.render();findButton('Inspect').onclick();assert.equal(seen.at(-1).id,'custom-verd');assert.equal(data.active,'starter:Diamonds');
+  findButton('Starters').onclick();const crystal=find(root,n=>n.className==='deck-summary-card'&&text(n).includes('Crystalline Starter'));findButton('Inspect',crystal).onclick();assert.equal(seen.at(-1).faction,'Crystalline');
+  manager.reset();findButton('Inspect').onclick();assert.equal(seen.at(-1).id,'custom-verd');assert.equal(data.active,'starter:Diamonds');
  }finally{globalThis.document=previous}
 });
 test('Inspection reuses the card inspector in collection mode, without deployment recording or loadout writes',()=>{

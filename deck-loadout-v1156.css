@@ -7,3 +7,61 @@
 .deck-editor .deck-ability{display:grid;gap:4px;text-align:left;min-height:56px;padding:10px 12px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}.deck-ability-title{font-size:13px;font-weight:750;color:inherit}.deck-ability-description{display:block;font-size:12px;font-weight:400;line-height:1.4;color:#d5dbe0}.deck-ability-lock{font-size:11px;font-weight:500;color:#e2b97e}.deck-editor .deck-ability:disabled{opacity:1;cursor:default;border-color:#454950;background:#1b2025;color:#a6adb5}.deck-editor .deck-ability:disabled .deck-ability-description{color:#b9c0c7}.deck-editor .deck-ability[aria-pressed=true] .deck-ability-title{color:var(--accent,#d6b675)}
 
 .deck-card-slots{border:1px solid #655846;border-radius:10px;padding:10px}.deck-card-slots summary{cursor:pointer;color:#e4c99a}.deck-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.deck-card-slot{display:flex;align-items:center;gap:6px;min-width:0}.deck-card-slot strong{min-width:23px;text-align:center;color:#e1bb87}.deck-card-slot select{min-width:0;font-size:12px;flex:1;padding:6px!important}@media(max-width:390px){.deck-card-grid{grid-template-columns:1fr}}
+
+/* v1.2.44 — compact deck management; original card renderers and print CSS untouched. */
+.deck-polish{--deck-accent:#d6b675;display:grid;gap:10px;min-width:0}
+.deck-polish h2,.deck-polish h3{margin:0!important}
+.deck-polish button{min-height:44px;white-space:normal;line-height:1.3}
+.deck-polish .deck-tabs{display:flex;gap:4px;padding:4px;border:1px solid #414347;border-radius:12px;background:#1b1c1e}
+.deck-tabs>button{flex:1;min-width:0;border:0!important;background:transparent!important;color:#abb1b9!important;padding:8px!important}
+.deck-tabs>button[aria-pressed=true]{background:#34363b!important;color:#fff!important;font-weight:750}
+.deck-polish .deck-list{display:grid;gap:10px;margin:0}
+.deck-summary-card{display:grid;gap:8px;background:#1e2023;border:1px solid #3c3e43;border-radius:13px;padding:12px;min-width:0}
+.deck-summary-card[data-active=true]{border-color:var(--deck-accent)}
+.deck-summary-head{display:flex;align-items:center;gap:10px;min-width:0}
+.deck-summary-head>div{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.deck-summary-head small{color:#b1b6be;font-size:12px}
+.deck-summary-head .deck-active{color:#91e2a4;font-weight:700}
+.deck-glyph{font-size:30px;color:var(--deck-accent);flex:none}
+.deck-row-actions{display:flex;gap:5px;border-top:1px solid #373b40;padding-top:8px}
+.deck-row-actions>button{flex:1;min-width:0;font-size:13px;background:#272a2e!important}
+.deck-row-actions>.deck-choice{color:var(--deck-accent);text-align:center}
+.deck-polish .deck-editor{gap:10px;min-width:0}
+.deck-editor>label{font-size:12px;color:#b9bec5;margin-bottom:-6px}
+.deck-polish .deck-equipped-row,.deck-polish .deck-ability-row{display:flex;gap:4px;min-width:0;border:1px solid #3a3d42;border-radius:10px;background:#202226}
+.deck-polish .deck-equipped-info,.deck-polish .deck-ability{display:grid;gap:4px;min-width:0;flex:1;text-align:left;background:transparent!important;border:0!important;padding:10px!important;color:#f1f2f5!important}
+.deck-polish .deck-equipped-row>button:last-child{width:44px;flex:none;background:transparent!important;border:0!important;color:#b9bfc6;font-size:22px}
+.deck-ability-line{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
+.deck-ability-line strong{overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+.deck-cp{flex:none;color:var(--deck-accent);font-size:14px;font-weight:750;white-space:nowrap}
+.deck-ability-status,.deck-equipped-info small{font-size:11px;color:#b5bbc3}
+.deck-polish .deck-ability-row{display:grid;gap:0}
+.deck-ability-detail{padding:9px 12px;border-top:1px solid #3b3e44}
+.deck-ability-detail p{font-size:13px;color:#d3d6dd;line-height:1.45;margin:0 0 4px}
+.deck-ability-detail .deck-ability-lock{color:#e2b97e}
+.deck-polish .deck-equip{margin:0 10px 10px;background:var(--deck-accent)!important;color:#141719!important;font-weight:750}
+.deck-replace,.deck-card-customize{display:grid;gap:8px;padding:12px;border:1px solid var(--deck-accent);border-radius:10px;background:#1c2227}
+.deck-lock-toggle{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:#c4c8cc}
+.deck-lock-toggle input{width:20px;min-height:20px}
+.deck-back{justify-self:start}
+.deck-polish .deck-add{width:100%;color:var(--deck-accent)!important;border-color:#4a5158!important;background:#202428!important}
+.deck-polish .deck-actions{z-index:3;background:#151719;padding:8px 0;align-items:start}
+.deck-more{min-width:72px;position:relative}
+.deck-more summary{cursor:pointer;padding:10px;min-height:44px}
+.deck-more[open]{width:100%;display:grid;gap:5px}
+.deck-art-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.deck-art-grid .deck-viewer-item{width:100%;min-width:0;container-type:inline-size}
+.deck-art-grid .deck-viewer-item>.card{width:100%!important;aspect-ratio:7/10!important;height:auto!important}
+@media(min-width:700px){.deck-art-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.deck-polish .deck-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.deck-progression{display:grid;gap:6px;border:1px solid #48515a;background:#1d252a;padding:12px;border-radius:12px;min-width:0}
+.deck-progression>strong{font-size:22px;color:var(--deck-accent,#d6b675)}
+.deck-progression small{color:#c4c9ce;font-size:12px;font-weight:500}
+.deck-progression progress{width:100%;height:8px;accent-color:var(--deck-accent,#d6b675)}
+.deck-mode-warning{font-size:12px;border:1px solid #806341;color:#e9c28a;border-radius:8px;padding:8px;margin:6px 0;background:#29241d}
+.deck-mode-warning[hidden],#arsenal-passives-container[hidden]{display:none!important}
+.deck-mode-warning summary,.deck-future summary{cursor:pointer;min-height:32px;padding:4px 0}
+.deck-mode-warning p{margin:4px 0;color:#ddd}
+#store-bank{display:grid;gap:8px}
+#store-items.deck-polish{gap:7px}
+#store-items .deck-future{display:grid;gap:6px}
+#store-items .deck-future[open] .deck-ability-row{margin-top:6px}
