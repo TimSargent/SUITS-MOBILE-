@@ -83,9 +83,7 @@ try{
  assert.equal(await page.locator('.table-hand-fixed .suits-print-top .suits-print-value').allTextContents().then(a=>a.join(',')),'9,10,12');
  const sprite=page.locator('.crystal-morph-layer').first();
  const first=await sprite.evaluate(n=>getComputedStyle(n).backgroundPosition);
- await page.waitForTimeout(160);
- const second=await sprite.evaluate(n=>getComputedStyle(n).backgroundPosition);
- assert.notEqual(first,second,'The stepped exposure must advance');
+ await page.waitForFunction(before=>{const n=document.querySelector('.crystal-morph-layer');return n&&getComputedStyle(n).backgroundPosition!==before},first,{timeout:800,polling:20});
  await page.waitForTimeout(850);
  assert.equal(await page.locator('.crystal-morph-layer').count(),0);
  await page.evaluate(s=>window.draw(s),growth);

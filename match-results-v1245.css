@@ -53,3 +53,5 @@ body.suits-v11[data-pvp=battle] #board.warfare-finished.result-review>.table-lay
 body.suits-v11[data-pvp=battle] #board.warfare-finished.result-review>.table-layout>.arena.v11-zoned{width:100%;min-height:max-content!important;grid-template-rows:auto auto auto!important;box-sizing:border-box;overflow:visible!important}
 body.suits-v11[data-pvp=battle] #board.warfare-finished.result-review .arena.v11-zoned .arena-side>.cards{width:100%;container-type:inline-size!important;min-height:max-content!important;overflow:visible!important}
 body.suits-v11[data-pvp=battle] #board.warfare-finished.result-review .arena.v11-zoned .arena-side>.cards>.card{width:min(108px,calc((100cqw - (var(--v11-count,3) - 1)*6px)/var(--v11-count,3)))!important;height:auto!important;aspect-ratio:18/25}
+/* The former solo summary had a two-column hero for a removed symbol. */
+body.suits-v11 .v1182-match-summary.result-screen>.result-hero{justify-items:center;text-align:center;gap:5px;padding:16px 12px}

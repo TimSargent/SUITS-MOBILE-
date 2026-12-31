@@ -71,6 +71,7 @@ try{
    await p.evaluate(()=>document.fonts.ready);
    const results='.v1182-match-summary',dock='.v1182-result-dock',arsenal='#arsenal-scroll',header='.arsenal-header';
    assert.equal(await p.locator('.round-review').count(),5);
+   assert.equal(await p.locator('.result-seat').last().locator('b').innerText(),'STRATOS');
    assert.equal(await p.locator('[data-result-detail=history]').getAttribute('open'),null);
    await p.locator('[data-result-detail=history]>summary').click();
    const compact=await boxes(p,results,dock);assert.ok(compact.overflowX<=1&&compact.anchor.bottom<=h+1,JSON.stringify({name,compact}));
@@ -100,9 +101,10 @@ try{
    const intro=await p.locator(arsenal).innerText();
    assert.match(intro,/Earn faction XP for faction abilities and lifetime XP for universal abilities/);
    assert.match(intro,/XP is never spent/);assert.doesNotMatch(intro,/All are available from your first match/);
-   assert.equal(await p.locator('#store-bank').innerText(),'265 lifetime XP · 265 Diamonds XP');
-   const fortification=p.locator('.store-item').filter({hasText:'Fortification'});assert.match(await fortification.locator('.mastery-status').innerText(),/265 \/ 500 Diamonds XP/);
-   assert.equal(await fortification.locator('.mastery-status').getAttribute('data-unlocked'),'false');
+   assert.match(await p.locator('#store-bank').innerText(),/Diamonds mastery XP[\s\S]*265 XP[\s\S]*Fortification · 235 XP remaining/);
+   const fortification=p.locator('.deck-ability-row').filter({hasText:'Fortification'});await fortification.locator('.deck-ability').click();assert.match(await fortification.locator('.deck-ability-lock').innerText(),/265 \/ 500 Diamonds XP/);
+   assert.match(await fortification.locator('.deck-ability-status').innerText(),/Locked/);
+   await p.locator('#store-items .deck-future>summary').click();
    const a=await boxes(p,arsenal,header);assert.ok(a.max>30&&a.overflowX<=1&&a.anchor.y>=0&&a.scroll.bottom<=h+1&&a.scroll.y>=a.anchor.bottom-1,JSON.stringify({name,a}));
    await p.screenshot({path:out+'/'+name+'-arsenal-top.png',animations:'disabled'});
    await scrollBy(p,arsenal,350,cdp);
@@ -113,8 +115,8 @@ try{
    await p.getByRole('button',{name:'Close',exact:true}).click();await p.locator('#ability-store[open]').waitFor({state:'hidden'});
    const resultReturn=await boxes(p,results,dock);assert.ok(Math.abs(resultReturn.scrollTop-resultToolEnd.scrollTop)<=8,JSON.stringify({name,resultReturn,resultEnd}));
    await view.click();const reopen=await boxes(p,arsenal,header);assert.ok(reopen.scrollTop<=2,JSON.stringify({name,reopen}));
-   await p.locator('#store-faction').selectOption('Verd');assert.match(await p.locator('#store-bank').innerText(),/0 Verd XP/);assert.ok(await p.locator('.store-item').filter({hasText:'Apex Evolution'}).count());
-   await p.locator('.arsenal-passive-section summary').click();assert.equal(await p.locator('.arsenal-passive-section details').getAttribute('open'),'');
+   await p.locator('#store-faction').selectOption('Verd');assert.match(await p.locator('#store-bank').innerText(),/Verd mastery XP[\s\S]*0 XP/);assert.ok(await p.locator('.deck-ability-row').filter({hasText:'Apex Evolution'}).count());
+   await p.locator('#store-items').getByRole('button',{name:'Passives',exact:true}).click();assert.equal(await p.locator('.arsenal-passive-section details').getAttribute('open'),'');
    await p.getByRole('button',{name:'Close',exact:true}).click();
    await p.evaluate(()=>window.scrollFixture.inline());
    await p.locator('#arsenal-slot #ability-store[open]').waitFor({state:'attached'});
