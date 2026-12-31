@@ -1,0 +1,52 @@
+name: Audience analytics isolated QA
+on:
+  push:
+    branches: [audience-analytics-v1241-test]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs
+  database:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: audience_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker cp supabase ${{ job.services.postgres.id }}:/tmp/supabase
+          docker exec ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d audience_fixture -f /tmp/supabase/tests/audience_acquisition_v1241.sql
+  visual:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node audience-analytics-v1241.browser.mjs
+        env:
+          BROWSERS: chromium,webkit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audience-dashboard-screenshots
+          path: audience-qa/
