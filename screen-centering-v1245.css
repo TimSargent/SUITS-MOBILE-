@@ -1,0 +1,57 @@
+/* SUITS standalone-screen layout standard.
+   Center short content in the available viewport, not behind fixed navigation.
+   Long content starts at the top and scrolls naturally. Never apply this rule
+   to a disclosure/dropdown's contents, a live battlefield, card rows, or a dock. */
+body[data-screen=home].suits-v11 #pull-surface:has(>#home[data-v1180]:not([hidden])){
+  display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box
+}
+body[data-screen=home].suits-v11 #pull-surface>#home[data-v1180]:not([hidden]){
+  flex:none;margin-block:auto
+}
+body.suits-v11[data-pvp=lobby] main{
+  display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box
+}
+body.suits-v11[data-pvp=lobby] main>#lobby{flex:none;margin-block:auto}
+html[data-suits-page=tables] body:not(.tables-in-match){
+  display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box
+}
+html[data-suits-page=tables] body:not(.tables-in-match)>#app{flex:none;margin-block:auto}
+/* Standalone document-style screens; intrinsic height preserves long lists. */
+main[data-screen-center]{
+  display:flex;flex-direction:column;justify-content:safe center;
+  min-height:100dvh;box-sizing:border-box
+}
+main[data-screen-center]>*{flex-shrink:0}
+/* Result scroll owners: never shrink the contents to force a fit. */
+body .result-screen{justify-content:safe center}
+body .result-screen>*{flex-shrink:0}
+body.suits-v11 #game>.v1182-match-summary{padding-block:8px;justify-content:safe center}
+body.suits-v11[data-pvp=battle] #board.warfare-finished:not(.result-review)>.result-screen{
+  margin-block:auto
+}
+body .table-battle[data-phase=finished]>.table-match-summary{
+  justify-content:safe center
+}
+body[data-tutorial=basics] #game>.result-training{
+  flex:1 1 0;min-height:0;overflow-y:auto;justify-content:safe center;padding-block:8px
+}
+body[data-tutorial=basics] #game .result-training .training-coach{
+  grid-template-columns:minmax(0,1fr)!important;padding:12px;gap:10px;
+  margin:0;text-align:left
+}
+body[data-tutorial=basics] #game .result-training .training-coach p{
+  font-size:14px;line-height:1.45
+}
+body[data-tutorial=basics] #game .result-training .training-coach ul{
+  margin:0;padding-inline-start:20px;line-height:1.45
+}
+body[data-tutorial=basics] #game .result-training .training-coach button{
+  width:100%;max-width:none;min-height:44px;font-size:14px
+}
+/* Command and preparation are full phase screens, not menu disclosures.
+   Preserve the existing shop/prepare panels and their fixed confirmation dock. */
+body.suits-v11 :is(#game,#board,.table-battle) :is(.command-scroll,.prepare-scroll){
+  display:flex;flex-direction:column;justify-content:safe center
+}
+body.suits-v11 :is(#game,#board,.table-battle) :is(.command-scroll,.prepare-scroll)>*{flex-shrink:0}
+main[data-screen-center]>a.back{align-self:flex-start}
