@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.2.44",
+    "title": "Deck & CP Ability Management Polish",
+    "date": "2026-12-31",
+    "changes": [
+      "Custom and starter decks are separated. Inspect, edit and equip decks with clear actions, while cards and CP abilities have dedicated tabs.",
+      "Ability descriptions, locked abilities, card edition selection, and faction unlock requirements appear only when relevant. Arsenal highlights XP and the next available unlock.",
+      "Battle preparation shows applicable mode restrictions; original card artwork, serials, foil finishes, formatting, ownership, progression and combat rules are preserved."
+    ]
+  },
+  {
     "version": "1.2.43",
     "title": "Collection & Card Inspection Polish",
     "date": "2026-12-31",
