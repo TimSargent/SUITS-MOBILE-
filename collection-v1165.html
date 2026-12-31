@@ -54,7 +54,7 @@ function render(){
  detail.textContent=view==='owned'?(rows.length===total?total:rows.length+' / '+total)+' owned'+(foil?' · '+foil+' foil':''):(rows.length===total?total:rows.length+' / '+total)+' designs · Catalog previews';
  gallery.replaceChildren();previewRows.clear();let last=null;
  for(const row of rows){
-  if(f.sort==='rank'&&last!==row.faction){const h=document.createElement('h2');h.className='collector-group';h.textContent=row.faction;gallery.append(h);last=row.faction}
+  if(!f.faction&&f.sort==='rank'&&last!==row.faction){const h=document.createElement('h2');h.className='collector-group';h.textContent=row.faction;gallery.append(h);last=row.faction}
   const item=document.createElement('div');item.className='collection-item'+(row.kind==='base'?' base-deck-item':'');item.innerHTML=collectionCardMarkup(row);
   const card=item.querySelector('.card');card.type='button';card.setAttribute('aria-haspopup','dialog');if(row.kind==='base')card.setAttribute('aria-label',row.name+' · '+row.faction+' · Catalog preview');previewRows.set(card,row);gallery.append(item);
  }
