@@ -84,12 +84,23 @@ export function createInspectorDismissal(element,finish,motion,duration){
 export function mountCardInspector({root,api=null,motion=()=>true,collection=false}){
  const recorder=createDeploymentRecorder(api);
  const bubble=node('button','card-inspect-bubble','Inspect');bubble.type='button';bubble.hidden=true;document.body.append(bubble);
- const dialog=node('dialog','card-inspector');dialog.setAttribute('aria-label','Inspect card');
+ const dialog=node('dialog','card-inspector');if(collection)dialog.classList.add('collection-inspector');dialog.setAttribute('aria-label','Inspect card');
  const header=node('div','card-inspect-header'),title=node('h2','','Inspect card'),close=node('button','card-inspect-close','×');close.type='button';close.setAttribute('aria-label','Close card inspector');header.append(title,close);
  const layout=node('div','card-inspect-layout'),stage=node('div','card-inspect-stage'),flipper=node('div','card-inspect-flipper'),front=node('div','card-inspect-front'),back=node('div','card-inspect-back'),flip=node('button','card-inspect-toggle','Flip card');flip.type='button';flip.setAttribute('aria-pressed','false');stage.setAttribute('role','group');stage.setAttribute('aria-label','Card preview');
  flipper.append(front,back);stage.append(flip,flipper);layout.append(stage);
  const footer=node('p','card-inspect-footer',collection?'Tap card to flip':'Tap card to flip · Match timer continues while inspecting.');const foilPreview=node('button','card-inspect-foil-preview','Preview foil');foilPreview.type='button';foilPreview.hidden=true;foilPreview.setAttribute('aria-pressed','false');dialog.append(header,layout,foilPreview,footer);document.body.append(dialog);
- let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null;
+ const controls=node('div','collection-inspect-controls'),nav=node('div','collection-inspect-nav'),prev=node('button','','‹'),next=node('button','','›'),counter=node('span');prev.type=next.type='button';prev.setAttribute('aria-label','Previous card');next.setAttribute('aria-label','Next card');counter.setAttribute('aria-live','polite');nav.append(prev,counter,next);
+ if(collection){controls.append(flip,foilPreview);dialog.insertBefore(controls,footer);dialog.insertBefore(nav,footer);footer.hidden=true;flip.onclick=()=>toggleFlip(!flipped)}
+ let entries=new Map(),selection=null,active=null,context=null,deck=null,flipped=false,token=0,focusCard=null,browse=null;
+ function move(delta){
+  if(!browse||!dialog.open)return;const i=browse.index+delta;if(i<0||i>=browse.entries.length)return;
+  const item=browse.entries[i];if(!item.row.element.isConnected)return;
+  browse.index=i;open(item.row,item.ctx,item.owned,browse,true);
+ }
+ function paintNav(){nav.hidden=!collection||!browse||browse.entries.length<2;if(!browse)return;counter.textContent=(browse.index+1)+' / '+browse.entries.length;prev.disabled=browse.index===0;next.disabled=browse.index===browse.entries.length-1;}
+ prev.onclick=()=>move(-1);next.onclick=()=>move(1);
+ dialog.addEventListener('keydown',e=>{if(collection&&browse&&!flipped&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('input,textarea,select')){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}});
+ 
  const surfaceMotion=()=>motion()&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const collectiveLight=mountCollectiveFoil(front,{motion:()=>surfaceMotion()&&!flipped&&dialog.open});
  const bubbleDismiss=createInspectorDismissal(bubble,()=>{bubble.hidden=true},surfaceMotion,145);
@@ -114,7 +125,26 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   return c;
  }
  function field(dl,label,value){if(value==null||value==='')return;dl.append(node('dt','',label),node('dd','',String(value)))}
+ function renderCollectionBack(row,id,ownedDeck,ownerName){
+  back.replaceChildren();const heading=node('h3','card-inspect-back-title',row.name||'Card');back.append(heading,node('p','card-inspect-back-faction',row.faction));
+  const dl=node('dl','card-inspect-data');field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);back.append(dl);
+  if(!id){back.append(node('p','card-inspect-history-caption',row.catalogPreview?'Catalog preview · Not owned or tradable':'Base card · No serialized collectible'));return {}}
+  field(dl,'Finish',collectibleFinish(row.rank,ownedDeck)==='foil'?'Holographic foil':'Standard');field(dl,'Edition',id.edition);field(dl,'Deck serial','Nº '+id.serial);field(dl,'Card',id.position+'/13');
+  function section(label){const d=node('details','collection-inspect-section');d.append(node('summary','',label));const content=node('div','collection-section-content');d.append(content);back.append(d);return {d,content}}
+  const l=section('Card legacy'),p=section('Identity & provenance'),h=section('Card history');
+  const identity=node('dl','card-inspect-data');field(identity,'Series',ownedDeck.faction+' collector');field(identity,'Unique ID',id.cardId);
+  if(ownedDeck.art_variant==='joshua-relic')field(identity,'Artwork',({14:'Ark of the Covenant',11:'Caleb',12:'Rahab',13:'Joshua · Limestone relic'}[row.rank]));
+  field(identity,'Registered owner',ownerName||'Your account');if(ownedDeck.awarded_at)field(identity,'Issued',dateText(ownedDeck.awarded_at));p.content.append(identity);
+  const provenance=node('div'),timeline=node('div','card-inspect-timeline'),legacy=node('div','card-legacy-slot');p.content.append(provenance);l.content.append(legacy);
+  if(ownedDeck.awarded_at){const event=node('div','card-inspect-history-event');event.append(node('b','','Edition '+id.edition+' issued'),node('small','',dateTime(ownedDeck.awarded_at)));h.content.append(event)}
+  if(collectibleFinish(row.rank,ownedDeck)==='foil'&&ownedDeck.foil_awarded_at){const event=node('div','card-inspect-history-event');event.append(node('b','','Holographic foil awarded'),node('small','',dateTime(ownedDeck.foil_awarded_at)));h.content.append(event)}
+  h.content.append(timeline);
+  for(const {d} of [l,p,h])d.addEventListener('toggle',()=>{if(d.open&&active?.legacy===legacy&&!active.loaded)void loadHistory(active)});
+  return {timeline,legacy,provenance};
+ }
  function renderBack(row,id,ownedDeck,ownerName,publicOnly=false){
+  if(collection&&!publicOnly)return renderCollectionBack(row,id,ownedDeck,ownerName);
+ 
   back.replaceChildren();const heading=node('h3','card-inspect-back-title',row.name||'Card');back.append(heading,node('p','card-inspect-back-faction',row.faction));
   const dl=node('dl','card-inspect-data');
   field(dl,'Rank / unit',row.name);field(dl,'Base combat value',row.basePoints);if(row.effectivePoints!==undefined&&row.effectivePoints!==row.basePoints)field(dl,'Deployed value',row.effectivePoints);
@@ -145,27 +175,27 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
  foilPreview.onclick=()=>setCrystalFoil(foilPreview.getAttribute('aria-pressed')!=='true');
  function toggleFlip(on){
   foilPreview.hidden=on||!(active?.crystalArt||active?.collectiveFoil);
-  flipped=on;collectiveLight.stop();if(!on&&active?.collectiveFoil&&foilPreview.getAttribute('aria-pressed')==='true'){const img=front.querySelector('.collector-collective img.alien-face');if(img)collectiveLight.start(img,img.dataset.collectiveArt)}flipper.classList.toggle('is-flipped',on);flipper.classList.toggle('no-motion',!motion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
+  flipped=on;collectiveLight.stop();if(!on&&active?.collectiveFoil&&foilPreview.getAttribute('aria-pressed')==='true'){const img=front.querySelector('.collector-collective img.alien-face');if(img)collectiveLight.start(img,img.dataset.collectiveArt)}flipper.classList.toggle('is-flipped',on);if(collection){dialog.classList.toggle('collection-back-open',on);dialog.scrollTop=0}flipper.classList.toggle('no-motion',!surfaceMotion());front.setAttribute('aria-hidden',String(on));back.setAttribute('aria-hidden',String(!on));
   front.inert=on;back.inert=!on;flip.setAttribute('aria-pressed',String(on));flip.textContent=on?'Show card front':'Show card back';
   footer.textContent=(on?'Tap card to return · Scroll for card history':'Tap card to flip')+(collection?'':' · Match timer continues while inspecting.');
-  if(on&&active&&!active.loaded&&active.id&&!active.publicOnly)void loadHistory(active);
+  if(on&&!collection&&active&&!active.loaded&&active.id&&!active.publicOnly)void loadHistory(active);
  }
  async function loadHistory(view){
-  view.loaded=true;const generation=++token;view.legacy.replaceChildren(node('p','card-inspect-history-caption','Loading card legacy…'));view.timeline.replaceChildren();
+  view.loaded=true;const generation=++token;const targets=[view.legacy,view.provenance,view.timeline].filter(Boolean);for(const target of targets)target.replaceChildren(node('p','card-inspect-history-caption','Loading card record…'));
   try{
    await recorder.flush();const data=await api.collectibleCardLegacy(view.deck,Number(view.id.position));
    if(token!==generation||active!==view||!dialog.open)return;
-   renderCardLegacy(view.legacy,view.timeline,data);
-  }catch{if(token===generation&&active===view&&dialog.open){view.loaded=false;view.legacy.replaceChildren(node('p','card-inspect-history-caption','Card legacy unavailable. Flip back and retry.'));view.timeline.replaceChildren()}}
+   renderCardLegacy(view.legacy,view.timeline,data,view.provenance);
+  }catch{if(token===generation&&active===view&&dialog.open){view.loaded=false;if(collection){for(const target of targets){const retry=node('button','collection-record-retry','Retry card record');retry.type='button';retry.onclick=()=>{if(active===view&&!view.loaded)void loadHistory(view)};target.replaceChildren(node('p','card-inspect-history-caption','Card record unavailable.'),retry)}}else{view.legacy.replaceChildren(node('p','card-inspect-history-caption','Card legacy unavailable. Flip back and retry.'));view.timeline.replaceChildren()}}}
  }
- function open(row,ctx,ownedDeck){
+ function open(row,ctx,ownedDeck,navigation=null,moving=false){
   if(!row?.element)return;
   if(['Diamonds','Verd','Afton Down','Boffin'].includes(row.faction))row={...row,name:({14:'Ace',11:'Jack',12:'Queen',13:'King'}[row.rank]||row.name)};hideBubble();const source=row.element;
-  const identity=inspectionIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);focusCard=source;
-  front.replaceChildren(preview(source));const {timeline,legacy}=renderBack(row,identity.id,identity.deck,ctx?.ownerName,identity.publicOnly);
-  active={...identity,timeline,legacy,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null,collectiveFoil:source.classList.contains('collective-foil-appearance')};setCrystalFoil(false);token++;
+  const identity=inspectionIdentity({...row,collectorId:source.dataset.collectorId||row.collectorId},ownedDeck);if(!moving){focusCard=source;browse=collection?navigation:null}
+  front.replaceChildren(preview(source));const {timeline,legacy,provenance}=renderBack(row,identity.id,identity.deck,ctx?.ownerName,identity.publicOnly);
+  active={...identity,timeline,legacy,provenance,loaded:false,crystalArt:source.classList.contains('crystalline-illustrated')?crystallineArtwork(row.rank):null,collectiveFoil:source.classList.contains('collective-foil-appearance')};setCrystalFoil(false);token++;
   title.textContent=row.name+' · '+row.faction;
-  toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();if(active.collectiveFoil)setCrystalFoil(true);close.focus({preventScroll:true});
+  toggleFlip(false);dialogDismiss.cancel();setMotion(dialog);if(!dialog.open)dialog.showModal();if(active.collectiveFoil)setCrystalFoil(true);paintNav();if(!moving)close.focus({preventScroll:true});else if(document.activeElement?.disabled)flip.focus({preventScroll:true});
  }
  function refresh(rows,nextContext={},nextDeck=null){
   if(context?.matchId&&context.matchId!==nextContext.matchId){hideBubble(true);closeDialog(true)}
@@ -209,17 +239,18 @@ export function mountCardInspector({root,api=null,motion=()=>true,collection=fal
   collectiveLight.setAngle(clamp((e.clientX-rect.left)/rect.width*100)/50-1,clamp((e.clientY-rect.top)/rect.height*100)/50-1);
  },{passive:true});
  stage.addEventListener('pointerleave',resetCollectiveLight,{passive:true});
- stage.addEventListener('pointerup',()=>{tapStart=null},{passive:true});
+ stage.addEventListener('pointerup',e=>{if(collection&&browse&&!flipped&&tapStart){const dx=e.clientX-tapStart.x,dy=e.clientY-tapStart.y;if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)*1.4){dragged=true;move(dx<0?1:-1)}}tapStart=null},{passive:true});
  stage.addEventListener('pointercancel',()=>{tapStart=null;dragged=true;resetCollectiveLight()},{passive:true});
  stage.addEventListener('click',e=>{
   if(e.target===flip){toggleFlip(!flipped);return}
   if(dragged||e.target.closest?.('button,a,input,select,textarea,summary,label,[role="button"],[contenteditable="true"]'))return;
+  if(collection&&flipped&&e.target.closest?.('.collection-inspect-section'))return;
   if(globalThis.getSelection?.()?.toString())return;
   if(flipped&&back.contains(document.activeElement))flip.focus({preventScroll:true});
   toggleFlip(!flipped);
  });
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
- dialog.addEventListener('close',()=>{if(dialog.open)return;dialogDismiss.cancel();setCrystalFoil(false);foilPreview.hidden=true;token++;active=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
+ dialog.addEventListener('close',()=>{if(dialog.open)return;dialogDismiss.cancel();setCrystalFoil(false);foilPreview.hidden=true;token++;active=null;browse=null;if(focusCard?.isConnected)focusCard.focus({preventScroll:true});focusCard=null});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeDialog()}});
  function reset(clearHistory=false){hideBubble(true);closeDialog(true);entries.clear();context=null;deck=null;if(clearHistory)recorder.reset();}
  return {refresh,open,inspectKey(key){const row=entries.get(key);if(row&&row.element?.isConnected&&!row.element.hasAttribute('data-action')){open(row,context,deck);return true}return false},reset,destroy(){reset(true);root.removeEventListener('click',clickField,true);document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',scroll);window.removeEventListener('scroll',scroll,true);dialog.remove();bubble.remove()}};
