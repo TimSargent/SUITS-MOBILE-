@@ -2,47 +2,93 @@
 <html data-suits-page="collection" lang="en" class="suits-stencil"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SUITS · Collection</title><link rel="icon" href="./suits-icon-v1035.svg"><link rel="stylesheet" href="./suits-stencil-v1033.css"><link rel="stylesheet" href="./diamonds-collector-v1165.css?v=1201"><style>
 *{box-sizing:border-box}body{margin:0;background:#101113;color:#f4f1ed;font:15px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:20px 16px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}header h1{font-size:22px!important;letter-spacing:.12em;margin:0}a,button{font:inherit;color:inherit}a{color:#e8c89e;text-decoration:none}h2{margin:0 0 6px;font-size:20px!important;letter-spacing:.07em}#detail{font-size:14px;color:#c7b8a7;margin:0 0 20px}#status{color:#c9c9ce}#status:empty{display:none}#retry{background:#29292d;border:1px solid #58585e;border-radius:9px;padding:10px 15px;margin:8px 0}#gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}#gallery .card{width:100%;aspect-ratio:7/10;border:0;border-radius:6.4%/4.5%;background:#fafafa;position:relative;padding:0;color:#d22f45;box-shadow:0 5px 16px #0006;cursor:zoom-in;overflow:hidden}#gallery .corner,#gallery .pip{visibility:hidden}dialog{width:min(90vw,440px);max-height:94dvh;border:1px solid #57504a;background:#151516;color:#f4f1ed;border-radius:16px;padding:14px}dialog::backdrop{background:#000b}#card-detail .card{width:100%;aspect-ratio:7/10;border-radius:6.4%/4.5%;background:#fafafa;border:0;overflow:hidden;position:relative;padding:0}#card-detail .corner,#card-detail .pip{visibility:hidden}#card-detail small{display:block;text-align:center;margin:12px 0 6px;color:#d9b992}#close-detail{width:100%;background:#29292e;border:0;border-radius:8px;color:#fff;padding:10px} [hidden]{display:none!important}
 #gallery .collector-group{grid-column:1/-1;margin:18px 0 0}#gallery .collector-group small{display:block;font:400 14px system-ui;color:#c7b8a7;margin-top:6px}#gallery .collector-verd-numbered{color:#171717;container-type:inline-size}#gallery .collector-verd-numbered .corner,#gallery .collector-verd-numbered .pip{visibility:visible;position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1}#gallery .collector-verd-numbered .corner{top:4%;left:6%;font-size:12cqw}#gallery .collector-verd-numbered .corner.bottom{top:auto;left:auto;right:6%;bottom:4%;transform:rotate(180deg)}#gallery .collector-verd-numbered .pip{top:50%;left:50%;transform:translate(-50%,-50%);font-size:24cqw}#gallery .collector-verd-numbered .pip i{font-size:18cqw}#gallery .collector-verd-numbered i{font-style:normal} @media(max-width:800px){#gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}@media(max-width:520px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main{padding:16px 10px 30px}}
-#filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}#filters select,#filters input{min-width:0;width:100%;background:#212124;color:#f4f1ed;border:1px solid #5c5144;border-radius:8px;padding:10px;font:inherit}#filters label{display:grid;gap:4px;font-size:12px;color:#c7b8a7}#gallery .collection-item{min-width:0}#gallery .collection-item p{font-size:12px;line-height:1.4;margin:5px 0;color:#d8c8b4;overflow-wrap:anywhere}#gallery .collector-group{margin:5px 0} @media(max-width:650px){#filters{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><link rel="stylesheet" href="./card-inspector-v1167.css?v=1193"><link rel="stylesheet" href="./faction-emblems-v1112.css"><link rel="stylesheet" href="./collection-base-decks-v1188.css?v=1193"><link rel="stylesheet" href="./crystalline-cards-v1191.css?v=1194"><link rel="stylesheet" href="./collective-cards-v1199.css?v=1200"><link rel="stylesheet" href="./card-print-standard-v1201.css?v=1201"><link rel="stylesheet" href="./responsive-shell-v1227.css?v=1231-final"></head><body><main><header><h1>COLLECTION</h1><span><a href="./trading-table-v1176.html">Trading Table</a> · <a href="./accounts-v070.html">Back to SUITS</a></span></header><h2>Your cards</h2><p id="detail"></p><p id="status" role="status">Loading your collection…</p><button id="retry" hidden>Retry</button><div id="filters" hidden><label>Faction<select id="faction"><option value="">All factions</option></select></label><label>Finish<select id="finish"><option value="">All finishes</option><option value="standard">Standard</option><option value="foil">Foil</option></select></label><label>Rank<select id="rank"><option value="">All ranks</option></select></label><label>Edition<select id="edition"><option value="">All editions</option></select></label><label>Sort<select id="sort"><option value="rank">Faction / rank</option><option value="rarity">Foil first</option><option value="serial">Serial number</option><option value="new">Recently issued</option></select></label><label>Search ID<input id="search" placeholder="e.g. 00002"></label></div><div id="gallery"></div></main><script type="module">
+#filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}#filters select,#filters input{min-width:0;width:100%;background:#212124;color:#f4f1ed;border:1px solid #5c5144;border-radius:8px;padding:10px;font:inherit}#filters label{display:grid;gap:4px;font-size:12px;color:#c7b8a7}#gallery .collection-item{min-width:0}#gallery .collection-item p{font-size:12px;line-height:1.4;margin:5px 0;color:#d8c8b4;overflow-wrap:anywhere}#gallery .collector-group{margin:5px 0} @media(max-width:650px){#filters{grid-template-columns:repeat(2,minmax(0,1fr))}}#collection-tabs{display:flex;gap:4px;padding:4px;background:#1d1e21;border:1px solid #36373b;border-radius:11px;margin-bottom:14px}
+#collection-tabs button{flex:1;background:transparent;border:0;border-radius:8px;padding:11px;color:#b9b9bf;font-weight:600;min-height:44px}
+#collection-tabs button[aria-pressed=true]{background:#36383d;color:#fff}
+#filters{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#filters label{flex:1}
+#filters-button,#filter-dialog button,#empty-catalog{min-height:44px;border:1px solid #62636a;background:#26272b;color:#f5f4f2;border-radius:9px;padding:10px 14px;font-weight:600}
+#filter-dialog{max-width:calc(100vw - 24px);width:420px;padding:20px;color-scheme:dark}
+#filter-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#filter-fields label{display:grid;gap:5px;color:#cfccca;font-size:13px;min-width:0}
+#filter-fields input,#filter-fields select{width:100%;min-width:0;background:#212124;border:1px solid #5c5144;color:#f4f1ed;border-radius:8px;padding:10px;font:inherit}
+#filter-fields label:last-child{grid-column:1/-1}
+.filter-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+#filter-dialog .filter-actions button:last-child{background:#e8e8ec;color:#161619}
+#gallery .collector-group{font-size:17px!important;letter-spacing:.025em;margin:12px 0 0}
+#detail{margin:4px 0 12px}
+#gallery .collection-item{min-width:0}
+#gallery .collection-item .card:focus-visible{outline:2px solid #f2c494;outline-offset:2px}
+#gallery .collection-item .card{display:block}
+#empty-catalog{margin-bottom:16px}
+@media(max-width:520px){header{margin-bottom:15px;align-items:flex-start}header span{font-size:12px;line-height:1.5;text-align:right}header h1{font-size:19px!important}}
+</style><link rel="stylesheet" href="./card-inspector-v1167.css?v=1193-1243"><link rel="stylesheet" href="./faction-emblems-v1112.css"><link rel="stylesheet" href="./collection-base-decks-v1188.css?v=1193"><link rel="stylesheet" href="./crystalline-cards-v1191.css?v=1194"><link rel="stylesheet" href="./collective-cards-v1199.css?v=1200"><link rel="stylesheet" href="./card-print-standard-v1201.css?v=1201"><link rel="stylesheet" href="./responsive-shell-v1227.css?v=1231-final"></head><body><main><header><h1>COLLECTION</h1><span><a href="./trading-table-v1176.html">Trading Table</a> · <a href="./accounts-v070.html">Back to SUITS</a></span></header><div id="collection-tabs" role="group" aria-label="Collection view" hidden><button id="owned-tab" type="button" aria-pressed="true">Owned</button><button id="catalog-tab" type="button" aria-pressed="false">Catalog</button></div>
+<p id="status" role="status">Loading your collection…</p><button id="retry" hidden>Retry</button>
+<div id="filters" hidden><label>Faction<select id="faction"><option value="">All factions</option></select></label><button id="filters-button" type="button" aria-haspopup="dialog">Filters</button></div>
+<p id="detail" aria-live="polite"></p><button id="empty-catalog" hidden>Explore the catalog</button>
+<dialog id="filter-dialog" aria-labelledby="filter-title"><form id="filter-form"><h2 id="filter-title">Filters</h2><div id="filter-fields"><label>Finish<select id="finish"><option value="">All finishes</option><option value="standard">Standard</option><option value="foil">Foil</option></select></label><label>Rank<select id="rank"><option value="">All ranks</option></select></label><label>Edition<select id="edition"><option value="">All editions</option></select></label><label>Sort<select id="sort"><option value="rank">Faction / rank</option><option value="rarity">Foil first</option><option value="serial">Serial number</option><option value="new">Recently issued</option></select></label><label>Search ID<input id="search" placeholder="e.g. 00002"></label></div><div class="filter-actions"><button type="button" id="reset-filters">Reset</button><button type="button" id="cancel-filters">Cancel</button><button type="submit">Apply</button></div></form></dialog>
+<div id="gallery"></div></main><script type="module">
 import {accounts} from './accounts-v070.mjs?v=1197';
 import {createDiamondCollection} from './diamonds-collector-v1165.mjs?v=1201';
-import {collectionRows,collectionOptions,filterCollectionRows,collectionCardMarkup} from './collection-base-decks-v1188.mjs?v=1201';
-import {mountCardInspector} from './card-inspector-v1167.mjs?v=1223';
+import {collectionViewRows,publicCatalogRows,collectionOptions,filterCollectionRows,collectionCardMarkup} from './collection-base-decks-v1188.mjs?v=1243';
+import {mountCardInspector} from './card-inspector-v1167.mjs?v=1223-1243';
 const $=id=>document.getElementById(id),api=accounts(localStorage,()=>{}),collection=createDiamondCollection(api),gallery=$('gallery'),detail=$('detail'),status=$('status'),retry=$('retry');const inspector=mountCardInspector({root:gallery,api,collection:true});
-let allRows=[],previewRows=new Map(),loadGeneration=0;
-function fill(id,values){const select=$(id),previous=select.value;select.replaceChildren(select.options[0]);for(const [v,t] of values){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}if(values.some(([v])=>v===previous))select.value=previous}
+let allRows=[],previewRows=new Map(),loadGeneration=0,view='owned';
+const defaultFilters=()=>({faction:'',finish:'',rank:'',edition:'',sort:'rank',search:''});
+let filters={owned:defaultFilters(),catalog:defaultFilters()};
+const fields=['finish','rank','edition','sort','search'];
+function fill(id,values){const select=$(id);select.replaceChildren(select.options[0]);for(const [v,t] of values){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}}
+function syncControls(){
+ const f=filters[view],opts=collectionOptions(allRows);
+ fill('faction',collectionOptions(publicCatalogRows()).factions);fill('rank',opts.ranks);fill('edition',opts.editions);
+ $('faction').value=f.faction;
+ for(const key of fields){$(key).value=f[key];if($(key).value!==f[key])f[key]=$(key).value}
+ for(const key of ['finish','edition','sort','search'])$(key).closest('label').hidden=view==='catalog';
+ $('owned-tab').setAttribute('aria-pressed',String(view==='owned'));$('catalog-tab').setAttribute('aria-pressed',String(view==='catalog'));
+}
 function render(){
- const rows=filterCollectionRows(allRows,{faction:$('faction').value,finish:$('finish').value,rank:$('rank').value,edition:$('edition').value,sort:$('sort').value,search:$('search').value});
- const count=(list,kind)=>list.filter(r=>r.kind===kind).length;
- detail.textContent=count(rows,'owned')+' / '+count(allRows,'owned')+' owned cards · '+allRows.filter(r=>r.finish==='foil').length+' foil'+(count(allRows,'base')?' · '+count(rows,'base')+' / '+count(allRows,'base')+' base-deck previews':'');
+ const f=filters[view],rows=filterCollectionRows(allRows,f);
+ const active=fields.filter(key=>f[key]!==defaultFilters()[key]).length;
+ $('filters-button').textContent=active?'Filters ('+active+')':'Filters';
+ const total=allRows.length,foil=rows.filter(r=>r.finish==='foil').length;
+ detail.textContent=view==='owned'?(rows.length===total?total:rows.length+' / '+total)+' owned'+(foil?' · '+foil+' foil':''):(rows.length===total?total:rows.length+' / '+total)+' designs · Catalog previews';
  gallery.replaceChildren();previewRows.clear();let last=null;
  for(const row of rows){
-  if($('sort').value==='rank'&&last!==row.faction){const h=document.createElement('h2');h.className='collector-group';h.textContent=row.faction;if(row.kind==='base'){const note=document.createElement('small');note.className='base-deck-label';note.textContent='Original base deck · Not serialized or tradable';h.append(note)}gallery.append(h);last=row.faction}
+  if(f.sort==='rank'&&last!==row.faction){const h=document.createElement('h2');h.className='collector-group';h.textContent=row.faction;gallery.append(h);last=row.faction}
   const item=document.createElement('div');item.className='collection-item'+(row.kind==='base'?' base-deck-item':'');item.innerHTML=collectionCardMarkup(row);
-  const card=item.querySelector('.card');card.type='button';card.setAttribute('aria-haspopup','dialog');previewRows.set(card,row);
-  const caption=document.createElement('p');caption.textContent=row.kind==='owned'?row.name+' · '+(row.finish==='foil'?'Foil':'Standard')+' · '+row.id:row.name+' · Base card';item.append(caption);gallery.append(item);
+  const card=item.querySelector('.card');card.type='button';card.setAttribute('aria-haspopup','dialog');if(row.kind==='base')card.setAttribute('aria-label',row.name+' · '+row.faction+' · Catalog preview');previewRows.set(card,row);gallery.append(item);
  }
- status.textContent=rows.length?'':'No cards match these filters.';
+ $('empty-catalog').hidden=!(view==='owned'&&!total);
+ status.textContent=rows.length?'':view==='owned'&&!total?'You do not own any cards yet.':'No cards match these filters.';
 }
+function setView(next){view=next;allRows=collectionViewRows(collection.decks,view);syncControls();render()}
 async function load(){
- const token=++loadGeneration;allRows=[];previewRows.clear();gallery.replaceChildren();detail.textContent='';status.textContent='Loading your collection…';retry.hidden=true;$('filters').hidden=true;
+ const token=++loadGeneration;allRows=[];previewRows.clear();gallery.replaceChildren();detail.textContent='';status.textContent='Loading your collection…';retry.hidden=true;$('filters').hidden=true;$('collection-tabs').hidden=true;$('empty-catalog').hidden=true;
  try{
   const session=await api.auth();if(token!==loadGeneration)return;
   if(!session?.user?.id){status.textContent='Sign in to SUITS to see your collection.';retry.hidden=false;return}
   await collection.load(session.user.id);if(token!==loadGeneration)return;
   if(collection.state==='error')throw Error('Collection unavailable');
-  // The source collection remains the actual owner-scoped inventory. Previews
-  // are generated only in this view and never passed to the ownership loader.
-  allRows=collectionRows(collection.decks);
-  const opts=collectionOptions(allRows);fill('faction',opts.factions);fill('rank',opts.ranks);fill('edition',opts.editions);
-  $('filters').hidden=false;render();
+  $('filters').hidden=false;$('collection-tabs').hidden=false;setView(view);
  }catch{if(token===loadGeneration){status.textContent='Collection unavailable. Check your connection and retry.';retry.hidden=false}}
 }
-gallery.addEventListener('click',e=>{const card=e.target.closest('.card'),row=previewRows.get(card);if(!row)return;
- const owned=row.kind==='owned'?collection.forFaction(row.faction,row.rank,row.id):null;if(row.kind==='owned'&&!owned)return;
- inspector.open({element:card,rank:row.rank,name:row.name,faction:row.faction,basePoints:row.points,collectorId:row.kind==='owned'?row.id:undefined},{ownerName:'Your account'},owned);
+function inspect(card){
+ const row=previewRows.get(card);if(!row)return null;
+ const owned=row.kind==='owned'?collection.forFaction(row.faction,row.rank,row.id):null;if(row.kind==='owned'&&!owned)return null;
+ return {row:{element:card,rank:row.rank,name:row.name,faction:row.faction,basePoints:row.points,collectorId:row.kind==='owned'?row.id:undefined,catalogPreview:row.kind==='base'},ctx:{ownerName:'Your account'},owned};
+}
+gallery.addEventListener('click',e=>{const card=e.target.closest('.card'),entry=inspect(card);if(!entry)return;
+ const entries=[...previewRows.keys()].map(inspect).filter(Boolean);
+ inspector.open(entry.row,entry.ctx,entry.owned,{entries,index:entries.findIndex(x=>x.row.element===card)});
 });
-$('filters').addEventListener('input',render);$('filters').addEventListener('change',render);retry.onclick=load;
-window.addEventListener('storage',e=>{if(e.key==='suits.cloud.session.v1'){collection.reset();gallery.replaceChildren();location.reload()}});
+$('owned-tab').onclick=()=>setView('owned');$('catalog-tab').onclick=$('empty-catalog').onclick=()=>setView('catalog');
+$('faction').onchange=()=>{filters[view].faction=$('faction').value;render()};
+$('filters-button').onclick=()=>{syncControls();$('filter-dialog').showModal()};
+$('reset-filters').onclick=()=>{for(const key of fields)$(key).value=defaultFilters()[key]};
+$('cancel-filters').onclick=()=>$('filter-dialog').close();
+$('filter-form').onsubmit=e=>{e.preventDefault();for(const key of fields)filters[view][key]=$(key).value;$('filter-dialog').close();render()};
+retry.onclick=load;
+window.addEventListener('storage',e=>{if(e.key==='suits.cloud.session.v1'){inspector.reset(true);collection.reset();gallery.replaceChildren();location.reload()}});
 window.addEventListener('pageshow',e=>{if(e.persisted)void load()});
 void load();
 </script></body></html>
