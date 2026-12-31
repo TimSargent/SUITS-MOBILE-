@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 589**
+**Development commits: 591**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.41 | 2026-12-30 | Prepare SUITS v1.2.41 analytics release and cache refresh | [b6ddf083](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6ddf0836b11c2b958bbd1a077c1cd61d4c3ee80) |
 | 1.2.40 | 2026-12-30 | v1.2.40 verify Warfare standard and large print independently; expand isolated QA | [b6caba46](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6caba467cd0c52b44db95ce274a3a5e89d3a4be) |
 | 1.2.39 | 2026-12-30 | Prepare v1.2.39 Combat Clarity & Accessibility release | [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) |
 | 1.2.38 | 2026-12-29 | Release v1.2.38 Welcome to SUITS | [b461ca4d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b461ca4d56b1e9b88b92719c5585b610e8b5613c) |
@@ -248,6 +249,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-30
 
+- [b6ddf083](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6ddf0836b11c2b958bbd1a077c1cd61d4c3ee80) — Prepare SUITS v1.2.41 analytics release and cache refresh
+- [a7797628](https://github.com/TimSargent/SUITS-MOBILE-/commit/a779762814e79d7a36ef8c43bf3725f555058415) — Add private audience acquisition and retention analytics with isolated QA
 - [508e0aa5](https://github.com/TimSargent/SUITS-MOBILE-/commit/508e0aa5886c5b56a7debb0d52766efdd1348c82) — Allow subpixel WebKit transform rounding in tightly sized card inset assertions
 - [b6caba46](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6caba467cd0c52b44db95ce274a3a5e89d3a4be) — v1.2.40 verify Warfare standard and large print independently; expand isolated QA
 - [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) — Prepare v1.2.39 Combat Clarity & Accessibility release

@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.41 — Audience & Acquisition Analytics (2026-12-30)
+
+- Dev Room now reports new and returning browsers, acquisition sources, approximate geography where available, and estimated traffic classification.
+- New same-browser conversion funnel separates linked registrations, verification and completed matches from overall account totals; Day 1, 7 and 30 retention tracks completed-match cohorts.
+- Optional first-party analytics respects opt-out and browser privacy signals; no raw IP addresses are stored by the new analytics system. Existing card formatting, gameplay and progression remain unchanged.
+
 ## v1.2.40 — Card Print Compatibility (2026-12-30)
 
 - Warfare now has separate visual regression checks for Standard and Large card print across all six available collectible factions on compact phones. Switching back to Standard must restore the original card formatting exactly.
