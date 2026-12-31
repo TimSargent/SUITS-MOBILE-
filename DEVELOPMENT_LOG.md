@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 587**
+**Development commits: 589**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.40 | 2026-12-30 | v1.2.40 verify Warfare standard and large print independently; expand isolated QA | [b6caba46](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6caba467cd0c52b44db95ce274a3a5e89d3a4be) |
 | 1.2.39 | 2026-12-30 | Prepare v1.2.39 Combat Clarity & Accessibility release | [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) |
 | 1.2.38 | 2026-12-29 | Release v1.2.38 Welcome to SUITS | [b461ca4d](https://github.com/TimSargent/SUITS-MOBILE-/commit/b461ca4d56b1e9b88b92719c5585b610e8b5613c) |
 | 1.2.37 | 2026-12-29 | Release v1.2.37 Command Points Clarity | [e8a0ae93](https://github.com/TimSargent/SUITS-MOBILE-/commit/e8a0ae93b15437ff1c2e49403f847dd908340351) |
@@ -247,6 +248,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-30
 
+- [508e0aa5](https://github.com/TimSargent/SUITS-MOBILE-/commit/508e0aa5886c5b56a7debb0d52766efdd1348c82) — Allow subpixel WebKit transform rounding in tightly sized card inset assertions
+- [b6caba46](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6caba467cd0c52b44db95ce274a3a5e89d3a4be) — v1.2.40 verify Warfare standard and large print independently; expand isolated QA
 - [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) — Prepare v1.2.39 Combat Clarity & Accessibility release
 - [f8b0f071](https://github.com/TimSargent/SUITS-MOBILE-/commit/f8b0f071d2e962e7c4edbeff408fac39b98345f5) — Add optional 175% large-print gameplay preference and live SUITS card preview
 - [3f567d64](https://github.com/TimSargent/SUITS-MOBILE-/commit/3f567d64f5a0f697778f22869b64aec8e3dba819) — Refine Resolve UI and automatically present engagement debriefs across modes

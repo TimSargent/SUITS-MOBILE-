@@ -4,6 +4,11 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.40 — Card Print Compatibility (2026-12-30)
+
+- Warfare now has separate visual regression checks for Standard and Large card print across all six available collectible factions on compact phones. Switching back to Standard must restore the original card formatting exactly.
+- Card artwork, original formatting, approved 175% Large print, gameplay rules and collection data remain unchanged.
+
 ## v1.2.39 — Combat Clarity & Accessibility (2026-12-30)
 
 - Engagement results now open the debrief automatically after the Resolve animation; return to the battlefield or tap the score bar to review results again. Redundant Resolve labels, controls and expired ability notices are removed.
