@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 609**
+**Development commits: 611**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.44 | 2026-12-31 | v1.2.44: Deck & CP Ability Management Polish release | [bd920d8b](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd920d8b714a2a736d951f9333b3efd3d3bf6524) |
+| 1.2.44 | 2026-12-31 | Polish deck management and Arsenal across factions (v1.2.44 candidate) | [b92c2ec1](https://github.com/TimSargent/SUITS-MOBILE-/commit/b92c2ec126ec3b76f6e6d9b7eb33d8c50469a635) |
 | 1.2.43 | 2026-12-31 | v1.2.43: Collection & Card Inspection Polish release | [af492715](https://github.com/TimSargent/SUITS-MOBILE-/commit/af4927153020e31cab34f3b9fccab778d5385663) |
 | 1.2.42 | 2026-12-30 | v1.2.42: progressive battle preparation across Career, Competitive, Warfare, Tables and Academy | [de80d68d](https://github.com/TimSargent/SUITS-MOBILE-/commit/de80d68def0b9dcc1d37c0b31439898d52034027) |
 | 1.2.41 | 2026-12-30 | Prepare SUITS v1.2.41 analytics release and cache refresh | [b6ddf083](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6ddf0836b11c2b958bbd1a077c1cd61d4c3ee80) |
@@ -251,6 +253,8 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-31
 
+- [bd920d8b](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd920d8b714a2a736d951f9333b3efd3d3bf6524) — v1.2.44: Deck & CP Ability Management Polish release
+- [b92c2ec1](https://github.com/TimSargent/SUITS-MOBILE-/commit/b92c2ec126ec3b76f6e6d9b7eb33d8c50469a635) — Polish deck management and Arsenal across factions (v1.2.44 candidate)
 - [af492715](https://github.com/TimSargent/SUITS-MOBILE-/commit/af4927153020e31cab34f3b9fccab778d5385663) — v1.2.43: Collection & Card Inspection Polish release
 - [a1055040](https://github.com/TimSargent/SUITS-MOBILE-/commit/a10550407b3193b8d7f2d5c9dc5804194b2ba030) — Keep reverse side focused on details on short phones: collection-v1188.browser.mjs
 - [d2291ec0](https://github.com/TimSargent/SUITS-MOBILE-/commit/d2291ec080ada24eb2e88e6f57722df6bddea7e1) — Keep reverse side focused on details on short phones: card-inspector-v1167.css

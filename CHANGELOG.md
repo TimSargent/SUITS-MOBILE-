@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.44 — Deck & CP Ability Management Polish (2026-12-31)
+
+- Custom and starter decks are separated. Inspect, edit and equip decks with clear actions, while cards and CP abilities have dedicated tabs.
+- Ability descriptions, locked abilities, card edition selection, and faction unlock requirements appear only when relevant. Arsenal highlights XP and the next available unlock.
+- Battle preparation shows applicable mode restrictions; original card artwork, serials, foil finishes, formatting, ownership, progression and combat rules are preserved.
+
 ## v1.2.43 — Collection & Card Inspection Polish (2026-12-31)
 
 - Owned and Catalog tabs separate individual collectibles from 59 public card designs. Faction selection stays visible; additional filters are available on demand.
