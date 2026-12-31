@@ -1,5 +1,15 @@
 [
-{
+  {
+    "version": "1.2.43",
+    "title": "Collection & Card Inspection Polish",
+    "date": "2026-12-31",
+    "changes": [
+      "Owned and Catalog tabs separate individual collectibles from 59 public card designs. Faction selection stays visible; additional filters are available on demand.",
+      "Larger card previews, swipe and arrow navigation, and expandable card legacy, identity, provenance and history simplify Collection and My Decks.",
+      "Original card artwork, serials, foil finishes, formatting, ownership and gameplay remain unchanged."
+    ]
+  },
+  {
     "version": "1.2.42",
     "title": "Battle Preparation Polish",
     "date": "2026-12-30",

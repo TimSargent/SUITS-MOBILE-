@@ -1,7 +1,7 @@
 import {physicalCoordinates} from './universal-abilities-v1155.mjs';
 import {mountCollectiveFoil} from './collective-foil-v1200.mjs?v=1200';
 import {crystallineArtwork} from './crystalline-cards-v1191.mjs?v=1201';
-import {renderCardLegacy} from './card-legacy-v1174.mjs';
+import {renderCardLegacy} from './card-legacy-v1174.mjs?v=1243';
 import {collectibleIdentity,collectibleFinish,deckForFaction,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1201';
 
 const modeNames={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
