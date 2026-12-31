@@ -81,3 +81,31 @@ dialog.card-inspector[open].is-leaving::backdrop{animation:inspect-backdrop-out 
 .legacy-abilities summary{cursor:pointer;color:#e0b477;font-weight:650;padding:1.5cqw 0}
 .legacy-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1cqw;border-bottom:1px solid #ffffff14;padding:1.8cqw 0}
 .legacy-line span{color:#c2b8af}.legacy-line b{text-align:right;overflow-wrap:anywhere;color:#f4e8d7}
+
+/* Collection and deck inspection only. No rules here alter the physical print. */
+dialog.collection-inspector{width:min(calc(100vw - 20px),500px)}
+.collection-inspector .card-inspect-stage{max-height:calc(100dvh - 205px);max-width:calc((100dvh - 205px) * .7)}
+.collection-inspector .card-inspect-toggle{position:static!important;width:auto!important;height:auto!important;min-height:44px!important;clip-path:none;pointer-events:auto;overflow:visible;border:1px solid #6b5650!important;padding:8px 12px!important}
+.collection-inspect-controls,.collection-inspect-nav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}
+.collection-inspect-controls button,.collection-inspect-nav button,.collection-record-retry{min-height:44px;min-width:44px;padding:8px 12px;border-radius:9px;border:1px solid #6b5650;background:#29292e;color:#f4f1ed;font:600 14px system-ui,sans-serif;touch-action:manipulation}
+.collection-inspect-controls .card-inspect-toggle{flex:1}
+.collection-inspect-controls .card-inspect-foil-preview{flex:1;margin:0!important;min-height:44px}
+.collection-inspect-nav span{min-width:65px;text-align:center;font:500 14px system-ui;color:#c5c3c5}
+.collection-inspect-nav button:disabled{opacity:.35}
+.collection-inspect-nav[hidden],.collection-inspector [hidden]{display:none!important}
+.collection-inspector.collection-back-open .card-inspect-stage{aspect-ratio:auto;max-width:none;max-height:none;cursor:default}
+.collection-inspector.collection-back-open .card-inspect-flipper{height:auto}
+.collection-inspector.collection-back-open .card-inspect-back{position:relative;inset:auto;overflow:visible;overscroll-behavior:auto;border-radius:12px;padding:16px}
+.collection-inspector .card-inspect-back-title{font:800 24px/1.2 system-ui!important}
+.collection-inspector .card-inspect-back-faction{font:600 15px/1.3 system-ui!important;margin:0 0 16px!important}
+.collection-inspector .card-inspect-data{font:500 15px/1.35 system-ui!important;gap:9px 10px;padding:12px 0}
+.collection-inspector .card-inspect-history-caption,.collection-inspector .card-inspect-history-event small,.collection-inspector .legacy-source{font:400 13px/1.45 system-ui!important}
+.collection-inspector .card-inspect-history-event b{font:700 15px/1.3 system-ui!important}
+.collection-inspect-section{border:1px solid #454247;border-radius:9px;margin-top:10px;background:#1c1c20}
+.collection-inspect-section>summary{padding:13px;cursor:pointer;font:650 15px/1.3 system-ui;color:#eee;min-height:44px}
+.collection-section-content{padding:0 12px 12px;overflow-wrap:anywhere;font:400 14px/1.4 system-ui,sans-serif}
+.collection-inspector .card-legacy,.collection-inspector .legacy-provenance{font:500 14px/1.35 system-ui;margin-top:10px}
+.collection-inspector .legacy-total strong{font-size:24px}
+.collection-inspector .legacy-total span,.collection-inspector .legacy-stat small,.collection-inspector .legacy-abilities,.collection-inspector .legacy-signature span,.collection-inspector .legacy-signature small{font-size:13px!important}
+.collection-inspector .legacy-stat strong,.collection-inspector .legacy-signature b{font-size:18px!important}
+.collection-inspector .legacy-tabs button{font:600 14px/1.2 system-ui!important;min-height:44px}
