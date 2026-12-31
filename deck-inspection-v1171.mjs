@@ -1,7 +1,7 @@
 import {serializedCardMarkup} from './collection-base-decks-v1188.mjs?v=1201';
 import {start,standardRules,value,label,ALIEN,DRONE,DEMON,QUEEN} from './suits-core.mjs';
 import {DECK_FACTIONS} from './deck-loadouts-v1156.mjs?v=1202';
-import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1223';
+import {mountCardInspector,createInspectorDismissal} from './card-inspector-v1167.mjs?v=1223-1243';
 import {collectibleFinish,collectibleIdentity,isAlienCollectible} from './diamonds-collector-v1165.mjs?v=1201';
 
 // Read the actual unmodified opening deck from the rules engine, including duplicates.
@@ -36,7 +36,7 @@ export function mountDeckViewer({api,renderCard,ownedDeckFor,ownerName,ownerId,m
  const hint=el('p','deck-viewer-hint','Swipe to browse · Flick faster to glide farther · Tap to inspect');
  dialog.append(header,rail,nav,hint);document.body.append(dialog);
  const inspector=mountCardInspector({root:rail,api,motion,collection:true});
- let items=[],index=0,activeOwner=null,trigger=null,raf=0,gesture=null,slideFrame=0;
+ let items=[],inspectionEntries=[],index=0,activeOwner=null,trigger=null,raf=0,gesture=null,slideFrame=0;
  const shouldAnimate=()=>motion()&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const dismissal=createInspectorDismissal(dialog,()=>{if(dialog.open)dialog.close()},shouldAnimate,190);
  function paintIndex(i){index=Math.max(0,Math.min(i,items.length-1));count.textContent=items.length?(index+1)+' / '+items.length:'';prev.disabled=index===0;next.disabled=index>=items.length-1}
@@ -72,7 +72,7 @@ export function mountDeckViewer({api,renderCard,ownedDeckFor,ownerName,ownerId,m
   inspector.reset();dismissal.cancel();activeOwner=id;trigger=source;const faction=loadout.faction,ranks=deckInspectionRanks(faction);
   title.textContent=loadout.name||faction;
   meta.textContent=faction+' · '+ranks.length+' cards';
-  items=ranks.map((rank,index)=>{
+  inspectionEntries=[];items=ranks.map((rank,index)=>{
    const owned=ownedDeckFor(faction,rank,loadout,index+1);
    const item=el('div','deck-viewer-item'),template=document.createElement('template');
    template.innerHTML=isAlienCollectible(faction)?serializedCardMarkup(rank,faction,'inspect-deck','',owned):renderCard(rank,faction,'inspect-deck',owned);const card=template.content.firstElementChild;
@@ -81,7 +81,7 @@ export function mountDeckViewer({api,renderCard,ownedDeckFor,ownerName,ownerId,m
    const foil=owned&&collectibleFinish(rank,owned)==='foil';
    const caption=el('span','deck-viewer-caption',nameFor(rank)+' · '+value(rank)+' points'+(foil?' · Foil':'')+(owned?' · Nº '+collectibleIdentity(rank,owned)?.serial:''));
    item.append(card,caption);
-   card.onclick=()=>{if(ownerId()!==activeOwner){reset();return}inspector.open({element:card,rank,name:nameFor(rank),faction,basePoints:value(rank),collectorId:card.dataset.collectorId||null},{ownerName:ownerName()},owned)};
+   const entry={row:{element:card,rank,name:nameFor(rank),faction,basePoints:value(rank),collectorId:card.dataset.collectorId||null},ctx:{ownerName:ownerName()},owned};inspectionEntries.push(entry);card.onclick=()=>{if(ownerId()!==activeOwner){reset();return}inspector.open(entry.row,entry.ctx,entry.owned,{entries:inspectionEntries,index})};
    return item;
   });
   rail.replaceChildren(...items);dialog.classList.toggle('no-motion',!shouldAnimate());
