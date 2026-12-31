@@ -12,10 +12,10 @@ const date=t=>{const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocal
 const modes={career:'Career',competitive:'Competitive',practice:'Practice',warfare:'Warfare',tables:'Tables'};
 function line(parent,label,value){const r=el('div','legacy-line');r.append(el('span','',label),el('b','',value));parent.append(r)}
 function stat(parent,label,value){const cell=el('div','legacy-stat');cell.append(el('small','',label),el('strong','',value));parent.append(cell)}
-export function renderCardLegacy(container,history,data){
+export function renderCardLegacy(container,history,data,provenanceTarget=null){
  if(!data?.stats||typeof data.stats.pvp!=='object'||typeof data.stats.solo!=='object')throw Error('Legacy unavailable');
- container.replaceChildren();history.replaceChildren();
- const section=el('section','card-legacy');section.append(el('h4','legacy-title','CARD LEGACY'));
+ container.replaceChildren();history.replaceChildren();provenanceTarget?.replaceChildren();
+ const section=el('section','card-legacy');if(!provenanceTarget)section.append(el('h4','legacy-title','CARD LEGACY'));
  const total=el('div','legacy-total');total.append(el('strong','',count(data.knownDeployments)),el('span','','Lifetime recorded deployments'));section.append(total);
  const tabs=el('div','legacy-tabs'),pvp=el('button','','PvP'),solo=el('button','','Solo / AI');pvp.type=solo.type='button';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Card record category');tabs.append(pvp,solo);
  const body=el('div','legacy-record');section.append(tabs,body);
@@ -28,7 +28,7 @@ export function renderCardLegacy(container,history,data){
   body.append(grid);
   const signature=el('div','legacy-signature');signature.append(el('small','','Signature ability'),el('b','',summary.signature?abilityName(summary.signature.ability):'Not earned yet'));
   if(summary.signature)signature.append(el('span','',summary.signature.uses+' recorded use'+(summary.signature.uses===1?'':'s')));
-  body.append(signature);
+  if(summary.signature||!provenanceTarget)body.append(signature);
   if(summary.abilities.length){const details=el('details','legacy-abilities');details.append(el('summary','','Special ability history'));for(const a of summary.abilities)line(details,abilityName(a.ability),a.uses);body.append(details)}
  };
  pvp.onclick=()=>show('pvp');solo.onclick=()=>show('solo');
@@ -36,11 +36,11 @@ export function renderCardLegacy(container,history,data){
  container.append(section);
  const ownership=Array.isArray(data.provenance)?data.provenance:[];
  if(ownership.length){
-  const provenance=el('section','legacy-provenance');provenance.append(el('h4','legacy-title','PROVENANCE'));
+  const provenance=el('section','legacy-provenance');if(!provenanceTarget)provenance.append(el('h4','legacy-title','PROVENANCE'));
   line(provenance,'Original owner',ownership.find(x=>x.kind==='issued')?.owner||'Not recorded');
   line(provenance,'Current owner',data.currentOwner||'Not recorded');
   if(ownership.some(x=>x.kind!=='issued')){const list=el('details','legacy-abilities');list.append(el('summary','','Ownership history'));for(const e of ownership)line(list,e.kind==='issued'?'Issued':e.kind==='retired'?'Retired':'Transferred',String(e.owner||'No owner')+' · '+date(e.at));provenance.append(list)}
-  line(provenance,'Tournament record','Not tracked yet');container.append(provenance);
+  if(!provenanceTarget)line(provenance,'Tournament record','Not tracked yet');(provenanceTarget||container).append(provenance);
  }
  const milestones=Array.isArray(data.milestones)?data.milestones:[];
  if(milestones.length){
