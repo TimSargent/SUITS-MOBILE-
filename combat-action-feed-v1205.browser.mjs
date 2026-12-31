@@ -215,6 +215,7 @@ try{
  await page.evaluate(()=>window.__abilityFixture('layout'));await page.evaluate(()=>window.__abilityCrowd(6));await page.evaluate(()=>window.__presentationFinish());
  assert.equal(await page.locator('#game>.cp-status-rail,#game>.cp-status-stack,#game>.warp-banner').count(),0);
  assert.ok(await page.locator('.xp-panel').isVisible());
+ await page.locator('[data-result-detail=history]>summary').click();
  const recap=page.locator('.summary-log>.cp-status-recap');assert.equal(await recap.count(),1);await recap.locator('summary').click();assert.match(await recap.innerText(),/BOOMERANG|REGENERATION/);
  await page.screenshot({path:resolve(dir,'results-cp-recap.png')});
  await page.emulateMedia({reducedMotion:'reduce'});

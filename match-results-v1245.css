@@ -1,0 +1,50 @@
+/* Scoped to end-of-match presentation. Live combat/card geometry is intentionally untouched. */
+body .result-screen{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:680px;width:100%;margin-inline:auto;box-sizing:border-box;color:#f0f1f4}
+body .result-screen .result-hero{display:grid!important;grid-template-columns:1fr!important;justify-items:center;text-align:center;gap:5px;padding:20px 12px;border:1px solid #635334;border-radius:15px;background:radial-gradient(ellipse at 50% 0,#493c23,#191c20 80%)}
+body .result-screen .result-hero>*{grid-column:1!important;margin:0!important}
+body .result-screen .result-hero small{color:#c2b59e;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+body .result-screen .result-hero h2{color:#eac16d;font-size:clamp(27px,7vw,40px);line-height:1.15;text-transform:uppercase}
+body .result-screen .result-hero p{font-size:12px;color:#d3d3db}
+body .result-screen .result-hero[data-result=loss]{background:radial-gradient(ellipse at 50% 0,#44292e,#191c20 80%);border-color:#68454c}
+body .result-screen .result-hero[data-result=loss] h2{color:#f18a98}
+body .result-screen .result-hero[data-result=draw]{background:#202328;border-color:#555c65}
+body .result-screen .result-hero[data-result=draw] h2{color:#d0d5dd}
+body .result-screen .result-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body .result-screen .result-seats.result-many{grid-template-columns:1fr}
+body .result-screen .result-seat{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;background:#202328;border:1px solid #42464c;border-left:3px solid var(--result-faction);border-radius:10px;padding:9px!important}
+body .result-seat>div{display:grid;gap:3px;min-width:0}
+body .result-seat small{font-size:11px;color:#bfc3ce;overflow-wrap:anywhere}
+body .result-seat>div>small:first-child{color:var(--result-faction)}
+body .result-seat b{font-size:13px;overflow-wrap:anywhere}
+body .result-screen .result-seat>strong{font-size:24px!important;white-space:nowrap;align-self:center;line-height:1.1}
+body .result-screen .result-seat>strong small{font-size:10px}
+body .result-screen .result-reward,body .result-screen .result-mastery,body .result-screen .result-unlocks{background:#202328;border:1px solid #3e444b;border-radius:11px;padding:12px;display:grid;gap:7px;margin:0;min-width:0}
+body .result-screen .result-xp-number{display:block;text-align:center;font-size:clamp(29px,8vw,38px);color:#eac16d;line-height:1.2;font-variant-numeric:tabular-nums}
+body .result-screen .result-reward>small{text-align:center;color:#bfc3ce}
+body .result-screen .result-mastery b{color:var(--accent,#75c4ed)}
+body .result-screen .result-mastery .xp-track,body .result-screen .result-reward .xp-track{height:6px;background:#42454c;border-radius:5px;overflow:hidden}
+body .result-screen .xp-track i{display:block;height:100%;background:var(--accent,#eac16d);border-radius:5px}
+body .result-screen .result-unlocks{border-color:#467153;background:#1c2d25;color:#9be3ae}
+body .result-disclosure{background:#202328;border:1px solid #3d4147;border-radius:10px;padding:0!important;margin:0!important}
+body .result-disclosure>summary{padding:12px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;box-sizing:border-box}
+body .result-detail-body{padding:0 12px 12px;display:grid;gap:7px;min-width:0}
+body .result-detail-body .row{font-size:13px}
+body .result-dock{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:680px;width:100%;margin-inline:auto}
+body .result-dock button{min-height:44px;flex:1;white-space:normal}
+body .result-dock .primary{flex:1.7}
+body.suits-v11[data-pvp=battle] #board.warfare-finished{display:flex!important;flex-direction:column!important;overflow-y:auto!important;min-height:0!important;align-items:stretch;gap:8px}
+body.suits-v11[data-pvp=battle] #board.warfare-finished>.result-screen{flex:0 0 auto;margin-top:0}
+body.suits-v11[data-pvp=battle] #board.warfare-finished>.table-layout{display:none!important}
+body.suits-v11[data-pvp=battle] #board.warfare-finished.result-review>.table-layout{display:grid!important;flex:0 0 auto!important;min-height:0!important}
+body.suits-v11[data-pvp=battle] #board.warfare-finished.result-review>.result-screen{display:none!important}
+body #board .result-review-back{display:none}
+body #board.result-review .result-review-back{display:block;min-height:44px}
+body .table-battle[data-phase=finished]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:'head' 'summary' 'actions'!important}
+body .table-battle[data-phase=finished]>:is(.table-phasebar,.table-stages,.table-duel-clock,.table-fog-inline,.combat-ability-alerts,.table-arena,.table-own,.table-status,.table-hand-fixed,.duel-layout,.platform-controller-bar){display:none!important}
+body .table-battle[data-phase=finished]>.table-match-summary{overflow-y:auto!important;min-height:0;overscroll-behavior:contain}
+body .table-battle[data-phase=finished]>.table-actions{display:flex!important;flex-wrap:wrap;gap:6px}
+body .result-training{max-width:540px;margin:0 auto;padding:10px;overflow-y:auto;min-height:0}
+body .result-training .training-coach{display:grid;gap:12px;padding:12px;background:#202328;border:1px solid #3d4147;border-radius:12px}
+@media(max-width:360px){body .result-screen .result-seat{padding:7px!important;gap:3px}body .result-screen .result-seat>strong{font-size:20px!important}body .result-screen .result-seat b{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){body .result-screen .result-hero{animation:result-enter .28s ease-out both}@keyframes result-enter{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+body .result-screen[hidden]{display:none!important}

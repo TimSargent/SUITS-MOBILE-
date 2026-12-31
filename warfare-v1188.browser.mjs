@@ -401,9 +401,14 @@ try{
   await capture(outcome,async()=>{
    await render(fixture('end',{round:5,phase:'end',winner,cpStatuses:[{id:'boomerang',state:'resolved',side:1,title:'ENEMY BOOMERANG ACTIVATED',detail:'CARD RETURNED'}],players:[{...own,life:winner===0?4:0},{...enemy,life:winner===1?4:0}]},{status:'finished'}));
    await page.locator('.pvp-end button[data-action="return-lobby"]').scrollIntoViewIfNeeded();
-   assert.equal(await page.locator('.pvp-end h2').innerText(),outcome.toUpperCase());
+   assert.equal((await page.locator('.pvp-end h2').innerText()).toUpperCase(),outcome.toUpperCase());
    assert.equal(await page.locator('#board>.cp-status-rail,#board>.cp-status-stack').count(),0);assert.equal(await page.locator('.pvp-end .cp-status-recap').count(),1);
+   assert.equal(await page.locator('#board>.table-layout').isVisible(),false);
+   await page.getByText('Match details',{exact:true}).click();
+   await page.getByRole('button',{name:'Review final battlefield'}).click();
    const sizes=await rectMetrics();assert.ok(sizes.rows.every(Boolean)&&!sizes.rowCardsOverlap);assert.ok(Math.min(...sizes.cardWidths)>=85,JSON.stringify(sizes));
+   await page.getByRole('button',{name:'Back to results'}).click();
+   await page.locator('.pvp-end button[data-action="return-lobby"]').scrollIntoViewIfNeeded();
    assert.ok(await page.locator('.pvp-end button[data-action="return-lobby"]').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
   });
  }

@@ -60,7 +60,7 @@ try{
    await page.waitForFunction(n=>document.querySelectorAll('#field-0 button.card').length===n,i+1);
    if(i<2){await page.waitForFunction(n=>document.querySelectorAll('#field-1 button.card').length===n,i+2);await check('practice-'+(i+1))}
   }
-  await check('result2');await page.getByRole('button',{name:'Finish lesson'}).click();await check('done');assert.match(await page.locator('.training-coach').innerText(),/This basic drill skips CP. After each engagement/);
+  await check('result2');await page.getByRole('button',{name:'Finish lesson'}).click();await page.locator('.result-training').waitFor({state:'visible'});assert.equal(await page.locator('#game .arena').count(),0);await page.getByRole('button',{name:'Play your first match'}).waitFor();await page.screenshot({path:output+'/'+engine+'-'+size.width+'-done.png',animations:'disabled'});assert.match(await page.locator('.training-coach').innerText(),/This basic drill skips CP. After each engagement/);
   await page.getByRole('button',{name:'Return',exact:true}).click();await page.getByRole('link',{name:'Start guided training'}).waitFor();
   assert.deepEqual(errors,[]);assert.ok(!external.some(r=>/matchCollectibles|saveReplay|soloAttempt/i.test(r.url)),JSON.stringify(external));
   await page.close();console.log(engine,size,'passed');

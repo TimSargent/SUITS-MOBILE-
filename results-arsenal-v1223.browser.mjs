@@ -71,6 +71,8 @@ try{
    await p.evaluate(()=>document.fonts.ready);
    const results='.v1182-match-summary',dock='.v1182-result-dock',arsenal='#arsenal-scroll',header='.arsenal-header';
    assert.equal(await p.locator('.round-review').count(),5);
+   assert.equal(await p.locator('[data-result-detail=history]').getAttribute('open'),null);
+   await p.locator('[data-result-detail=history]>summary').click();
    const compact=await boxes(p,results,dock);assert.ok(compact.overflowX<=1&&compact.anchor.bottom<=h+1,JSON.stringify({name,compact}));
    if(compact.max<=30){await p.locator('.round-review').first().locator('summary').click();}
    const start=await boxes(p,results,dock);assert.ok(start.max>30&&start.overflowX<=1&&start.anchor.bottom<=h+1&&start.scroll.bottom<=start.anchor.y+1,JSON.stringify({name,start}));
@@ -89,6 +91,9 @@ try{
    const resultEnd=await boxes(p,results,dock);
    assert.ok(resultEnd.max-resultEnd.scrollTop<=5&&resultEnd.anchor.bottom<=h+1,JSON.stringify({name,resultEnd}));
    await p.screenshot({path:out+'/'+name+'-results-bottom.png',animations:'disabled'});
+   await p.locator('[data-result-detail=tools]>summary').click();
+   await bottom(p,results,cdp);
+   const resultToolEnd=await boxes(p,results,dock);
    const view=p.getByRole('button',{name:'View abilities',exact:true});assert.ok(await view.isVisible());await view.click();
    await p.locator('#ability-store[open]').waitFor({state:'visible'});
    const intro=await p.locator(arsenal).innerText();
@@ -105,7 +110,7 @@ try{
    const ae=await boxes(p,arsenal,header);assert.ok(Math.abs(a.anchor.y-ae.anchor.y)<=2&&ae.max-ae.scrollTop<=5&&ae.anchor.bottom<=h+1,JSON.stringify({name,a,ae}));
    await p.screenshot({path:out+'/'+name+'-arsenal-bottom.png',animations:'disabled'});
    await p.getByRole('button',{name:'Close',exact:true}).click();await p.locator('#ability-store[open]').waitFor({state:'hidden'});
-   const resultReturn=await boxes(p,results,dock);assert.ok(Math.abs(resultReturn.scrollTop-resultEnd.scrollTop)<=8,JSON.stringify({name,resultReturn,resultEnd}));
+   const resultReturn=await boxes(p,results,dock);assert.ok(Math.abs(resultReturn.scrollTop-resultToolEnd.scrollTop)<=8,JSON.stringify({name,resultReturn,resultEnd}));
    await view.click();const reopen=await boxes(p,arsenal,header);assert.ok(reopen.scrollTop<=2,JSON.stringify({name,reopen}));
    await p.locator('#store-faction').selectOption('Verd');assert.match(await p.locator('#store-bank').innerText(),/0 Verd XP/);assert.ok(await p.locator('.store-item').filter({hasText:'Apex Evolution'}).count());
    await p.locator('.arsenal-passive-section summary').click();assert.equal(await p.locator('.arsenal-passive-section details').getAttribute('open'),'');

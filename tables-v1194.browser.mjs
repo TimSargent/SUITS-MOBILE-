@@ -21,7 +21,7 @@ installCardPrintPreference();
 document.body.classList.add('tables-in-match');document.body.dataset.screen='combat';
 document.querySelector('#tables-loading').hidden=true;
 const app=document.querySelector('#app');
-const battle=mountTableBattlefield(app,{send:async body=>{window.actions.push(body);if(window.nextSnapshot)battle.update(window.nextSnapshot);return true},clock:()=>{},openRules:()=>{},advisorEnabled:()=>true,rankName:n=>n});
+const battle=mountTableBattlefield(app,{send:async body=>{window.actions.push(body);if(window.nextSnapshot)battle.update(window.nextSnapshot);return true},clock:()=>{},openRules:()=>{},reward:async()=>150,progression:async()=>({progression:{accountXp:150,factionXp:{Crystalline:150}}}),advisorEnabled:()=>true,rankName:n=>n});
 window.actions=[];window.draw=s=>{battle.update(s);const clock=document.querySelector('#match-clock');if(clock){clock.textContent=s.match.deadline==null?'':clock.closest('.table-duel-clock')?'00:15':'15s'}};
 </script></body></html>`;
 const server=createServer((req,res)=>{
@@ -94,6 +94,15 @@ try{
  growth.match.round=3;
  await page.evaluate(s=>window.draw(s),growth);
  assert.equal(await page.locator('.crystal-morph-layer').count(),0);
+ const finished=snap();finished.match.phase='finished';finished.match.winner='p0';finished.match.draw=false;finished.match.deadline=null;finished.match.ownHand=[];finished.match.ownLegal=[];
+ await page.evaluate(s=>window.draw(s),finished);
+ await page.locator('.table-match-summary .result-hero').waitFor({state:'visible'});
+ assert.match(await page.locator('.table-match-summary h2').innerText(),/Victory/i);
+ await page.locator('.table-match-summary .result-xp-number').waitFor();assert.match(await page.locator('.table-match-summary .result-xp-number').innerText(),/150 XP/);
+ assert.equal(await page.locator('.table-match-summary .result-disclosure').getAttribute('open'),null);
+ await page.getByRole('button',{name:'Return to lobby'}).waitFor({state:'visible'});
+ assert.equal(await page.locator('.table-hand-fixed').isVisible(),false);
+ await page.screenshot({path:resolve(visualOutput,'tables-results.png'),animations:'disabled'});
  assert.deepEqual(errors,[]);
  console.log('Tables duel: real renderer, fog, deployment, all three growth transitions, no replay, reduced motion all pass.');
  await page.close();
