@@ -109,3 +109,6 @@ dialog.collection-inspector{width:min(calc(100vw - 20px),500px)}
 .collection-inspector .legacy-total span,.collection-inspector .legacy-stat small,.collection-inspector .legacy-abilities,.collection-inspector .legacy-signature span,.collection-inspector .legacy-signature small{font-size:13px!important}
 .collection-inspector .legacy-stat strong,.collection-inspector .legacy-signature b{font-size:18px!important}
 .collection-inspector .legacy-tabs button{font:600 14px/1.2 system-ui!important;min-height:44px}
+/* Navigation belongs to the artwork view. On the reverse, keep the reading
+   surface and Show card front action clear, especially on short phones. */
+.collection-inspector.collection-back-open .collection-inspect-nav{display:none!important}
