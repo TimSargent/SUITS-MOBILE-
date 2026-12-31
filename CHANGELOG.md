@@ -4,6 +4,12 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.42 — Battle Preparation Polish (2026-12-30)
+
+- Career prioritizes the equipped deck and Start Match; advanced opponent, difficulty and health options and faction briefings remain available. Competitive keeps opponent and difficulty controls visible.
+- Warfare focuses on players, challenges and eligible decks; Tables prioritizes seats and readiness with optional hosting and management controls. Training puts guided practice before the field manual.
+- Original battle rules, faction eligibility, card artwork, print formatting and progression remain unchanged.
+
 ## v1.2.41 — Audience & Acquisition Analytics (2026-12-30)
 
 - Dev Room now reports new and returning browsers, acquisition sources, approximate geography where available, and estimated traffic classification.

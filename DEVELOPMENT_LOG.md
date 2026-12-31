@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 591**
+**Development commits: 592**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.42 | 2026-12-30 | v1.2.42: progressive battle preparation across Career, Competitive, Warfare, Tables and Academy | [de80d68d](https://github.com/TimSargent/SUITS-MOBILE-/commit/de80d68def0b9dcc1d37c0b31439898d52034027) |
 | 1.2.41 | 2026-12-30 | Prepare SUITS v1.2.41 analytics release and cache refresh | [b6ddf083](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6ddf0836b11c2b958bbd1a077c1cd61d4c3ee80) |
 | 1.2.40 | 2026-12-30 | v1.2.40 verify Warfare standard and large print independently; expand isolated QA | [b6caba46](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6caba467cd0c52b44db95ce274a3a5e89d3a4be) |
 | 1.2.39 | 2026-12-30 | Prepare v1.2.39 Combat Clarity & Accessibility release | [42c22efd](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c22efdd35324a49fe68aa26c7d8940e96e8d15) |
@@ -249,6 +250,7 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2026-12-30
 
+- [de80d68d](https://github.com/TimSargent/SUITS-MOBILE-/commit/de80d68def0b9dcc1d37c0b31439898d52034027) — v1.2.42: progressive battle preparation across Career, Competitive, Warfare, Tables and Academy
 - [b6ddf083](https://github.com/TimSargent/SUITS-MOBILE-/commit/b6ddf0836b11c2b958bbd1a077c1cd61d4c3ee80) — Prepare SUITS v1.2.41 analytics release and cache refresh
 - [a7797628](https://github.com/TimSargent/SUITS-MOBILE-/commit/a779762814e79d7a36ef8c43bf3725f555058415) — Add private audience acquisition and retention analytics with isolated QA
 - [508e0aa5](https://github.com/TimSargent/SUITS-MOBILE-/commit/508e0aa5886c5b56a7debb0d52766efdd1348c82) — Allow subpixel WebKit transform rounding in tightly sized card inset assertions
