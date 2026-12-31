@@ -1,0 +1,29 @@
+/* Preparation only: preserve the battlefield, card art and card-print format. */
+#home[data-v1180] #setup [hidden],#lobby [hidden],body[data-screen=lobby] #app [hidden]{display:none!important}
+#home[data-v1180] #setup .setup-kicker{display:none}
+#home[data-v1180] #setup .prep-options{display:grid;gap:10px;min-width:0}
+#home[data-v1180] #setup .prep-deck label{display:flex;align-items:center;gap:7px}
+#home[data-v1180] #setup #selected-faction-icon svg{width:20px;height:20px;vertical-align:middle}
+#home[data-v1180] #setup .prep-match-summary{padding:12px;border:1px solid var(--premium-line,#414147);border-radius:12px;background:var(--premium-panel,#202124);display:grid;gap:8px;font-size:13px}
+#home[data-v1180] #setup .prep-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;color:var(--premium-muted,#b0b0b7)}
+#home[data-v1180] #setup .prep-meta strong{color:#8be8ae;font-size:12px}
+#home[data-v1180] #setup .prep-meta strong[data-practice=true]{color:#ffd28a}
+#home[data-v1180] #setup .prep-brief{padding:8px 0}
+#home[data-v1180] #setup .prep-brief p{margin:5px 0 0}
+#home[data-v1180] #setup .prep-disclosure,#lobby .prep-disclosure,body[data-screen=lobby] #app .prep-disclosure{min-width:0;border:1px solid var(--premium-line,#414147);border-radius:12px;background:var(--premium-panel,#202124);padding:0 12px}
+#home[data-v1180] #setup .prep-disclosure>summary,#lobby .prep-disclosure>summary,body[data-screen=lobby] #app .prep-disclosure>summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;font-weight:600;color:inherit;text-align:left}
+.prep-disclosure>summary::-webkit-details-marker{display:none}
+.prep-disclosure>summary::after{content:'+';margin-left:auto;color:#b6b6be;font-size:19px;font-weight:400}
+.prep-disclosure[open]>summary::after{content:'−'}
+#home[data-v1180] #setup .prep-disclosure[open],#lobby .prep-disclosure[open],body[data-screen=lobby] #app .prep-disclosure[open]{padding-bottom:12px}
+#home[data-v1180] #setup .prep-disclosure .setup-field{min-width:0}
+#lobby .prep-notice{font-size:13px;line-height:1.4;color:#f2ca8f;margin:6px 0}
+#lobby .prep-disclosure{margin-top:10px}
+body[data-screen=lobby] #app .prep-disclosure{margin-bottom:12px}
+body[data-screen=lobby] #app .prep-disclosure>summary{font-size:15px}
+body[data-screen=lobby] #app .prep-disclosure .row{flex-wrap:wrap}
+body[data-screen=lobby] #app .prep-disclosure button{min-height:44px}
+body[data-screen=lobby] #app .prep-disclosure .prep-disclosure{margin-top:8px}
+.prep-training{display:grid;gap:8px;padding:16px;border:1px solid #414147;border-radius:12px;background:#202124}
+.prep-training h2,.prep-training p{margin:0}
+.prep-manual{margin:24px 0 10px}

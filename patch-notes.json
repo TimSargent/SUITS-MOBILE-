@@ -1,4 +1,14 @@
 [
+{
+    "version": "1.2.42",
+    "title": "Battle Preparation Polish",
+    "date": "2026-12-30",
+    "changes": [
+      "Career prioritizes the equipped deck and Start Match; advanced opponent, difficulty and health options and faction briefings remain available. Competitive keeps opponent and difficulty controls visible.",
+      "Warfare focuses on players, challenges and eligible decks; Tables prioritizes seats and readiness with optional hosting and management controls. Training puts guided practice before the field manual.",
+      "Original battle rules, faction eligibility, card artwork, print formatting and progression remain unchanged."
+    ]
+  },
   {
     "version": "1.2.41",
     "title": "Audience & Acquisition Analytics",

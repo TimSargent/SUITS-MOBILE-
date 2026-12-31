@@ -1,0 +1,65 @@
+name: Battle preparation v1.2.42 isolated QA
+on:
+  push:
+    branches: [battle-preparation-v1242-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node battle-preparation-v1242.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preparation-${{ matrix.browser }}-screenshots
+          path: preparation-review/
+  gameplay-visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node warfare-v1188.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.browser }}
+      - run: node tables-v1194.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.browser }}
+      - run: node basic-training-v1220.browser.mjs
+        if: matrix.browser == 'chromium'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ matrix.browser }}-screenshots
+          path: |
+            visual-results/
+            tables-review/
