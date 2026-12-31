@@ -164,31 +164,63 @@ try{
   ['Alien Collective',[106,108,103,106,108],[106,108]],
   ['Crystalline',[470,472,483,521,520],[471,481]],
  ];
+ // The accessibility preference is intentionally large for the earlier geometry
+ // tests. Check the canonical standard and the approved large print independently.
+ async function selectPrint(mode){
+  await page.evaluate(mode=>{
+   const key='suits.card.print',oldValue=localStorage.getItem(key);
+   localStorage.setItem(key,mode);
+   window.dispatchEvent(new StorageEvent('storage',{key,oldValue,newValue:mode,storageArea:localStorage}));
+  },mode);
+  assert.equal(await page.locator('html').getAttribute('data-card-print'),mode);
+ }
  for(const [width,height] of [[390,844],[320,568]]){
   await page.setViewportSize({width,height});
   for(const [faction,hand,played] of handFixtures)await capture('uniform-hand-'+faction.toLowerCase().replaceAll(' ','-')+'-'+width,async()=>{
    const p={...own,faction,hand,played,legalRanks:[...new Set(hand)],handCount:hand.length,discard:[]};
    await render(fixture('combat',{players:[p,enemy]}));
-   const metrics=await page.locator('#board .panel.hand .card').evaluateAll(cards=>cards.map(card=>{
+   const readMetrics=()=>page.locator('#board .panel.hand .card').evaluateAll(cards=>cards.map(card=>{
     const frame=card.querySelector('.suits-print-frame'),top=frame?.querySelector('.suits-print-top'),bottom=frame?.querySelector('.suits-print-bottom');
     const a=top?.querySelector('.suits-print-value'),b=bottom?.querySelector('.suits-print-value'),symbol=top?.querySelector('.suits-print-symbol');
     if(!frame||!a||!b||!symbol)return {missing:true,card:card.getAttribute('aria-label')};
     const f=frame.getBoundingClientRect(),t=top.getBoundingClientRect(),u=bottom.getBoundingClientRect(),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
     const inside=r=>r.left>=f.left-1&&r.right<=f.right+1&&r.top>=f.top-1&&r.bottom<=f.bottom+1;
-    return {width:f.width,rank:parseFloat(getComputedStyle(a).fontSize),bottomRank:parseFloat(getComputedStyle(b).fontSize),lineHeight:parseFloat(getComputedStyle(a).lineHeight),
+    return {width:f.width,height:f.height,art:card.querySelector('img')?.getAttribute('src'),markup:card.innerHTML,rank:parseFloat(getComputedStyle(a).fontSize),bottomRank:parseFloat(getComputedStyle(b).fontSize),lineHeight:parseFloat(getComputedStyle(a).lineHeight),
      symbol:symbol.getBoundingClientRect().width,topX:(t.left-f.left)/f.width,bottomX:(f.right-u.right)/f.width,topY:(t.top-f.top)/f.height,bottomY:(f.bottom-u.bottom)/f.height,
      mirror:top.innerHTML===bottom.innerHTML,rotation:getComputedStyle(bottom).transform,inside:inside(x)&&inside(y),font:getComputedStyle(a).fontFamily};
    }));
-   assert.equal(metrics.length,hand.length,JSON.stringify(metrics));
+   await selectPrint('standard');
+   const standard=await readMetrics();
+   assert.equal(standard.length,hand.length);
    assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family.replaceAll('"','')==='Suits Stencil'&&f.status==='loaded')),'The canonical stencil font must actually load');
-   for(const m of metrics){
-    assert.ok(!m.missing&&m.inside&&m.mirror,JSON.stringify(m));
-    assert.ok(m.font.includes('Suits Stencil')&&Math.abs(m.rank-Math.max(.13*m.width,11))<.2,JSON.stringify(m));
-    assert.ok(Math.abs(m.rank-m.bottomRank)<.1&&Math.abs(m.rank-m.lineHeight)<.2&&Math.abs(m.symbol-Math.max(.10*m.width,7))<.2,JSON.stringify(m));
-    assert.ok(Math.abs(m.topX-.03)<.008&&Math.abs(m.bottomX-.03)<.008&&Math.abs(m.topY-.035)<.008&&Math.abs(m.bottomY-.035)<.008,JSON.stringify(m));
-    assert.match(m.rotation,/matrix\(-1, 0, 0, -1,/);
+   function check(metrics,large){
+    for(const m of metrics){
+     const rank=large?Math.min(Math.max(.2275*m.width,19.25),.46*m.width):Math.max(.13*m.width,11);
+     const symbol=large?Math.min(Math.max(.175*m.width,12.25),.38*m.width):Math.max(.10*m.width,7);
+     assert.ok(!m.missing&&m.inside&&m.mirror,JSON.stringify(m));
+     assert.ok(m.font.includes('Suits Stencil')&&Math.abs(m.rank-rank)<.2,JSON.stringify(m));
+     assert.ok(Math.abs(m.rank-m.bottomRank)<.1&&Math.abs(m.rank-m.lineHeight)<.2&&Math.abs(m.symbol-symbol)<.2,JSON.stringify(m));
+     assert.ok(Math.abs(m.topX-.03)<.008&&Math.abs(m.bottomX-.03)<.008&&Math.abs(m.topY-.035)<.008&&Math.abs(m.bottomY-.035)<.008,JSON.stringify(m));
+     assert.match(m.rotation,/matrix\(-1, 0, 0, -1,/);
+    }
    }
-   return metrics;
+   check(standard,false);
+   const label=faction.toLowerCase().replaceAll(' ','-')+'-'+width;
+   await page.screenshot({path:resolve(captureDir,'hand-standard-'+label+'.png'),fullPage:true,animations:'disabled'});
+   await selectPrint('large');
+   const large=await readMetrics();
+   assert.equal(large.length,standard.length);
+   check(large,true);
+   for(let i=0;i<large.length;i++){
+    const a=standard[i],b=large[i];
+    assert.ok(b.rank>a.rank&&b.symbol>a.symbol,'Large print must actually enlarge the rank and symbol');
+    for(const key of ['width','height','art','markup'])assert.equal(b[key],a[key],'Large print altered '+key);
+   }
+   await page.screenshot({path:resolve(captureDir,'hand-large-'+label+'.png'),fullPage:true,animations:'disabled'});
+   await selectPrint('standard');
+   assert.deepEqual(await readMetrics(),standard,'Returning to Standard must restore the original card exactly');
+   await selectPrint('large'); // preserve the accessibility setting for remaining coverage
+   return {standard:standard.map(({markup,...m})=>m),large:large.map(({markup,...m})=>m)};
   });
  }
  await page.setViewportSize({width:390,height:844});

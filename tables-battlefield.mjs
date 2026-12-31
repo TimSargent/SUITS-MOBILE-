@@ -1,4 +1,4 @@
-import {tablesClarityModel,syncCombatClarity,clearCombatClarity,queueCombatAction,mountClarityResolveControls} from './combat-clarity-v1234.mjs?v=1239-resolve';
+import {tablesClarityModel,syncCombatClarity,clearCombatClarity,queueCombatAction,mountClarityResolveControls} from './combat-clarity-v1234.mjs?v=1240-resolve';
 import {syncPlatformBattle,destroyPlatformBattle} from './platform-battlefield-v1223.mjs?v=1224';
 import {factionColor,factionStyle,phaseTracker} from './battle-ui-v1029.mjs';
 import {physicalCardFromSnapshot} from './physical-card-legacy-v1236.mjs';
@@ -19,7 +19,7 @@ import {createPublicActionFeed,createActionQueue} from './combat-action-feed-v12
 import {statusRowsMarkup,statusRecapMarkup,createStatusTracker} from './combat-status-v1206.mjs?v=1215';
 import {combatAlerts,alertsMarkup,pendingAlert} from './combat-ability-alert-v1162.mjs?v=1210';
 import {printed,tagged,originFaction,cardNote,modifiedValue,discardChoices} from './universal-abilities-v1155.mjs?v=1156';
-export const TABLES_UI_BUILD='1.2.39';
+export const TABLES_UI_BUILD='1.2.40';
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const txt=(n,v)=>{if(n.textContent!==String(v))n.textContent=v};
 const pref=key=>{try{return localStorage.getItem('suits.ui.'+key)!=='off'}catch{return true}};

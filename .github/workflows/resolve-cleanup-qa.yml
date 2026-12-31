@@ -23,18 +23,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [clarity, warfare, tables, training, solo, settings, print]
+        suite: [clarity, warfare, warfare-webkit, tables, training, solo, settings, print, recon, recon-webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: |
           case "${{ matrix.suite }}" in
             clarity) python3 -m http.server 8765 --bind 127.0.0.1 & sleep 1; node scripts/visual-combat-clarity-v1234.mjs ;;
             warfare) node warfare-v1188.browser.mjs ;;
+            warfare-webkit) VISUAL_ENGINE=webkit node warfare-v1188.browser.mjs ;;
+            recon) node recon-action-dock.browser.mjs ;;
+            recon-webkit) VISUAL_ENGINE=webkit node recon-action-dock.browser.mjs ;;
             tables) node tables-v1194.browser.mjs ;;
             training) node basic-training-v1220.browser.mjs ;;
             solo) node platform-battlefield-v1223.browser.mjs ;;

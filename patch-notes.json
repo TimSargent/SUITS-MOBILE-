@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.40",
+    "title": "Card Print Compatibility",
+    "date": "2026-12-30",
+    "changes": [
+      "Warfare now has separate visual regression checks for Standard and Large card print across all six available collectible factions on compact phones. Switching back to Standard must restore the original card formatting exactly.",
+      "Card artwork, original formatting, approved 175% Large print, gameplay rules and collection data remain unchanged."
+    ]
+  },
+  {
     "version": "1.2.39",
     "title": "Combat Clarity & Accessibility",
     "date": "2026-12-30",
