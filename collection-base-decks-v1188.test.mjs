@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {BASE_DECKS,collectionRows,collectionOptions,filterCollectionRows,collectionCardMarkup} from './collection-base-decks-v1188.mjs';
+import {BASE_DECKS,collectionRows,publicCatalogRows,collectionViewRows,collectionOptions,filterCollectionRows,collectionCardMarkup} from './collection-base-decks-v1188.mjs';
 import {careerHeroArt} from './suits-live-v1180.mjs';
 import {standardRules,start} from './suits-core.mjs';
 import {collectibleIdentity} from './diamonds-collector-v1165.mjs';
@@ -55,9 +55,16 @@ test('only entitled equipped original Verd artwork appears; placeholder and card
  assert.deepEqual(careerHeroArt({faction:'Verd',cardSelections:{13:null,12:null}},joshCards,josh),verdHero);
  assert.match(collectionCardMarkup(collectionRows(joshCards).find(r=>r.rank===13&&r.kind==='owned')),/13-relic\.webp/);
  const h=readFileSync('collection-v1165.html','utf8');
- assert.match(h,/inspector\.open\([\s\S]*?owned\)/);
+ assert.match(h,/inspector\.open\(entry.row,entry.ctx,entry.owned/);
  assert.match(h,/row.kind==='owned'\?collection\.forFaction/);
- assert.match(h,/Original base deck · Not serialized or tradable/);
+ assert.match(h,/collectionViewRows\(collection.decks,view\)/);
  const menu=readFileSync('accounts-v070.html','utf8');
  assert.match(menu,/getOwnedCards:\(\)=>diamondCollection\.allForOwner\(profile\.accountUid\)/);
+});
+
+test('catalog exposes exactly the six public standard factions by design, never ownership or relic entitlement',()=>{
+ const rows=publicCatalogRows();assert.equal(rows.length,59);
+ for(const [f,n] of Object.entries({'Diamonds':13,'Verd':13,'Afton Down':13,'Boffin':13,'Alien Collective':3,'Crystalline':4})){const group=filterCollectionRows(rows,{faction:f});assert.equal(group.length,n);assert.equal(new Set(group.map(r=>r.rankKey)).size,n)}
+ for(const row of rows){assert.equal(row.card,undefined);assert.equal(row.id,undefined);assert.equal(row.finish,'standard');assert.doesNotMatch(collectionCardMarkup(row),/data-collector-id|data-deck-serial|13-relic\.webp|collector-foil/)}
+ const slots=Array.from({length:13},(_,i)=>fixture('Alien Collective',2,i+1));const crystals=Array.from({length:13},(_,i)=>fixture('Crystalline',2,i+1));const physical=collectionViewRows([...owned,...slots,...crystals],'owned');assert.equal(physical.length,29);assert.equal(new Set(physical.map(r=>r.id)).size,29);assert.equal(collectionViewRows([], 'owned').length,0);assert.equal(collectionViewRows(joshCards,'catalog').length,59);assert.equal(collectionViewRows(joshCards,'owned').length,2);
 });
