@@ -107,8 +107,9 @@
   grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;column-gap:18px
  }
  #home[data-v1180][data-setup=""] .v11-page[data-page=play]>:is(.v1180-profile-quick,.v11-section-head,.v1180-briefings){grid-column:1/-1}
- #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.match-menu:has(#career){grid-column:1;grid-row:3/6}
- #home[data-v1180][data-setup=""] .v11-page[data-page=play]>:is(.v11-play-tiles,.v1180-tables,.v1180-daily,.match-menu:has(#rules-nav)){grid-column:2}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.match-menu:has(#career){grid-column:1;grid-row:3}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v11-play-tiles{grid-column:2;grid-row:3}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v1180-daily{grid-column:1/-1;grid-row:4}
  #home[data-v1180] #career{height:clamp(250px,39dvh,360px)}
  #home[data-v1180] .v11-play-tiles .match-menu>button{min-height:100px!important}
  #home[data-v1180] .v1180-hero-art img{height:72%;max-width:45%;right:7%;top:15%}

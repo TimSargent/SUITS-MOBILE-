@@ -171,3 +171,20 @@ body[data-screen=home].suits-v11 #home[data-v1180]{padding:0}
  #home[data-v1180] #profile-menu #medal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:1000px){#home[data-v1180] #profile-menu #medal-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Simplified Play menu: one full-width multiplayer entry, with solo secondary modes
+   only in Career preparation. Retain the existing Competitive controller/drawer. */
+#home[data-v1180][data-setup=""] .v11-play-tiles{grid-template-columns:minmax(0,1fr)}
+#home[data-v1180][data-setup=""] .v11-play-tiles>.match-menu:has(#competitive){display:none!important}
+#home[data-v1180] .v11-play-tiles #multiplayer-nav{display:flex!important;flex-direction:row;align-items:center!important;justify-content:flex-start;min-height:76px!important;gap:13px!important;padding:14px!important}
+#home[data-v1180] #multiplayer-nav .match-chevron{display:block!important;margin-left:auto}
+#home[data-v1180] #multiplayer-nav .v11-menu-copy{flex:1;min-width:0}
+#home[data-v1180] .v1180-hero-title{font-size:clamp(24px,5.8vw,30px);max-width:100%}
+#home[data-v1180] .career-secondary-modes{display:grid;gap:8px;margin:12px 0 0}
+#home[data-v1180] .career-secondary-modes .v11-row-link{width:100%;min-height:56px;text-align:left}
+#home[data-v1180] .career-secondary-modes .match-menu{width:100%}
+@media(min-width:900px) and (min-height:580px) and (orientation:landscape){
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.match-menu:has(#career){grid-row:3;grid-column:1}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v11-play-tiles{grid-row:3;grid-column:2;align-self:start}
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v1180-daily{grid-column:1/-1;grid-row:4}
+}

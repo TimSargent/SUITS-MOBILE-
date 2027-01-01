@@ -61,13 +61,15 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
   panel.append(heading);for(const id of ids)panel.append(menus[id]);
  }
  const tiles=document.createElement('div');tiles.className='v11-play-tiles';panels.play.insertBefore(tiles,menus['multiplayer-nav']);tiles.append(menus['multiplayer-nav'],menus.competitive);
- // Keep the original links and handlers. Tables now has its own one-tap entry.
- const tables=$('multiplayer-nav-drawer').querySelector('a[href*="tables-lab.html"]');
- const tablesRow=document.createElement('div');tablesRow.className='match-menu v1180-tables';
- tables.className='home-nav';tables.innerHTML=icon('table')+'<span class="v11-menu-copy"><b>Tables</b><small>2–5 player warfare</small></span>'+icon('chev','v1180-chevron');
- tablesRow.append(tables);panels.play.insertBefore(tablesRow,menus['rules-nav']);
+ // Play presents only Career Mode and Multiplayer. The original Competitive AI
+ // preparation remains reachable from Career, and Tables lives in Multiplayer.
+ const careerExtras=document.createElement('div');careerExtras.className='career-secondary-modes';
+ const customAI=document.createElement('button');customAI.type='button';customAI.className='v11-row-link';customAI.id='career-custom-ai';
+ customAI.innerHTML=icon('target')+'<span><b>Custom AI match</b><small>Choose your opponent and difficulty</small></span>'+icon('chev');
+ customAI.onclick=()=>{if(canEnter()){haptic();open('competitive')}};
+ careerExtras.append(customAI,menus['rules-nav']);$('career-slot').append(careerExtras);
  const daily=document.createElement('button');daily.type='button';daily.className='v1180-daily';daily.innerHTML=icon('medal')+'<span class="v1180-daily-copy"><b>Daily challenge</b><small></small></span><span class="v1180-daily-progress"><span class="v1180-progress-track" aria-hidden="true"><i></i></span><small></small></span>'+icon('chev','v1180-chevron');
- panels.play.insertBefore(daily,menus['rules-nav']);
+ panels.play.append(daily);
  const dailyItem=()=>commandItems(getProfile()).find(x=>x.id==='daily');
  function refreshDaily(){const item=dailyItem();if(!item)return;const d=item.d;
   daily.querySelector('.v1180-daily-copy small').textContent=d.title+(d.faction?' · '+displayFaction(d.faction):'');
@@ -116,7 +118,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  collectionRow.className='match-menu v1180-collection-cards';ownedCards.className='home-nav';decorate('collection-link','layers','Your Cards');
  ownedCards.querySelector('.v11-menu-copy').append(collectionSummary);collectionRow.append(ownedCards);panels.collection.insertBefore(collectionRow,menus['trading-nav']);
  const tradingSummary=$('trading-summary');decorate('trading-nav','trade','Trading Table');$('trading-nav').querySelector('.v11-menu-copy').append(tradingSummary);
- $('career').innerHTML='<span class="v1180-hero-art" aria-hidden="true"><span class="v1180-hero-emblem"></span><img class="v1180-art-back" alt="" hidden><img class="v1180-art-front" alt="" hidden></span><span class="v1180-hero-copy"><span class="v1180-hero-loadout"></span><b class="v1180-hero-title">CAREER</b><small>Veteran · Solo gameplay</small><span class="v1180-deploy">Deploy '+icon('arrow')+'</span></span>';
+ $('career').innerHTML='<span class="v1180-hero-art" aria-hidden="true"><span class="v1180-hero-emblem"></span><img class="v1180-art-back" alt="" hidden><img class="v1180-art-front" alt="" hidden></span><span class="v1180-hero-copy"><span class="v1180-hero-loadout"></span><b class="v1180-hero-title">CAREER MODE</b><small>Veteran · Solo gameplay</small><span class="v1180-deploy">Deploy '+icon('arrow')+'</span></span>';
  let lastArtKey=null;
  function refreshDeck(){
   const deck=getActiveDeck(),f=deck?.faction||'',career=$('career'),loadout=career.querySelector('.v1180-hero-loadout');
@@ -130,7 +132,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
    const img=career.querySelector(selector);img.hidden=true;img.onload=null;img.onerror=null;if(art[i]){const src=art[i];img.onload=()=>{if(lastArtKey===artKey&&img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src;if(img.complete&&img.naturalWidth>0)img.hidden=false}else img.removeAttribute('src');
   }
  }
- decorate('multiplayer-nav','users','Multiplayer','');const presence=$('active-players');presence.classList.add('v1182-presence');$('multiplayer-nav').querySelector('.v11-menu-copy').append(presence);decorate('competitive','target','Competitive','Test your strategy');decorate('rules-nav','training','Training Academy');decorate('profile-nav','user','Player Profile','Rank, stats, medals and cloud saves');
+ decorate('multiplayer-nav','users','Multiplayer','');const presence=$('active-players');presence.classList.add('v1182-presence');$('multiplayer-nav').querySelector('.v11-menu-copy').append(presence);decorate('competitive','target','Custom AI match','Choose your opponent and difficulty');decorate('rules-nav','training','Training Academy');decorate('profile-nav','user','Player Profile','Rank, stats, medals and cloud saves');
  const settingsLabel=$('debrief-setting-label');decorate('settings-nav','settings','Gameplay settings','Audio and display preferences');settingsLabel.hidden=true;$('settings-nav').append(settingsLabel);
  const header=$('pull-surface').firstElementChild;header.classList.add('v11-header','v1180-header');const brand=document.createElement('div');brand.className='v11-brand';brand.append(header.querySelector('h1'),$('game-version'));header.prepend(brand);
  const marks=document.createElement('span');marks.className='v1180-marks';marks.setAttribute('aria-hidden','true');marks.innerHTML='<i>♦</i><i>♣</i><i>♥</i><i>♠</i>';header.append(marks);
@@ -145,7 +147,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  const syncDifficulty=optionTiles($('style'),{kind:'difficulty'});
  const preparation=installSoloPreparation({brief,roles,factionColor,syncDifficulty});
  show('play');
- return {refreshDeck,refreshCommand(){refreshDeck();refreshDaily();command.refresh()},showFor(id){if(id==='career'||id==='competitive'){show('play',id);preparation.open(id);window.scrollTo(0,0)}else if(id==='arsenal')show('arsenal');else if(groups.profile.includes(id))show('profile');else if(groups.collection.includes(id))show('collection');else show('play')},reset(){show('play')},closed(id){if(id==='career'||id==='competitive')show('play')}};
+ return {refreshDeck,refreshCommand(){refreshDeck();refreshDaily();command.refresh()},showFor(id){if(id==='career'||id==='competitive'){if(id==='career')$('career-slot').append(careerExtras);show('play',id);preparation.open(id);window.scrollTo(0,0)}else if(id==='arsenal')show('arsenal');else if(groups.profile.includes(id))show('profile');else if(groups.collection.includes(id))show('collection');else show('play')},reset(){show('play')},closed(id){if(id==='career'||id==='competitive')show('play')}};
 }
 export function paintLiveRecord(profile,skill){const w=Number(profile.wins)||0,l=Number(profile.losses)||0,d=Number(profile.draws)||0,n=w+l+d,f=profile.preferredFaction;const metric=(v,t)=>'<div><b>'+safe(v)+'</b><small>'+t+'</small></div>';const html='<div class="v11-record-head"><small>Career record</small><b>'+safe(f?displayFaction(f):'Not selected')+' · preferred faction</b></div><div class="v11-record-grid">'+metric(w+'–'+l,'Wins / losses')+metric(n?Math.round(w/n*100)+'%':'—','Win rate')+metric(l?(w/l).toFixed(2):w?'∞':'—','W/L ratio')+'</div><div class="v11-ranked"><small>RANKED WARFARE</small>'+(skill?'<b>'+safe(skill.rating)+' rating</b><p>Peak '+safe(skill.peak)+' · '+safe(skill.wins)+' W / '+safe(skill.losses)+' L</p>':'<p>Ranked record unavailable until synchronized.</p>')+'</div>';for(const id of ['v11-live-record','v11-profile-record','v11-dossier-record']){const el=$(id);if(el&&el.dataset.markup!==html){el.innerHTML=html;el.dataset.markup=html}}}
 export function liveAdvice({own,enemy,turn,round,rounds,smallStraightBonus=0,ranked=false,cfg={},infiltration=null,verdOptions=[]}){const known=intelAdvice(own,ranked);if(ranked)return known||(turn===0?'Choose your deployment carefully.':'Watch the opponent’s deployment.');try{return tacticalAdvice({own,enemy,turn,round,rounds,cfg:{...cfg,smallStraightBonus},infiltration,verdOptions})}catch{return known||'Review the visible cards before deploying.'}}

@@ -65,12 +65,12 @@ try{
    await page.locator('[data-intro-back]').click();await page.locator('[data-intro-next]').click();
    await page.locator('[data-intro-skip]').click();await page.locator('#suits-intro').waitFor({state:'hidden'});
    await pause(page);
-   const d=await rects(page,['#pull-surface','#career','.v11-play-tiles','.v11-nav','#rules-nav']);
+   const d=await rects(page,['#pull-surface','#career','.v11-play-tiles','.v11-nav','.v1180-daily']);
    assert.ok(d['#pull-surface'].w>=(w>=600?Math.min(w*.88,1080):w-2),JSON.stringify(d));
    assert.ok(d['.v11-nav'].w>=(w>=600?Math.min(w*.88,1080):w-2)&&d['.v11-nav'].bottom<=h+1,JSON.stringify(d));
    assert.ok(d['#career'].w>=(w>=900?390:w>=600?w*.77:300),JSON.stringify(d));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
-   if(w>=600)assert.ok(d['#rules-nav'].bottom<=d['.v11-nav'].y+2,JSON.stringify({name,problem:'Academy should be visible above nav',d}));
+   if(w>=600)assert.ok(d['.v1180-daily'].bottom<=d['.v11-nav'].y+2,JSON.stringify({name,problem:'Daily challenge should be visible above nav',d}));
    await page.screenshot({path:out+'/'+name+'-menu.png',animations:'disabled'});
    await page.reload();await page.locator('#home[data-account-view=ready]').waitFor();assert.equal(await page.locator('#suits-intro').isVisible(),false);
    // Different account in the same browser must get its own introduction.

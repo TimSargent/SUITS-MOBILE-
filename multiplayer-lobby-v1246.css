@@ -85,3 +85,7 @@ body.suits-premium-online[data-pvp=lobby] #main-menu-link{align-self:flex-start;
 body.suits-premium-online[data-pvp=lobby] #lobby-incoming-summary{text-align:center;display:grid;gap:4px;order:1}
 body.suits-premium-online[data-pvp=lobby] #lobby-incoming-summary strong{font-size:28px;font-weight:650;overflow-wrap:anywhere}
 body.suits-premium-online[data-pvp=lobby] #lobby-incoming-summary small{font-size:14px;color:#adbfcf}
+
+body[data-pvp=lobby] #ranked-find-panel{display:grid;gap:7px;padding:12px;border:1px solid #60543c;background:#25231e;border-radius:12px;margin:0 0 10px}
+body[data-pvp=lobby] #ranked-find{min-height:44px;width:100%;margin:0}
+body[data-pvp=lobby] #ranked-find-status{font:12px/1.4 system-ui;color:#d2c9b8;margin:0}

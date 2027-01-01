@@ -63,7 +63,7 @@ try{
  assert.equal(await page.locator('.v1180-profile-quick strong').innerText(),'QA Commander');
  assert.equal((await page.locator('.v1180-hero-loadout').textContent()).toUpperCase(),'DIAMONDS');
  await page.waitForFunction(()=>document.querySelector('.v1180-art-front').naturalWidth>0);
- assert.ok((await page.locator('.v1180-tables a').getAttribute('href')).includes('tables-lab.html'));
+ assert.equal(await page.locator('.v1180-tables').count(),0);assert.equal(await page.locator('#competitive').isVisible(),false);assert.equal(await page.locator('#rules-nav').isVisible(),false);
  assert.ok(await page.locator('.v1180-daily').isVisible());await page.locator('.v1180-daily').click();assert.equal(await page.evaluate(()=>window.commandId),'daily');
  assert.equal(await page.locator('.v1180-briefings').getAttribute('open'),null);await page.locator('.v1180-briefings summary').click();assert.ok(await page.locator('.v116-banner').isVisible());await page.locator('.v1180-briefings summary').click();
  assert.ok(!(await page.locator('.version-tools').isVisible()));await page.evaluate(()=>window.scrollTo(0,0));
@@ -88,7 +88,7 @@ try{
  await nav.locator('[data-page=arsenal]').click();assert.equal(await page.locator('#arsenal-drawer').getAttribute('data-open'),'true');
  await nav.locator('[data-page=play]').click();await page.evaluate(()=>window.setDeck('Diamonds','Diamonds'));
  for(const width of [320,390,768]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width)}
- await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));const academy=await page.locator('#rules-nav').boundingBox(),dock=await nav.boundingBox();assert.ok(academy&&dock&&academy.y+academy.height<=dock.y+1,'Training Academy should fit above bottom navigation at 390×844');
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));const daily=await page.locator('.v1180-daily').boundingBox(),dock=await nav.boundingBox();assert.ok(daily&&dock&&daily.y+daily.height<=dock.y+1,'Daily challenge should fit above bottom navigation at 390×844');
  await page.evaluate(()=>window.fixtureCombat());
  for(const height of [844,740]){await page.setViewportSize({width:390,height});const geom=await page.evaluate(()=>{const r=sel=>document.querySelector(sel).getBoundingClientRect();const root=r('#game'),player=r('#fixture-player'),vitals=r('#fixture-player .v11-vitals'),hand=r('.table-layout>.hand');return {rootBottom:root.bottom,playerBottom:player.bottom,vitalsTop:vitals.top,vitalsBottom:vitals.bottom,handTop:hand.top,handBottom:hand.bottom,viewport:innerHeight}});assert.ok(geom.playerBottom<=geom.handTop+1,'player panel overlaps hand '+JSON.stringify(geom));assert.ok(geom.vitalsBottom<=geom.handTop&&geom.vitalsTop>=0,'HP/CP obscured '+JSON.stringify(geom));assert.ok(geom.handBottom<=Math.min(geom.viewport,geom.rootBottom)+2,'hand clipped '+JSON.stringify(geom))}
  // Test real generic human cards at constrained battlefield widths; verify both
