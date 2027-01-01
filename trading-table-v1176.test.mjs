@@ -32,7 +32,8 @@ test('Only recipients get accept/decline; only sender gets cancel; closed offers
 test('Standalone Trading Table and marketplace disabled, production menu and lobby link',()=>{
  const home=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8'),lobby=readFileSync(new URL('./multiplayer-v100.html',import.meta.url),'utf8'),ui=readFileSync(new URL('./trading-table-ui-v1176.mjs',import.meta.url),'utf8');
  assert.match(home,/id="trading-nav" href="\.\/trading-table-v1176\.html"/);
- assert.match(lobby,/trading-table-v1176\.html\?player=/);
+ assert.match(lobby,/id="lobby-trading" href="\.\/trading-table-v1176\.html"/);
+ assert.doesNotMatch(lobby,/trading-table-v1176\.html\?player=/); // Trading is secondary; no competing per-player action.
  assert.match(ui,/COMING LATER/);assert.doesNotMatch(ui,/tradingTable\(['"](?:purchase|buy|sale|listing)/);
  assert.match(ui,/confirmAction\(/);assert.match(ui,/renderCardLegacy/);assert.match(ui,/api.collectibleCards\(\)/);
 });
