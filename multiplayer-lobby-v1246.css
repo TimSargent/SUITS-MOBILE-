@@ -1,0 +1,66 @@
+/* Lobby-only polish. No combat selectors or card dimensions. */
+body.suits-premium-online[data-pvp=lobby] main,body.suits-premium-tables:not(.tables-in-match){width:100%;max-width:540px}
+body.suits-premium-online[data-pvp=lobby] main>h1{margin:4px 0;text-align:center}
+body.suits-premium-online[data-pvp=lobby] main>small,body.suits-premium-tables:not(.tables-in-match)>#tables-build{font-size:10px;text-align:center;opacity:.75;line-height:1.2}
+body.suits-premium-online[data-pvp=lobby] #connection-strip[data-state=ready]{align-self:center;display:flex;gap:6px;align-items:center;min-height:0;margin:5px 0;padding:2px 0;background:transparent;border:0;font-size:12px}
+body.suits-premium-online[data-pvp=lobby] #connection-strip[data-state=ready] small{display:none}
+body.suits-premium-online[data-pvp=lobby] #connection-strip[data-state=ready] b{font-size:11px;color:#9bcdae}
+body.suits-premium-online[data-pvp=lobby] #connection-strip:not([data-state=ready]){font-size:12px}
+body.suits-premium-online[data-pvp=lobby] #lobby{display:flex;flex-direction:column;gap:12px;padding-block:18px;min-width:0}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-heading{display:grid;justify-items:center;gap:8px;margin:0 0 10px;text-align:center}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-heading h2{font-size:clamp(22px,6vw,30px);margin:0;letter-spacing:.06em}
+body.suits-premium-online[data-pvp=lobby] #lobby-mode-cards{display:grid;gap:10px}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-mode-card{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;padding:16px;margin:0;min-height:82px;border:1px solid #455a50;border-radius:13px;background:linear-gradient(135deg,#26332f,#1d2523);color:#f5f5f7;text-align:left;text-decoration:none;white-space:normal}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-mode-card strong{font-size:18px;font-weight:650}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-mode-card small{grid-column:1;font:13px/1.3 system-ui;color:#bcc7c2;margin:0}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-mode-card span{grid-column:2;grid-row:1/3;font-size:26px;color:#c8d2d2}
+body.suits-premium-online[data-pvp=lobby] #lobby [data-lobby-mode=ranked]{border-color:#60543c;background:linear-gradient(135deg,#393025,#25231e);color:#edd4a5}
+body.suits-premium-online[data-pvp=lobby] #lobby #tables-entry{border-color:#405973;background:linear-gradient(135deg,#243447,#1a242e);color:#b6d1f0}
+body.suits-premium-online[data-pvp=lobby] #lobby #lobby-secondary{display:grid;gap:6px;margin-top:10px}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-back{align-self:flex-start;background:none;border:0;color:#c6c9ce;padding:8px 0;min-height:44px;margin:0}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-setup{margin:0;padding:13px;gap:8px}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-setup select{width:100%;max-width:100%;min-height:44px}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-label{font:600 14px system-ui;margin:0 0 8px}
+body.suits-premium-online[data-pvp=lobby] #lobby #people{display:grid;gap:7px}
+body.suits-premium-online[data-pvp=lobby] #lobby .player-row{margin:0;padding:11px;gap:8px;min-width:0}
+body.suits-premium-online[data-pvp=lobby] #lobby .player-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+body.suits-premium-online[data-pvp=lobby] #lobby .player-actions{flex:none}
+body.suits-premium-online[data-pvp=lobby] #lobby [data-action=challenge]{min-height:44px;padding-inline:12px}
+body.suits-premium-online[data-pvp=lobby] #lobby :is(.invite-card,.active-card){display:grid;gap:12px;text-align:center;justify-items:stretch;padding:18px;margin:0}
+body.suits-premium-online[data-pvp=lobby] #lobby :is(.invite-card,.active-card) h3{font-size:clamp(22px,6vw,29px);margin:0;overflow-wrap:anywhere}
+body.suits-premium-online[data-pvp=lobby] #lobby :is(.invite-card,.active-card) p{margin:0;color:#adbfcf}
+body.suits-premium-online[data-pvp=lobby] #lobby .invite-actions{display:grid;grid-template-columns:1fr 1.45fr;gap:8px}
+body.suits-premium-online[data-pvp=lobby] #lobby .invite-actions button{min-height:44px;white-space:normal}
+body.suits-premium-online[data-pvp=lobby] #lobby[data-lobby-view=incoming] #lobby-loadout{order:2}
+body.suits-premium-online[data-pvp=lobby] #lobby[data-lobby-view=incoming] #invitations{order:3}
+body.suits-premium-online[data-pvp=lobby] #lobby .lobby-empty{text-align:center;color:#b6bac1;padding:16px 6px;margin:0}
+body.suits-premium-tables:not(.tables-in-match)>h1{text-align:center;font-size:clamp(24px,6vw,30px)}
+body.suits-premium-tables:not(.tables-in-match)>#tables-connection{align-self:center;color:#9bcdae;font-size:11px;margin-top:5px}
+body.suits-premium-tables:not(.tables-in-match)>#tables-connection[data-state=connecting]{color:#e0c28b}
+body.suits-premium-tables:not(.tables-in-match)>#tables-rules-open{align-self:flex-end;width:auto;min-height:44px;padding:8px 12px;display:inline-flex;align-items:center;margin:0;background:#20252a;border-color:#40494a}
+body.suits-premium-tables:not(.tables-in-match)>#tables-rules-open strong{font:600 13px system-ui;letter-spacing:0}
+body.suits-premium-tables:not(.tables-in-match) #app{display:grid;gap:12px;padding-block:16px;min-width:0}
+body.suits-premium-tables:not(.tables-in-match) #app>section{margin:0;min-width:0}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-entry{border:1px solid #466178;background:linear-gradient(135deg,#263b50,#202b38);border-radius:14px;padding:12px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-entry>summary{min-height:52px;font-size:18px;font-weight:650;color:#deebfa}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-caption{display:block;color:#b9c9da;font-size:12px;font-weight:400;margin-top:5px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-public-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:10px;border-top:1px solid #41464b}
+body.suits-premium-tables:not(.tables-in-match) #app .table-public-row>div{min-width:0;overflow-wrap:anywhere;display:grid;gap:4px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-public-row button{min-height:44px;flex:none}
+body.suits-premium-tables:not(.tables-in-match) #app .prep-room{display:grid;gap:12px}
+body.suits-premium-tables:not(.tables-in-match) #app .prep-room>h2,body.suits-premium-tables:not(.tables-in-match) #app .table-room-meta{text-align:center;margin:0}
+body.suits-premium-tables:not(.tables-in-match) #app #seatlist{display:grid;gap:6px}
+body.suits-premium-tables:not(.tables-in-match) #app #seatlist .seat{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0;border-radius:9px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-seat-identity{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+body.suits-premium-tables:not(.tables-in-match) #app .table-seat-faction{font-size:12px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-seat-status{font-size:12px;color:#dfbd86;border:1px solid #736140;padding:4px 8px;border-radius:8px;white-space:nowrap}
+body.suits-premium-tables:not(.tables-in-match) #app .table-seat-status.ready{color:#a4e5b3;border-color:#48795b;background:#213b2c}
+body.suits-premium-tables:not(.tables-in-match) #app #seatlist .table-empty-seat{min-height:48px;border-style:dashed;background:transparent;color:#939da7;font-size:13px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-invite-seat{min-height:36px;margin:0;padding:6px 10px;color:#9bc9ef;background:#253447;border-color:#42566e}
+body.suits-premium-tables:not(.tables-in-match) #app .table-ready-count,body.suits-premium-tables:not(.tables-in-match) #app .table-start-hint{margin:0;text-align:center}
+body.suits-premium-tables:not(.tables-in-match) #app .table-start-hint{font-size:12px;color:#b9bdc4}
+body.suits-premium-tables:not(.tables-in-match) #app .table-leave{min-height:44px;background:transparent;border-color:#4a4c51;color:#c1c5cc}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-entry>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-content:center}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-caption{grid-column:1;grid-row:2;margin:0}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-entry>summary::after{grid-column:2;grid-row:1/3;align-self:center}
+body[data-pvp=lobby] #lobby [hidden],body[data-screen=lobby] #app [hidden]{display:none!important}

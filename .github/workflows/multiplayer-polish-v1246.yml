@@ -1,0 +1,44 @@
+name: Multiplayer lobby isolated QA
+on:
+  push:
+    branches: [multiplayer-polish-v1246-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test *.test.mjs scripts/*.test.mjs supabase/functions/suits-pvp/*.test.mjs
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        suite: [multiplayer-lobby-v1246, battle-preparation-v1242, warfare-v1188, tables-v1194, combat-action-feed-v1205, match-results-v1245]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node ${{ matrix.suite }}.browser.mjs
+        env:
+          VISUAL_ENGINE: ${{ matrix.browser }}
+          VISUAL_OUTPUT: visual-results/${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multiplayer-${{ matrix.suite }}-${{ matrix.browser }}
+          path: |
+            visual-results/
+            preparation-review/
+            tables-review/
+            platform-visuals/
