@@ -189,3 +189,14 @@
  #suits-intro .intro-copy,#suits-intro .intro-copy.intro-copy-muted{font-size:17px}
  #suits-intro .intro-engagement-cards .card{--intro-card-w:min(7vw,62px)}
 }
+
+/* The two choices are peers on landscape layouts; keep the daily challenge below both. */
+@media(min-width:900px) and (min-height:580px) and (orientation:landscape){
+ #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v11-play-tiles{align-self:stretch}
+ #home[data-v1180][data-setup=""] .v11-play-tiles>.match-menu:has(#multiplayer-nav){display:flex;flex-direction:column;height:100%}
+ #home[data-v1180][data-setup=""] .v11-play-tiles #multiplayer-nav{position:relative;flex:1;flex-direction:column;justify-content:center;align-items:center!important;width:100%;height:100%;gap:16px!important;text-align:center}
+ #home[data-v1180][data-setup=""] #multiplayer-nav>.v11-menu-copy{flex:none;text-align:center;align-items:center}
+ #home[data-v1180][data-setup=""] #multiplayer-nav>.v11-menu-copy b{font:650 24px/1.2 system-ui,sans-serif}
+ #home[data-v1180][data-setup=""] #multiplayer-nav>svg{width:48px;height:48px;color:var(--home-gold)}
+ #home[data-v1180][data-setup=""] #multiplayer-nav .match-chevron{position:absolute;right:20px;top:50%;transform:translateY(-50%)}
+}

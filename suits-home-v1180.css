@@ -188,3 +188,8 @@ body[data-screen=home].suits-v11 #home[data-v1180]{padding:0}
  #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v11-play-tiles{grid-row:3;grid-column:2;align-self:start}
  #home[data-v1180][data-setup=""] .v11-page[data-page=play]>.v1180-daily{grid-column:1/-1;grid-row:4}
 }
+
+@media(max-width:639px){
+ #home[data-v1180] #career .v1180-hero-copy{width:50%}
+ #home[data-v1180] #career .v1180-hero-title{overflow-wrap:normal}
+}

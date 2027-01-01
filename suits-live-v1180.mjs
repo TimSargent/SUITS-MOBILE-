@@ -118,7 +118,7 @@ export function mountLiveMenu({open,close,canEnter,getProfile,getActiveDeck=()=>
  collectionRow.className='match-menu v1180-collection-cards';ownedCards.className='home-nav';decorate('collection-link','layers','Your Cards');
  ownedCards.querySelector('.v11-menu-copy').append(collectionSummary);collectionRow.append(ownedCards);panels.collection.insertBefore(collectionRow,menus['trading-nav']);
  const tradingSummary=$('trading-summary');decorate('trading-nav','trade','Trading Table');$('trading-nav').querySelector('.v11-menu-copy').append(tradingSummary);
- $('career').innerHTML='<span class="v1180-hero-art" aria-hidden="true"><span class="v1180-hero-emblem"></span><img class="v1180-art-back" alt="" hidden><img class="v1180-art-front" alt="" hidden></span><span class="v1180-hero-copy"><span class="v1180-hero-loadout"></span><b class="v1180-hero-title">CAREER MODE</b><small>Veteran · Solo gameplay</small><span class="v1180-deploy">Deploy '+icon('arrow')+'</span></span>';
+ $('career').innerHTML='<span class="v1180-hero-art" aria-hidden="true"><span class="v1180-hero-emblem"></span><img class="v1180-art-back" alt="" hidden><img class="v1180-art-front" alt="" hidden></span><span class="v1180-hero-copy"><span class="v1180-hero-loadout"></span><b class="v1180-hero-title">CAREER MODE</b><small>Solo gameplay</small><span class="v1180-deploy">Deploy '+icon('arrow')+'</span></span>';
  let lastArtKey=null;
  function refreshDeck(){
   const deck=getActiveDeck(),f=deck?.faction||'',career=$('career'),loadout=career.querySelector('.v1180-hero-loadout');
