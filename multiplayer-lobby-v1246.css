@@ -68,3 +68,20 @@ body.suits-premium-online[data-pvp=lobby] #lobby #lobby-trading{display:flex;jus
 body.suits-premium-online[data-pvp=lobby] #lobby #history,body.suits-premium-online[data-pvp=lobby] #lobby #service-record-panel{margin:0}
 /* The new lobby connection indicator must not consume battlefield height. */
 body.tables-in-match>#tables-connection{display:none!important}
+/* The document-style lobby inherits a career main min-height. Reset it so the
+   centered group occupies its intrinsic height, never stretched grid rows. */
+body.suits-premium-tables:not(.tables-in-match){position:relative}
+body.suits-premium-tables:not(.tables-in-match)>#app{width:100%;min-height:0;max-width:none;align-content:start;grid-auto-rows:max-content;padding:12px 0;margin-block:auto}
+body.suits-premium-tables:not(.tables-in-match)>a{align-self:flex-start}
+body.suits-premium-tables:not(.tables-in-match)>#tables-rules-open{position:absolute;top:calc(10px + env(safe-area-inset-top));right:20px}
+body.suits-premium-tables:not(.tables-in-match) #app .table-host-entry{margin:0}
+body.suits-premium-tables:not(.tables-in-match) #app .prep-room{gap:8px}
+body.suits-premium-tables:not(.tables-in-match) #app .prep-room label{margin:2px 0}
+body.suits-premium-tables:not(.tables-in-match) #app .prep-room .prep-disclosure{margin:0}
+body.suits-premium-tables:not(.tables-in-match) #app .table-lobby-controls{margin:0;padding:0}
+body.suits-premium-tables:not(.tables-in-match) #app .table-lobby-controls button{width:100%;margin:0}
+body.suits-premium-tables:not(.tables-in-match) #app .table-empty-seat{min-height:44px}
+body.suits-premium-online[data-pvp=lobby] #main-menu-link{align-self:flex-start;background:transparent;padding:8px 0}
+body.suits-premium-online[data-pvp=lobby] #lobby-incoming-summary{text-align:center;display:grid;gap:4px;order:1}
+body.suits-premium-online[data-pvp=lobby] #lobby-incoming-summary strong{font-size:28px;font-weight:650;overflow-wrap:anywhere}
+body.suits-premium-online[data-pvp=lobby] #lobby-incoming-summary small{font-size:14px;color:#adbfcf}
