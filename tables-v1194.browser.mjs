@@ -46,6 +46,7 @@ try{
  assert.equal(engine.phase,'combat');assert.equal(engine.turn,'p0');
  await page.evaluate(s=>window.draw(s),snap());
  assert.equal(await page.locator('.table-battle').getAttribute('data-unified'),'true');
+ assert.equal(await page.locator('#tables-connection').isVisible(),false);
  assert.equal(await page.locator('.table-fog-inline').isVisible(),true);
  assert.equal(await page.locator('dialog[open]').count(),0);
  assert.equal(await page.locator('.table-hand-fixed button.card:enabled').count(),5);

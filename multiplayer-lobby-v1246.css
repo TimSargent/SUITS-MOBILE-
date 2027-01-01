@@ -66,3 +66,5 @@ body.suits-premium-tables:not(.tables-in-match) #app .table-host-entry>summary::
 body[data-pvp=lobby] #lobby [hidden],body[data-screen=lobby] #app [hidden]{display:none!important}
 body.suits-premium-online[data-pvp=lobby] #lobby #lobby-trading{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px 12px;background:#202124;border:1px solid #414147;border-radius:12px;color:#c8c9cd;font-weight:600;font-size:14px}
 body.suits-premium-online[data-pvp=lobby] #lobby #history,body.suits-premium-online[data-pvp=lobby] #lobby #service-record-panel{margin:0}
+/* The new lobby connection indicator must not consume battlefield height. */
+body.tables-in-match>#tables-connection{display:none!important}
