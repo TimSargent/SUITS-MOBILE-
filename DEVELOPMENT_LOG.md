@@ -2,12 +2,14 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 611**
+**Development commits: 625**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.47 | 2027-01-01 | Release v1.2.47 Simplified Play & Multiplayer Navigation | [bf42a9a0](https://github.com/TimSargent/SUITS-MOBILE-/commit/bf42a9a0b3fa7d6377f2a954438e7bd9b1ed4051) |
+| 1.2.45 | 2026-12-31 | Polish post-match outcomes and rewards across modes; isolated v1.2.45 QA | [b80e46fd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b80e46fda85a180a70e5fc8e721d5f20c83163d5) |
 | 1.2.44 | 2026-12-31 | v1.2.44: Deck & CP Ability Management Polish release | [bd920d8b](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd920d8b714a2a736d951f9333b3efd3d3bf6524) |
 | 1.2.44 | 2026-12-31 | Polish deck management and Arsenal across factions (v1.2.44 candidate) | [b92c2ec1](https://github.com/TimSargent/SUITS-MOBILE-/commit/b92c2ec126ec3b76f6e6d9b7eb33d8c50469a635) |
 | 1.2.43 | 2026-12-31 | v1.2.43: Collection & Card Inspection Polish release | [af492715](https://github.com/TimSargent/SUITS-MOBILE-/commit/af4927153020e31cab34f3b9fccab778d5385663) |
@@ -251,8 +253,25 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 ## Complete commit history
 
 
+### 2027-01-01
+
+- [bf42a9a0](https://github.com/TimSargent/SUITS-MOBILE-/commit/bf42a9a0b3fa7d6377f2a954438e7bd9b1ed4051) — Release v1.2.47 Simplified Play & Multiplayer Navigation
+- [a35c59c0](https://github.com/TimSargent/SUITS-MOBILE-/commit/a35c59c0270f15c55979bfdd690636f28a389274) — Polish responsive Play cards and assert career lettering clears artwork
+- [f35be4c8](https://github.com/TimSargent/SUITS-MOBILE-/commit/f35be4c82b19441be6f5196032fb0d8f15d81ba6) — Align cache mappings and regression assertions with simplified Play menu
+- [19999026](https://github.com/TimSargent/SUITS-MOBILE-/commit/199990266139a84b10551e601c11a555456117e4) — Simplify Play and separate private 1v1, ranked matchmaking and Tables
+- [70f9fcdb](https://github.com/TimSargent/SUITS-MOBILE-/commit/70f9fcdbe3fa6d73e48c23c329a0097058a0c6ad) — Measure centered lobby width against actual safe-area content box
+- [07e1e8d3](https://github.com/TimSargent/SUITS-MOBILE-/commit/07e1e8d3780d747efc3c991d6f078459a8768da9) — Stabilize WebKit fixture polling and exercise current result recap rather than retired ability overlays
+- [375a5142](https://github.com/TimSargent/SUITS-MOBILE-/commit/375a51427c9464f87e264614e59f069b1ee26068) — Center intrinsic-height lobby panels and tighten invitation and seat presentation
+- [7b7fc3de](https://github.com/TimSargent/SUITS-MOBILE-/commit/7b7fc3dee21d732f6f31a8b7f048cb8b520d9942) — Keep lobby-only connection indicator off the live Tables battlefield
+- [7863a0ad](https://github.com/TimSargent/SUITS-MOBILE-/commit/7863a0ad58909750bf6dad4400e1207c494327da) — Keep Trading Table reachable as a secondary lobby utility and validate ranked acceptance
+- [52cec966](https://github.com/TimSargent/SUITS-MOBILE-/commit/52cec9667af65dff7833ff21aec728fe767e1673) — Polish multiplayer mode selection, challenge states and Tables waiting rooms
+
 ### 2026-12-31
 
+- [42c078ac](https://github.com/TimSargent/SUITS-MOBILE-/commit/42c078ac58998e0be2e9272649df35a95ee8f30d) — Establish shared overflow-safe standalone screen centering standard
+- [ff5ae6b7](https://github.com/TimSargent/SUITS-MOBILE-/commit/ff5ae6b7fc513e84d99aa14d84c244f60d8a6cdf) — Correct STRATOS result label, isolate history between matches, verify current Arsenal controls
+- [aa0deaca](https://github.com/TimSargent/SUITS-MOBILE-/commit/aa0deaca509d03e69fe24f9e018850284937d736) — Preserve full-size Warfare review cards and align results visuals with current disclosures
+- [b80e46fd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b80e46fda85a180a70e5fc8e721d5f20c83163d5) — Polish post-match outcomes and rewards across modes; isolated v1.2.45 QA
 - [bd920d8b](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd920d8b714a2a736d951f9333b3efd3d3bf6524) — v1.2.44: Deck & CP Ability Management Polish release
 - [b92c2ec1](https://github.com/TimSargent/SUITS-MOBILE-/commit/b92c2ec126ec3b76f6e6d9b7eb33d8c50469a635) — Polish deck management and Arsenal across factions (v1.2.44 candidate)
 - [af492715](https://github.com/TimSargent/SUITS-MOBILE-/commit/af4927153020e31cab34f3b9fccab778d5385663) — v1.2.43: Collection & Card Inspection Polish release

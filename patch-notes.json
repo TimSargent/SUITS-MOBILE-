@@ -10,6 +10,14 @@
     ]
   },
   {
+    "version": "1.2.45",
+    "title": "Development update",
+    "date": "2026-12-31",
+    "changes": [
+      "A versioned development update was recorded. Detailed player-facing notes were not archived."
+    ]
+  },
+  {
     "version": "1.2.44",
     "title": "Deck & CP Ability Management Polish",
     "date": "2026-12-31",

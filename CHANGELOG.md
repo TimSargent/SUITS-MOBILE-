@@ -4,6 +4,16 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.47 — Simplified Play & Multiplayer Navigation (2027-01-01)
+
+- Play now features Career Mode and Multiplayer, with Daily Challenge underneath. Custom AI match settings and Training Academy remain accessible from Career.
+- Multiplayer separates private 1v1 friend invitations, ranked 1v1 matchmaking and Tables for 2–5 players. Ranked matchmaking suggests an available opponent by skill rating; they still accept the challenge.
+- Updated lobby and match-result layouts, including narrower phone readability and consistent tablet and desktop presentation. Combat rules, progression, card ownership and faction abilities are unchanged.
+
+## v1.2.45 — Development update (2026-12-31)
+
+- A versioned development update was recorded. Detailed player-facing notes were not archived.
+
 ## v1.2.44 — Deck & CP Ability Management Polish (2026-12-31)
 
 - Custom and starter decks are separated. Inspect, edit and equip decks with clear actions, while cards and CP abilities have dedicated tabs.
