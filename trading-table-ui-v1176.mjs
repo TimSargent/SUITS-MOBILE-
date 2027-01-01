@@ -1,15 +1,16 @@
 import {accounts} from './accounts-v070.mjs?v=1197';
 import {serializedCardMarkup} from './collection-base-decks-v1188.mjs?v=1201';
 import {renderCardLegacy} from './card-legacy-v1174.mjs';
-import {TRADE_TABS,canonicalCard,printedRank,cardLabel,ownedOptions,prepareOffer,availableActions,statusLabel,actionLabel,countIncoming} from './trading-table-v1176.mjs?v=1201';
+import {collectibleFinish} from './diamonds-collector-v1165.mjs?v=1201';
+import {canonicalCard,printedRank,cardLabel,ownedOptions,prepareOffer,availableActions,statusLabel,actionLabel,countIncoming} from './trading-table-v1176.mjs?v=1201';
 const $=id=>document.getElementById(id),api=accounts(localStorage,()=>{});
 const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=='')n.textContent=txt;return n};
 const button=(label,click,cls='')=>{const b=el('button',cls,label);b.type='button';b.onclick=click;return b};
-const status=(message='',error=false)=>{$('trade-status').textContent=message;$('trade-status').dataset.error=String(error)};
+const status=(message='',error=false)=>{$('trade-status').textContent=message;$('trade-status').dataset.error=String(error);$('refresh').hidden=!error};
 const displayDate=value=>{const t=new Date(value);return Number.isFinite(t.getTime())?t.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'—'};
-let tab='trade',me=null,players=[],offers=[],owned=[],remote=[],remoteFor='',draft={recipient:'',offered:'',requested:''},loading=false,busy=false,remoteToken=0,detailToken=0,refreshToken=0,initialized=false,history=[],historyMore=false,historyLoaded=false,historyBusy=false,confirmResolve=null;
-const requestedTab=new URLSearchParams(location.search).get('tab');if(TRADE_TABS.some(([k])=>k===requestedTab))tab=requestedTab;
-const requestedPlayer=new URLSearchParams(location.search).get('player');if(requestedPlayer)draft.recipient=requestedPlayer;
+let tab='home',picker=null,reviewId=null,completion=null,filters={search:'',faction:'',finish:''},limit=24,remoteLoading=false,me=null,players=[],offers=[],owned=[],remote=[],remoteFor='',draft={recipient:'',offered:'',requested:''},loading=false,busy=false,remoteToken=0,detailToken=0,refreshToken=0,initialized=false,history=[],historyMore=false,historyLoaded=false,historyBusy=false,confirmResolve=null;
+const requestedTab=new URLSearchParams(location.search).get('tab');if(['trade','gift','offers','history'].includes(requestedTab))tab=requestedTab;
+const requestedPlayer=new URLSearchParams(location.search).get('player');if(requestedPlayer){draft.recipient=requestedPlayer;if(tab==='home')tab='trade'};
 const pending=()=>offers.filter(x=>x.status==='pending');
 const own=()=>ownedOptions(owned,offers);
 const activeCard=card=>owned.some(c=>c.card_id===card?.card_id);
@@ -20,28 +21,47 @@ function makeSelect(title,placeholder,options,value,callback){
  select.value=options.some(o=>o.value===value&&!o.disabled)?value:'';
  select.disabled=busy;select.onchange=()=>callback(select.value);label.append(select);return label;
 }
+const titles={home:'TRADING TABLE',trade:'PROPOSE TRADE',gift:'SEND GIFT',offers:'MY OFFERS',history:'TRADE HISTORY',complete:'TRANSFER COMPLETE'};
+function go(next,{fresh=false}={}){
+ if(busy)return;picker=null;reviewId=null;completion=null;status();tab=next;
+ if(fresh){draft={recipient:'',offered:'',requested:''};remote=[];remoteFor='';remoteToken++;remoteLoading=false}
+ render();if(next==='history'&&!historyLoaded)void fetchHistory(true);
+ if(next==='trade'&&draft.recipient&&remoteFor!==draft.recipient)void selectRecipient(draft.recipient);
+}
 function tabs(){
- $('trade-tabs').replaceChildren(...TRADE_TABS.map(([key,label])=>{
-  const b=button(label,()=>{if(busy)return;tab=key;status();if(key==='gift')draft.requested='';render();if(key==='history'&&!historyLoaded)void fetchHistory(true);if(key==='trade'&&draft.recipient&&remoteFor!==draft.recipient)void selectRecipient(draft.recipient)});
-  b.setAttribute('aria-pressed',String(key===tab));b.disabled=busy;
-  if(key==='offers'&&countIncoming(offers))b.append(el('span','tab-count',String(countIncoming(offers))));return b;
- }));
+ const back=button(picker?'‹ Back to selection':reviewId?'‹ My offers':'‹ Trading Table',()=>{if(busy)return;if(picker){picker=null;render()}else if(reviewId){reviewId=null;render()}else go('home')},'trade-local-back');
+ back.disabled=busy;$('trade-tabs').replaceChildren(...(tab==='home'?[]:[back]));$('trade-tabs').hidden=tab==='home';
+ document.querySelector('h1').textContent=picker?'SELECT CARD':reviewId?'REVIEW OFFER':titles[tab];
+ document.querySelector('main').dataset.tradeView=picker?'picker':reviewId?'review':tab;
+}
+function landing(){
+ const p=el('section','trade-landing');
+ for(const [title,description,next] of [['Propose trade','Exchange one collectible card for another','trade'],['Send gift','Give a card to another commander','gift'],['My offers','Review incoming and sent offers','offers']]){
+  const b=button('',()=>go(next,{fresh:next==='trade'||next==='gift'}),'trade-entry');
+  const words=el('div');words.append(el('strong','',title),el('small','',description));b.append(words);
+  if(next==='offers'&&countIncoming(offers))b.append(el('span','tab-count',String(countIncoming(offers))));
+  b.append(el('span','entry-arrow','›'));p.append(b)
+ }
+ p.append(button('Trade history',()=>go('history'),'trade-history-link'));return p
 }
 function art(c,{inspect=true}={}){
  const v=canonicalCard(c);const wrap=el('div');
  if(!v){wrap.append(el('div','trade-placeholder','Select a card'));return wrap}
  const box=el('div','trade-art');box.innerHTML=serializedCardMarkup(printedRank(v),v.faction,'','',v);const card=box.querySelector('button');card.type='button';card.disabled=!inspect;card.removeAttribute('data-action');card.setAttribute('aria-label','Inspect '+cardLabel(v));if(inspect)card.onclick=()=>void inspectCard(v);
- wrap.append(box,el('p','trade-card-caption',cardLabel(v)),el('div','trade-serial',v.card_id));return wrap;
+ wrap.className='trade-card-wrap';wrap.append(box,el('p','trade-card-caption',cardLabel(v)),el('div','trade-serial','Edition '+String(v.edition).padStart(2,'0')+' · '+(collectibleFinish(printedRank(v),v)==='foil'?'Foil':'Standard')),el('div','trade-serial',v.card_id));return wrap;
 }
 function pair(left,right,leftLabel,rightLabel,gift=false,inspect=true){
- const grid=el('div','trade-pair'),a=el('div','trade-side'),b=el('div','trade-side');
- a.append(el('div','trade-side-title',leftLabel),art(left,{inspect}));
- b.append(el('div','trade-side-title',rightLabel),gift?el('div','trade-placeholder','Gift · no return card'):art(right,{inspect}));
- grid.append(a,el('span','exchange-mark',gift?'→':'⇄'),b);return grid;
+ const grid=el('div',gift?'trade-single':'trade-pair');
+ const side=(c,label)=>{const n=el('div','trade-side');n.append(el('div','trade-side-title',label),art(c,{inspect}));return n};
+ grid.append(side(left,leftLabel));if(!gift)grid.append(el('span','exchange-mark','⇄'),side(right,rightLabel));return grid;
+}
+function offerCards(o,inspect=true){
+ const incoming=o.direction==='incoming';
+ return o.kind==='gift'?pair(o.offered,null,incoming?'YOU RECEIVE':'YOU SEND','',true,inspect):pair(incoming?o.requested:o.offered,incoming?o.offered:o.requested,'YOU SEND','YOU RECEIVE',false,inspect)
 }
 async function inspectCard(c){
  const v=canonicalCard(c);if(!v)return;const token=++detailToken;
- $('inspect-title').textContent=cardLabel(v);
+ $('inspect-title').textContent=cardLabel(v);$('inspect-details').open=false;
  $('inspect-card').replaceChildren(art(v,{inspect:false}));$('inspect-legacy').replaceChildren(el('p','muted','Loading card legacy…'));$('inspect-history').replaceChildren();
  if(!$('trade-inspect').open)$('trade-inspect').showModal();
  try{
@@ -51,73 +71,91 @@ async function inspectCard(c){
 }
 $('inspect-close').onclick=()=>$('trade-inspect').close();
 $('trade-inspect').addEventListener('close',()=>{detailToken++});
-function confirmAction(title,message,verb){
+function confirmAction(title,message,verb,visual=null){
  return new Promise(resolve=>{
   if(confirmResolve){confirmResolve(false);confirmResolve=null}
-  confirmResolve=resolve;$('confirm-title').textContent=title;$('confirm-message').textContent=message;$('confirm-yes').textContent=verb;$('trade-confirm').showModal();
+  confirmResolve=resolve;$('confirm-title').textContent=title;$('confirm-message').textContent=message;$('confirm-yes').textContent=verb;$('confirm-cards').replaceChildren(...(visual?[visual]:[]));$('trade-confirm').showModal();
  });
 }
 function settleConfirm(answer){const r=confirmResolve;confirmResolve=null;if($('trade-confirm').open)$('trade-confirm').close();r?.(answer)}
 $('confirm-no').onclick=()=>settleConfirm(false);$('confirm-yes').onclick=()=>settleConfirm(true);
 $('trade-confirm').addEventListener('cancel',e=>{e.preventDefault();settleConfirm(false)});
 async function selectRecipient(name){
- const token=++remoteToken;draft.recipient=name;draft.requested='';remote=[];remoteFor='';render();
- if(!name||tab==='gift')return;
+ const token=++remoteToken;draft.recipient=name;draft.requested='';remote=[];remoteFor='';remoteLoading=!!name&&tab==='trade';status();render();
+ if(!remoteLoading)return;
  status('Loading '+name+'’s collectible cards…');
- try{const d=await api.tradingTable('inventory',{player:name});if(token!==remoteToken||draft.recipient!==name)return;remote=(d?.cards||[]).map(canonicalCard).filter(Boolean);remoteFor=name;status(remote.length?'':'This commander has no collectible cards.');render()}catch(e){if(token===remoteToken){status(e.message,true);render()}}
+ try{const d=await api.tradingTable('inventory',{player:name});if(token!==remoteToken||draft.recipient!==name)return;remote=(d?.cards||[]).map(canonicalCard).filter(Boolean);remoteFor=name;status(remote.length?'':'This commander has no collectible cards.')}catch(e){if(token===remoteToken)status(e.message,true)}finally{if(token===remoteToken){remoteLoading=false;render()}}
+}
+function startPicker(which){picker=which;filters={search:'',faction:'',finish:''};limit=24;render()}
+function cardSlot(c,label,which,disabled=false){
+ const n=el('div','trade-side');n.append(el('div','trade-side-title',label));
+ if(c){n.append(art(c),button('Change card',()=>startPicker(which),'slot-change'))}
+ else{const b=button('',()=>startPicker(which),'trade-placeholder slot-button');b.append(el('span','slot-plus','+'),el('span','',disabled?'Choose commander first':'Select card'));b.disabled=disabled;n.append(b)}
+ return n
 }
 function compose(kind){
- const gift=kind==='gift',panel=el('section','trade-panel');
- panel.append(el('h2','',gift?'SEND A GIFT':'PROPOSE A TRADE'),el('p','',gift?'Choose a card and a commander. Your card moves only when they accept.':'Choose one of your cards and the card you want in return.'));
+ const gift=kind==='gift',panel=el('section','trade-panel trade-compose');
  panel.append(makeSelect('Commander','Select a commander',players.map(p=>({value:p,label:p})),draft.recipient,name=>void selectRecipient(name)));
- const available=own();const choices=available.map(c=>({value:c.card_id,label:cardLabel(c)+(c.reserved?' · Offer pending':''),disabled:c.reserved}));
- const selected=available.find(c=>c.card_id===draft.offered&&!c.reserved);
+ if(!draft.recipient){panel.append(el('p','empty-state','Choose a commander to start.'));return panel}
+ const available=own(),selected=available.find(c=>c.card_id===draft.offered&&!c.reserved);
  if(!selected)draft.offered='';
- const other=remoteFor===draft.recipient?remote:[];
- const requested=other.find(c=>c.card_id===draft.requested);
+ const requested=(remoteFor===draft.recipient?remote:[]).find(c=>c.card_id===draft.requested);
  if(!requested)draft.requested='';
- panel.append(makeSelect('Your card','Select your card',choices,draft.offered,value=>{draft.offered=value;render()}));
- if(!gift)panel.append(makeSelect('Requested card',draft.recipient?'Select their card':'Choose a commander first',other.map(c=>({value:c.card_id,label:cardLabel(c)})),draft.requested,value=>{draft.requested=value;render()}));
- panel.append(pair(selected,requested,'YOU SEND',gift?'YOU RECEIVE':'YOU RECEIVE',gift));
- const send=button(gift?'SEND GIFT OFFER':'SEND TRADE OFFER',()=>void sendOffer(kind),'primary trade-submit');
- send.disabled=busy||!draft.recipient||!selected||!gift&&!requested;
- panel.append(send,el('p','trade-warning','Offers expire after 7 days. A transferred card keeps its original ID, foil and combat legacy. If an explicitly equipped card leaves your collection, that slot uses a standard card.'));
- return panel;
+ const slots=el('div',gift?'trade-single':'trade-pair');slots.append(cardSlot(selected,'YOU SEND','offered'));
+ if(!gift)slots.append(el('span','exchange-mark','⇄'),cardSlot(requested,'YOU RECEIVE','requested',remoteFor!==draft.recipient));panel.append(slots);
+ if(!gift&&!remoteLoading&&remoteFor!==draft.recipient)panel.append(button('Retry loading cards',()=>void selectRecipient(draft.recipient),'slot-change'));
+ const send=button(gift?'Review gift':'Review trade',()=>void sendOffer(kind),'primary trade-submit');
+ send.disabled=busy||!selected||!gift&&!requested;panel.append(send);return panel;
+}
+function pickerPage(){
+ const p=el('section','trade-panel'),search=el('input','trade-search');search.type='search';search.placeholder='Search card name or serial';search.setAttribute('aria-label','Search cards');search.value=filters.search;
+ const source=picker==='offered'?own():remote,grid=el('div','trade-picker-grid'),count=el('p','trade-picker-count');
+ const update=()=>{const q=filters.search.trim().toLowerCase(),list=source.filter(c=>(!filters.faction||c.faction===filters.faction)&&(!filters.finish||collectibleFinish(printedRank(c),c)===filters.finish)&&(!q||(cardLabel(c)+' '+c.card_id).toLowerCase().includes(q)));
+ count.textContent=list.length+' cards';grid.replaceChildren();
+ for(const c of list.slice(0,limit)){const item=el('article','picker-card');item.append(art(c));const b=button(c.reserved?'Offer pending':'Select',()=>{draft[picker]=c.card_id;picker=null;render()},'picker-select');b.setAttribute('aria-label',c.reserved?'Reserved '+c.card_id:'Select '+c.card_id);b.disabled=!!c.reserved||busy;item.append(b);grid.append(item)}
+ if(!list.length)grid.append(el('p','empty-state','No matching cards.'));
+ if(list.length>limit)grid.append(button('Show more cards',()=>{limit+=24;update()},'history-more'))};
+ search.oninput=()=>{filters.search=search.value;limit=24;update()};
+ const controls=el('div','trade-filters');controls.append(makeSelect('Faction','All factions',[...new Set(source.map(c=>c.faction))].sort().map(f=>({value:f,label:f})),filters.faction,v=>{filters.faction=v;limit=24;update()}),makeSelect('Finish','All finishes',[{value:'standard',label:'Standard'},{value:'foil',label:'Foil'}],filters.finish,v=>{filters.finish=v;limit=24;update()}));
+ p.append(el('h2','',picker==='offered'?'YOUR COLLECTION':draft.recipient.toUpperCase()+'’S COLLECTION'),search,controls,count,grid);update();return p
 }
 async function sendOffer(kind){
  if(busy)return;let payload;
  try{payload=prepareOffer({id:crypto.randomUUID(),kind,recipient:draft.recipient,offered:draft.offered,requested:kind==='gift'?null:draft.requested},own(),remote,players)}catch(e){status(e.message,true);return}
  const gift=kind==='gift';
- if(!await confirmAction(gift?'Send this gift?':'Send this trade offer?',(gift?'Gift to ':'Trade with ')+payload.recipient+'\n\nYou send: '+payload.offered+'\n'+(gift?'You receive nothing.':'You receive: '+payload.requested)+'\n\nNo cards move until the other commander accepts.','Send offer'))return;
+ if(!await confirmAction(gift?'Send this gift?':'Send this trade offer?',(gift?'Gift to ':'Trade with ')+payload.recipient+'\nCards move only upon acceptance. Offers expire after 7 days. An equipped card that leaves your collection reverts to its standard slot.','Send offer',pair(own().find(c=>c.card_id===payload.offered),remote.find(c=>c.card_id===payload.requested),'YOU SEND','YOU RECEIVE',gift,false)))return;
  busy=true;render();status('Sending offer…');
- try{const response=await api.tradingTable('create',payload);if(!response.ok)throw Error(response.message||'Offer could not be sent');draft={recipient:'',offered:'',requested:''};remote=[];remoteFor='';tab='offers';await refresh(false);status('Offer sent. Waiting for acceptance.')}catch(e){status(e.message,true)}finally{busy=false;render()}
+ try{const response=await api.tradingTable('create',payload);if(!response.ok)throw Error(response.message||'Offer could not be sent');draft={recipient:'',offered:'',requested:''};remote=[];remoteFor='';tab='offers';const refreshed=await refresh(false);if(refreshed)status('Offer sent. Waiting for acceptance.')}catch(e){status(e.message,true)}finally{busy=false;render()}
 }
 function offerRow(o,{historyOnly=false}={}){
- const row=el('article','offer-row'),head=el('div','offer-head'),names=el('div'),badge=el('span','offer-status',statusLabel(o.status));
+ const row=el(historyOnly?'details':'article','offer-row compact-offer'),head=el(historyOnly?'summary':'div','offer-head'),names=el('div'),badge=el('span','offer-status',statusLabel(o.status));
  const incoming=o.direction==='incoming';names.append(el('strong','',(o.kind==='gift'?'Gift':'Trade')+' '+(incoming?'from '+o.sender:'to '+o.recipient)),el('small','',displayDate(o.created_at)));badge.dataset.status=o.status;head.append(names,badge);row.append(head);
- const left=incoming?o.requested:o.offered,right=incoming?o.offered:o.requested;
- // Gifts have only one transfer; keep the direction labels explicit.
- if(o.kind==='gift'){
-  const p=el('div','trade-pair'),a=el('div','trade-side'),b=el('div','trade-side');
-  if(incoming){a.append(el('div','trade-side-title','YOU SEND'),el('div','trade-placeholder','Nothing'));b.append(el('div','trade-side-title','YOU RECEIVE'),art(o.offered,{inspect:!historyOnly||activeCard(o.offered)}))}
-  else{a.append(el('div','trade-side-title','YOU SEND'),art(o.offered,{inspect:!historyOnly||activeCard(o.offered)}));b.append(el('div','trade-side-title','YOU RECEIVE'),el('div','trade-placeholder','Nothing'))}
-  p.append(a,el('span','exchange-mark',incoming?'←':'→'),b);row.append(p)
- }else row.append(pair(left,right,'YOU SEND','YOU RECEIVE',false,!historyOnly));
- if(!historyOnly&&o.status==='pending'){
-  const acts=el('div','offer-actions');for(const action of availableActions(o)){const b=button(actionLabel(action),()=>void resolveOffer(o,action),action==='accept'?'primary':'');b.disabled=busy;acts.append(b)}row.append(acts,el('small','offer-date','Expires '+displayDate(o.expires_at)));
- }else if(o.resolved_at)row.append(el('small','offer-date',statusLabel(o.status)+' · '+displayDate(o.resolved_at)));
+ const summary=el('p','offer-summary',cardLabel(o.offered)+(o.kind==='trade'?' ⇄ '+cardLabel(o.requested):''));row.append(summary);
+ if(historyOnly){row.append(offerCards(o,false));if(o.resolved_at)row.append(el('small','offer-date',statusLabel(o.status)+' · '+displayDate(o.resolved_at)))}
+ else{const b=button('Review offer',()=>{reviewId=o.id;render()},'review-offer');b.setAttribute('aria-label','Review offer '+o.id);row.append(b)}
  return row;
+}
+function reviewPage(){
+ const o=pending().find(x=>x.id===reviewId),p=el('section','trade-panel');
+ if(!o){p.append(el('p','empty-state','This offer is no longer pending.'),button('Back to offers',()=>{reviewId=null;render()}));return p}
+ p.append(el('h2','',(o.kind==='gift'?'GIFT':'TRADE')+' '+(o.direction==='incoming'?'FROM '+o.sender:'TO '+o.recipient)),offerCards(o),el('small','offer-date','Expires '+displayDate(o.expires_at)));
+ const acts=el('div','offer-actions');for(const action of availableActions(o)){const b=button(actionLabel(action),()=>void resolveOffer(o,action),action==='accept'?'primary':'');b.disabled=busy;acts.append(b)}p.append(acts);return p
 }
 async function resolveOffer(o,action){
  if(busy||!availableActions(o).includes(action))return;
  const accepting=action==='accept',gift=o.kind==='gift',verb=actionLabel(action);
- const message=accepting?(gift?'You receive '+o.offered.card_id+'. Nothing leaves your collection.':'You send '+o.requested.card_id+' and receive '+o.offered.card_id+'.')+'\n\nThe card transfer cannot be undone.':verb+' this '+(gift?'gift':'trade')+'? Ownership will not change.';
- if(!await confirmAction(accepting?'Accept '+(gift?'gift':'trade')+'?':verb+'?',message,verb))return;
+ const message=accepting?'The card transfer cannot be undone.':verb+' this '+(gift?'gift':'trade')+'? Ownership will not change.';
+ if(!await confirmAction(accepting?'Accept '+(gift?'gift':'trade')+'?':verb+'?',message,verb,accepting?offerCards(o,false):null))return;
  busy=true;render();status('Updating offer…');
- try{const r=await api.tradingTable(action,{id:o.id});historyLoaded=false;await refresh(false);if(!r.ok){status(r.message||'Offer is no longer available.',true);return}status(action==='accept'?'Transfer complete. Your collection has been updated.':action==='decline'?'Offer declined.':'Offer cancelled.')}catch(e){status(e.message,true)}finally{busy=false;render()}
+ try{const r=await api.tradingTable(action,{id:o.id});historyLoaded=false;const refreshed=await refresh(false);if(!r.ok){status(r.message||'Offer is no longer available.',true);return}reviewId=null;if(accepting){completion={card:o.offered,kind:o.kind};tab='complete';if(refreshed)status()}else if(refreshed)status(action==='decline'?'Offer declined.':'Offer cancelled.')}catch(e){status(e.message,true)}finally{busy=false;render()}
+}
+function completePage(){
+ const p=el('section','trade-panel trade-acquisition'),{card,kind}=completion;
+ p.dataset.faction=card.faction;p.append(el('h2','',kind==='gift'?'GIFT ACCEPTED':'TRADE COMPLETE'),el('p','','New card acquired'),art(card));
+ const a=el('a','primary collection-action','View collection');a.href='./collection-v1165.html?v=1247';p.append(a,button('Return to Trading Table',()=>go('home')));return p
 }
 function offersPage(){
- const outer=el('div'),incoming=pending().filter(o=>o.direction==='incoming'),outgoing=pending().filter(o=>o.direction==='outgoing');
+ const outer=el('div','offers-sections'),incoming=pending().filter(o=>o.direction==='incoming'),outgoing=pending().filter(o=>o.direction==='outgoing');
  for(const [name,data] of [['INCOMING',incoming],['SENT',outgoing]]){
   const section=el('section','trade-panel');section.append(el('h2','',name+' · '+data.length));if(!data.length)section.append(el('p','empty-state',name==='INCOMING'?'No incoming offers.':'No open outgoing offers.'));for(const o of data)section.append(offerRow(o));outer.append(section)
  }return outer;
@@ -134,12 +172,10 @@ function historyPage(){
  for(const o of history)section.append(offerRow(o,{historyOnly:true}));
  if(historyMore){const b=button(historyBusy?'Loading…':'Load more',()=>void fetchHistory(),'history-more');b.disabled=historyBusy;section.append(b)}return section;
 }
-function marketplace(){const p=el('section','trade-panel');p.append(el('span','market-lock','COMING LATER'),el('h2','','MARKETPLACE'),el('p','','Card listings and purchases will open after the SUITS currency economy is designed. Direct trades and gifts are available now.'));return p}
 function render(){
  tabs();const content=$('trade-content');content.replaceChildren();
  if(!initialized){if(!loading){const link=el('a','back-link','Sign in to SUITS ›');link.href='./accounts-v070.html';content.append(link)}return}
- 
- content.append(tab==='trade'||tab==='gift'?compose(tab):tab==='offers'?offersPage():tab==='history'?historyPage():marketplace());
+ content.append(picker?pickerPage():reviewId?reviewPage():tab==='home'?landing():tab==='trade'||tab==='gift'?compose(tab):tab==='offers'?offersPage():tab==='history'?historyPage():completion?completePage():landing());
 }
 async function refresh(showStatus=true){
  loading=true;const token=++refreshToken;$('refresh').disabled=true;if(showStatus)status('Refreshing Trading Table…');
@@ -149,10 +185,10 @@ async function refresh(showStatus=true){
   if(me&&me!==d.me){draft={recipient:'',offered:'',requested:''};remote=[];remoteFor='';remoteToken++;history=[];historyLoaded=false;initialized=false}
   me=d.me;players=Array.isArray(d.players)?d.players:[];offers=Array.isArray(d.offers)?d.offers:[];owned=Array.isArray(c.cards)?c.cards:[];
   if(!players.includes(draft.recipient)){draft.recipient='';draft.requested='';remote=[];remoteFor=''}
-  $('account-name').textContent=me+' · '+owned.length+' collectible cards';initialized=true;if(showStatus)status();
- }catch(e){if(token===refreshToken){if(!initialized)$('account-name').textContent='Trading Table unavailable';status(e.message,true)}}finally{if(token===refreshToken){loading=false;$('refresh').disabled=false;render()}}
+  $('account-name').textContent=me+' · '+owned.length+' collectible cards';initialized=true;if(showStatus)status();return true;
+ }catch(e){if(token===refreshToken){if(!initialized)$('account-name').textContent='Trading Table unavailable';status(e.message,true)}return false}finally{if(token===refreshToken){loading=false;$('refresh').disabled=false;render()}}
 }
-$('refresh').onclick=()=>{if(!busy){historyLoaded=false;void refresh().then(()=>{if(tab==='history')void fetchHistory(true)})}};
+$('refresh').onclick=()=>{if(!busy){historyLoaded=false;void refresh().then(()=>{if(tab==='history')void fetchHistory(true);if(tab==='trade'&&draft.recipient&&remoteFor!==draft.recipient)void selectRecipient(draft.recipient)})}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&initialized)void refresh(false)});
 window.addEventListener('storage',e=>{if(e.key==='suits.cloud.session.v1'){detailToken++;remoteToken++;refreshToken++;initialized=false;owned=[];offers=[];history=[];remote=[];players=[];location.reload()}});
 setInterval(()=>{if(!document.hidden&&!busy&&initialized&&tab==='offers'&&!$('trade-inspect').open&&!$('trade-confirm').open)void refresh(false)},15000);

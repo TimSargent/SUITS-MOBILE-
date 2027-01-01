@@ -34,7 +34,7 @@ test('Standalone Trading Table and marketplace disabled, production menu and lob
  assert.match(home,/id="trading-nav" href="\.\/trading-table-v1176\.html"/);
  assert.match(lobby,/id="lobby-trading" href="\.\/trading-table-v1176\.html"/);
  assert.doesNotMatch(lobby,/trading-table-v1176\.html\?player=/); // Trading is secondary; no competing per-player action.
- assert.match(ui,/COMING LATER/);assert.doesNotMatch(ui,/tradingTable\(['"](?:purchase|buy|sale|listing)/);
+ assert.doesNotMatch(ui,/COMING LATER|function marketplace/);assert.doesNotMatch(ui,/tradingTable\(['"](?:purchase|buy|sale|listing)/);
  assert.match(ui,/confirmAction\(/);assert.match(ui,/renderCardLegacy/);assert.match(ui,/api.collectibleCards\(\)/);
 });
 test('Trading Table lives in the Collection tab with saved decks and owned cards',()=>{

@@ -19,7 +19,7 @@ try{
    // Real trade UI and card renderer, local fixture only; never submit offers.
    const src=readFileSync('trading-table-ui-v1176.mjs','utf8');
    const anchor='api=accounts(localStorage,()=>{});';assert.ok(src.includes(anchor));
-   const card={faction:'Diamonds',edition:1,serial:2,card_count:13,card_position:13,owner_user_id:'local-fixture',card_id:'DIAMONDS-01-00002-13',foil_positions:[]};
+   const card={faction:'Diamonds',edition:1,serial:2,card_count:13,card_position:13,owner_user_id:'local-fixture',card_id:'DIA-01-00002-13',foil_positions:[]};
    return r.fulfill({contentType:'application/javascript',body:src.replace(anchor,'api=Object.assign(accounts(localStorage,()=>{}),{tradingTable:async(action)=>action==="overview"?{me:"Fixture commander",players:["Fixture recipient"],offers:[]}:action==="inventory"?{cards:[]}:action==="history"?{offers:[]}:Promise.reject(Error("Mutation blocked")),collectibleCards:async()=>({uid:"local-fixture",cards:['+JSON.stringify(card)+']})});')});
   });
   for(const [route,exercise] of [
@@ -31,8 +31,9 @@ try{
    }],
    ['trading-table-v1176.html',async()=>{
     await page.getByText('Fixture commander · 1 collectible cards').waitFor();
-    await page.getByRole('button',{name:'Gifting',exact:true}).click();
-    await page.getByRole('button',{name:'Trade History',exact:true}).click();
+    await page.getByRole('button',{name:/Send gift/}).click();
+    await page.getByRole('button',{name:'‹ Trading Table',exact:true}).click();
+    await page.getByRole('button',{name:'Trade history',exact:true}).click();
    }]
   ]){
    const name=route.replace('.html','')+'-'+width+'x'+height;

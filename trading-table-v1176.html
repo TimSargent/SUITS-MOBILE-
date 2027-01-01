@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="./suits-stencil-v1033.css">
 <link rel="stylesheet" href="./diamonds-collector-v1165.css?v=1201">
 <link rel="stylesheet" href="./card-inspector-v1167.css?v=1193-1243">
-<link rel="stylesheet" href="./trading-table-v1176.css">
+<link rel="stylesheet" href="./trading-table-v1176.css?v=1248">
 <link rel="stylesheet" href="./crystalline-cards-v1191.css?v=1194">
 <link rel="stylesheet" href="./collective-cards-v1199.css?v=1200"><link rel="stylesheet" href="./card-print-standard-v1201.css?v=1201"><link rel="stylesheet" href="./responsive-shell-v1227.css?v=1231-final"><link rel="stylesheet" href="./screen-centering-v1245.css?v=1245"></head>
 <body>
@@ -18,19 +18,19 @@
 </header>
 <div class="trade-brand">S U I T S <span>♦ ♣ ♥ ♠</span></div>
 <h1>TRADING TABLE</h1>
-<div class="trade-account"><span id="account-name">Loading account…</span><button type="button" id="refresh">Refresh</button></div>
+<div class="trade-account"><span id="account-name">Loading account…</span><button type="button" id="refresh" hidden>Retry</button></div>
 <nav id="trade-tabs" aria-label="Trading Table sections"></nav>
 <p id="trade-status" role="status" aria-live="polite">Loading Trading Table…</p>
 <div id="trade-content"></div>
 </main>
 <dialog id="trade-inspect" aria-labelledby="inspect-title">
  <div class="dialog-header"><h2 id="inspect-title">Card details</h2><button id="inspect-close" aria-label="Close card details">×</button></div>
- <div id="inspect-card"></div><div id="inspect-legacy"></div><div id="inspect-history"></div>
+ <div id="inspect-card"></div><details id="inspect-details"><summary>Combat legacy &amp; ownership</summary><div id="inspect-legacy"></div><div id="inspect-history"></div></details>
 </dialog>
 <dialog id="trade-confirm" aria-labelledby="confirm-title">
- <h2 id="confirm-title"></h2><p id="confirm-message"></p><div class="confirm-actions">
+ <h2 id="confirm-title"></h2><p id="confirm-message"></p><div id="confirm-cards"></div><div class="confirm-actions">
  <button id="confirm-no">Cancel</button><button class="primary" id="confirm-yes">Confirm</button>
  </div>
 </dialog>
-<script type="module" src="./trading-table-ui-v1176.mjs?v=1201"></script>
+<script type="module" src="./trading-table-ui-v1176.mjs?v=1248"></script>
 </body></html>
