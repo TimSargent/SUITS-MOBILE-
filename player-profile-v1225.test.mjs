@@ -8,7 +8,7 @@ test('Player Profile is the single route for account progression and the unfinis
  assert.doesNotMatch(menu,/service:\['medal-nav'\]|navigate\('service'\)|v11-full-service|Commander snapshot/);
  assert.match(menu,/for\(const id of \['medal-nav','cloud-nav','customization-nav'\]\)\$\(id\)\.closest\('\.match-menu'\)\.remove\(\)/);
  assert.match(menu,/profilePanel\.append\(\$\('profile-stats'\),secondary,medalDetails,accountDetails\)/);
- assert.match(menu,/multiplayer-v100\.html\?v=1244#history/);
+ assert.match(menu,/multiplayer-v100\.html\?v=1247#history/);
  assert.match(home,/if\(id==='profile-nav'\)\{[^\n]*renderMedalGallery\(\)/);
 });
 test('the same cloud and backup controls are reparented with original handlers, not duplicated',()=>{
@@ -22,8 +22,8 @@ test('the same cloud and backup controls are reparented with original handlers, 
 test('the new menu, patch notes, and Tables UI are version aligned',()=>{
  assert.match(home,/suits-live-v1180\.mjs\?v=1247-menu/);
  assert.match(home,/suits-home-v1180\.css\?v=1247-menu/);
- assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1.2.44'/);
- assert.equal(JSON.parse(read('patch-notes.json'))[0].version,'1.2.44');
+ assert.match(read('tables-battlefield.mjs'),/TABLES_UI_BUILD='1.2.47'/);
+ assert.equal(JSON.parse(read('patch-notes.json'))[0].version,'1.2.47');
 });
 
 test('the actual inline home module parses as JavaScript before visual testing',()=>{

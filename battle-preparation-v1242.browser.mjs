@@ -45,7 +45,7 @@ for(const [width,height] of [[320,667],[390,844],[768,1024],[1440,900]]){
  const fit=async label=>{assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+' horizontal overflow '+width);await page.screenshot({path:resolve(out,width+'-'+label+'.png'),fullPage:true});};
  await page.goto(base+'/accounts-v070.html');await page.waitForFunction(()=>window.fixtureReady);await page.evaluate(()=>window.finishRestore());
  assert.equal(await page.locator('.v1180-hero-title').textContent(),'CAREER MODE');assert.ok(await page.locator('#multiplayer-nav').isVisible());assert.ok(await page.locator('.v1180-daily').isVisible());assert.equal(await page.locator('#competitive').isVisible(),false);assert.equal(await page.locator('#rules-nav').isVisible(),false);assert.equal(await page.locator('.v1180-tables').count(),0);
- assert.equal(await page.locator('#multiplayer-nav-drawer a.menu-action').first().getAttribute('href'),'./multiplayer-v100.html?v=1244');
+ assert.equal(await page.locator('#multiplayer-nav-drawer a.menu-action').first().getAttribute('href'),'./multiplayer-v100.html?v=1247');
  await page.waitForFunction(()=>!document.querySelector('.v1180-art-front').hidden);await page.evaluate(()=>document.fonts.ready);
  const hero=await page.locator('#career').evaluate(el=>{const text=el.querySelector('.v1180-hero-title').getBoundingClientRect(),art=el.querySelector('.v1180-art-front').getBoundingClientRect(),sub=el.querySelector('.v1180-hero-copy small').getBoundingClientRect();return {titleRight:text.right,subtitleRight:sub.right,artLeft:art.left}});
  if(width<640)assert.ok(hero.titleRight<=hero.artLeft+2&&hero.subtitleRight<=hero.artLeft+2,'Career label overlaps artwork: '+JSON.stringify(hero));
