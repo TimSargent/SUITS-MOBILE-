@@ -31,8 +31,8 @@ test('Only recipients get accept/decline; only sender gets cancel; closed offers
 });
 test('Standalone Trading Table and marketplace disabled, production menu and lobby link',()=>{
  const home=readFileSync(new URL('./accounts-v070.html',import.meta.url),'utf8'),lobby=readFileSync(new URL('./multiplayer-v100.html',import.meta.url),'utf8'),ui=readFileSync(new URL('./trading-table-ui-v1176.mjs',import.meta.url),'utf8');
- assert.match(home,/id="trading-nav" href="\.\/trading-table-v1176\.html"/);
- assert.match(lobby,/id="lobby-trading" href="\.\/trading-table-v1176\.html"/);
+ assert.match(home,/id="trading-nav" href="\.\/trading-table-v1176\.html\?v=1248"/);
+ assert.match(lobby,/id="lobby-trading" href="\.\/trading-table-v1176\.html\?v=1248"/);
  assert.doesNotMatch(lobby,/trading-table-v1176\.html\?player=/); // Trading is secondary; no competing per-player action.
  assert.doesNotMatch(ui,/COMING LATER|function marketplace/);assert.doesNotMatch(ui,/tradingTable\(['"](?:purchase|buy|sale|listing)/);
  assert.match(ui,/confirmAction\(/);assert.match(ui,/renderCardLegacy/);assert.match(ui,/api.collectibleCards\(\)/);
@@ -46,6 +46,6 @@ test('Trading Table lives in the Collection tab with saved decks and owned cards
  assert.equal((home.match(/id="trading-nav"/g)||[]).length,1);
  assert.match(menu,/append\(tradingSummary\)/);
  assert.match(css,/\[data-page=collection\]/);
- assert.match(home,/suits-live-v1180\.mjs\?v=1247-menu/);
- assert.match(home,/suits-home-v1180\.css\?v=1247-menu/);
+ assert.match(home,/suits-live-v1180\.mjs\?v=1248-menu/);
+ assert.match(home,/suits-home-v1180\.css\?v=1248-menu/);
 });

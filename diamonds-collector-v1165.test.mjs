@@ -39,7 +39,7 @@ test('all three live screens use the shared renderer and the Collection page is 
  const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
  for(const p of ['accounts-v070.html','multiplayer-v100.html','tables-lab.html'])assert.match(read('./'+p),/diamonds-collector-v1165/);
  assert.match(read('./tables-battlefield.mjs'),/diamondDeck/);
- assert.match(read('./accounts-v070.html'),/href="\.\/collection-v1165\.html\?v=1247"/);
+ assert.match(read('./accounts-v070.html'),/href="\.\/collection-v1165\.html\?v=1248"/);
  assert.match(read('./collection-v1165.html'),/createDiamondCollection\(api\)/);
  const tableBuild=read('./tables-battlefield.mjs').match(/TABLES_UI_BUILD='([^']+)'/)?.[1];assert.ok(tableBuild);assert.ok(read('./tables-lab.html').includes("TABLES_UI_BUILD!=='"+tableBuild+"'"));assert.ok(read('./tables-lab.html').includes('data-version="'+tableBuild+'"'));
 });

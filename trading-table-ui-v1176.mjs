@@ -152,7 +152,7 @@ async function resolveOffer(o,action){
 function completePage(){
  const p=el('section','trade-panel trade-acquisition'),{card,kind}=completion;
  p.dataset.faction=card.faction;p.append(el('p','',kind==='gift'?'New gift received':'New card acquired'),art(card));
- const a=el('a','primary collection-action','View collection');a.href='./collection-v1165.html?v=1247';p.append(a,button('Return to Trading Table',()=>go('home')));return p
+ const a=el('a','primary collection-action','View collection');a.href='./collection-v1165.html?v=1248';p.append(a,button('Return to Trading Table',()=>go('home')));return p
 }
 function offersPage(){
  const outer=el('div','offers-sections'),incoming=pending().filter(o=>o.direction==='incoming'),outgoing=pending().filter(o=>o.direction==='outgoing');

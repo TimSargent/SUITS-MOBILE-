@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.2.48",
+    "title": "Trading Table & Card Exchange Polish",
+    "date": "2027-01-01",
+    "changes": [
+      "Trading Table now centers direct trades, gifting, and incoming offers, with trade history available on demand.",
+      "Choose cards visually from collections across all six collectible factions. Filter by faction, finish, card name or serial, and inspect larger original-format cards and their available legacy details.",
+      "Review exact serialized cards before sending or accepting an offer. Compact offer lists, expandable history and a card acquisition screen make trading and gifting easier to follow.",
+      "Existing transfer rules, ownership, foil finishes, card formatting and all combat mechanics are unchanged. Marketplace purchases remain unavailable."
+    ]
+  },
+  {
     "version": "1.2.47",
     "title": "Simplified Play & Multiplayer Navigation",
     "date": "2027-01-01",

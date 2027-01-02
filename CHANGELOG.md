@@ -4,6 +4,13 @@ Player-facing release notes. Historical entries are reconstructed from commit de
 
 Detailed technical history: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+## v1.2.48 — Trading Table & Card Exchange Polish (2027-01-01)
+
+- Trading Table now centers direct trades, gifting, and incoming offers, with trade history available on demand.
+- Choose cards visually from collections across all six collectible factions. Filter by faction, finish, card name or serial, and inspect larger original-format cards and their available legacy details.
+- Review exact serialized cards before sending or accepting an offer. Compact offer lists, expandable history and a card acquisition screen make trading and gifting easier to follow.
+- Existing transfer rules, ownership, foil finishes, card formatting and all combat mechanics are unchanged. Marketplace purchases remain unavailable.
+
 ## v1.2.47 — Simplified Play & Multiplayer Navigation (2027-01-01)
 
 - Play now features Career Mode and Multiplayer, with Daily Challenge underneath. Custom AI match settings and Training Academy remain accessible from Career.
