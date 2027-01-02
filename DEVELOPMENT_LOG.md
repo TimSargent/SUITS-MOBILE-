@@ -2,12 +2,13 @@
 
 Complete reachable main-branch development history, newest first. Dates use Pacific time. Commit messages are historical, not proof of live deployment. Unnumbered commits are retained without guessing their release version. Automatic log-maintenance commits are excluded.
 
-**Development commits: 625**
+**Development commits: 628**
 
 ## Version index
 
 | Version mentioned | Commit date (Pacific) | Recorded change | Commit |
 |---|---|---|---|
+| 1.2.48 | 2027-01-01 | Release v1.2.48 Trading Table & Card Exchange Polish | [02ad87ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/02ad87ff977313610032f3d92b21e89e039643cb) |
 | 1.2.47 | 2027-01-01 | Release v1.2.47 Simplified Play & Multiplayer Navigation | [bf42a9a0](https://github.com/TimSargent/SUITS-MOBILE-/commit/bf42a9a0b3fa7d6377f2a954438e7bd9b1ed4051) |
 | 1.2.45 | 2026-12-31 | Polish post-match outcomes and rewards across modes; isolated v1.2.45 QA | [b80e46fd](https://github.com/TimSargent/SUITS-MOBILE-/commit/b80e46fda85a180a70e5fc8e721d5f20c83163d5) |
 | 1.2.44 | 2026-12-31 | v1.2.44: Deck & CP Ability Management Polish release | [bd920d8b](https://github.com/TimSargent/SUITS-MOBILE-/commit/bd920d8b714a2a736d951f9333b3efd3d3bf6524) |
@@ -255,6 +256,9 @@ Complete reachable main-branch development history, newest first. Dates use Paci
 
 ### 2027-01-01
 
+- [02ad87ff](https://github.com/TimSargent/SUITS-MOBILE-/commit/02ad87ff977313610032f3d92b21e89e039643cb) — Release v1.2.48 Trading Table & Card Exchange Polish
+- [c4399d65](https://github.com/TimSargent/SUITS-MOBILE-/commit/c4399d65cc6c72c1bdb32a46bb1dff516aa9662e) — Refine compact offer names and remove repeated result headings
+- [63750f53](https://github.com/TimSargent/SUITS-MOBILE-/commit/63750f53592be6833b18f538e6229db78baec650) — Polish Trading Table selection, review and completion without changing card format
 - [bf42a9a0](https://github.com/TimSargent/SUITS-MOBILE-/commit/bf42a9a0b3fa7d6377f2a954438e7bd9b1ed4051) — Release v1.2.47 Simplified Play & Multiplayer Navigation
 - [a35c59c0](https://github.com/TimSargent/SUITS-MOBILE-/commit/a35c59c0270f15c55979bfdd690636f28a389274) — Polish responsive Play cards and assert career lettering clears artwork
 - [f35be4c8](https://github.com/TimSargent/SUITS-MOBILE-/commit/f35be4c82b19441be6f5196032fb0d8f15d81ba6) — Align cache mappings and regression assertions with simplified Play menu
