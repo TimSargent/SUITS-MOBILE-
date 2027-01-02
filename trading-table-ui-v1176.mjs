@@ -56,8 +56,8 @@ function pair(left,right,leftLabel,rightLabel,gift=false,inspect=true){
  grid.append(side(left,leftLabel));if(!gift)grid.append(el('span','exchange-mark','⇄'),side(right,rightLabel));return grid;
 }
 function offerCards(o,inspect=true){
- const incoming=o.direction==='incoming';
- return o.kind==='gift'?pair(o.offered,null,incoming?'YOU RECEIVE':'YOU SEND','',true,inspect):pair(incoming?o.requested:o.offered,incoming?o.offered:o.requested,'YOU SEND','YOU RECEIVE',false,inspect)
+ const incoming=o.direction==='incoming',closed=o.status!=='pending'&&o.status!=='completed',send=closed?'YOUR CARD':'YOU SEND',receive=closed?'OFFERED TO YOU':'YOU RECEIVE';
+ return o.kind==='gift'?pair(o.offered,null,incoming?receive:send,'',true,inspect):pair(incoming?o.requested:o.offered,incoming?o.offered:o.requested,send,receive,false,inspect)
 }
 async function inspectCard(c){
  const v=canonicalCard(c);if(!v)return;const token=++detailToken;
@@ -130,8 +130,8 @@ async function sendOffer(kind){
 function offerRow(o,{historyOnly=false}={}){
  const row=el(historyOnly?'details':'article','offer-row compact-offer'),head=el(historyOnly?'summary':'div','offer-head'),names=el('div'),badge=el('span','offer-status',statusLabel(o.status));
  const incoming=o.direction==='incoming';names.append(el('strong','',(o.kind==='gift'?'Gift':'Trade')+' '+(incoming?'from '+o.sender:'to '+o.recipient)),el('small','',displayDate(o.created_at)));badge.dataset.status=o.status;head.append(names,badge);row.append(head);
- const summary=el('p','offer-summary',cardLabel(o.offered)+(o.kind==='trade'?' ⇄ '+cardLabel(o.requested):''));row.append(summary);
- if(historyOnly){row.append(offerCards(o,false));if(o.resolved_at)row.append(el('small','offer-date',statusLabel(o.status)+' · '+displayDate(o.resolved_at)))}
+ const summary=el('p','offer-summary',cardLabel(o.offered)+(o.kind==='trade'?' ⇄ '+cardLabel(o.requested):''));names.append(summary);
+ if(historyOnly){row.append(offerCards(o,o.kind==='gift'&&activeCard(o.offered)));if(o.resolved_at)row.append(el('small','offer-date',statusLabel(o.status)+' · '+displayDate(o.resolved_at)))}
  else{const b=button('Review offer',()=>{reviewId=o.id;render()},'review-offer');b.setAttribute('aria-label','Review offer '+o.id);row.append(b)}
  return row;
 }
@@ -151,7 +151,7 @@ async function resolveOffer(o,action){
 }
 function completePage(){
  const p=el('section','trade-panel trade-acquisition'),{card,kind}=completion;
- p.dataset.faction=card.faction;p.append(el('h2','',kind==='gift'?'GIFT ACCEPTED':'TRADE COMPLETE'),el('p','','New card acquired'),art(card));
+ p.dataset.faction=card.faction;p.append(el('p','',kind==='gift'?'New gift received':'New card acquired'),art(card));
  const a=el('a','primary collection-action','View collection');a.href='./collection-v1165.html?v=1247';p.append(a,button('Return to Trading Table',()=>go('home')));return p
 }
 function offersPage(){
@@ -167,7 +167,7 @@ async function fetchHistory(reset=false){
  try{const d=await api.tradingTable('history',{offset:history.length}),list=Array.isArray(d?.offers)?d.offers:[];history.push(...list.slice(0,30));historyMore=list.length>30;historyLoaded=true;status()}catch(e){status(e.message,true)}finally{historyBusy=false;render()}
 }
 function historyPage(){
- const section=el('section','trade-panel');section.append(el('h2','','TRADE HISTORY'));
+ const section=el('section','trade-panel');section.setAttribute('aria-label','Trade history records');
  if(historyBusy&&!history.length)section.append(el('p','empty-state','Loading history…'));else if(!history.length)section.append(el('p','empty-state','No completed or resolved offers yet.'));
  for(const o of history)section.append(offerRow(o,{historyOnly:true}));
  if(historyMore){const b=button(historyBusy?'Loading…':'Load more',()=>void fetchHistory(),'history-more');b.disabled=historyBusy;section.append(b)}return section;
@@ -189,7 +189,7 @@ async function refresh(showStatus=true){
  }catch(e){if(token===refreshToken){if(!initialized)$('account-name').textContent='Trading Table unavailable';status(e.message,true)}return false}finally{if(token===refreshToken){loading=false;$('refresh').disabled=false;render()}}
 }
 $('refresh').onclick=()=>{if(!busy){historyLoaded=false;void refresh().then(()=>{if(tab==='history')void fetchHistory(true);if(tab==='trade'&&draft.recipient&&remoteFor!==draft.recipient)void selectRecipient(draft.recipient)})}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&initialized)void refresh(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&initialized&&tab!=='history'&&!picker&&!$('trade-inspect').open&&!$('trade-confirm').open)void refresh(false)});
 window.addEventListener('storage',e=>{if(e.key==='suits.cloud.session.v1'){detailToken++;remoteToken++;refreshToken++;initialized=false;owned=[];offers=[];history=[];remote=[];players=[];location.reload()}});
 setInterval(()=>{if(!document.hidden&&!busy&&initialized&&tab==='offers'&&!$('trade-inspect').open&&!$('trade-confirm').open)void refresh(false)},15000);
 render();await refresh();if(tab==='history'&&initialized)void fetchHistory(true);if(tab==='trade'&&draft.recipient)void selectRecipient(draft.recipient);

@@ -18,7 +18,7 @@ const initial=[offer('incoming-trade','trade','incoming',remote[3],owned[0]),off
 const history=[offer('past','trade','incoming',card(factions[1],1),card(factions[3],1),'completed')];
 function fixture(){
  let cards=structuredClone(window.seed.owned),others=structuredClone(window.seed.remote),offers=structuredClone(window.seed.initial),history=structuredClone(window.seed.history);window.calls=[];
- return {collectibleCards:async()=>({uid:'fixture',cards}),tradeCardLegacy:async()=>({}),tradingTable:async(action,p={})=>{
+ return {collectibleCards:async()=>({uid:'fixture',cards}),tradeCardLegacy:async()=>({stats:{pvp:{matches:3,wins:2,losses:1,deployments:9},solo:{matches:6,wins:4,losses:2,deployments:14}},knownDeployments:23,currentOwner:"The Avador",provenance:[{kind:"issued",owner:"The Avador",at:"2026-12-01T12:00:00Z"}]}),tradingTable:async(action,p={})=>{
   if(action==='overview')return {me:'The Avador',players:['Commander Nova'],offers};
   if(action==='inventory')return {cards:others};
   if(action==='history')return {offers:history};
@@ -61,14 +61,14 @@ try{
    await page.locator('.picker-card .card').click();await page.locator('#trade-inspect[open]').waitFor();await snap('06-card-inspection');await page.locator('#inspect-details summary').click();await snap('07-card-legacy');await click('Close card details');
    await choose(owned[6].card_id);await page.locator('.slot-button').click();await snap('08-opponent-collection');await choose(remote[1].card_id);await snap('09-trade-selection');
    await click('Review trade');await page.locator('#trade-confirm[open]').waitFor();assert.equal(await page.locator('#confirm-cards .card').count(),2);await snap('10-review-trade');
-   await click('Cancel');assert.equal(await page.evaluate(()=>window.calls.length),0);await click('Review trade');await click('Send offer');await heading('MY OFFERS');await snap('11-offers');
+   await click('Cancel');assert.equal(await page.evaluate(()=>window.calls.length),0);await click('Review trade');await click('Send offer');await heading('MY OFFERS');assert.ok(await page.locator('.compact-offer .offer-summary').first().isVisible());await snap('11-offers');
    assert.deepEqual(await page.evaluate(()=>window.calls[0].p.offered),owned[6].card_id);assert.deepEqual(await page.evaluate(()=>window.calls[0].p.requested),remote[1].card_id);
    await click('Review offer reserved');await snap('12-sent-offer');await click('Cancel offer');await page.locator('#confirm-yes').click();await heading('MY OFFERS');
    await click('Review offer incoming-trade');await snap('13-incoming-trade');await click('Accept');await snap('14-accept-confirmation');await page.locator('#confirm-yes').click();await heading('TRANSFER COMPLETE');await snap('15-trade-complete');await click('Return to Trading Table');
    await page.getByRole('button',{name:/Send gift/}).click();await page.getByLabel('Commander',{exact:true}).selectOption('Commander Nova');await page.locator('.slot-button').click();await choose(owned[2].card_id);await snap('16-gift-selection');await click('Review gift');assert.equal(await page.locator('#confirm-cards .card').count(),1);await snap('17-review-gift');await click('Send offer');await heading('MY OFFERS');
    assert.equal(await page.evaluate(()=>window.calls.find(c=>c.action==='create'&&c.p.kind==='gift').p.requested),null);
    await click('Review offer incoming-gift');await snap('18-incoming-gift');await click('Accept');await page.locator('#confirm-yes').click();await heading('TRANSFER COMPLETE');await snap('19-gift-complete');await click('Return to Trading Table');
-   await page.getByRole('button',{name:/My offers/}).click();await click('Review offer incoming-decline');await click('Decline');await page.locator('#confirm-yes').click();await heading('MY OFFERS');await back();await click('Trade history');await page.locator('details.offer-row').first().waitFor();await snap('20-history');await page.locator('details.offer-row summary').first().click();await snap('21-history-expanded');
+   await page.getByRole('button',{name:/My offers/}).click();await click('Review offer incoming-decline');await click('Decline');await page.locator('#confirm-yes').click();await heading('MY OFFERS');await back();await click('Trade history');await page.locator('details.offer-row').first().waitFor();assert.ok(await page.locator('details.offer-row .offer-summary').first().isVisible());await snap('20-history');await page.locator('details.offer-row summary').first().click();await snap('21-history-expanded');
    assert.deepEqual(errors,[]);reports.push({width,height,screenshots:names,mutations:await page.evaluate(()=>window.calls.map(c=>c.action))});
   }catch(e){failures.push({width,height,error:String(e),errors});await page.screenshot({path:resolve(out,width+'x'+height+'-failure.png'),fullPage:true}).catch(()=>{})}
   await page.close()
